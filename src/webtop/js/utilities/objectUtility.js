@@ -193,7 +193,7 @@ export function integratedReportComponentData(props,componentFormConfig) {
         formFieldsJson = componentFormConfig;
     }
     formFieldsJson && formFieldsJson.forEach(key => {
-        let item = formFieldsJson[key] || {};
+        let item = attributes[key] || {};
         if(componentFormConfig){
             const attribute = attributes[key.name] || {};
             item = Object.assign({},key || {},attribute || {});
