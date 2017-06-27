@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import ProductQualityControl from './ProductQualityControl';
+import {getProductQualityReportConfig} from './ProductQualityReportControlConfig';
 
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {selected,componentState,isZoom} = this.props;
+        const {selected,componentState,isZoom,lang} = this.props;
+        const formConfig = getProductQualityReportConfig(lang);
         const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
-            borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+            borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

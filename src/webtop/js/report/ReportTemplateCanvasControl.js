@@ -84,9 +84,17 @@ class ReportTemplateCanvasControl extends Component {
         if(state == 'export' && isPaging){
             className = "v-canvas-component-container v-paging-tag";
         }
-        const {borderWidth = 0,borderColor = [0,0,0],borderType = 'solid',marginTop = 0,marginRight = 0,marginBottom = 0,marginLeft = 0} =
-            objectUtility.integratedReportComponentData({reportAttributes,pageAttributes,componentState:state,params,component:{attributes:pageAttributes}});
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const componentData = {
+            params,
+            reportAttributes,
+            pageAttributes,
+            componentState:state,
+            component:{
+                attributes:pageAttributes
+            }
+        };
+        const {borderWidth = 0,borderColor,borderType = 'solid',marginTop = 0,marginRight = 0,marginBottom = 0,marginLeft = 0} =
+            objectUtility.integratedReportComponentData(componentData);
         const canvasStyle = {
             padding: `${marginTop}px ${marginRight}px ${marginBottom}px ${marginLeft}px`
         };
@@ -96,7 +104,7 @@ class ReportTemplateCanvasControl extends Component {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
                                                             state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}/> :
-                        <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColorRGB}`}}>
+                        <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColor}`}}>
 
                         </div>
                 }

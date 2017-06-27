@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import CIIChart from './CIIChart';
+import {getCIIChartConfig} from './CIIChartControlConfig';
 
 class CIIChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom} = this.props;
+        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const formConfig = getCIIChartConfig(lang);
         const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue,
-            borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+            borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let defaultStyle = {
             position: 'absolute',
             top: top,
             left: left,
             width: width,
             height: height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

@@ -2,9 +2,10 @@
  * Created by benyue.liu on 2016/8/25.
  */
 import React, {Component} from 'react';
+import VColor from '../utilities/VColor';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as fontUtility from '../utilities/fontUtility';
-import {Modal,Radio,Menu,Select,Checkbox,Form,Input,message} from 'antd';
+import {Modal,Select,Checkbox,Form} from 'antd';
 const Option = Select.Option;
 const fontFamilyList = fontUtility.fontFamilies;
 const fontSizeList = [10,11,12,13,14,15,16,17,18,19,20,21,22];
@@ -29,7 +30,7 @@ class FontTypeModal extends Component {
         const {lang,visible} = this.props;
         const {deleteLineChecked,underLineChecked,fontFamily,fontSize,fontStyle,colorValue} = this.state;
         let color = `rgb(${colorValue[0]},${colorValue[1]},${colorValue[2]})`;
-        const lineColor = color.colorHex();
+        const lineColor = VColor.parseColorHex(color);
         let familyMenu = [],fontSizeMenu = [],fontStyleMenu = [];
         const formItemLayout = {
             labelCol: { span: 7 },
@@ -151,7 +152,7 @@ class FontTypeModal extends Component {
         const value = e.target.value;
         if(value){
             this.setState({
-                colorValue: value.colorRgb()
+                colorValue: VColor.parseColorRgb(value)
             });
         }
     }

@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import QualificationRateChart from './QualificationRateChart';
+import {getQualificationRateChartConfig} from './QualificationRateChartControlConfig';
 
 class QualificationRateChartControl extends Component {
 
     render() {
-        const {selected,componentState,isZoom} = this.props;
+        const {selected,componentState,isZoom,lang} = this.props;
+        const formConfig = getQualificationRateChartConfig(lang);
         const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit,showFormatter,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+            timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

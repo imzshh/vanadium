@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import ParetoChart from './ParetoChart';
+import {getParetoChartConfig} from './ParetoChartControlConfig';
 
 class ParetoChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor=[0,0,0],borderWidth,borderType,
-            avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const formConfig = getParetoChartConfig(lang);
+        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor,borderWidth,borderType,
+            avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

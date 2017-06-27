@@ -1,3 +1,5 @@
+import {borderColor} from '../_reportVariables';
+
 export function getImageConfig(lang) {
     return [{
         groupName: lang.size,
@@ -50,7 +52,7 @@ export function getImageConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         groupName: lang.border,
         groupId: 5,

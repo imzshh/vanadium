@@ -4,19 +4,20 @@
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import {getPaginationConfig} from './PaginationControlConfig';
 
 class PaginationControl extends Component {
 
     render() {
         const {selected,pageSetting,componentState,lang,isZoom} = this.props;
-        const {top,left,width=50,fontSize,paginationType,horizontalAlignment,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const formConfig = getPaginationConfig(lang);
+        const {top,left,width=50,fontSize,paginationType,horizontalAlignment,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         const {pageNum = 1,total = 1} = pageSetting || {};
         let paginationContent = pageNum;

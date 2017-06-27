@@ -1,4 +1,6 @@
 import * as typeUtility from './typeUtility';
+import VColor from './VColor';
+import {borderColor,textFontColor,textBackGroundColor,lineColor} from '../report/_reportVariables';
 
 export function getValue(obj, fieldName, noSetValue) {
     if (typeUtility.isFunction(obj.get)) {
@@ -166,10 +168,10 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
         const item = relationFormItems[sourceFieldName];
         if(item){
             if(!item.valueSource || item.valueSource == 'specified'){
-                fieldValue = item.value;
+                fieldValue = this.parseAttributeValue(item);
             }else if(item.valueSource == 'queryString'){
                 if(componentState == 'view'){
-                    fieldValue = item.value;
+                    fieldValue = this.parseAttributeValue(item);
                 }else if(componentState == 'export'){
                     fieldValue = params && params[item.sourceFieldName];
                 }
@@ -181,18 +183,26 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
     return fieldValue;
 }
 
-export function integratedReportComponentData(props) {
+export function integratedReportComponentData(props,componentFormConfig) {
     const {component,reportAttributes,pageAttributes,componentState,params} = props || {};
     const {attributes} = component || {};
     const componentData = {reportAttributes,pageAttributes,attributes,componentState,params};
     const componentConfig = {};
-    attributes && Object.keys(attributes).forEach(key => {
-        const item = attributes[key];
+    let formFieldsJson = attributes && Object.keys(attributes);
+    if(componentFormConfig){
+        formFieldsJson = componentFormConfig;
+    }
+    formFieldsJson && formFieldsJson.forEach(key => {
+        let item = formFieldsJson[key] || {};
+        if(componentFormConfig){
+            const attribute = attributes[key.name] || {};
+            item = Object.assign({},key || {},attribute || {});
+        }
         if(!item.valueSource || item.valueSource == 'specified'){
-            componentConfig[item.name] = item.value;
+            componentConfig[item.name] = this.parseAttributeValue(item);
         }else if(item.valueSource == 'queryString'){
             if(componentState == 'view'){
-                componentConfig[item.name] = item.value;
+                componentConfig[item.name] = this.parseAttributeValue(item);
             }else if(componentState == 'export'){
                 componentConfig[item.name] = params && params[item.sourceFieldName];
             }
@@ -201,6 +211,38 @@ export function integratedReportComponentData(props) {
         }
     });
     return componentConfig;
+}
+
+export function parseAttributeValue(item){
+    let {value,name,controlType} = item;
+    if(controlType == 'color'){
+        if(name == 'borderColor'){
+            if(value && typeUtility.isArray(value)){
+                value = VColor.parseColorArray(value);
+            }else if(!value){
+                value = borderColor;
+            }
+        }else if(name == 'fontColor'){
+            if(value && typeUtility.isArray(value)){
+                value = VColor.parseColorArray(value);
+            }else if(!value){
+                value = textFontColor;
+            }
+        }else if(name == 'textBackgroundColor'){
+            if(value && typeUtility.isArray(value)){
+                value = VColor.parseColorArray(value);
+            }else if(!value){
+                value = textBackGroundColor;
+            }
+        }else if(name == 'lineColor'){
+            if(value && typeUtility.isArray(value)){
+                value = VColor.parseColorArray(value);
+            }else if(!value){
+                value = lineColor;
+            }
+        }
+    }
+    return value;
 }
 
 export function isExistRelativeAttribute(component,valueSource) {

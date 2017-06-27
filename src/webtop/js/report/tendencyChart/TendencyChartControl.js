@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import TendencyChart from './TendencyChart';
+import {getTendencyChartConfig} from './TendencyChartControlConfig';
 
 class TendencyChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource,isMoving,isZoom} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor=[0,0,0],borderWidth,borderType,
-            chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
+        const formConfig = getTendencyChartConfig(lang);
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor,borderWidth,borderType,
+            chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

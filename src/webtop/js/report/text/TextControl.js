@@ -4,15 +4,18 @@
 import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as reduxUtility from '../../utilities/reduxUtility';
 import TextAttribute from './TextAttribute';
+import {getTextConfig} from './TextControlConfig';
 
 class TextControl extends Component {
 
     render() {
-        const {componentState,dataSource,selected,component,isZoom} = this.props;
+        const {componentState,dataSource,selected,component,isZoom,lang} = this.props;
+        const formConfig = getTextConfig(lang);
         const {attributes} = component;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
-            underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,fontColor,fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
+            underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const divStyle = {
             position: 'absolute',
             top,
@@ -119,4 +122,12 @@ class TextControl extends Component {
     }
 }
 
-module.exports = TextControl;
+export default reduxUtility.connectComponent({
+    component: TextControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+
+    ]
+});

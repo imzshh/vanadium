@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/6/21.
  */
+import {borderColor} from './_reportVariables';
+
 export function getPageInitConfig(lang) {
     return [{
         label: lang.title,
@@ -38,7 +40,7 @@ export function getPageInitConfig(lang) {
         relevanceFields: "",
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         label: lang.borderType,
         name: 'borderType',

@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/20.
  */
+import {lineColor} from '../_reportVariables';
+
 export function getLineConfig(lang) {
     return [{
         groupName: lang.basic,
@@ -41,7 +43,7 @@ export function getLineConfig(lang) {
         name: 'lineColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0]
+        value: lineColor
     },{
         groupName: lang.straightLine,
         groupId: 2,
