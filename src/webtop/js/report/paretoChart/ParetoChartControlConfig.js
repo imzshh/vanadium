@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/26.
  */
+import {borderColor} from '../_reportVariables';
+
 export function getParetoChartConfig(lang) {
     return [{
         groupName: lang.size,
@@ -53,7 +55,7 @@ export function getParetoChartConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         groupName: lang.border,
         groupId: 5,

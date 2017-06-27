@@ -242,6 +242,9 @@ class AttributesForm extends Component {
             if(newFormItems.height && height != null){
                 newFormItems.height.value = height;
             }
+            if(newFormItems.imageZoom && height != null && width != null){
+                newFormItems.imageZoom.value = width/height;
+            }
         }
         newFormItems[name] = Object.assign({},item);
         this.handleSureFormSetting(newFormItems);

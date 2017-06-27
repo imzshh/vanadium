@@ -5,13 +5,15 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import TidyDimensionChart from './TidyDimensionChart';
+import {getTidyDimensionChartConfig} from './TidyDimensionChartControlConfig';
 
 class DimensionChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource,isMoving} = this.props;
+        const {selected,componentState,dataSource,isMoving,lang} = this.props;
+        const formConfig = getTidyDimensionChartConfig(lang);
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,
-            isShowXLabel,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+            isShowXLabel,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let defaultStyle = {position: 'absolute',top,left};
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType};

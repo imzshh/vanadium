@@ -19,10 +19,9 @@ class DimensionAttributeTable extends Component {
         const {dataSource,params,config,selected,componentState} = this.props;
         const {isLoading} = this.state;
         const {imageData = '',modelName,plantName,total,pageNum} = params || {};
-        const {borderColor=[0,0,0],borderWidth,borderType} = config || {};
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {borderColor,borderWidth,borderType} = config || {};
         const borderStyle = {
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let partName = '',partNo = '',timeFrom = '',timeTo = '';
         let sampleOne = '';

@@ -26,10 +26,9 @@ class DimensionChart extends Component {
         const {params,chartConfig,componentState,lang,metricSet,selected,dimension} = this.props;
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
-        const {borderColor=[0,0,0],borderWidth,borderType} = chartConfig || {};
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {borderColor,borderWidth,borderType} = chartConfig || {};
         const borderStyle = {
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};

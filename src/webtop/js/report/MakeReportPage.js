@@ -60,13 +60,20 @@ class MakeReportPage extends Component {
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
+        let pageName = '';
         if(pageType != 'mastPage' && pages && currentPageIndex != null){
             pageAttributes = pages[currentPageIndex] && pages[currentPageIndex].attributes;
             pageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
+            if(pageAttributes && pageAttributes.pageName){
+                pageName = pageAttributes.pageName.value;
+            }
         }
         if(pageType == 'mastPage' && mastPages && currentPageIndex != null){
             pageAttributes = mastPages[currentPageIndex] && mastPages[currentPageIndex].attributes;
             pageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
+            if(pageAttributes && pageAttributes.mastPageName){
+                pageName = pageAttributes.mastPageName.value;
+            }
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const {partId} = params || {};
@@ -94,8 +101,14 @@ class MakeReportPage extends Component {
                                                      onSort={this.handleSortCurrentPageComponents.bind(this)}
                                                      onPage={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
-                        <div id="make_report" className="v-make-report-content">
+                        <div id="make_report" className="v-make-report-content" tabIndex="0"
+                             onFocus={this.handleListenMakeReportFocus.bind(this)}
+                             onBlur={this.handleListenMakeReportBlur.bind(this)}>
                             <div className="v-report-canvas">
+                                <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
+                                    <div className="v-canvas-page-title">{pageName}</div>
+                                    <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
+                                </div>
                                 <div className="v-report-canvas-content">
                                     <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                          onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
@@ -182,11 +195,11 @@ class MakeReportPage extends Component {
         listReportTemplatesRequest(options);
     }
 
-    addResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
+    handleListenMakeReportFocus(e){
+        e = e || window.event;
+        e.preventDefault();
         this.shifyKeyBoardState = null;
-        const {partId} = this.props.params;
-        webtopUtility.addEventHandler('keydown',(e) => {
+        this.listenKeyDownEvent = (e) => {
             const {currentComponentKey,selectedComponents} = this.state;
             const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
                 e.keyCode == 39 || e.keyCode == 40;
@@ -222,8 +235,10 @@ class MakeReportPage extends Component {
                         break;
                 }
             }
-        });
-        webtopUtility.addEventHandler('keyup',(e) => {
+        };
+        webtopUtility.addEventHandler('keydown',this.listenKeyDownEvent);
+
+        this.listenKeyUpEvent = (e) => {
             const {currentComponentKey,selectedComponents} = this.state;
             if(e.keyCode == 16){
                 this.keyBoardType = null;
@@ -236,8 +251,21 @@ class MakeReportPage extends Component {
                     this.shifyKeyBoardState = null;
                 }
             }
-        });
-        webtopUtility.addEventHandler('resize',() => {
+        };
+        webtopUtility.addEventHandler('keyup',this.listenKeyUpEvent);
+    }
+
+    handleListenMakeReportBlur(e){
+        e = e || window.event;
+        e.preventDefault();
+        this.listenKeyDownEvent && webtopUtility.removeEventHandler('keydown',this.listenKeyDownEvent);
+        this.listenKeyUpEvent && webtopUtility.removeEventHandler('keyup',this.listenKeyUpEvent);
+    }
+
+    addResizeCanvasListener(){
+        const $dom = this.initMakeReportDom;
+        const {partId} = this.props.params;
+        this.listenCanvasResizeEvent = () => {
             if(this.isMountedReportFlag){
                 const $div = document.getElementById('make_report');
                 const $canvas = document.getElementById('make_report_canvas');
@@ -251,8 +279,10 @@ class MakeReportPage extends Component {
                     left: $div.offsetLeft + $canvas.offsetLeft,
                 };
             }
-        });
-        webtopUtility.addEventHandler('scroll',() => {
+        };
+        webtopUtility.addEventHandler('resize',this.listenCanvasResizeEvent);
+
+        this.listenCanvasScrollEvent = () => {
             if(this.isMountedReportFlag){
                 const $div = document.getElementById('make_report');
                 const $canvas = document.getElementById('make_report_canvas');
@@ -266,23 +296,14 @@ class MakeReportPage extends Component {
                     left: $div.offsetLeft + $canvas.offsetLeft - $div.scrollLeft,
                 };
             }
-        },$dom);
+        };
+        webtopUtility.addEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     removeResizeCanvasListener(){
         const $dom = this.initMakeReportDom;
-        webtopUtility.removeEventHandler('keydown',() => {
-
-        });
-        webtopUtility.removeEventHandler('keyup',() => {
-
-        });
-        webtopUtility.removeEventHandler('resize',()=>{
-
-        });
-        webtopUtility.removeEventHandler('scroll',()=>{
-
-        },$dom);
+        this.listenCanvasResizeEvent && webtopUtility.removeEventHandler('resize',this.listenCanvasResizeEvent);
+        this.listenCanvasScrollEvent && webtopUtility.removeEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
@@ -548,7 +569,7 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- component tree select end ---------------------------------*/
 
-    /*---------------------------------- Keyboard start ---------------------------------*/
+    /*---------------------------------- listen keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
         const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType,selectedComponents} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
@@ -619,7 +640,7 @@ class MakeReportPage extends Component {
         pageComponents[currentComponentIndex].attributes = componentAttributes;
         return pageComponents;
     }
-    /*---------------------------------- Keyboard end ---------------------------------*/
+    /*---------------------------------- listen keyboard end ---------------------------------*/
 
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
@@ -778,18 +799,10 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select or switch start ---------------------------------*/
     handleListenMoveComponent(e,item,index){
-        const {currentComponentIndex,selectedComponents} = this.state;
+        const {selectedComponents} = this.state;
         e = e || window.event;
         e.stopPropagation();
         this.isComponentMove = true;
-        if(currentComponentIndex != null && currentComponentIndex != index){
-            this.isComponentMove = false;
-            return;
-        }
-        if(selectedComponents != null && !selectedComponents.find(component => component.id == item.id && component.index == index)){
-            this.isComponentMove = false;
-            return;
-        }
         if(e.button === 2){
             this.setRightClickEvent(e,item,index);
             return false;
@@ -802,7 +815,19 @@ class MakeReportPage extends Component {
             this.currentComponentXY = this.getCurrentComponentCoordinate(item);
         }
         if(selectedComponents){
-            this.resetMultipleComponentsInfo();
+            const isMultipleComponentMove =  !!selectedComponents.find(component => component.id == item.id && component.index == index);
+            isMultipleComponentMove ? this.resetMultipleComponentsInfo() : this.isComponentMove = false;
+        }else if(this.keyBoardType != 16){
+            const {currentComponentKey} = this.state;
+            const currentState = {
+                currentComponentKey: "_"+item.id,
+                currentComponentIndex: index,
+                selectedComponents: null
+            };
+            if(currentComponentKey != "_"+item.id){
+                currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+            }
+            this.setState(currentState);
         }
     }
 
@@ -931,20 +956,21 @@ class MakeReportPage extends Component {
     }
 
     handleSelectComponent(e,item,index){
+        const {selectedComponents} = this.state;
         if(this.keyBoardType == 16){
             this.setMultipleComponentsInfo(item.id,index,this.currentComponentXY);
-            return;
+        }else if(selectedComponents){
+            const {currentComponentKey} = this.state;
+            const currentState = {
+                currentComponentKey: "_"+item.id,
+                currentComponentIndex: index,
+                selectedComponents: null
+            };
+            if(currentComponentKey != "_"+item.id){
+                currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+            }
+            this.setState(currentState);
         }
-        const {currentComponentKey} = this.state;
-        const currentState = {
-            currentComponentKey: "_"+item.id,
-            currentComponentIndex: index,
-            selectedComponents: null
-        };
-        if(currentComponentKey != "_"+item.id){
-            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
-        }
-        this.setState(currentState);
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 

@@ -3,12 +3,15 @@
  */
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import {getLineConfig} from './LineControlConfig';
 
 class LineControl extends Component {
 
     render() {
-        const {selected,isZoom} = this.props;
-        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
+        const {selected,isZoom,lang} = this.props;
+        const formConfig = getLineConfig(lang);
+        let {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
@@ -22,17 +25,17 @@ class LineControl extends Component {
             zoomClassName = '';
         }
         const leftStyle = {
-            left: beginX ? beginX - defaultStyle.left - 5 : -5,
-            top: beginY ? beginY - defaultStyle.top - 5 : -5,
+            left: beginX ? beginX - defaultStyle.left - 4 : -4,
+            top: beginY ? beginY - defaultStyle.top - 4 : -4,
         };
         const rightStyle = {
-            left: endX ? endX - defaultStyle.left - 5 : -5,
-            top: endY ? endY- defaultStyle.top - 5 : -5,
+            left: endX ? endX - defaultStyle.left - 4 : -4,
+            top: endY ? endY- defaultStyle.top - 4 : -4,
         };
         const lineStyle = {
             position: 'relative',
             cursor: 'pointer',
-            stroke:`rgb(${lineColor[0]},${lineColor[1]},${lineColor[2]})`,
+            stroke: lineColor,
             strokeWidth: lineWidth || 2
         };
         if(lineType == 'dashed'){
@@ -84,4 +87,11 @@ class LineControl extends Component {
     }
 }
 
-module.exports = LineControl;
+export default reduxUtility.connectComponent({
+    component: LineControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+    ]
+});

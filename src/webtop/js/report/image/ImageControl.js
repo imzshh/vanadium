@@ -3,7 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as reduxUtility from '../../utilities/reduxUtility';
 import ImageBox from './ImageBox';
+import {getImageConfig} from './ImageControlConfig';
 
 class ImageControl extends Component {
 
@@ -15,16 +17,16 @@ class ImageControl extends Component {
     }
 
     render() {
-        const {selected,componentState,isZoom} = this.props;
-        const {top,left,width,height,imageData,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {selected,componentState,isZoom,lang} = this.props;
+        const formConfig = getImageConfig(lang);
+        const {top,left,width,height,imageData,borderColor,borderWidth,borderType,imageZoom=1} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: '1px solid #ffffff'
         };
         let zoomClassName = 'v-hide-div';
         let componentClassName = '';
@@ -34,10 +36,10 @@ class ImageControl extends Component {
         if(isZoom){
             zoomClassName = '';
         }
-        const imageParams = {width,height,imageData};
+        const imageParams = {width,height,imageData,borderColor,borderWidth,borderType,imageZoom};
         return (
             <div style={defaultStyle} className={componentClassName}>
-                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
+                <div className="v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
                     <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
                               onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>
@@ -98,4 +100,11 @@ class ImageControl extends Component {
     }
 }
 
-module.exports = ImageControl;
+export default reduxUtility.connectComponent({
+    component: ImageControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+    ]
+});

@@ -5,22 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import HistogramChart from './HistogramChart';
-
+import {getHistogramChartConfig} from './HistogramChartControlConfig';
 
 class HistogramChartControl extends Component {
 
     render() {
-        const {selected,componentState,isMoving,isZoom} = this.props;
+        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const formConfig = getHistogramChartConfig(lang);
         const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,
-            borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+            borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

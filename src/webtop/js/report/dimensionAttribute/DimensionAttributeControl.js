@@ -5,13 +5,15 @@ import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import DimensionAttributeTable from './DimensionAttributeTable';
+import {getDimensionAttributeConfig} from './DimensionAttributeControlConfig';
 
 class DimensionAttributeControl extends Component {
 
     render() {
-        const {selected,dataSource,pageSetting,componentState,isZoom} = this.props;
+        const {selected,dataSource,pageSetting,componentState,isZoom,lang} = this.props;
+        const formConfig = getDimensionAttributeConfig(lang);
         const {total,pageNum} = pageSetting || {};
-        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,

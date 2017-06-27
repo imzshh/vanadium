@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/6/21.
  */
+import {borderColor} from './_reportVariables';
+
 export function getMastPageInitConfig(lang) {
     return [{
         label: lang.masterName,
@@ -24,7 +26,7 @@ export function getMastPageInitConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         label: lang.borderType,
         name: 'borderType',

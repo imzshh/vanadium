@@ -974,6 +974,8 @@ export default {
     test:'Test',
     testEmailRecipients: 'Test the mailbox recipients',
     text: 'Text',
+    theFirstPage: 'The first page',
+    theLastPage: 'The last page',
     theoreticalValue:'Nominal',
     threshold: 'Threshold',
     thresholdSetting: 'Threshold setting',

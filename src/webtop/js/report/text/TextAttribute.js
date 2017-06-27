@@ -16,17 +16,16 @@ class TextAttribute extends Component {
     render() {
         const {componentState,params,selected,disabled} = this.props;
         const {textValue} = this.state;
-        const {fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
-            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255],borderColor=[0,0,0],borderWidth,borderType} = params;
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType} = params;
         let textStyle = {
-            color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,
+            color: fontColor,
             fontFamily: fontFamily || 'normal',
             fontStyle: 'normal',
             fontSize: fontSize || 12,
             textAlign: horizontalAlignment || 'left',
-            backgroundColor: `rgb(${textBackgroundColor[0]},${textBackgroundColor[1]},${textBackgroundColor[2]})`,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            backgroundColor: textBackgroundColor,
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         if(fontItalicChecked){
             textStyle.fontStyle = 'italic';

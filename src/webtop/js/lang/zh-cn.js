@@ -972,6 +972,8 @@ export default {
     test:'测试',
     testEmailRecipients: '测试邮箱收件人',
     text: '文本',
+    theFirstPage: '已到第一页',
+    theLastPage: '已到最后一页',
     theoreticalValue:'理论值',
     threshold: '阈值',
     thresholdSetting: '阈值设置',

@@ -2,8 +2,9 @@
  * Created by benyue.liu on 2016/9/5.
  */
 import React, {Component} from 'react';
+import VColor from '../utilities/VColor';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Select,InputNumber,Modal,Input,message} from 'antd';
+import {Form,Select,InputNumber,Modal} from 'antd';
 const Option = Select.Option;
 
 class LineStyleModal extends Component {
@@ -21,7 +22,7 @@ class LineStyleModal extends Component {
         const {lang,visible} = this.props;
         const {width,type,colorValue} = this.state;
         let color = `rgb(${colorValue[0]},${colorValue[1]},${colorValue[2]})`;
-        const lineColor = color.colorHex();
+        const lineColor = VColor.parseColorHex(color);
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12,offset: 1}
@@ -90,7 +91,7 @@ class LineStyleModal extends Component {
         const value = e.target.value;
         if(value){
             this.setState({
-                colorValue: value.colorRgb()
+                colorValue: VColor.parseColorRgb(value)
             });
         }
     }

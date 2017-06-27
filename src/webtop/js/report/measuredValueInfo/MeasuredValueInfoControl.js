@@ -5,12 +5,14 @@ import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import MeasuredValueInfo from './MeasuredValueInfo';
+import {getMeasuredValueInfoConfig} from './MeasuredValueInfoControlConfig';
 
 class MeasuredValueInfoControl extends Component {
 
     render() {
-        const {selected,dataSource,componentState,isMoving} = this.props;
-        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props);
+        const {selected,dataSource,componentState,isMoving,lang} = this.props;
+        const formConfig = getMeasuredValueInfoConfig(lang);
+        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let defaultStyle = {position: 'absolute',top,left};
         const infoConfig = {labelType,position,top,left,isShowLabelName,isShowDimensionName};
         let currentDimension = null;

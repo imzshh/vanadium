@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/6/15.
  */
+import {borderColor} from '../_reportVariables';
+
 export function getPaginationConfig(lang) {
     return [{
         groupName: lang.size,
@@ -45,7 +47,7 @@ export function getPaginationConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         groupName: lang.border,
         groupId: 5,

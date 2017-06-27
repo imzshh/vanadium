@@ -5,21 +5,22 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import SkeletonChart from './SkeletonChart';
+import {getSkeletonChartConfig} from './SkeletonChartControlConfig';
 
 class SkeletonChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom} = this.props;
+        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const formConfig = getSkeletonChartConfig(lang);
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
-                deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
-        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+                deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
             height,
-            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';

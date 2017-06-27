@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/19.
  */
+import {borderColor,textBackGroundColor,textFontColor} from '../_reportVariables';
+
 export function getTextConfig(lang) {
     return [{
         groupName: lang.size,
@@ -53,7 +55,7 @@ export function getTextConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0],
+        value: borderColor,
     },{
         groupName: lang.border,
         groupId: 6,
@@ -162,7 +164,7 @@ export function getTextConfig(lang) {
         name: 'fontColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [0,0,0]
+        value: textFontColor
     },{
         groupName: lang.text,
         groupId: 2,
@@ -170,7 +172,7 @@ export function getTextConfig(lang) {
         name: 'textBackgroundColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: [255,255,255]
+        value: textBackGroundColor
     },{
         groupName: lang.text,
         groupId: 2,
