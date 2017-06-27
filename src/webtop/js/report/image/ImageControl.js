@@ -25,7 +25,8 @@ class ImageControl extends Component {
             top,
             left,
             width,
-            height
+            height,
+            border: '1px solid #ffffff'
         };
         let zoomClassName = 'v-hide-div';
         let componentClassName = '';
