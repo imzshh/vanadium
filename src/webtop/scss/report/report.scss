@@ -167,6 +167,14 @@
   }
 }
 
+.v-handle-not-allowed {
+  cursor: not-allowed !important;
+  color: $not-allowed-color !important;
+  i:hover {
+    color: $not-allowed-color !important;
+  }
+}
+
 .v-canvas-info-container {
   width: 1188px;
   height: 50px;

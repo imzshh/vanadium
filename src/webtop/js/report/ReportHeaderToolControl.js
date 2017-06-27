@@ -24,7 +24,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex,state,parts,appState,pageType} = this.props;
+        const {lang,reportTpl,pageIndex,state,parts,appState,pageType,pageComponents} = this.props;
         const {partId} = this.props.params;
         const {reportName} = this.state;
         const {pages,mastPages} = reportTpl || {};
@@ -58,13 +58,13 @@ class ReportHeaderToolControl extends Component {
                         <div className="v-tool-hr-content"></div>
                     </div>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleUpReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.previousPage}>
+                <li className={pageNum == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleUpReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageNum == 1 ? lang.theFirstPage : lang.nextPage}>
                         <span><FontAwesome type="arrow-up"/></span>
                     </Tooltip>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleDownReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.nextPage}>
+                <li className={pageNum == pageCount ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDownReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageNum == pageCount ? lang.theLastPage : lang.nextPage}>
                         <span><FontAwesome type="arrow-down"/></span>
                     </Tooltip>
                 </li>
@@ -113,13 +113,13 @@ class ReportHeaderToolControl extends Component {
                         <div className="v-tool-hr-content"></div>
                     </div>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleUpReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.previousPage}>
+                <li className={pageNum == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleUpReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageNum == 1 ? lang.theFirstPage : lang.previousPage}>
                         <span><FontAwesome type="arrow-up"/></span>
                     </Tooltip>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleDownReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.nextPage}>
+                <li className={pageNum == pageCount ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDownReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageNum == pageCount ? lang.theLastPage : lang.nextPage}>
                         <span><FontAwesome type="arrow-down"/></span>
                     </Tooltip>
                 </li>
