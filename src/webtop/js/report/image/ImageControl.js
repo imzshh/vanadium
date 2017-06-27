@@ -19,14 +19,13 @@ class ImageControl extends Component {
     render() {
         const {selected,componentState,isZoom,lang} = this.props;
         const formConfig = getImageConfig(lang);
-        const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const {top,left,width,height,imageData,borderColor,borderWidth,borderType,imageZoom=1} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
         let componentClassName = '';
@@ -36,10 +35,10 @@ class ImageControl extends Component {
         if(isZoom){
             zoomClassName = '';
         }
-        const imageParams = {width,height,imageData};
+        const imageParams = {width,height,imageData,borderColor,borderWidth,borderType,imageZoom};
         return (
             <div style={defaultStyle} className={componentClassName}>
-                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
+                <div className="v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
                     <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
                               onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>

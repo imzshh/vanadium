@@ -83,5 +83,8 @@ export function getImageConfig(lang) {
         },
         valueSource: 'specified',
         value: ''
+    },{
+        name: 'imageZoom',
+        value: 1
     }];
 }

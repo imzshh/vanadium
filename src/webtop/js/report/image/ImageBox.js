@@ -21,13 +21,30 @@ class ImageBox extends Component {
     render() {
         const {params,componentState,lang} = this.props;
         const {loadingImage} = this.state;
-        const {width,height,imageData} = params || {};
+        const {width,height,imageData,borderColor,borderWidth,borderType,imageZoom} = params || {};
         const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
+        let imageWidth = width && width - 2;
+        let imageHeight = height && height - 2;
+        if(imageData && typeUtility.isString(imageData) && width !=null && height != null){
+            if(width/height > imageZoom){
+                imageWidth = Math.floor(height * imageZoom);
+            }else if(width/height < imageZoom){
+                imageHeight = Math.floor(width / imageZoom);
+            }
+        }
+        const imageStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: imageWidth,
+            height: imageHeight,
+            border: `${borderWidth}px ${borderType} ${borderColor}`
+        };
         return (
             <div className="v-background-color-white v-report-chart">
                 {
-                    imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={width}
-                                     height={height} className={imgClassName}/>
+                    imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={imageWidth}
+                                     height={imageHeight} className={imgClassName} style={imageStyle}/>
                 }
                 <LoadingControl isLoading={loadingImage} title={lang.uploading}/>
                 <DefaultContentPromptControl isShow={!imageData && !loadingImage} title="No image selected"/>
