@@ -25,12 +25,12 @@ class LineControl extends Component {
             zoomClassName = '';
         }
         const leftStyle = {
-            left: beginX ? beginX - defaultStyle.left - 5 : -5,
-            top: beginY ? beginY - defaultStyle.top - 5 : -5,
+            left: beginX ? beginX - defaultStyle.left - 4 : -4,
+            top: beginY ? beginY - defaultStyle.top - 4 : -4,
         };
         const rightStyle = {
-            left: endX ? endX - defaultStyle.left - 5 : -5,
-            top: endY ? endY- defaultStyle.top - 5 : -5,
+            left: endX ? endX - defaultStyle.left - 4 : -4,
+            top: endY ? endY- defaultStyle.top - 4 : -4,
         };
         const lineStyle = {
             position: 'relative',

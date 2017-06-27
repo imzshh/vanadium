@@ -60,13 +60,20 @@ class MakeReportPage extends Component {
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
+        let pageName = '';
         if(pageType != 'mastPage' && pages && currentPageIndex != null){
             pageAttributes = pages[currentPageIndex] && pages[currentPageIndex].attributes;
             pageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
+            if(pageAttributes && pageAttributes.pageName){
+                pageName = pageAttributes.pageName.value;
+            }
         }
         if(pageType == 'mastPage' && mastPages && currentPageIndex != null){
             pageAttributes = mastPages[currentPageIndex] && mastPages[currentPageIndex].attributes;
             pageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
+            if(pageAttributes && pageAttributes.mastPageName){
+                pageName = pageAttributes.mastPageName.value;
+            }
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const {partId} = params || {};
@@ -98,6 +105,10 @@ class MakeReportPage extends Component {
                              onFocus={this.handleListenMakeReportFocus.bind(this)}
                              onBlur={this.handleListenMakeReportBlur.bind(this)}>
                             <div className="v-report-canvas">
+                                <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
+                                    <div className="v-canvas-page-title">{pageName}</div>
+                                    <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
+                                </div>
                                 <div className="v-report-canvas-content">
                                     <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                          onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
