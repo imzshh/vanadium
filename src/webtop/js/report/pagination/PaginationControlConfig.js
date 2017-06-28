@@ -39,7 +39,7 @@ export function getPaginationConfig(lang) {
             step: 1,
         },
         valueSource: 'specified',
-        value: 1,
+        value: 0,
     },{
         groupName: lang.border,
         groupId: 5,

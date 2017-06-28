@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import ImageBox from './ImageBox';
 import {getImageConfig} from './ImageControlConfig';
 
@@ -20,12 +21,16 @@ class ImageControl extends Component {
         const {selected,componentState,isZoom,lang} = this.props;
         const formConfig = getImageConfig(lang);
         const {top,left,width,height,imageData,borderColor,borderWidth,borderType,imageZoom=1} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        let imageHeight = height;
+        if(imageData && typeUtility.isString(imageData) && width != null && height != null){
+            imageHeight = Math.floor(width / imageZoom);
+        }
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
-            width,
-            height,
+            width: width,
+            height: imageHeight,
             border: '1px solid #ffffff'
         };
         let zoomClassName = 'v-hide-div';
@@ -36,22 +41,16 @@ class ImageControl extends Component {
         if(isZoom){
             zoomClassName = '';
         }
-        const imageParams = {width,height,imageData,borderColor,borderWidth,borderType,imageZoom};
+        const imageParams = {width,height: imageHeight,imageData,borderColor,borderWidth,borderType,imageZoom};
         return (
             <div style={defaultStyle} className={componentClassName}>
-                <div className="v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
+                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
                     <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
                               onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
-                    <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'nw',defaultStyle)}></div>
-                    <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'n',defaultStyle)}></div>
-                    <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'ne',defaultStyle)}></div>
                     <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'w',defaultStyle)}></div>
                     <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'e',defaultStyle)}></div>
-                    <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'sw',defaultStyle)}></div>
-                    <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'s',defaultStyle)}></div>
-                    <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'se',defaultStyle)}></div>
                 </div>
             </div>
         )
