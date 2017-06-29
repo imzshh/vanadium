@@ -37,9 +37,9 @@ class ImageControl extends Component {
         let imageLeft = left;
         let imageWidth = width;
         let imageHeight = height;
-        if(isZooming && imageData && typeUtility.isString(imageData) && width != null && height != null){
-            if(zoomType == 'nw'){
-                if(height != this.lastPositionHeight && height > 1){
+        if(isZooming && imageData && typeUtility.isString(imageData) && width != null && height != null) {
+            if (zoomType == 'nw') {
+                if (height != this.lastPositionHeight && height > 1) {
                     this.lastPositionHeight = height;
                     this.lastPositionLeft = left;
                     this.lastPositionTop = top;
@@ -47,42 +47,53 @@ class ImageControl extends Component {
                     imageLeft = left + width - imageWidth;
                     this.lastPositionLeft = imageLeft;
                     this.lastPositionWidth = imageWidth;
-                }else{
+                } else {
                     imageTop = this.lastPositionTop;
                     imageLeft = this.lastPositionLeft;
                     imageWidth = this.lastPositionWidth;
                 }
-            }else if(zoomType == 'ne'){
-                if(height != this.lastPositionHeight && height > 1){
+            } else if (zoomType == 'ne') {
+                if (height != this.lastPositionHeight && height > 1) {
                     this.lastPositionHeight = height;
                     this.lastPositionTop = top;
                     imageWidth = Math.round(height * imageZoomRate);
                     this.lastPositionWidth = imageWidth;
-                }else{
+                } else {
                     imageTop = this.lastPositionTop;
                     imageWidth = this.lastPositionWidth;
                     imageHeight = this.lastPositionHeight;
                 }
-            }else if(zoomType == 'sw'){
-                if(width != this.lastPositionWidth && width > 1){
+            } else if (zoomType == 'sw') {
+                if (width != this.lastPositionWidth && width > 1) {
                     this.lastPositionLeft = left;
                     this.lastPositionWidth = width;
                     imageHeight = Math.round(width / imageZoomRate);
                     this.lastPositionHeight = imageHeight;
-                }else{
+                } else {
                     imageLeft = this.lastPositionLeft;
                     imageHeight = this.lastPositionHeight;
                     imageWidth = this.lastPositionWidth;
                 }
-            }else if(zoomType == 'se'){
-                if(width/height > imageZoomRate){
+            } else if (zoomType == 'se') {
+                if (width / height > imageZoomRate) {
                     imageWidth = Math.round(height * imageZoomRate);
                     this.lastPositionWidth = imageWidth;
-                }else if(width/height < imageZoomRate){
+                } else if (width / height < imageZoomRate) {
                     imageHeight = Math.round(width / imageZoomRate);
                     this.lastPositionHeight = imageHeight;
                 }
+            } else if (zoomType == 'n') {
+                this.lastPositionHeight = imageHeight;
+            } else if (zoomType == 's') {
+                this.lastPositionHeight = imageHeight;
+            } else if (zoomType == 'w') {
+                this.lastPositionWidth = imageWidth;
+            } else if (zoomType == 'e') {
+                this.lastPositionWidth = imageWidth;
             }
+        } else if (!isMoving && !isZooming) {
+            imageWidth = this.lastPositionWidth;
+            imageHeight = this.lastPositionHeight;
         }
         const defaultStyle = {
             position: 'absolute',
