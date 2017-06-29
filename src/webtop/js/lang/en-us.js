@@ -242,6 +242,8 @@ export default {
     date: 'Date',
     dateSelect: 'Select date',
     dateType: 'Date type',
+    defineMastPageName: (num) => `master${num}`,
+    definePageName: (num) => `page${num}`,
     delete: 'Delete',
     deletePart: 'Delete part',
     deleteReportPage: 'Delete report page',

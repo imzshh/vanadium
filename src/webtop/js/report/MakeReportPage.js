@@ -36,6 +36,7 @@ class MakeReportPage extends Component {
             pageDataSource: [],
             currentPageInfo: null,
             isMovingComponent: false,
+            isZoomingComponent: false,
             rightClickSet: null,
             isUpdateFormParams: false,
             selectedComponents: null
@@ -56,7 +57,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey} = this.state;
+            rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
@@ -65,14 +66,15 @@ class MakeReportPage extends Component {
             pageAttributes = pages[currentPageIndex] && pages[currentPageIndex].attributes;
             pageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
             if(pageAttributes && pageAttributes.pageName){
-                pageName = pageAttributes.pageName.value;
+                const defaultPageName = lang.definePageName(currentPageIndex + 1);
+                pageName = pageAttributes.pageName.value || `< ${defaultPageName} >`;
             }
-        }
-        if(pageType == 'mastPage' && mastPages && currentPageIndex != null){
+        }else if(pageType == 'mastPage' && mastPages && currentPageIndex != null){
             pageAttributes = mastPages[currentPageIndex] && mastPages[currentPageIndex].attributes;
             pageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
             if(pageAttributes && pageAttributes.mastPageName){
-                pageName = pageAttributes.mastPageName.value;
+                const defaultMastPageName = lang.defineMastPageName(currentPageIndex + 1);
+                pageName = pageAttributes.mastPageName.value || `< ${defaultMastPageName} >`;
             }
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
@@ -90,6 +92,7 @@ class MakeReportPage extends Component {
                                                onSelectComponent={this.handleDragAndCreateReportComponent.bind(this)}
                                                onCreateMultiple={this.handleCreateMultipleReportComponents.bind(this)}
                                                onOpenPage={this.handleOpenSelectedPage.bind(this)}
+                                               onSortPage={this.handleSortPages.bind(this)}
                                                onViewPages={this.handleViewPages.bind(this)}
                                                onOpenMastPage={this.handleSelectedMastPage.bind(this)}
                                                onViewMastPages={this.handleViewMastPages.bind(this)}/>
@@ -121,6 +124,7 @@ class MakeReportPage extends Component {
                                         <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
+                                                                     isZooming={isZoomingComponent}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
@@ -200,7 +204,11 @@ class MakeReportPage extends Component {
         e.preventDefault();
         this.shifyKeyBoardState = null;
         this.listenKeyDownEvent = (e) => {
-            const {currentComponentKey,selectedComponents} = this.state;
+            const {currentComponentKey,currentComponentIndex,selectedComponents} = this.state;
+            if(e.keyCode == 46 && currentComponentIndex != null){
+                this.deleteSelectedComponent();
+                return;
+            }
             const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
                 e.keyCode == 39 || e.keyCode == 40;
             if(e.keyCode == 16){
@@ -361,6 +369,21 @@ class MakeReportPage extends Component {
         });
     }
 
+    handleSortPages(reportTpl,pageIndex){
+        const {isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const total = pages && pages.length;
+        this.setState({
+            currentPageIndex: pageIndex,
+            currentPageInfo: {pageNum: pageIndex+1,total: total || 1},
+            pageType: 'page',
+            reportTpl: reportTpl,
+            isUpdateFormParams: !isUpdateFormParams
+        },() => {
+            this.cacheTemplateInNew(reportTpl);
+        });
+    }
+
     handleChangeCurrentReport(reportTpl,pageIndex,info){
         const updateState = {
             reportTpl: reportTpl,
@@ -495,35 +518,39 @@ class MakeReportPage extends Component {
         e.preventDefault();
         e.stopPropagation();
         if(e.button === 0){
-            const {reportTpl,currentPageIndex,currentComponentIndex,pageType} = this.state;
-            const tpl = reportTpl ? Object.assign({},reportTpl) : {};
-            const {pages,mastPages} = tpl;
-            let pageComponents = null;
+            this.deleteSelectedComponent();
+        }
+    }
+
+    deleteSelectedComponent(){
+        const {reportTpl,currentPageIndex,currentComponentIndex,pageType} = this.state;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages && mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
+        }else{
+            pageComponents = pages && pages[currentPageIndex] && pages[currentPageIndex].components;
+        }
+        if(pageComponents && currentComponentIndex != null){
+            pageComponents.splice(currentComponentIndex,1);
             if(pageType == 'mastPage'){
-                pageComponents = mastPages && mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
+                mastPages[currentPageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
             }else{
-                pageComponents = pages && pages[currentPageIndex] && pages[currentPageIndex].components;
+                pages[currentPageIndex].components = pageComponents;
+                tpl.pages = pages;
             }
-            if(pageComponents && currentComponentIndex != null){
-                pageComponents.splice(currentComponentIndex,1);
-                if(pageType == 'mastPage'){
-                    mastPages[currentPageIndex].components = pageComponents;
-                    tpl.mastPages = mastPages;
-                }else{
-                    pages[currentPageIndex].components = pageComponents;
-                    tpl.pages = pages;
-                }
-                this.setState({
-                    reportTpl: tpl,
-                    currentComponentKey: null,
-                    currentComponentIndex: null,
-                    selectedComponents: null,
-                    currentPageInfo: null,
-                    rightClickSet: null
-                },() => {
-                    this.cacheTemplateInNew(tpl);
-                });
-            }
+            this.setState({
+                reportTpl: tpl,
+                currentComponentKey: null,
+                currentComponentIndex: null,
+                selectedComponents: null,
+                currentPageInfo: null,
+                rightClickSet: null
+            },() => {
+                this.cacheTemplateInNew(tpl);
+            });
         }
     }
     /*---------------------------------- delete current component end ---------------------------------*/
@@ -1097,6 +1124,7 @@ class MakeReportPage extends Component {
         e.preventDefault();
         this.setState({
             isMovingComponent: false,
+            isZoomingComponent: false,
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
         this.isComponentMove = false;
@@ -1127,7 +1155,7 @@ class MakeReportPage extends Component {
             return newValue;
         }
         if(oldValue != newValue){
-            adjustedValue = newValue % 10 > 0 ? oldValue : newValue;
+            adjustedValue = Math.round(newValue / 10) * 10;
         }
         return adjustedValue;
     }
@@ -1191,7 +1219,8 @@ class MakeReportPage extends Component {
                 tpl.pages = pages;
             }
             this.setState({
-                reportTpl: tpl
+                reportTpl: tpl,
+                isZoomingComponent: true
             },() => {
                 this.cacheTemplateInNew(tpl);
             });

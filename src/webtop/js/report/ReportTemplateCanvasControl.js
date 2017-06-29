@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages,selectedComponents} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents,isZooming} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -30,6 +30,7 @@ class ReportTemplateCanvasControl extends Component {
             let currentDataSource = null;
             let isMovingComponent = false;
             let isZoomComponent = false;
+            let isZoomingComponent = false;
             let selected = false;
             switch (type){
                 case 'dimensionAttribute':
@@ -66,10 +67,11 @@ class ReportTemplateCanvasControl extends Component {
             }
             if(selected){
                 isMovingComponent = isMoving;
+                isZoomingComponent = isZooming;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMoving={isMovingComponent} isZoom={isZoomComponent}
+                                          isMoving={isMovingComponent} isZoom={isZoomComponent} isZooming={isZoomingComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}
@@ -98,13 +100,19 @@ class ReportTemplateCanvasControl extends Component {
         const canvasStyle = {
             padding: `${marginTop}px ${marginRight}px ${marginBottom}px ${marginLeft}px`
         };
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            };
+        }
         return (
             <div className={className} style={isBindMastPage ? null : canvasStyle}>
                 {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
                                                             state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}/> :
-                        <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColor}`}}>
+                        <div className="v-report-chart" style={borderStyle}>
 
                         </div>
                 }

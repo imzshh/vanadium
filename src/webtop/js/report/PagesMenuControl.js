@@ -12,32 +12,74 @@ class PagesMenuControl extends Component {
         return (
             <div className="v-report-pages-menu">
                 <Button onClick={this.handleViewMastPages.bind(this)}>{lang.editMaster}</Button>
-                <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                <ul className="v-page-name-menu" onClick={this.handleSelectMenuItem.bind(this)} onDragOver={this.handleListenDragOver.bind(this)}
+                    onDragStart={this.handleListenDragStart.bind(this)} onDragEnd={this.handleListenDragEnd.bind(this)} onDrop={this.handleListenDrop.bind(this)}>
                     {
                         options && options.map((item,index) => {
                             const key = index + 1;
                             const {attributes} = item;
                             const {value} = attributes && attributes.pageName || {};
-                            return <Menu.Item key={index}>{value || `page_${key}`}</Menu.Item>
+                            const defaultPageName = lang.definePageName(key);
+                            const liClassName = index != pageIndex ? "v-page-name-menu-item" : 'v-page-name-menu-item v-page-name-menu-item-selected';
+                            return <li className={liClassName} key={index} value={index} draggable={true}>{value || `< ${defaultPageName} >`}</li>
                         })
                     }
-                </Menu>
+                </ul>
             </div>
         )
+    }
+
+    handleListenDrop(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+
+    handleListenDragStart(e){
+        e.stopPropagation();
+        if(e.target && e.target.nodeName == "LI"){
+            this.dragElementIndex = e.target.value;
+        }
+    }
+
+    handleListenDragOver(e){
+        e.preventDefault();
+        if(e.target && e.target.nodeName == "LI"){
+            this.targetElementIndex = e.target.value;
+            return true;
+        }
+    }
+
+    handleListenDragEnd(e){
+        e.preventDefault();
+        if(e.target && e.target.nodeName == "LI"){
+            const dragIndex = this.dragElementIndex;
+            const targetIndex = this.targetElementIndex;
+            if(dragIndex != null && targetIndex != null && dragIndex != targetIndex){
+                const {onSort} = this.props;
+                onSort && onSort(dragIndex,targetIndex);
+                this.dragElementIndex = null;
+                this.targetElementIndex = null;
+            }
+        }
+    }
+
+    handleSelectMenuItem(e){
+        if(e.target && e.target.nodeName == "LI"){
+            const {onOpen} = this.props;
+            let pageIndex = null;
+            const key = e.target.value;
+            if(key != null){
+                pageIndex = parseInt(key,10);
+            }
+            onOpen && onOpen(pageIndex);
+        }
     }
 
     handleViewMastPages(){
         const {onViewMastPage} = this.props;
         onViewMastPage && onViewMastPage();
-    }
-
-    handleSelectMenuItem(e) {
-        const {onOpen} = this.props;
-        let pageIndex = null;
-        if(e.key){
-            pageIndex = parseInt(e.key,10);
-        }
-        onOpen && onOpen(pageIndex);
     }
 }
 
