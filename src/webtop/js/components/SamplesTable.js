@@ -13,13 +13,9 @@ class SamplesTable extends Component {
         const {partId} = params;
         const part = partId && parts.getById(partId);
         const hasSampleManagementPermission = part && webtopUtility.hasPermissionOfSampleManagement(appState,part);
-        let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
+        let tableHeight = 500;
         if(height) {
             tableHeight = height;
-        }
-        if(!sampleList){
-            tableHtmlStyle = 'v-hide-div';
-            spinHtmlStyle = 'v-init-loading';
         }
         let columns = [{
             title:lang.measuringTime,
@@ -102,23 +98,20 @@ class SamplesTable extends Component {
             };
         }
         return(
-            <div>
-                <div className={tableHtmlStyle}>
-                    <Table size='middle' {...tableParams}/>
-                </div>
-                <div className={spinHtmlStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            </div>
+            <Table size='middle' {...tableParams}/>
         )
     }
 
     handleDelete(e,data){
         e = e || window.event;
         e.stopPropagation();
-        if(this.props.onDelete){
-            this.props.onDelete(data.id);
+        const {onDelete,pagination} = this.props;
+        const {current,pageSize,total} = pagination;
+        let pageNum = current;
+        if(pageSize * (current - 1) == total){
+            pageNum = current - 1;
         }
+        onDelete && onDelete(data.id,pageNum);
     }
 }
 

@@ -23,7 +23,7 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     render() {
-        const {params,componentState,lang,dataSource} = this.props;
+        const {params,chartConfig,componentState,lang,dataSource} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
@@ -47,11 +47,18 @@ class PartSizeQualificationRateChart extends Component {
                 </div>
             </div>
         }
+        let chartBorder = null;
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        if(borderWidth && borderColor){
+            chartBorder = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         return (
             <div className="v-relative-wrapper v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
-                <div className={contentClassName}>
+                <DefaultContentPromptControl style={chartBorder} isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
+                <div className={contentClassName} style={chartBorder}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                     </div>

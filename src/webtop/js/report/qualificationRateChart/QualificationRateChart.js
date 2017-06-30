@@ -22,7 +22,7 @@ class QualificationRateChart extends Component {
     }
 
     render() {
-        const {params,componentState,lang} = this.props;
+        const {params,componentState,lang,chartConfig} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {timeFrom,timeTo,limit,codes,reportGroupType,reportDurationType,beginTime,partId} = params || {};
         const chartClassName = isLoading || !qualityStatistics ? 'v-hide-div' : 'v-report-chart';
@@ -39,11 +39,18 @@ class QualificationRateChart extends Component {
         if(componentState == 'export'){
             return <div ref="qualificationRateChart" className='v-report-chart'/>
         }
+        let chartBorder = null;
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        if(borderWidth && borderColor){
+            chartBorder = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         return (
             <div className="v-report-chart">
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
-                <div ref="qualificationRateChart" className={chartClassName}/>
+                <DefaultContentPromptControl style={chartBorder} isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
+                <div ref="qualificationRateChart" className={chartClassName} style={chartBorder}/>
             </div>
         )
     }

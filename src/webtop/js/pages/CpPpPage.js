@@ -308,8 +308,8 @@ class CpPpPage extends Component {
             dimensionCategories: directionSelected,
             timeFrom : timeFrom,
             timeTo : timeTo,
-            regionId: regionId,
-            modelId: partId,
+            regionId: regionId && parseInt(regionId,10),
+            modelId: partId && parseInt(partId,10),
             includeTimeTo: true
         };
         if(level == 'sub'){

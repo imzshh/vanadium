@@ -28,6 +28,10 @@ class LeadDimensionsMessage extends Component {
             dataIndex: 'code',
             width: 120
         },{
+            title: lang.theoreticalValue,
+            dataIndex: 'Nominal',
+            width: 100
+        },{
             title: 'UT',
             dataIndex: 'TrendUpper',
             width: 80
@@ -95,13 +99,13 @@ class LeadDimensionsMessage extends Component {
         let tableParams = {
             columns: columns,
             dataSource: [],
-            scroll: {x:1360}
+            scroll: {x:1460}
         };
         if(dataSource && dataSource.length){
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
-                scroll: {x:1360,y:400},
+                scroll: {x:1460,y:400},
                 pagination: pagination
             };
         }

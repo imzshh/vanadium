@@ -4,15 +4,14 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Form,Card,Spin,Table,message} from 'antd';
+import {Button,Card,Spin,message} from 'antd';
 
 import AlarmEventTable from '../components/AlarmEventTable';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
+import LoadingControl from 'LoadingControl';
 
 import * as alarmEventsApi from '../apis/alarmEventsApi';
-
-const FormItem = Form.Item;
 
 class AlarmEventsPage extends Component {
 
@@ -47,7 +46,7 @@ class AlarmEventsPage extends Component {
         return (
             <div>
                 <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
                                               model={model} current={selectedDimensionIdKeys} partId={partId}
@@ -61,9 +60,8 @@ class AlarmEventsPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                    {
-                       isLoading ? <div className="v-init-loading">
-                        {lang.pleaseWaitLoadingData} <Spin />
-                    </div> : <AlarmEventTable tableData={pagedAlarmEvents} onSelect={this.handleSelectPage.bind(this)}/>
+                       isLoading ? <LoadingControl isLoading={isLoading}/> :
+                           <AlarmEventTable tableData={pagedAlarmEvents} onSelect={this.handleSelectPage.bind(this)}/>
                     }
                 </div>
             </div>
@@ -82,7 +80,7 @@ class AlarmEventsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getAlarmEventsList(1);
+        this.getAlarmEventsRequest(1);
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -94,7 +92,7 @@ class AlarmEventsPage extends Component {
                 selectedDimensionIdKeys: [],
                 dimensionIds: []
             },() => {
-                this.getAlarmEventsList(1);
+                this.getAlarmEventsRequest(1);
             });
         }
     }
@@ -104,7 +102,7 @@ class AlarmEventsPage extends Component {
     }
 
     handleSelectPage(e){
-        this.getAlarmEventsList(e.current);
+        this.getAlarmEventsRequest(e.current);
     }
 
     getSamplesSettingFormData(values){
@@ -131,18 +129,7 @@ class AlarmEventsPage extends Component {
     }
 
     handleSubmitClick(){
-        this.getAlarmEventsList(1);
-    }
-
-    getAlarmEventsList(pageNum){
-        if (this.state.isLoading) {return false;}
-        if(this.isMountedFlag){
-            this.setState({
-                isLoading : true
-            },() => {
-                this.getAlarmEventsRequest(pageNum);
-            });
-        }
+        this.getAlarmEventsRequest(1);
     }
 
     getAlarmEventsRequest(pageNum){
@@ -150,9 +137,6 @@ class AlarmEventsPage extends Component {
         const {lang} = this.props;
         let modelId = this.props.params.partId;
         if(!modelId){
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-            }
             message.error(lang.noSelectedPart);
             return;
         }
@@ -163,20 +147,27 @@ class AlarmEventsPage extends Component {
             timeTo: data.timeTo,
             limit: data.limit,
             codes: data.codes,
-            pageNum: pageNum
+            pageNum: pageNum,
+            pageSize: 10,
         };
-        alarmEventsApi.listAlarmEvents(option).then(({reponse,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    pagedAlarmEvents: body.alarmEvents,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading : true
+        },() => {
+            alarmEventsApi.listAlarmEvents(option).then(({reponse,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        pagedAlarmEvents: body.alarmEvents,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading : false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }

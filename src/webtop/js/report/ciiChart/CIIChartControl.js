@@ -19,11 +19,10 @@ class CIIChartControl extends Component {
             top: top,
             left: left,
             width: width,
-            height: height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height: height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -31,7 +30,7 @@ class CIIChartControl extends Component {
             zoomClassName = '';
         }
         const params = {partId,timeFrom,timeTo,statisticPeriodType};
-        const config = {targetLineValue};
+        const config = {targetLineValue,borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <CIIChart componentState={componentState} params={params} chartConfig={config}

@@ -12,18 +12,17 @@ class QualificationRateChartControl extends Component {
     render() {
         const {selected,componentState,isZoom,lang} = this.props;
         const formConfig = getQualificationRateChartConfig(lang);
-        const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,beginTime,reportDurationType,
+            timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType,reportGroupType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
@@ -31,8 +30,8 @@ class QualificationRateChartControl extends Component {
             zoomClassName = '';
         }
         const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit};
-        const chartConfig = {showFormatter};
+            timeFrom,timeTo,codes,limit,reportGroupType,beginTime,reportDurationType};
+        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
