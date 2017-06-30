@@ -34,7 +34,11 @@ class DimensionIdSelectFormControl extends Component {
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className={value ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}><Icon type="close-circle-o" /></span>
+                {
+                    !disabled && <span className={value ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}>
+                        <Icon type="close-circle-o" />
+                    </span>
+                }
             </div>
         )
     }

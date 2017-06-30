@@ -69,6 +69,7 @@ class AttributesFormItem extends Component {
         let fontClassName = "v-primary-color";
         if(!valueSource || valueSource == 'specified'){
             fontClassName = "v-icon-display";
+            controlProps.disabled = false;
         }else{
             controlProps.disabled = true;
         }

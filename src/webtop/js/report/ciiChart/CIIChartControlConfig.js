@@ -79,7 +79,8 @@ export function getCIIChartConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'partId',
         value: ''
     },{
         groupName: lang.basic,
@@ -91,7 +92,8 @@ export function getCIIChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeFrom',
         value: ''
     },{
         groupName: lang.basic,
@@ -103,7 +105,8 @@ export function getCIIChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeTo',
         value: ''
     },{
         groupName: lang.basic,
