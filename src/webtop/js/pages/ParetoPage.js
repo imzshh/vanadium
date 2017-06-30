@@ -9,6 +9,7 @@ import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import * as paretoApi from '../apis/paretoApi';
 import * as userSettingApi from '../apis/userSettingApi';
+import LoadingControl from 'LoadingControl';
 
 import {
     Card,
@@ -31,8 +32,7 @@ class ParetoPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50,
-                isLoading : false
+                limit: 50
             },
             chartType: 'Average',
             displayLine: 5,
@@ -44,13 +44,14 @@ class ParetoPage extends Component {
             cpkLine: 3,
             specLine: 0,
             orderByDesc: true,
-            paretoItems: null
+            paretoItems: null,
+            isLoading: false
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
+        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine,isLoading} = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
@@ -82,6 +83,8 @@ class ParetoPage extends Component {
             sixSigmaLine: sixSigmaLine,
             cpLine: cpLine,
             cpkLine: cpkLine,
+            ppLine: cpLine,
+            ppkLine: cpkLine,
             specLine: specLine,
             displayLine: displayLine,
             statisticType: chartType,
@@ -96,8 +99,8 @@ class ParetoPage extends Component {
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
+                    <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}/>
                     <Card title={lang.baseLine}>
                         <Form horizontal>
                             <Form.Item label={lang.verticalLine} {...layoutFormat}>
@@ -123,9 +126,12 @@ class ParetoPage extends Component {
                 </div>
 
                 <div className='v-right-chart'>
-                    <Card title={<div></div>} extra={cardButtonHtml}>
-                        <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} animation={false}/>
-                    </Card>
+                    <LoadingControl isLoading={isLoading}/>
+                    {
+                        !isLoading && <Card title={<div></div>} extra={cardButtonHtml}>
+                            <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} animation={false}/>
+                        </Card>
+                    }
                 </div>
         </div>
     }
@@ -158,9 +164,15 @@ class ParetoPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestAgrs(this.props,this.state);
-        if(options){
-            this.getParetoData(options);
+        const options = this.setRequestParams();
+        options && this.getParetoData(options);
+    }
+
+    componentDidUpdate(nextProps){
+        const {partId} = this.props.params;
+        if(partId != nextProps.params.partId){
+            const options = this.setRequestParams();
+            options && this.getParetoData(options);
         }
     }
 
@@ -241,12 +253,8 @@ class ParetoPage extends Component {
         };
         this.saveUserSettingData(data);
         webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
-        let options = this.setRequestAgrs(this.props,this.state);
-        if(options){
-            this.getParetoData(options);
-        }
-        
-        
+        const options = this.setRequestParams();
+        options && this.getParetoData(options);
     }
     
     saveUserSettingData(data){
@@ -267,33 +275,36 @@ class ParetoPage extends Component {
     }
 
     getParetoData(options){
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-        paretoApi.getParetoReport(options).then(({response, body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    paretoItems: body.paretoItems,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading : true
+        },() => {
+            paretoApi.getParetoReport(options).then(({response, body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        paretoItems: body.paretoItems,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading : false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
-    setRequestAgrs(nowProps,nowState) {
-        const {partId} = nowProps.params;
-        const {lang} = nowProps;
+    setRequestParams() {
+        const {partId} = this.props.params;
         if(!partId){
+            const {lang} = this.props;
             message.error(lang.noSelectedPart);
-            return;
+            return null;
         }
-        const {sampleFormData} = this.state;
-        const {chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = nowState;
-        const options = {
+        const {sampleFormData,chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
+        return {
             timeFrom: sampleFormData.timeFrom,
             timeTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
@@ -310,7 +321,6 @@ class ParetoPage extends Component {
             cpkLine: cpkLine,
             specLine: specLine
         };
-        return options;
     }
 }
 
