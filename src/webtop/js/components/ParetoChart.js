@@ -9,7 +9,7 @@ import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
-        const {chartData,isSpin,lang, style} =this.props;
+        const {style} =this.props;
         let containerStyle = {
             height: 'calc(100vh - 265px)',
             minHeight: 300
@@ -17,13 +17,6 @@ class ParetoChart extends Component {
         if(style){
             containerStyle = Object.assign({},containerStyle,style);
         }
-        {/*if(!chartData && isSpin){*/}
-        //     return (
-        //         <div className='v-init-loading' style={containerStyle}>
-        //             {lang.pleaseWaitLoadingData} <Spin />
-        //         </div>
-        //     )
-        // }
         return <div ref="container" style={containerStyle} onClick={this.handleViewParetoChartClick.bind(this)}></div>
     }
 
