@@ -4,7 +4,10 @@
 import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as typeUtility from '../../utilities/typeUtility';
+import * as uploadUtility from '../../utilities/uploadUtility';
 import LoadingControl from '../LoadingControl';
+import {message} from 'antd';
 
 class DimensionAttributeTable extends Component {
 
@@ -18,7 +21,7 @@ class DimensionAttributeTable extends Component {
     render() {
         const {dataSource,params,config,selected,componentState} = this.props;
         const {isLoading} = this.state;
-        const {imageData = '',modelName,plantName,total,pageNum} = params || {};
+        const {imageData,modelName,plantName,total,pageNum} = params || {};
         const {borderColor,borderWidth,borderType} = config || {};
         const borderStyle = {
             border: `${borderWidth}px ${borderType} ${borderColor}`
@@ -117,7 +120,7 @@ class DimensionAttributeTable extends Component {
                     <ul className={tableContentClassName} style={borderStyle}>
                         <li className="v-column-first v-table-ul-column">
                             {
-                                imageData ? <img src={imageData} alt="No image selected" width={"100%"}
+                                imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
                                                  height={58}/> :
                                     <div style={{width: "100%",height: 58}}>No image selected</div>
                             }
@@ -190,7 +193,19 @@ class DimensionAttributeTable extends Component {
     }
 
     componentDidMount(){
-        const {DataSourceName,componentState,onLoaded} = this.props.params || {};
+        this.isMountedImageFlag = true;
+        const {repositories,listRepositories,componentState,onLoaded} = this.props;
+        const {DataSourceName,imageData} = this.props.params || {};
+        if(!repositories){
+            listRepositories();
+        }
+        if(imageData && typeUtility.isObject(imageData)){
+            this.setState({
+                loadingImage: true
+            },() => {
+                this.uploadImageRequest(imageData);
+            });
+        }
         if(DataSourceName){
             this.initDataSourceSetting();
         }else{
@@ -218,6 +233,21 @@ class DimensionAttributeTable extends Component {
                 onLoaded && onLoaded();
             }
         }
+        const {imageData} = this.props.params || {};
+        const nextImageData = nextProps.params.imageData;
+        if(imageData != nextImageData){
+            if(imageData && typeUtility.isObject(imageData)){
+                this.setState({
+                    loadingImage: true
+                },() => {
+                    this.uploadImageRequest(imageData);
+                });
+            }
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedImageFlag = false;
     }
 
     initDataSourceSetting(){
@@ -247,15 +277,43 @@ class DimensionAttributeTable extends Component {
         });
         return partObj;
     }
+
+    uploadImageRequest(file){
+        const {setError,repositories,lang,onUpLoadImage} = this.props;
+        uploadUtility.uploadImage(file,repositories,(err,data) => {
+            if(this.isMountedImageFlag){
+                if(err){
+                    if(err == 'not a picture'){
+                        this.setState({
+                            loadingImage: false
+                        },() => {
+                            onUpLoadImage && onUpLoadImage();
+                            message.error(lang.pleaseSelectImage);
+                        });
+                    }else{
+                        setError && setError(err);
+                    }
+                    return false;
+                }
+                this.setState({
+                    loadingImage: false
+                },() => {
+                    onUpLoadImage && onUpLoadImage(data);
+                });
+            }
+        });
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: DimensionAttributeTable,
     stateProps: [
         'lang',
-        'parts'
+        'parts',
+        'repositories'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listRepositories'
     ]
 });
