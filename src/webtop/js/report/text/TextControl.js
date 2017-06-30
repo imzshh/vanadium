@@ -37,10 +37,12 @@ class TextControl extends Component {
         }
         let value = text;
         let data = null;
+        let dataStatus = null;
         if(DataSourceName){
             disabled = true;
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
+                    dataStatus = item.status;
                     data = item.data;
                 }
             });
@@ -70,7 +72,7 @@ class TextControl extends Component {
             <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
                  onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
-                               disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
+                               dataStatus={dataStatus} disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
                                onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
             </div>
             <div className={zoomClassName}>
@@ -87,10 +89,8 @@ class TextControl extends Component {
     }
 
     handleListenTextComponentLoaded(){
-        const {componentState,onLoaded} = this.props;
-        if(componentState == "export"){
-            onLoaded && onLoaded();
-        }
+        const {onLoaded} = this.props;
+        onLoaded && onLoaded();
     }
 
     handleTextChange(value){

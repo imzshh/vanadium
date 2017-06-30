@@ -27,9 +27,11 @@ class DimensionAttributeControl extends Component {
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
         const config = {borderColor,borderWidth,borderType};
         let data = null;
+        let dataStatus = null;
         if(DataSourceName){
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
+                    dataStatus = item.status;
                     data = item.data || {};
                 }
             });
@@ -38,7 +40,7 @@ class DimensionAttributeControl extends Component {
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
                 <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}
-                                         onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
+                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
             </div>
             <div className={zoomClassName}>
                 <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomDimensionAttributeComponent(e,'w',defaultStyle)}></div>

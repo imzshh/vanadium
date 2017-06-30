@@ -119,29 +119,19 @@ class DimensionChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
-        const {metricSet,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
         this.getDimensionData();
         if(DataSourceName){
-            if(metricSet){
-                this.setDimensionChart();
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
-            }else{
-                this.setState({
-                    isLoading: true
-                });
-            }
+            this.initChartDataSourceSetting();
         }else{
             this.listMetricsRequest();
         }
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,metricSet} = nextProps;
+        const {params,dataStatus} = nextProps;
         const {DataSourceName} = params || {};
-        if(DataSourceName && metricSet != this.props.metricSet){
+        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
             this.setState({
                 isLoading: false
             });
@@ -150,7 +140,7 @@ class DimensionChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {onLoaded,componentState,params,metricSet,chartConfig,isMoving} = this.props;
+        const {onLoaded,componentState,params,metricSet,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = params || {};
         const {metrics,isDataLoaded} = this.state;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
@@ -159,7 +149,7 @@ class DimensionChart extends Component {
         let isLoaded = isDataLoaded;
         if(DataSourceName){
             isUpdateData = false;
-            isLoaded = metricSet != nextProps.metricSet;
+            isLoaded = dataStatus != nextProps.dataStatus && dataStatus != 100;
             isUpdateChart = metricSet != nextProps.metricSet || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         }
@@ -180,6 +170,23 @@ class DimensionChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initChartDataSourceSetting(){
+        const {componentState,onLoaded,dataStatus} = this.props;
+        const {DataSourceName} = this.props.params || {};
+        if(DataSourceName && dataStatus != null){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setDimensionChart();
+                if(componentState == "export"){
+                    onLoaded && onLoaded();
+                }
+            }
+        }
     }
 
     parseStatisticParams(){

@@ -33,11 +33,31 @@ class DimensionChartDataSource extends Component {
 
     dimensionChartDataRequest(params){
         const {setError,onUpdate} = this.props;
-        const {timeFrom,timeTo,codes,limit,partId,id,dataSourceName,dimensionIds} = params || {};
-        if(((!timeFrom || !timeTo) && !limit) || (!partId && (!dimensionIds || !dimensionIds.length))){
+        const {id,dataSourceName} = params || {};
+        const options = this.setDimensionChartDataRequestParams(params);
+        if(!options){
+            onUpdate(null,id,dataSourceName,600);
             return false;
         }
-        const options = {
+        onUpdate(null,id,dataSourceName,100);
+        metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                onUpdate(body.metricSet,id,dataSourceName,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onUpdate(null,id,dataSourceName,400);
+                setError(err);
+            }
+        });
+    }
+
+    setDimensionChartDataRequestParams(params){
+        const {timeFrom,timeTo,codes,limit,partId,dimensionIds} = params || {};
+        if(((!timeFrom || !timeTo) && !limit) || (!partId && (!dimensionIds || !dimensionIds.length))){
+            return null;
+        }
+        return {
             timeFrom: timeFrom,
             timeTo: timeTo,
             codes: codes,
@@ -46,15 +66,6 @@ class DimensionChartDataSource extends Component {
             dimensionIds: dimensionIds,
             includeDimensionStatistic: true
         };
-        metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                onUpdate(body.metricSet,id,dataSourceName);
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                setError(err);
-            }
-        });
     }
 }
 
