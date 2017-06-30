@@ -22,7 +22,7 @@ class CIIChart extends Component {
     }
 
     render(){
-        const {componentState,lang,params} = this.props;
+        const {componentState,lang,params,chartConfig} = this.props;
         const {isLoading,ciiStatistics} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !ciiStatistics ? 'v-hide-div' : 'v-report-chart';
@@ -36,11 +36,18 @@ class CIIChart extends Component {
         if(componentState == 'export'){
             return <div ref="ciiChart" className='v-report-chart v-background-color-white'/>;
         }
+        let chartBorder = null;
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        if(borderWidth && borderColor){
+            chartBorder = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         return (
             <div className="v-report-chart v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
-                <div ref="ciiChart" className={chartClassName}/>
+                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} style={chartBorder} title={lang.ciiReport} subTitle={subTitle}/>
+                <div ref="ciiChart" className={chartClassName} style={chartBorder}/>
             </div>
         )
     }

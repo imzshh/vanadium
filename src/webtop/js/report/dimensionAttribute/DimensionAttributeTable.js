@@ -190,25 +190,20 @@ class DimensionAttributeTable extends Component {
     }
 
     componentDidMount(){
-        const {dataSource,componentState,onLoaded} = this.props;
-        const {DataSourceName} = this.props.params || {};
+        const {DataSourceName,componentState,onLoaded} = this.props.params || {};
         if(DataSourceName){
-            if(dataSource){
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
-            }else{
-                this.setState({
-                    isLoading: true
-                });
+            this.initDataSourceSetting();
+        }else{
+            if(componentState == "export"){
+                onLoaded && onLoaded();
             }
         }
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataSource} = nextProps;
+        const {params,dataStatus} = nextProps;
         const {DataSourceName} = params || {};
-        if(DataSourceName && dataSource != this.props.dataSource){
+        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
             this.setState({
                 isLoading: false
             });
@@ -216,11 +211,27 @@ class DimensionAttributeTable extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {params,componentState,dataSource,onLoaded} = this.props;
+        const {params,componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataSource != nextProps.dataSource && componentState == 'export'){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100 && componentState == 'export'){
                 onLoaded && onLoaded();
+            }
+        }
+    }
+
+    initDataSourceSetting(){
+        const {componentState,onLoaded,dataStatus} = this.props;
+        const {DataSourceName} = this.props.params || {};
+        if(DataSourceName && dataStatus != null){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                if(componentState == "export"){
+                    onLoaded && onLoaded();
+                }
             }
         }
     }

@@ -85,7 +85,7 @@ class ReportParamsSetBox extends Component {
                     const {value} = mastAttributes.mastPageName || {};
                     mastPageOptions.push({
                         value: mast.id,
-                        name: value || `master_${index + 1}`
+                        name: value || lang.defineMastPageName(index+1)
                     });
                 });
                 if(currentPage){

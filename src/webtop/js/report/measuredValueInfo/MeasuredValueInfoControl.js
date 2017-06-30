@@ -16,11 +16,13 @@ class MeasuredValueInfoControl extends Component {
         let defaultStyle = {position: 'absolute',top,left};
         const infoConfig = {labelType,position,top,left,isShowLabelName,isShowDimensionName};
         let currentDimension = null;
+        let dataStatus = null;
         if(DataSourceName && dataSource){
             dataSource.forEach(item => {
-                const {data,name} = item;
+                const {data,name,status} = item;
                 const {dimensions} = data || {};
                 if(name == DataSourceName){
+                    dataStatus = status;
                     dimensions && dimensions.forEach(dimension => {
                         if(dimension.id == dimensionId){
                             currentDimension = dimension;
@@ -31,7 +33,7 @@ class MeasuredValueInfoControl extends Component {
         }
         return <div style={defaultStyle} onMouseDown={this.handleMoveMeasuredValueInfo.bind(this)} onClick={this.handleSelectMeasuredValueInfo.bind(this)}>
             <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
-                               isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
+                               dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
         </div>
     }
 

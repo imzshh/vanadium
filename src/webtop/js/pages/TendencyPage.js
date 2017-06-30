@@ -77,7 +77,7 @@ class TendencyPage extends Component {
         return (
             <div>
                 <div className='v-points-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <div className='v-btn'>
                         <div className="v-query-btn">
                             <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
@@ -88,9 +88,7 @@ class TendencyPage extends Component {
                     <Card title={switchHtml} extra={cardButtonHtml}>
                         <TendencyMetricChart activities={dimensionActivities} chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
                     </Card>
-                    <TendencyMetricGrid
-                        statistics={statistics} valueType={this.state.valueType}
-                        lang={lang}></TendencyMetricGrid>
+                    <TendencyMetricGrid statistics={statistics} valueType={this.state.valueType} lang={lang}/>
                 </div>
             </div>
         )

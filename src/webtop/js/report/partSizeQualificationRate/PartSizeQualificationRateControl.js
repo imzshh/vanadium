@@ -19,11 +19,10 @@ class PartSizeQualificationRateControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
@@ -32,12 +31,14 @@ class PartSizeQualificationRateControl extends Component {
         }
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName};
-        const config = {showFormatter};
+        const config = {showFormatter,borderColor,borderWidth,borderType};
         let qualificationRateData = null;
+        let dataStatus = null;
         if(DataSourceName){
             dataSource && dataSource.forEach(item => {
-                const {data,name} = item;
+                const {data,name,status} = item;
                 if(name == DataSourceName){
+                    dataStatus = status;
                     qualificationRateData = data || [];
                 }
             });
@@ -45,7 +46,7 @@ class PartSizeQualificationRateControl extends Component {
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataSource={qualificationRateData} onDataLoaded={this.handleListenChartMounted.bind(this)}
+                                                dataStatus={dataStatus} dataSource={qualificationRateData} onDataLoaded={this.handleListenChartMounted.bind(this)}
                                                 onDataChange={this.handleGetDataSource.bind(this)}/>
             </div>
         }
@@ -54,7 +55,7 @@ class PartSizeQualificationRateControl extends Component {
                 <div className="v-report-chart" onMouseDown={this.handleMovePartSizeQualificationRateChart.bind(this)}
                      onClick={this.handleSelectPartSizeQualificationRateChart.bind(this)}>
                     <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
-                                                    isMoving={isMoving} dataSource={qualificationRateData}/>
+                                                    dataStatus={dataStatus} isMoving={isMoving} dataSource={qualificationRateData}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPartSizePassRateComponent(e,'nw',defaultStyle)}></div>

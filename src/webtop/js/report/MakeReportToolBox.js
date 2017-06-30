@@ -45,6 +45,7 @@ class MakeReportToolBox extends Component {
                     </TabPane>
                     <TabPane key="pages" tab={lang.page}>
                         <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}
+                                          onSort={this.handleDragOrDropPageSort.bind(this)}
                                           onViewMastPage={this.handleViewMastPages.bind(this)}/>
                     </TabPane>
                 </Tabs>
@@ -68,6 +69,17 @@ class MakeReportToolBox extends Component {
             const {onViewMastPages} = this.props;
             onViewMastPages && onViewMastPages();
         });
+    }
+
+    handleDragOrDropPageSort(dragIndex,targetIndex){
+        const {reportTpl,onSortPage} = this.props;
+        const {pages} = reportTpl || {};
+        const newPages = [].concat(pages);
+        const dragPage = newPages[dragIndex];
+        newPages.splice(dragIndex,1);
+        newPages.splice(targetIndex,0,dragPage);
+        reportTpl.pages = newPages;
+        onSortPage && onSortPage(reportTpl,targetIndex);
     }
 
     handleSelectComponent(component){

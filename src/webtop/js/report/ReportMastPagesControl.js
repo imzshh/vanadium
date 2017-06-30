@@ -20,7 +20,8 @@ class ReportMastPagesControl extends Component {
                             const key = index + 1;
                             const {attributes} = item;
                             const {value} = attributes && attributes.mastPageName || {};
-                            return <Menu.Item key={index}>{value || `master_${key}`}</Menu.Item>
+                            const defaultMastPageName = lang.defineMastPageName(key);
+                            return <Menu.Item key={index}>{value || `< ${defaultMastPageName} >`}</Menu.Item>
                         })
                     }
                 </Menu>

@@ -105,10 +105,10 @@ class MeasuredValueInfo extends Component {
     }
 
     componentDidMount(){
-        const {componentState,dataSource,onLoaded} = this.props;
+        const {componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
-            if(dataSource){
+            if(dataStatus != null && dataStatus != 100){
                 if(componentState == "export"){
                     onLoaded && onLoaded();
                 }
@@ -121,10 +121,10 @@ class MeasuredValueInfo extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {params,componentState,dataSource,onLoaded} = this.props;
+        const {params,componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataSource != nextProps.dataSource && componentState == 'export'){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100 && componentState == 'export'){
                 onLoaded && onLoaded();
             }
         }

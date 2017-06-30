@@ -6,7 +6,7 @@ import React, {Component} from 'react';
 class DefaultContentPromptControl extends Component {
 
     render(){
-        const {isShow,title,subTitle,isOpacity} = this.props;
+        const {isShow,title,subTitle,isOpacity,style} = this.props;
         if(!isShow){
             return null;
         }
@@ -19,7 +19,7 @@ class DefaultContentPromptControl extends Component {
             promptClassName = 'v-prompt v-transparent';
         }
         return (
-            <div className="v-prompt-wrapper">
+            <div className="v-prompt-wrapper" style={style}>
                 <div className={promptClassName}>
                     <div className="v-prompt-content">
                         <div className="v-overflow-hidden v-display-inline-block">

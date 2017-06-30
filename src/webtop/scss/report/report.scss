@@ -308,6 +308,10 @@
   background-color: #FFFFFF;
 }
 
+.v-normal-border {
+  border: 1px solid #FFFFFF;
+}
+
 .v-primary-border {
   border: 1px solid $primary-color !important;
 }
@@ -414,5 +418,28 @@
   .ant-menu-item {
     height: 36px;
     line-height: 36px;
+  }
+}
+
+.v-page-name-menu {
+  width: 100%;
+  height: auto;
+  overflow: auto;
+}
+
+.v-page-name-menu-item-selected {
+  color: $primary-color !important;
+  background-color: #eef1f7 !important;
+}
+
+.v-page-name-menu-item {
+  width: 100%;
+  height: 36px;
+  line-height: 36px;
+  padding: 0 16px;
+  cursor: pointer;
+  &:hover {
+    color: $primary-color;
+    background-color: #eef1f7;
   }
 }

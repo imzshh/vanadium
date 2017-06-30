@@ -9,6 +9,7 @@ import {Button,message,Modal} from 'antd';
 import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesTable from '../components/SamplesTable';
+import LoadingControl from 'LoadingControl';
 
 const confirm = Modal.confirm;
 
@@ -33,25 +34,29 @@ class SampleManagementPage extends Component {
 
     render(){
         let {lang,params} = this.props;
-        let {sampleList,pageSize,totalCount,sampleFormData} = this.state;
+        let {sampleList,pageSize,totalCount,sampleFormData,pageNum,isLoading} = this.state;
         const pagination = {
+            current: pageNum,
             pageSize: pageSize,
             total: totalCount
         };
-        const tableHeight = 'calc(100vh - 210px)';
+        const tableHeight = 'calc(100vh - 230px)';
         return (
             <div>
                 <div className='v-left-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <div className="v-btn">
                         <div className="v-query-btn">
-                            <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
+                            <Button type="primary"  loading={isLoading} onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <SamplesTable sampleList={sampleList} params={params} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
-                                  height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
+                    <LoadingControl isLoading={isLoading}/>
+                    {
+                        !isLoading && <SamplesTable sampleList={sampleList} params={params} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
+                                                    height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
+                    }
                 </div>
             </div>
         )
@@ -65,16 +70,17 @@ class SampleManagementPage extends Component {
             this.setState({
                 sampleFormData: sampleFormData
             },() => {
-                this.getQueryData(1,this.props);
+                this.getQueryData(1);
             });
         }
     }
 
-    componentWillReceiveProps(nextProps) {
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
+    componentDidUpdate(nextProps) {
+        const {partId,regionId} = this.props.params;
+        const isUpdate = nextProps.params.partId != partId ||
+            nextProps.params.regionId != regionId;
         if(isUpdate){
-            this.getQueryData(1,nextProps);
+            this.getQueryData(1);
         }
     }
 
@@ -114,8 +120,8 @@ class SampleManagementPage extends Component {
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
-    getQueryData(pageNum,nowProps){
-        const {partId} = nowProps.params;
+    getQueryData(pageNum){
+        const {partId} = this.props.params;
         const {sampleFormData} = this.state;
         if(!partId){
             const {lang} = this.props;
@@ -135,15 +141,14 @@ class SampleManagementPage extends Component {
     }
 
     handleQuerySamples(){
-        this.getQueryData(1,this.props);
+        this.getQueryData(1);
     }
 
     handleChangePage(page){
-        this.getQueryData(page.current,this.props);
+        this.getQueryData(page.current);
     }
 
     handleGetSamples(options){
-        if (this.state.isLoading) {return false;}
         this.setState({
             isLoading : true
         },() => {
@@ -160,14 +165,16 @@ class SampleManagementPage extends Component {
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
-                    this.setState({isLoading : false});
+                    this.setState({
+                        isLoading : false
+                    });
                 }
                 this.props.setError(err);
             });
         });
     }
 
-    handleDeleteSample(sampleId){
+    handleDeleteSample(sampleId,pageNum = 1){
         let {lang} = this.props;
         if(sampleId){
             confirm({
@@ -176,7 +183,7 @@ class SampleManagementPage extends Component {
                     deleteCycle(sampleId).then(({response,body}) => {
                         message.success(lang.deletedSuccessfully);
                     }).then(() => {
-                        this.getQueryData(1,this.props);
+                        this.getQueryData(pageNum);
                     }).catch(err => {
                         this.props.setError(err);
                     });

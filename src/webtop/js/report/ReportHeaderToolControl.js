@@ -542,17 +542,24 @@ class ReportHeaderToolControl extends Component {
         let id = uuid.v1();
         let total = 1;
         const mastPageConfig = getMastPageInitConfig(lang);
+        const mastPagesTotal = mastPages && mastPages.length;
         const mastPageAttributes = {};
         mastPageConfig.forEach(config => {
+            if(config.name == 'mastPageName' && !config.value){
+                config.value = lang.defineMastPageName(mastPagesTotal + 1);
+            }
             mastPageAttributes[config.name] = config;
         });
         const pageConfig = getPageInitConfig(lang);
+        const pagesTotal = pages && pages.length;
         const pageAttributes = {};
         pageConfig.forEach(pageConfig => {
+            if(pageConfig.name == 'pageName' && !pageConfig.value){
+                pageConfig.value = lang.definePageName(pagesTotal + 1);
+            }
             pageAttributes[pageConfig.name] = pageConfig;
         });
         if(pageType == 'mastPage'){
-            const mastPagesTotal = mastPages && mastPages.length;
             mastPages[mastPagesTotal] = {
                 id: id,
                 attributes: mastPageAttributes,
@@ -561,7 +568,6 @@ class ReportHeaderToolControl extends Component {
             total = mastPages && mastPages.length;
             tpl.mastPages = mastPages;
         }else{
-            const pagesTotal = pages && pages.length;
             pages[pagesTotal] = {
                 id: id,
                 attributes: pageAttributes,

@@ -18,11 +18,13 @@ class DimensionChartControl extends Component {
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName,statisticParams};
         const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType};
         let metricSet = null;
+        let dataStatus = null;
         if(DataSourceName && dataSource){
             dataSource.forEach(item => {
-                const {data,name} = item;
+                const {data,name,status} = item;
                 const {dimensions} = data || {};
                 if(name == DataSourceName){
+                    dataStatus = status;
                     let dimensionsList = [];
                     dimensions && dimensions.forEach(dimension => {
                         if(dimension.id == dimensionId){
@@ -36,7 +38,7 @@ class DimensionChartControl extends Component {
         return (
             <div style={defaultStyle} onMouseDown={this.handleMoveDimensionChart.bind(this)} onClick={this.handleSelectDimensionChart.bind(this)}>
                 <DimensionChart selected={selected} componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}
-                                isMoving={isMoving} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+                                dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
     }

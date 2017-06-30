@@ -33,11 +33,32 @@ class PartSizeQualificationRateDataSource extends Component {
 
     partSizePassRateDataRequest(params){
         const {onUpdate,setError} = this.props;
+        const {dataSourceName,id} = params || {};
+        const options = this.setPassRateDataRequestParams(params);
+        if(!options){
+            onUpdate(null,id,dataSourceName,600);
+            return;
+        }
+        onUpdate(null,id,dataSourceName,100);
+        qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onUpdate(body.qualityStatistics,id,dataSourceName,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag) {
+                onUpdate(null,id,dataSourceName,400);
+                setError(err);
+            }
+        });
+    }
+
+    setPassRateDataRequestParams(params){
         const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit,dataSourceName,id} = params || {};
+            timeFrom,timeTo,codes,limit} = params || {};
+        let options = null;
         if ((partId || regionId) && ((timeFrom && timeTo) || limit)) {
             let periodDate = new Date();
-            const options = {
+            options = {
                 modelId: partId,
                 regionId: regionId,
                 reportGroupType: 'cycle',
@@ -51,16 +72,8 @@ class PartSizeQualificationRateDataSource extends Component {
                 isRejectSelected: isRejectSelected,
                 isUndeterminedSelected: isUndeterminedSelected
             };
-            qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    onUpdate(body.qualityStatistics,id,dataSourceName);
-                }
-            }).catch(err => {
-                if(this.isMountedFlag) {
-                    setError(err);
-                }
-            });
         }
+        return options;
     }
 }
 

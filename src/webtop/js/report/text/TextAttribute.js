@@ -57,10 +57,10 @@ class TextAttribute extends Component {
     }
 
     componentDidMount(){
-        const {dataSource,componentState,onLoaded} = this.props;
+        const {dataStatus,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
-            if(dataSource){
+            if(dataStatus != null && dataStatus != 100){
                 if(componentState == "export"){
                     onLoaded && onLoaded();
                 }
@@ -73,7 +73,7 @@ class TextAttribute extends Component {
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataSource} = nextProps;
+        const {dataSource} = nextProps;
         if(dataSource != this.props.dataSource){
             this.setState({
                 textValue: dataSource
@@ -82,11 +82,10 @@ class TextAttribute extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {params,componentState,onLoaded} = this.props;
-        const {textValue} = this.state;
+        const {params,componentState,onLoaded,dataStatus} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(textValue != nextState.textValue && componentState == 'export'){
+            if(dataStatus != nextProps.dataStatus && dataStatus!= 100 && componentState == 'export'){
                 onLoaded && onLoaded();
             }
         }

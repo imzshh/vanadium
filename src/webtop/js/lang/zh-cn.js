@@ -239,6 +239,8 @@ export default {
     date: '日期',
     dateSelect: '选择日期',
     dateType: '时间类型',
+    defineMastPageName: (num) => `母版${num}`,
+    definePageName: (num) => `页面${num}`,
     delete: '删除',
     deletePart: '删除零件',
     deleteReportPage: '删除报表页',

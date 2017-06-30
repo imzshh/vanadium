@@ -33,6 +33,7 @@ class AlarmEventTable extends Component {
         }];
         let dataSource = [];
         let pagination = {
+            current: 1,
             pageSize: 50,
             total: 0
         };
@@ -54,12 +55,13 @@ class AlarmEventTable extends Component {
                 });
             }
             pagination = {
+                current: tableData.pageNum,
                 pageSize: tableData.pageSize,
                 total: tableData.totalCount
             };
         }
         let tableStyle = {
-            height: 'calc(100vh - 210px)',
+            height: 'calc(100vh - 230px)',
             minHeight: 300
         };
         let tableParams = {

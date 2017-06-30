@@ -168,10 +168,10 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
         const item = relationFormItems[sourceFieldName];
         if(item){
             if(!item.valueSource || item.valueSource == 'specified'){
-                fieldValue = this.parseAttributeValue(item);
+                fieldValue = parseAttributeValue(item);
             }else if(item.valueSource == 'queryString'){
                 if(componentState == 'view'){
-                    fieldValue = this.parseAttributeValue(item);
+                    fieldValue = parseAttributeValue(item);
                 }else if(componentState == 'export'){
                     fieldValue = params && params[item.sourceFieldName];
                 }
@@ -199,10 +199,10 @@ export function integratedReportComponentData(props,componentFormConfig) {
             item = Object.assign({},key || {},attribute || {});
         }
         if(!item.valueSource || item.valueSource == 'specified'){
-            componentConfig[item.name] = this.parseAttributeValue(item);
+            componentConfig[item.name] = parseAttributeValue(item);
         }else if(item.valueSource == 'queryString'){
             if(componentState == 'view'){
-                componentConfig[item.name] = this.parseAttributeValue(item);
+                componentConfig[item.name] = parseAttributeValue(item);
             }else if(componentState == 'export'){
                 componentConfig[item.name] = params && params[item.sourceFieldName];
             }
