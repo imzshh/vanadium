@@ -71,7 +71,7 @@ class MakeReportToolBox extends Component {
         });
     }
 
-    handleDragOrDropPageSort(dragIndex,targetIndex){
+    handleDragOrDropPageSort(dragIndex,targetIndex,oldIndex){
         const {reportTpl,onSortPage} = this.props;
         const {pages} = reportTpl || {};
         const newPages = [].concat(pages);
@@ -79,7 +79,7 @@ class MakeReportToolBox extends Component {
         newPages.splice(dragIndex,1);
         newPages.splice(targetIndex,0,dragPage);
         reportTpl.pages = newPages;
-        onSortPage && onSortPage(reportTpl,targetIndex);
+        onSortPage && onSortPage(reportTpl,targetIndex,oldIndex);
     }
 
     handleSelectComponent(component){

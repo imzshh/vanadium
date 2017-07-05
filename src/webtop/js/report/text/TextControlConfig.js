@@ -80,6 +80,9 @@ export function getTextConfig(lang) {
         name: 'DataSourceName',
         valueSource: 'specified',
         controlType: 'select',
+        controlProps: {
+            allowClear: true,
+        },
         value: ''
     },{
         groupName: lang.binding,

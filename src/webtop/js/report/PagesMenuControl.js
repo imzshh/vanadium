@@ -58,7 +58,7 @@ class PagesMenuControl extends Component {
             const targetIndex = this.targetElementIndex;
             if(dragIndex != null && targetIndex != null && dragIndex != targetIndex){
                 const {onSort} = this.props;
-                onSort && onSort(dragIndex,targetIndex);
+                onSort && onSort(dragIndex,targetIndex,dragIndex);
                 this.dragElementIndex = null;
                 this.targetElementIndex = null;
             }

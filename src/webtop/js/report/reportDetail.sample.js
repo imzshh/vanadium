@@ -52,6 +52,8 @@ const report = {
             controlType: 'color', // 类型
             valueSource: 'reportAttribute',
             sourceFieldName: 'reportBackgroundColor', // 关联到报表级设置的相关字段
+            relevanceSource: 'DataSourceName',  //切换当前表单项显示隐藏的关联表单项
+            relevanceFields: "",   //关联“DataSourceName”表单项的值，当只等于relevanceFields值或relevanceFields中包含相关的值时显示，否则隐藏表单项
         }],
         components: [{
             id: 34,  // 组件的唯一标识

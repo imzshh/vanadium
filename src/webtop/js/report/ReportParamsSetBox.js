@@ -29,6 +29,7 @@ class ReportParamsSetBox extends Component {
         let formConfig = [];
         let pageAttributes = [];
         let dataSourcesJson = {};
+        let allDataSources = [];
         let currentFormItems = {};
         let formLevel = "";
         let attributeObj = {};
@@ -47,6 +48,7 @@ class ReportParamsSetBox extends Component {
             const {type,name} = dataSources[key];
             const dataSourceList = dataSourcesJson[type] || [];
             dataSourceList.push({value: name,name: name});
+            allDataSources.push({value: name,name: name});
             dataSourcesJson[type] = dataSourceList;
             if(key == selectedKey){
                 formLevel = "dataSource";
@@ -114,11 +116,14 @@ class ReportParamsSetBox extends Component {
             }
         }
         formConfig && formConfig.forEach(item => {
-            const {type} = item.controlProps || {};
             const attribute = attributeObj[item.name] || {};
+            let controlProps = attribute && attribute.controlProps || {};
+            if(item.controlProps){
+                controlProps = Object.assign({},controlProps,item.controlProps)
+            }
+            const {type} = controlProps || {};
             if(currentComponentType == 'pagination' && item.name == 'paginationType'){
                 const {pageNum = 1,total = 1} = pageSetting || {};
-                const controlProps = attribute && attribute.controlProps || {};
                 controlProps.children = [{
                     value: 'normal',
                     name: pageNum
@@ -135,8 +140,11 @@ class ReportParamsSetBox extends Component {
                 attribute.controlProps = controlProps;
             }
             if(item.name == 'DataSourceName' && item.controlType == 'select'){
-                const controlProps = attribute && attribute.controlProps || {};
-                controlProps.children = dataSourcesJson[type] || [];
+                if(!type){
+                    controlProps.children = allDataSources;
+                }else{
+                    controlProps.children = dataSourcesJson[type] || [];
+                }
                 attribute.controlProps = controlProps;
             }
             currentFormItems[item.name] = Object.assign({},item,attribute);

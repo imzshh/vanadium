@@ -8,6 +8,7 @@
 .v-report-table-title {
   display: inline-block;
   border: 1px solid $border-color;
+  border-right: none;
   width: 50px;
   li {
     height: 21px;
@@ -20,7 +21,6 @@
   }
   .v-font-size {
     font-size: 8px;
-    transform: scale(0.75);
   }
   li:not(:last-child) {
     border-bottom: 1px solid $border-color;
@@ -39,7 +39,6 @@
   .ant-table-small,.ant-table {
     border-radius: 0;
   }
-
 }
 
 .v-table-td-content {

@@ -73,6 +73,7 @@ export function getDimensionAttributeConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
+            allowClear: true,
             type: 'dimensionChart'
         },
         value: ''
