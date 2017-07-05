@@ -657,7 +657,6 @@ class MakeReportPage extends Component {
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
-                currentPageInfo: null,
                 rightClickSet: null
             },() => {
                 this.setReportTemplateVersionCaches(currentPage);

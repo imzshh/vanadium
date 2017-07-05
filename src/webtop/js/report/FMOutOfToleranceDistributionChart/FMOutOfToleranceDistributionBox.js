@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 
-class FMOutOfToleranceDistributionControl extends Component {
+class FMOutOfToleranceDistributionBox extends Component {
 
     render(){
 
@@ -16,7 +16,7 @@ class FMOutOfToleranceDistributionControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: FMOutOfToleranceDistributionControl,
+    component: FMOutOfToleranceDistributionBox,
     stateProps: [
         'lang'
     ],

@@ -137,8 +137,8 @@ class ReportHeaderToolControl extends Component {
                         <span><FontAwesome type="plus"/></span>
                     </Tooltip>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleDeleteReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.deleteReportPage}>
+                <li className={pageCount == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDeleteReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageCount == 1 ? lang.lastPage : lang.deleteReportPage}>
                         <span><FontAwesome type="trash-o"/></span>
                     </Tooltip>
                 </li>

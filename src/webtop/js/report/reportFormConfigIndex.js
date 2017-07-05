@@ -6,6 +6,7 @@ import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
 import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
 import {getDimensionAttributeConfig} from './dimensionAttribute/DimensionAttributeControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
+import {getFMOutOfToleranceDistributionChartConfig} from './FMOutOfToleranceDistributionChart/FMOutOfToleranceDistributionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
@@ -32,6 +33,7 @@ export function getFormConfig(lang,type) {
         'cpOrPpChart': getCpOrPpChartConfig(lang),
         'dimensionAttribute': getDimensionAttributeConfig(lang),
         'dimensionChart': getDimensionChartConfig(lang),
+        'FMOutOfToleranceDistributionChart': getFMOutOfToleranceDistributionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),
         'line': getLineConfig(lang),

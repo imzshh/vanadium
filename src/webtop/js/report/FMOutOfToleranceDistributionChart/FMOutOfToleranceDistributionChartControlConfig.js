@@ -85,53 +85,6 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         },
         value: ''
     },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.startTime,
-        name: 'timeFrom',
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeFrom',
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.endTime,
-        name: 'timeTo',
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeTo',
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.carBodyCode,
-        name: 'codes',
-        controlType: 'string',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportCodes',
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.samplesCount,
-        name: 'limit',
-        controlType: 'number',
-        controlProps: {
-            min: 0
-        },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportLimit',
-        value: ''
-    },{
         groupName: lang.dimension,
         groupId: 4,
         label: lang.part,

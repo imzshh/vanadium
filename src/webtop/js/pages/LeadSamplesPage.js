@@ -96,6 +96,7 @@ class LeadSamplesPage extends Component {
         if(fileName){
             uploadBtnStatues = false;
         }
+        console.log("format",format);
         return (
             <div className="v-lead-samples-module">
                 <ul className="v-select-lead-cycle-file">
@@ -184,7 +185,7 @@ class LeadSamplesPage extends Component {
     }
 
     handleSelectFileChange(e){
-        if(e){
+        if(e && e.target && e.target.files[0]){
             this.setState({
                 fileName: e.target.files[0].name
             });

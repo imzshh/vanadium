@@ -1,8 +1,9 @@
-@import "../position";
 @import "./variables";
 
 .v-lead-samples-module{
-  @extend .v-relative-top-left;
+  position: relative;
+  top: 0;
+  left: 0;
   margin: 10px;
   width: auto;
   height: auto;
@@ -19,7 +20,10 @@
 }
 
 .v-select-lead-cycle-file {
-  @extend .v-absolute-no-bottom;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   li{
     height: 40px;
     line-height: 40px;
@@ -57,15 +61,19 @@
 }
 
 .v-lead-sample-title{
-  @extend .v-absolute-left-right;
-  top: 40px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 120px;
   height: 40px;
   line-height: 40px;
 }
 
 .v-lead-sample-list {
-  @extend .v-absolute-left-right;
-  top: 120px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 150px;
   height: 500px;
 }
 

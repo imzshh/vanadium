@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import FMOutOfToleranceDistributionChart from './FMOutOfToleranceDistributionChart';
-import FMOutOfToleranceDistributionControl from './FMOutOfToleranceDistributionControl';
+import FMOutOfToleranceDistributionControl from './FMOutOfToleranceDistributionBox';
 import {getFMOutOfToleranceDistributionChartConfig} from './FMOutOfToleranceDistributionChartControlConfig';
 
 class FMOutOfToleranceDistributionChartControl extends Component {
@@ -13,8 +13,8 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     render(){
         const {component,selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
-        const {top,left,width,height,showFormatter,partId,regionId,timeFrom,timeTo,codes,limit,
-            DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
+            borderType} =objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -30,7 +30,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         if(isZoom){
             zoomClassName = '';
         }
-        const params = {partId,regionId,timeFrom,timeTo,codes,limit,DataSourceName};
+        const params = {partId,regionId,DataSourceName};
         const config = {showFormatter,borderColor,borderWidth,borderType};
         let chartData = null;
         let dataStatus = null;
