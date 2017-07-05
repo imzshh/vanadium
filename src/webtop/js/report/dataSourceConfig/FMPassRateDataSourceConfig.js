@@ -17,7 +17,8 @@ export function getFMPassRateConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeFrom',
         value: ''
     },{
         label: lang.endTime,
@@ -28,14 +29,16 @@ export function getFMPassRateConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeTo',
         value: ''
     },{
         label: lang.carBodyCode,
         name: 'codes',
         editableInViewMode: true,
         controlType: 'string',
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportCodes',
         value: ''
     },{
         label: lang.samplesCount,
@@ -45,7 +48,8 @@ export function getFMPassRateConfig(lang) {
         controlProps: {
             min: 0
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportLimit',
         value: ''
     },{
         label: 'Trend',
@@ -79,7 +83,8 @@ export function getFMPassRateConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'partId',
         value: ''
     },{
         label: lang.region,

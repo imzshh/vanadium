@@ -83,7 +83,8 @@ export function getControlChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeFrom',
         value: ''
     },{
         groupName: lang.sample,
@@ -95,7 +96,8 @@ export function getControlChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportTimeTo',
         value: ''
     },{
         groupName: lang.sample,
@@ -103,7 +105,8 @@ export function getControlChartConfig(lang) {
         label: lang.carBodyCode,
         name: 'codes',
         controlType: 'string',
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportCodes',
         value: ''
     },{
         groupName: lang.sample,
@@ -114,7 +117,8 @@ export function getControlChartConfig(lang) {
         controlProps: {
             min: 0
         },
-        valueSource: 'specified',
+        valueSource: 'reportAttribute',
+        sourceFieldName: 'reportLimit',
         value: ''
     },{
         groupName: lang.basic,

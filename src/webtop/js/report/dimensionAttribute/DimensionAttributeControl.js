@@ -40,7 +40,8 @@ class DimensionAttributeControl extends Component {
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
                 <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}
-                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
+                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
+                                         onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             </div>
             <div className={zoomClassName}>
                 <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomDimensionAttributeComponent(e,'w',defaultStyle)}></div>
@@ -52,6 +53,18 @@ class DimensionAttributeControl extends Component {
     handleListenAttributeTableLoaded(){
         const {onLoaded} = this.props;
         onLoaded && onLoaded();
+    }
+
+    handleListenImageLoad(data){
+        const {onUpLoadImage,component,index} = this.props;
+        const {attributes} = component || {};
+        const {imgData} = data || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.imageData){
+            attributesJson.imageData.value = imgData;
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onUpLoadImage && onUpLoadImage(currentComponent,index);
     }
 
     handleMoveDimensionAttribute(e){

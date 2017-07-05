@@ -27,10 +27,12 @@ class UpLoadFormControl extends Component {
                     {title || lang.uploadFile}
                     <input type="file" className="v-report-upload-input" onChange={this.handleUploadImageClick.bind(this)}/>
                 </Button>
-                <span className={value ? "v-report-icon-btn" : "v-hide-div"}
-                      onClick={this.handleDeleteCurrentImage.bind(this)}>
-                    <Icon type="close-circle-o" />
-                </span>
+                {
+                    !disabled &&  <span className={value ? "v-report-icon-btn" : "v-hide-div"}
+                                        onClick={this.handleDeleteCurrentImage.bind(this)}>
+                            <Icon type="close-circle-o" />
+                        </span>
+                }
             </div>
         )
     }
