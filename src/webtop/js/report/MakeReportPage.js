@@ -226,6 +226,7 @@ class MakeReportPage extends Component {
                 isUpdateFormParams: !isUpdateFormParams,
             },() => {
                 this.cacheReportTemplateVersions = reportTemplateVersions;
+                this.cacheTemplateInNew(tpl)
             });
         }
     }
@@ -494,58 +495,6 @@ class MakeReportPage extends Component {
         };
     }
 
-    setReportTemplateVersionCaches(pageVersion){
-        const {currentPageIndex,pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        let currentPageVersions = [];
-        if(pageType == 'mastPage'){
-            reportTplVersions && reportTplVersions.mastPages && (currentPageVersions =  reportTplVersions.mastPages[currentPageIndex] || []);
-        }else if(pageType == 'page'){
-            reportTplVersions && reportTplVersions.pages && (currentPageVersions =  reportTplVersions.pages[currentPageIndex] || []);
-        }
-        if(currentPageVersions){
-            const len = currentPageVersions.length;
-            currentPageVersions.unshift(pageVersion);
-            if(len >= 5){
-                currentPageVersions.pop();
-            }
-            if(pageType == 'mastPage'){
-                reportTplVersions.mastPages || (reportTplVersions.mastPages = []);
-                reportTplVersions.mastPages[currentPageIndex] = currentPageVersions;
-            }else if(pageType == 'page'){
-                reportTplVersions.pages || (reportTplVersions.pages = []);
-                reportTplVersions.pages[currentPageIndex] = currentPageVersions;
-            }
-            this.cacheReportTemplateVersions = reportTplVersions;
-        }
-    }
-
-    resetSortReportTemplateVersionCaches(index,oldIndex){
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        if(reportTplVersions && reportTplVersions.pages){
-            const currentPageVersions =  reportTplVersions.pages[oldIndex] || [];
-            const nextPageVersions = reportTplVersions.pages[index] || [];
-            reportTplVersions.pages[index] = currentPageVersions;
-            reportTplVersions.pages[oldIndex] = nextPageVersions;
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
-    }
-
-    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
-        const {pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        if(pageType == 'mastPage'){
-            if(reportTplVersions && reportTplVersions.mastPages && reportTplVersions.mastPages.length > pageIndex){
-                reportTplVersions.mastPages.splice(pageIndex,1);
-            }
-        }else if(pageType == 'page'){
-            if(reportTplVersions && reportTplVersions.pages && reportTplVersions.pages.length > pageIndex){
-                reportTplVersions.pages.splice(pageIndex,1);
-            }
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
-    }
-
     cacheTemplateInNew(reportTpl){
         const {reportId,partId} = this.props.params;
         const {currentPageIndex,pageType} = this.state;
@@ -620,6 +569,60 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- init report setting end ---------------------------------*/
 
+    /*---------------------------------- operation back setting start ---------------------------------*/
+    setReportTemplateVersionCaches(pageVersion){
+        const {currentPageIndex,pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        let currentPageVersions = [];
+        if(pageType == 'mastPage'){
+            reportTplVersions && reportTplVersions.mastPages && (currentPageVersions =  reportTplVersions.mastPages[currentPageIndex] || []);
+        }else if(pageType == 'page'){
+            reportTplVersions && reportTplVersions.pages && (currentPageVersions =  reportTplVersions.pages[currentPageIndex] || []);
+        }
+        if(currentPageVersions){
+            const len = currentPageVersions.length;
+            currentPageVersions.unshift(pageVersion);
+            if(len >= 5){
+                currentPageVersions.pop();
+            }
+            if(pageType == 'mastPage'){
+                reportTplVersions.mastPages || (reportTplVersions.mastPages = []);
+                reportTplVersions.mastPages[currentPageIndex] = currentPageVersions;
+            }else if(pageType == 'page'){
+                reportTplVersions.pages || (reportTplVersions.pages = []);
+                reportTplVersions.pages[currentPageIndex] = currentPageVersions;
+            }
+            this.cacheReportTemplateVersions = reportTplVersions;
+        }
+    }
+
+    resetSortReportTemplateVersionCaches(index,oldIndex){
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(reportTplVersions && reportTplVersions.pages){
+            const currentPageVersions =  reportTplVersions.pages[oldIndex] || [];
+            const nextPageVersions = reportTplVersions.pages[index] || [];
+            reportTplVersions.pages[index] = currentPageVersions;
+            reportTplVersions.pages[oldIndex] = nextPageVersions;
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+
+    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
+        const {pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(pageType == 'mastPage'){
+            if(reportTplVersions && reportTplVersions.mastPages && reportTplVersions.mastPages.length > pageIndex){
+                reportTplVersions.mastPages.splice(pageIndex,1);
+            }
+        }else if(pageType == 'page'){
+            if(reportTplVersions && reportTplVersions.pages && reportTplVersions.pages.length > pageIndex){
+                reportTplVersions.pages.splice(pageIndex,1);
+            }
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+    /*---------------------------------- operation back setting end ---------------------------------*/
+
     /*---------------------------------- delete current component start ---------------------------------*/
     handleDeleteCurrentComponent(e){
         e = e || window.event;
@@ -638,10 +641,10 @@ class MakeReportPage extends Component {
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = currentPage && currentPage.components;
+            pageComponents = mastPages[currentPageIndex].components;
         }else{
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = currentPage && currentPage.components;
+            pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents && currentComponentIndex != null){
             pageComponents.splice(currentComponentIndex,1);
@@ -714,10 +717,10 @@ class MakeReportPage extends Component {
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = currentPage.components;
+            pageComponents = mastPages[currentPageIndex].components;
         }else{
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = currentPage.components;
+            pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents && (currentComponentIndex != null || selectedComponents)){
             if(currentComponentIndex != null){
