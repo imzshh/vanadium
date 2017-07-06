@@ -52,7 +52,7 @@ import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
 import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
-import LeadSamplesPage from './pages/LeadSamplesPage';
+import ImportSamplesPage from './pages/ImportSamplesPage';
 import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
@@ -216,7 +216,7 @@ class Root extends Component {
                                 <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
-                                <Route path="leadSamples" component={LeadSamplesPage}/>
+                                <Route path="import" component={ImportSamplesPage}/>
                             </Route>
                             {/*<Route path="skeleton" component={SkeletonChartPage}/>*/}
                             {/*<Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>*/}

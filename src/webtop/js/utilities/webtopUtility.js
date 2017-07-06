@@ -346,9 +346,9 @@ export function getSamplesSubNav(data){
         }
         if(isAdmin || permission["SampleManagement"]){
             samplesNavList.push({
-                url: url + 'leadSamples',
-                name: lang.leadSamples,
-                id: 'leadSamples'
+                url: url + 'import',
+                name: lang.importSamples,
+                id: 'import'
             });
         }
     }

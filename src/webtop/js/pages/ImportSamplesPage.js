@@ -8,13 +8,13 @@ import {Button,message,Select,Input,Modal,Table} from 'antd';
 import {importCycles} from '../apis/cyclesApi';
 const Option = Select.Option;
 
-class LeadSamplesPage extends Component {
+class ImportSamplesPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             samples: [],
-            format: 'VectorAutomatic',
+            format: 'Dmo',
             fileName: ''
         };
     }
@@ -107,13 +107,19 @@ class LeadSamplesPage extends Component {
                             <input className="ant-input v-show-file-input" disabled='true' placeholder={lang.selectFile} value={fileName}/>
                             <Button className="v-file-input">{lang.selectFile}</Button>
                             <Select className="v-sample-format-div" style={{width: "200px"}} value={format} onChange={this.handleFileTypeChange.bind(this)}>
-                                <Option value="VectorAutomatic">{lang.vectorAutoExportFormat}</Option>
-                                <Option value="dmo">{lang.dmoFormat}</Option>
+                                <Option value="Dmo">{lang.measurementFileFormatDmo}</Option>
+                                <Option value="VectorOutput">{lang.measurementFileFormatVectorOutput}</Option>
+                                <Option value="VectorExport">{lang.measurementFileFormatVectorExport}</Option>
+                                <Option value="SaicCmmDmo">{lang.measurementFileFormatSaicCmmDmo}</Option>
+                                <Option value="SaicCmmRtf">{lang.measurementFileFormatSaicCmmRtf}</Option>
+                                <Option value="SaicOptCsv">{lang.measurementFileFormatSaicOptCsv}</Option>
+                                <Option value="SaicOptDmo">{lang.measurementFileFormatSaicOptDmo}</Option>
+                                <Option value="SaicZeissRtf">{lang.measurementFileFormatSaicZeissRtf}</Option>
                             </Select>
                             <div className="v-upload-sample-btn">
                                 <div className="v-toolbar">
                                     <Button disabled={uploadBtnStatues} htmlType="submit">{lang.viewSample}</Button>
-                                    <Button disabled={samples && samples.length ? false : true} onClick={this.handleLeadSamplesMessageOk.bind(this)}>{lang.leadSamples}</Button>
+                                    <Button disabled={samples && samples.length ? false : true} onClick={this.handleImportSamplesMessageOk.bind(this)}>{lang.importSamples}</Button>
                                 </div>
                             </div>
                         </form>
@@ -205,7 +211,7 @@ class LeadSamplesPage extends Component {
         }
     }
 
-    handleLeadSamplesMessageOk(){
+    handleImportSamplesMessageOk(){
         const {lang} = this.props;
         const {samples,format} = this.state;
         if(samples && samples.length){
@@ -223,7 +229,7 @@ class LeadSamplesPage extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: LeadSamplesPage,
+    component: ImportSamplesPage,
     stateProps: [
         'lang'
     ],
