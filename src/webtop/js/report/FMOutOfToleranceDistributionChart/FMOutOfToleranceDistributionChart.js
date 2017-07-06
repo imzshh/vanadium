@@ -33,7 +33,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
-        const outOfToleranceGroups = this.getCurrentPartData(dimensionsInPart);
+        const {outOfToleranceGroups} = this.getCurrentPartData(dimensionsInPart);
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white'>
                 <div className="v-distribution-chart">
@@ -116,7 +116,9 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     getCurrentPartData(dimensionsInPart){
-        const totalDimensionsOfFM = [];
+        const greenDimensionsOfFM = [];
+        const yellowDimensionsOfFM = [];
+        const redDimensionsOfFM = [];
         const outOfToleranceOneGroup = [];
         const outOfToleranceTwoGroup = [];
         const outOfToleranceThreeGroup = [];
@@ -139,19 +141,51 @@ class FMOutOfToleranceDistributionChart extends Component {
                     const tolerances = dimension.tolerances;
                     const description = dimension.description;
                     const code = dimension.code;
+                    const toleranceJson = {};
                     let specLower = null;
                     let specUpper = null;
+                    let trendLower = null;
+                    let trendUpper = null;
                     tolerances && tolerances.forEach(tolerance => {
+                        toleranceJson[tolerance.code] = tolerance.value;
                         if(tolerance.code == 'SpecLower'){
                             specLower = tolerance.value;
                         }else if(tolerance.code == 'SpecUpper'){
                             specUpper = tolerance.value;
+                        }else if(tolerance.code == 'TrendLower'){
+                            trendLower = tolerance.value;
+                        }else if(tolerance.code == 'TrendUpper'){
+                            trendUpper = tolerance.value;
                         }
                     });
-                    totalDimensionsOfFM.push({
-                        code: code,
-                        description: description
-                    });
+                    const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
+                    const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
+                    if(isTrendToleranceSet && isSpecToleranceSet){
+                        if(trendLower <= lowerTol || upperTol <= trendUpper){
+                            greenDimensionsOfFM.push(0);
+                        }else if((trendUpper < upperTol && upperTol <= specUpper) || (specLower <= lowerTol && lowerTol < trendLower)){
+                            yellowDimensionsOfFM.push(0);
+                        }else if(lowerTol < specLower || specUpper < upperTol){
+                            redDimensionsOfFM.push(0);
+                        }
+                    }
+                    if(isTrendToleranceSet && !isSpecToleranceSet){
+                        if(trendLower <= lowerTol || upperTol <= trendUpper){
+                            greenDimensionsOfFM.push(0);
+                        }else if(trendUpper < upperTol || lowerTol < trendLower){
+                            redDimensionsOfFM.push(0);
+                        }
+                    }
+                    if(!isTrendToleranceSet && isSpecToleranceSet){
+                        if(specLower <= lowerTol || upperTol <= specUpper){
+                            greenDimensionsOfFM.push(0);
+                        }else if(specUpper < upperTol || lowerTol < specLower){
+                            redDimensionsOfFM.push(0);
+                        }
+                    }
+                    if(!isTrendToleranceSet && !isSpecToleranceSet){
+                        greenDimensionsOfFM.push(0);
+                    }
                     if(specUpper != null && specUpper < upperTol){
                         const diffValue = upperTol - specUpper;
                         if(0 < diffValue && diffValue <= 0.5){
@@ -224,10 +258,12 @@ class FMOutOfToleranceDistributionChart extends Component {
                 }
             });
         }
-        return [{
-            name: totalDimensionsOfFM.length,
-            data: totalDimensionsOfFM
-        },{
+        const totalOutOfTolerances = {
+            green: greenDimensionsOfFM,
+            yellow: yellowDimensionsOfFM,
+            red: redDimensionsOfFM,
+        };
+        const outOfToleranceGroups =  [{
             name: '0-0.5mm',
             data: outOfToleranceOneGroup
         },{
@@ -243,6 +279,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             name: '>2.0mm',
             data: outOfToleranceFiveGroup
         }];
+        return {totalOutOfTolerances,outOfToleranceGroups};
     }
 
     initChartDataSourceSetting(){
