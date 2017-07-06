@@ -19,7 +19,8 @@ class PartSizeQualificationRateControl extends Component {
             top,
             left,
             width,
-            height
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
@@ -31,7 +32,7 @@ class PartSizeQualificationRateControl extends Component {
         }
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName};
-        const config = {showFormatter,borderColor,borderWidth,borderType};
+        const config = {showFormatter};
         let qualificationRateData = null;
         let dataStatus = null;
         if(DataSourceName){

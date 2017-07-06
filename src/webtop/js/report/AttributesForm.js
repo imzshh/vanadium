@@ -142,23 +142,19 @@ class AttributesForm extends Component {
     }
 
     getChildrenOfFieldName(data,collectionSelectType){
-        const dataType = objectUtility.getDataType(data);
         let keys = [];
-        switch (dataType){
-            case 'array':
-                let arrayItem = null;
-                if(collectionSelectType == 'First'){
-                    arrayItem = data[0];
-                }else if(collectionSelectType == 'Last'){
-                    arrayItem = data[data.length - 1];
-                }else{
+        if(objectUtility.isObject(data)){
+            keys = Object.keys(data);
+        }else if(objectUtility.isArray(data)){
+            let arrayItem = null;
+            if(collectionSelectType == 'First'){
+                arrayItem = data[0];
+            }else if(collectionSelectType == 'Last'){
+                arrayItem = data[data.length - 1];
+            }else{
 
-                }
-                arrayItem && (keys = Object.keys(arrayItem));
-                break;
-            case 'object':
-                keys = Object.keys(data);
-                break;
+            }
+            arrayItem && (keys = Object.keys(arrayItem));
         }
         return keys;
     }

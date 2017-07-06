@@ -26,6 +26,7 @@ export function getMeasuredValueInfoConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
+            allowClear: true,
             type: 'dimensionChart'
         },
         value: ''

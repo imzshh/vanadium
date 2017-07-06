@@ -138,11 +138,23 @@ export function getDataType(data) {
     return dataType;
 }
 
+export function isObject(obj) {
+    const getType = Object.prototype.toString;
+    const type = getType.call(obj);
+    return type == "[object Object]";
+}
+
+export function isArray(array) {
+    const getType = Object.prototype.toString;
+    const type = getType.call(array);
+    return type == "[object Array]";
+}
+
 export function isEqualObj(obj1,obj2) {
     let isEqual = true;
     if(obj1 && obj2){
         Object.keys(obj1).forEach(key => {
-            if(getDataType(obj1[key]) == 'object' && getDataType(obj2[key]) == 'object'){
+            if(isObject(obj1[key]) && isObject(obj2[key])){
                 isEqual = isEqualObj(obj1[key],obj2[key]);
             }else{
                 if(obj1[key] != obj2[key]){
@@ -330,3 +342,33 @@ function parseComponentsToJson(components){
     return componentList;
 }
 /*---------------------------------- parse report template end ---------------------------------*/
+
+export function deepCloneObject(obj) {
+    let result = {};
+    for(let key in obj){
+        let item = obj[key];
+        if(isObject(item)){
+            item = Object.assign({},item);
+            result[key] = deepCloneObject(item);
+        }else if(isArray(item)){
+            result[key] = deepCloneArray(item);
+        }else{
+            result[key] = obj[key];
+        }
+    }
+    return result;
+}
+
+export function deepCloneArray(array) {
+    const result = [];
+    array && array.forEach(item => {
+        let currentItem = item;
+        if(isObject(item)){
+            currentItem = deepCloneObject(item);
+        }else if(isArray(item)){
+            currentItem = deepCloneArray(item);
+        }
+        result.push(currentItem);
+    });
+    return result;
+}

@@ -82,6 +82,7 @@ export function getTendencyChartConfig(lang) {
         controlType: 'select',
         controlProps: {
             children: [],
+            allowClear: true,
             type: 'dimensionChart'
         },
         value: ''
@@ -97,6 +98,8 @@ export function getTendencyChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeFrom',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -110,6 +113,8 @@ export function getTendencyChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeTo',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -119,6 +124,8 @@ export function getTendencyChartConfig(lang) {
         controlType: 'string',
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportCodes',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -131,6 +138,8 @@ export function getTendencyChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportLimit',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.basic,

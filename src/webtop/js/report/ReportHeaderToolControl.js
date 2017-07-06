@@ -137,8 +137,8 @@ class ReportHeaderToolControl extends Component {
                         <span><FontAwesome type="plus"/></span>
                     </Tooltip>
                 </li>
-                <li className="v-header-tool-li" onClick={this.handleDeleteReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.deleteReportPage}>
+                <li className={pageCount == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDeleteReportPage.bind(this)}>
+                    <Tooltip placement="top" title={pageCount == 1 ? lang.lastPage : lang.deleteReportPage}>
                         <span><FontAwesome type="trash-o"/></span>
                     </Tooltip>
                 </li>
@@ -580,7 +580,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleDeleteReportPage(){
-        const {lang,reportTpl,pageIndex,pageType} = this.props;
+        const {lang,reportTpl,pageIndex,pageType,onDeletePage} = this.props;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         confirm({
@@ -598,11 +598,11 @@ class ReportHeaderToolControl extends Component {
                         total = pages.length;
                         tpl.pages = pages;
                     }
-                    if(total){
+                    if(total > 1){
                         if(pageIndex >= total){
                             nextIndex = total - 1;
                         }
-                        this.handleChangeReport(tpl,pageIndex,{total:total || 1,pageNum:nextIndex + 1});
+                        onDeletePage(tpl,nextIndex,pageIndex,{total:total || 1,pageNum:nextIndex + 1});
                     }
                 }
             },

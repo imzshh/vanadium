@@ -52,6 +52,8 @@ class MakeReportPage extends Component {
         this.shifyKeyBoardState = null;
         this.initMakeReportDom = null;
         this.keyBoardType = null;
+        this.cacheReportTemplateVersions = {};
+        this.cacheReportTemplateInitInfo = null;
     }
 
     render(){
@@ -102,6 +104,7 @@ class MakeReportPage extends Component {
                                                      params={params} name={currentReportName} selectedComponentKey={currentComponentKey}
                                                      onSave={this.handleSaveReportTemplate.bind(this)}
                                                      onSort={this.handleSortCurrentPageComponents.bind(this)}
+                                                     onDeletePage={this.handleDeleteCurrentPage.bind(this)}
                                                      onPage={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content" tabIndex="0"
@@ -199,20 +202,56 @@ class MakeReportPage extends Component {
         listReportTemplatesRequest(options);
     }
 
+    listenBackReportEdit(){
+        const {reportTpl,pageType,currentPageIndex,isUpdateFormParams} = this.state;
+        const reportTemplateVersions = this.cacheReportTemplateVersions;
+        let pageVersions = [];
+        if(pageType == 'mastPage'){
+            pageVersions = reportTemplateVersions && reportTemplateVersions.mastPages && reportTemplateVersions.mastPages[currentPageIndex];
+        }else {
+            pageVersions = reportTemplateVersions && reportTemplateVersions.pages && reportTemplateVersions.pages[currentPageIndex];
+        }
+        if(pageVersions && pageVersions.length){
+            const page = pageVersions.shift();
+            const tpl = objectUtility.deepCloneObject(reportTpl);
+            if(pageType == 'mastPage'){
+                tpl && tpl.mastPages && (tpl.mastPages[currentPageIndex] = page);
+                reportTemplateVersions.mastPages[currentPageIndex] = pageVersions;
+            }else {
+                tpl && tpl.pages && (tpl.pages[currentPageIndex] = page);
+                reportTemplateVersions.pages[currentPageIndex] = pageVersions;
+            }
+            this.setState({
+                reportTpl: tpl,
+                isUpdateFormParams: !isUpdateFormParams,
+            },() => {
+                this.cacheReportTemplateVersions = reportTemplateVersions;
+            });
+        }
+    }
+
     handleListenMakeReportFocus(e){
         e = e || window.event;
         e.preventDefault();
         this.shifyKeyBoardState = null;
+        this.ctrlKeyBoardState = null;
         this.listenKeyDownEvent = (e) => {
             const {currentComponentKey,currentComponentIndex,selectedComponents} = this.state;
             if(e.keyCode == 46 && currentComponentIndex != null){
                 this.deleteSelectedComponent();
                 return;
             }
+            if(e.keyCode == 90 && this.ctrlKeyBoardState){
+                this.listenBackReportEdit();
+                return;
+            }
             const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
                 e.keyCode == 39 || e.keyCode == 40;
             if(e.keyCode == 16){
                 this.keyBoardType = 16;
+            }
+            if(e.keyCode == 17){
+                this.ctrlKeyBoardState = 17;
             }
             if(e.keyCode == 16 && this.keyBoardType == 16 && this.shifyKeyBoardState == 16){
                 return;
@@ -250,6 +289,9 @@ class MakeReportPage extends Component {
             const {currentComponentKey,selectedComponents} = this.state;
             if(e.keyCode == 16){
                 this.keyBoardType = null;
+            }
+            if(e.keyCode == 17){
+                this.ctrlKeyBoardState = null;
             }
             if(currentComponentKey || selectedComponents){
                 e = e || window.event;
@@ -369,7 +411,7 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleSortPages(reportTpl,pageIndex){
+    handleSortPages(reportTpl,pageIndex,oldIndex){
         const {isUpdateFormParams} = this.state;
         const {pages} = reportTpl || {};
         const total = pages && pages.length;
@@ -380,6 +422,7 @@ class MakeReportPage extends Component {
             reportTpl: reportTpl,
             isUpdateFormParams: !isUpdateFormParams
         },() => {
+            this.resetSortReportTemplateVersionCaches(pageIndex,oldIndex);
             this.cacheTemplateInNew(reportTpl);
         });
     }
@@ -394,6 +437,21 @@ class MakeReportPage extends Component {
             updateState.currentPageInfo = info;
         }
         this.setState(updateState,() => {
+            this.cacheTemplateInNew(reportTpl);
+        });
+    }
+
+    handleDeleteCurrentPage(reportTpl,pageIndex,oldIndex,info){
+        const updateState = {
+            reportTpl: reportTpl,
+            currentPageIndex: pageIndex,
+            isUpdateFormParams: !this.state.isUpdateFormParams
+        };
+        if(info){
+            updateState.currentPageInfo = info;
+        }
+        this.setState(updateState,() => {
+            this.deleteReportTemplateVersionCacheByPageIndex(oldIndex);
             this.cacheTemplateInNew(reportTpl);
         });
     }
@@ -435,17 +493,67 @@ class MakeReportPage extends Component {
             }]
         };
     }
-    /*---------------------------------- init report setting end ---------------------------------*/
 
-    /*---------------------------------- init report start ---------------------------------*/
+    setReportTemplateVersionCaches(pageVersion){
+        const {currentPageIndex,pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        let currentPageVersions = [];
+        if(pageType == 'mastPage'){
+            reportTplVersions && reportTplVersions.mastPages && (currentPageVersions =  reportTplVersions.mastPages[currentPageIndex] || []);
+        }else if(pageType == 'page'){
+            reportTplVersions && reportTplVersions.pages && (currentPageVersions =  reportTplVersions.pages[currentPageIndex] || []);
+        }
+        if(currentPageVersions){
+            const len = currentPageVersions.length;
+            currentPageVersions.unshift(pageVersion);
+            if(len >= 5){
+                currentPageVersions.pop();
+            }
+            if(pageType == 'mastPage'){
+                reportTplVersions.mastPages || (reportTplVersions.mastPages = []);
+                reportTplVersions.mastPages[currentPageIndex] = currentPageVersions;
+            }else if(pageType == 'page'){
+                reportTplVersions.pages || (reportTplVersions.pages = []);
+                reportTplVersions.pages[currentPageIndex] = currentPageVersions;
+            }
+            this.cacheReportTemplateVersions = reportTplVersions;
+        }
+    }
+
+    resetSortReportTemplateVersionCaches(index,oldIndex){
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(reportTplVersions && reportTplVersions.pages){
+            const currentPageVersions =  reportTplVersions.pages[oldIndex] || [];
+            const nextPageVersions = reportTplVersions.pages[index] || [];
+            reportTplVersions.pages[index] = currentPageVersions;
+            reportTplVersions.pages[oldIndex] = nextPageVersions;
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+
+    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
+        const {pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(pageType == 'mastPage'){
+            if(reportTplVersions && reportTplVersions.mastPages && reportTplVersions.mastPages.length > pageIndex){
+                reportTplVersions.mastPages.splice(pageIndex,1);
+            }
+        }else if(pageType == 'page'){
+            if(reportTplVersions && reportTplVersions.pages && reportTplVersions.pages.length > pageIndex){
+                reportTplVersions.pages.splice(pageIndex,1);
+            }
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+
     cacheTemplateInNew(reportTpl){
         const {reportId,partId} = this.props.params;
         const {currentPageIndex,pageType} = this.state;
         const {pages,mastPages} = reportTpl || {};
         let isCacheReportTemplate = false;
         if(currentPageIndex != null && pages && pageType != 'mastPage'){
-            const {components} = pages[currentPageIndex] || [];
-            if(components && components.length){
+            const {components,attributes} = pages[currentPageIndex] || [];
+            if((components && components.length) || (attributes && attributes.borderWidth && attributes.borderWidth.value)){
                 isCacheReportTemplate = true;
             }
         }
@@ -510,7 +618,7 @@ class MakeReportPage extends Component {
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
-    /*---------------------------------- init report end ---------------------------------*/
+    /*---------------------------------- init report setting end ---------------------------------*/
 
     /*---------------------------------- delete current component start ---------------------------------*/
     handleDeleteCurrentComponent(e){
@@ -524,13 +632,16 @@ class MakeReportPage extends Component {
 
     deleteSelectedComponent(){
         const {reportTpl,currentPageIndex,currentComponentIndex,pageType} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
-            pageComponents = mastPages && mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
+            pageComponents = currentPage && currentPage.components;
         }else{
-            pageComponents = pages && pages[currentPageIndex] && pages[currentPageIndex].components;
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
+            pageComponents = currentPage && currentPage.components;
         }
         if(pageComponents && currentComponentIndex != null){
             pageComponents.splice(currentComponentIndex,1);
@@ -546,22 +657,22 @@ class MakeReportPage extends Component {
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
-                currentPageInfo: null,
                 rightClickSet: null
             },() => {
+                this.setReportTemplateVersionCaches(currentPage);
                 this.cacheTemplateInNew(tpl);
             });
         }
     }
     /*---------------------------------- delete current component end ---------------------------------*/
 
-    /*---------------------------------- dataSource form change start ---------------------------------*/
+    /*---------------------------------- dataSource change start ---------------------------------*/
     handleDataSourcesFormChange(dataSource){
         const {reportTpl,isUpdateFormParams} = this.state;
         const {dataSources} = reportTpl || {};
         let newDataSources = {};
         if(dataSources){
-            newDataSources = Object.assign({},dataSources);
+            newDataSources = objectUtility.deepCloneObject(dataSources);
         }
         newDataSources["_"+dataSource.id] = dataSource;
         const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
@@ -573,9 +684,7 @@ class MakeReportPage extends Component {
             this.cacheTemplateInNew(tpl);
         });
     }
-    /*---------------------------------- dataSource form change end ---------------------------------*/
 
-    /*---------------------------------- dataSource change start ---------------------------------*/
     handleListenDataSourceChange(dataSource){
         this.setState({
             pageDataSource: dataSource
@@ -599,13 +708,16 @@ class MakeReportPage extends Component {
     /*---------------------------------- listen keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
         const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType,selectedComponents} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
-            pageComponents = mastPages[currentPageIndex].components;
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
+            pageComponents = currentPage.components;
         }else{
-            pageComponents = pages[currentPageIndex].components;
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
+            pageComponents = currentPage.components;
         }
         if(pageComponents && (currentComponentIndex != null || selectedComponents)){
             if(currentComponentIndex != null){
@@ -628,6 +740,7 @@ class MakeReportPage extends Component {
                 reportTpl: tpl,
                 isUpdateFormParams: !isUpdateFormParams
             },() => {
+                this.setReportTemplateVersionCaches(currentPage);
                 this.cacheTemplateInNew(tpl);
             });
         }
@@ -636,7 +749,7 @@ class MakeReportPage extends Component {
     adjustPageComponentFieldValues(value,direction,pageComponents,currentComponentIndex){
         const currentComponent = pageComponents[currentComponentIndex];
         const {attributes,type} = currentComponent || {};
-        let componentAttributes = Object.assign({},attributes);
+        let componentAttributes = objectUtility.deepCloneObject(attributes);
         if(type == 'line'){
             if(direction == 'hor'){
                 if(componentAttributes.beginX){
@@ -672,9 +785,10 @@ class MakeReportPage extends Component {
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
         const {currentComponentKey,currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
-        const tpl = Object.assign({},reportTpl);
+        const tpl = objectUtility.deepCloneObject(reportTpl);
         const {pages,dataSources,mastPages} = tpl || {};
         let style = {};
+        let currentPageCache = null;
         if(tabKey == 'dataSources' && currentComponentKey){
             dataSources[currentComponentKey].attributes = attrs;
             tpl.dataSources = Object.assign({},dataSources);
@@ -684,17 +798,21 @@ class MakeReportPage extends Component {
                 tpl.attributes = attrs;
             }else if(currentComponentKey == 'current_page'){
                 if(pageType == 'mastPage'){
+                    currentPageCache = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
                     mastPages[currentPageIndex].attributes = attrs;
                     tpl.mastPages = mastPages;
                 }else {
+                    currentPageCache = reportTpl.pages && reportTpl.pages[currentPageIndex];
                     pages[currentPageIndex].attributes = attrs;
                     tpl.pages = pages;
                 }
             }else{
                 let currentPage = null;
                 if(pageType == 'mastPage'){
+                    currentPageCache = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
                     currentPage = mastPages[currentPageIndex];
                 }else {
+                    currentPageCache = reportTpl.pages && reportTpl.pages[currentPageIndex];
                     currentPage = pages[currentPageIndex];
                 }
                 const currentComponents = currentPage ? currentPage.components : null;
@@ -741,6 +859,7 @@ class MakeReportPage extends Component {
             isUpdateFormParams: !isUpdateFormParams,
             currentComponentStyle: style
         },() => {
+            currentPageCache && this.setReportTemplateVersionCaches(currentPageCache);
             this.cacheTemplateInNew(tpl);
         });
     }
@@ -750,6 +869,12 @@ class MakeReportPage extends Component {
     handleListenZoomComponent(e,type,style){
         e = e || window.event;
         this.zoomComponentType = type;
+        const {reportTpl,currentPageIndex,pageType} = this.state;
+        if(pageType == 'mastPage'){
+            this.cacheReportTemplateInitInfo = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
+        }else{
+            this.cacheReportTemplateInitInfo = reportTpl.pages && reportTpl.pages[currentPageIndex];
+        }
         if(e.button === 2){
             return false;
         }
@@ -766,12 +891,15 @@ class MakeReportPage extends Component {
 
     handleListenTextChange(item,key,currentIndex){
         const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
-        const tpl = reportTpl && Object.assign({},reportTpl);
+        const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl || {};
         let currentPageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
             currentPageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
         }else {
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
             currentPageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
         }
         if(currentPageComponents && currentPageIndex != null) {
@@ -788,6 +916,7 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     isUpdateFormParams: !isUpdateFormParams
                 },() => {
+                    this.setReportTemplateVersionCaches(currentPage);
                     this.cacheTemplateInNew(tpl);
                 });
             }
@@ -796,12 +925,15 @@ class MakeReportPage extends Component {
 
     handleListenUpLoadImage(imageAttributes,key,currentIndex){
         const {reportTpl,currentPageIndex,isUpdateFormParams,pageType} = this.state;
-        const tpl = reportTpl && Object.assign({},reportTpl);
+        const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl || {};
         let currentPageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
             currentPageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
         }else {
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
             currentPageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
         }
         if(currentPageComponents && currentPageIndex != null) {
@@ -818,6 +950,7 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     isUpdateFormParams: !isUpdateFormParams
                 },() => {
+                    this.setReportTemplateVersionCaches(currentPage);
                     this.cacheTemplateInNew(tpl);
                 });
             }
@@ -826,10 +959,15 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select or switch start ---------------------------------*/
     handleListenMoveComponent(e,item,index){
-        const {selectedComponents} = this.state;
+        const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
         e = e || window.event;
         e.stopPropagation();
         this.isComponentMove = true;
+        if(pageType == 'mastPage'){
+            this.cacheReportTemplateInitInfo = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
+        }else{
+            this.cacheReportTemplateInitInfo = reportTpl.pages && reportTpl.pages[currentPageIndex];
+        }
         if(e.button === 2){
             this.setRightClickEvent(e,item,index);
             return false;
@@ -914,7 +1052,7 @@ class MakeReportPage extends Component {
 
     resetMultipleComponentsInfo(){
         const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
-        const tpl = Object.assign({},reportTpl);
+        const tpl = objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl;
         let pageComponents = [];
         if(pageType == 'mastPage'){
@@ -1122,10 +1260,15 @@ class MakeReportPage extends Component {
     handleListenMouseUp(e){
         e = e || window.event;
         e.preventDefault();
+        const {isUpdateFormParams,isMovingComponent,isZoomingComponent} = this.state;
+        if((this.isComponentMove && isMovingComponent) || (this.zoomComponentType && isZoomingComponent)){
+            const currentPage = this.cacheReportTemplateInitInfo;
+            currentPage && this.setReportTemplateVersionCaches(currentPage);
+        }
         this.setState({
             isMovingComponent: false,
             isZoomingComponent: false,
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         });
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
@@ -1133,6 +1276,7 @@ class MakeReportPage extends Component {
         this.dragOrDropInitXY = null;
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
+        this.cacheReportTemplateInitInfo = null;
         return false;
     }
 
@@ -1162,7 +1306,7 @@ class MakeReportPage extends Component {
 
     listenComponentZoom(e){
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
@@ -1229,7 +1373,7 @@ class MakeReportPage extends Component {
 
     getZoomComponentValue(zoomXY){
         const {currentComponentStyle} = this.state;
-        const newStyle = currentComponentStyle ? Object.assign({},currentComponentStyle) : {};
+        const newStyle = currentComponentStyle ? objectUtility.deepCloneObject(currentComponentStyle) : {};
         const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
@@ -1284,12 +1428,15 @@ class MakeReportPage extends Component {
     /*---------------------------------- init component start ---------------------------------*/
     handleCreateMultipleReportComponents(components){
         const {reportTpl,currentPageIndex,pageType} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
             pageComponents = mastPages[currentPageIndex].components;
         }else {
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
             pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents){
@@ -1307,6 +1454,7 @@ class MakeReportPage extends Component {
                 currentComponentIndex: null,
                 selectedComponents: null,
             },() => {
+                this.setReportTemplateVersionCaches(currentPage);
                 this.cacheTemplateInNew(tpl);
             });
         }
@@ -1319,13 +1467,16 @@ class MakeReportPage extends Component {
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         this.isEndDragFlag = false;
         let pageComponents = null;
+        let currentPage = null;
         if(pageType == 'mastPage'){
+            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
             pageComponents = mastPages[currentPageIndex].components;
         }else {
+            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
             pageComponents = pages[currentPageIndex].components;
         }
         let componentsLength = pageComponents && pageComponents.length || 0;
@@ -1365,6 +1516,7 @@ class MakeReportPage extends Component {
             currentComponentIndex: componentsLength,
             selectedComponents: null,
         },() => {
+            this.setReportTemplateVersionCaches(currentPage);
             this.cacheTemplateInNew(tpl);
         });
     }
@@ -1381,7 +1533,7 @@ class MakeReportPage extends Component {
             deltaY = e.pageY - initPosition.y;
         }
         if(deltaX != null && deltaY != null){
-            let tpl = Object.assign({},reportTpl);
+            let tpl = objectUtility.deepCloneObject(reportTpl);
             if(currentComponentIndex != null){
                 tpl = this.adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl);
             }
@@ -1412,7 +1564,7 @@ class MakeReportPage extends Component {
         const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
         if(pageComponents && currentComponentIndex != null){
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
-            let componentAttributes = Object.assign({},attributes);
+            let componentAttributes = objectUtility.deepCloneObject(attributes);
             if(type == 'line'){
                 if(componentAttributes.beginY){
                     componentAttributes.beginY.value = beginY ? beginY + deltaY : deltaY;
@@ -1506,9 +1658,8 @@ class MakeReportPage extends Component {
 
     handleSortCurrentPageComponents(components,index){
         const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
-        const tpl = Object.assign({},reportTpl);
+        const tpl = objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl;
-        let total = 1;
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = components;
             tpl.mastPages = mastPages;
@@ -1530,6 +1681,7 @@ class MakeReportPage extends Component {
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
+                this.cacheReportTemplateVersions = {};
                 message.success(lang.addSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
                 const {id} = body.report;
@@ -1559,6 +1711,7 @@ class MakeReportPage extends Component {
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
+                this.cacheReportTemplateVersions = {};
                 message.success(lang.editSuccessfully);
             }
         }).then(() => {

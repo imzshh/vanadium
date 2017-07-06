@@ -6,6 +6,7 @@ import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
 import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
+import FMOutOfToleranceDistributionChartControl from './FMOutOfToleranceDistributionChart/FMOutOfToleranceDistributionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
@@ -28,6 +29,7 @@ export default {
     'cpOrPpChart': CpOrPpChartControl,
     'dimensionAttribute': DimensionAttributeControl,
     'dimensionChart': DimensionChartControl,
+    'FMOutOfToleranceDistributionChart': FMOutOfToleranceDistributionChartControl,
     'histogramChart': HistogramChartControl,
     'image': ImageControl,
     'line': LineControl,

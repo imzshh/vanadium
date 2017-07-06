@@ -190,7 +190,7 @@ class ImportSamplesPage extends Component {
     }
 
     handleSelectFileChange(e){
-        if(e){
+        if(e && e.target && e.target.files[0]){
             this.setState({
                 fileName: e.target.files[0].name
             });

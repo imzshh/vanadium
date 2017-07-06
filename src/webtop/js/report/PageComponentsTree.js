@@ -65,6 +65,9 @@ class PageComponentsTree extends Component {
             case 'dimensionChart':
                 componentName = lang.dimensionInfoBox;
                 break;
+            case 'FMOutOfToleranceDistributionChart':
+                componentName = lang.FMOutOfToleranceDistributionChart;
+                break;
             case 'histogramChart':
                 componentName = lang.histogramChart;
                 break;

@@ -689,6 +689,60 @@ export function setDimensionChart(chartData,chartSet){
 }
 /*--------------------------------------------- Dimension chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- FM out-of-tolerance distribution chart setting start ---------------------------------------------*/
+export function setDistributionChart(chartData,chartSet) {
+    const {isShowTooltip,lang} = chartSet || {};
+    let xAxis = [];
+    let yAxis = [];
+    if(chartData){
+        chartData.forEach(item => {
+            const {data,name} = item;
+            const dataLength = data.length;
+            yAxis.push(dataLength);
+            xAxis.push(name);
+        });
+    }
+
+    return {
+        animation: false,
+        tooltip: {
+            trigger: 'axis',
+            show: isShowTooltip !== false
+        },
+        grid: {
+            top: '5px',
+            left: '1%',
+            right: '1%',
+            bottom: '1%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+        },
+        yAxis: {
+            type: 'value',
+            min: 0
+        },
+        series: [
+            {
+                type: 'bar',
+                stack: 'report',
+                data: yAxis,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 8
+                        }
+                    }
+                },
+            },
+        ]
+    };
+}
+/*--------------------------------------------- FM out-of-tolerance distribution chart setting end ---------------------------------------------*/
+
 /*--------------------------------------------- Histogram chart setting start ---------------------------------------------*/
 export function setHistogramChart(chartData,chartSet) {
     const {lang,isShowTooltip} = chartSet || {};

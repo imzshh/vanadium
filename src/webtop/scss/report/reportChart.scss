@@ -14,3 +14,17 @@
   height: 132px;
   margin-top: 8px;
 }
+
+.v-distribution-chart {
+  position: absolute;
+  top: 0;
+  bottom: 55%;
+  width: 100%;
+}
+
+.v-distribution-chart-box {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 55%;
+}

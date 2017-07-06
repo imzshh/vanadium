@@ -81,7 +81,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
-            type: 'partSizePassRate'
+            type: 'partSizePassRate',
+            allowClear: true
         },
         value: ''
     },{
@@ -96,6 +97,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeFrom',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -109,6 +112,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeTo',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -118,6 +123,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         controlType: 'string',
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportCodes',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -130,6 +137,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportLimit',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.productionTrend,
@@ -171,6 +180,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         controlType: 'part',
         valueSource: 'reportAttribute',
         sourceFieldName: 'partId',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.dimension,
@@ -179,6 +190,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'regionId',
         controlType: 'region',
         valueSource: 'specified',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.basic,

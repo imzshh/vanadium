@@ -65,6 +65,7 @@ export function getTidyDimensionChartConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
+            allowClear: true,
             type: 'dimensionChart'
         },
         value: ''
@@ -80,6 +81,8 @@ export function getTidyDimensionChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeFrom',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -93,6 +96,8 @@ export function getTidyDimensionChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportTimeTo',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -102,6 +107,8 @@ export function getTidyDimensionChartConfig(lang) {
         controlType: 'string',
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportCodes',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.sample,
@@ -114,6 +121,8 @@ export function getTidyDimensionChartConfig(lang) {
         },
         valueSource: 'reportAttribute',
         sourceFieldName: 'reportLimit',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
         value: ''
     },{
         groupName: lang.basic,

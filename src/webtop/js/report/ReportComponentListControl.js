@@ -93,6 +93,9 @@ class ReportComponentListControl extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('measuredValueInfo')}} draggable={true}>
                             <FontAwesome type="info"/><span>{lang.measuringValueInfo}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('FMOutOfToleranceDistributionChart')}} draggable={true}>
+                            <FontAwesome type="info"/><span>{lang.FMOutOfToleranceDistributionChart}</span>
+                        </li>
                     </ul>
                 </GroupControl>
                 <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}

@@ -91,9 +91,6 @@ class ImageControl extends Component {
             } else if (zoomType == 'e') {
                 this.lastPositionWidth = imageWidth;
             }
-        } else if (!isMoving && !isZooming) {
-            imageWidth = this.lastPositionWidth;
-            imageHeight = this.lastPositionHeight;
         }
         const defaultStyle = {
             position: 'absolute',
