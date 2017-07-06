@@ -10,13 +10,14 @@ import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
 import FMOutOfToleranceDistributionBox from './FMOutOfToleranceDistributionBox';
+import * as modelApi from '../../apis/modelApi';
 
 class FMOutOfToleranceDistributionChart extends Component {
 
     constructor(props) {
         super(props);
         this.state = {
-            distributionChartData: null,
+            dimensionsInPart: null,
             isLoading: false,
             isDataLoaded: false
         };
@@ -24,22 +25,22 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     render() {
         const {params,componentState,lang,dataSource} = this.props;
-        const {isLoading,distributionChartData} = this.state;
+        const {isLoading,dimensionsInPart} = this.state;
         const {partId,DataSourceName} = params || {};
-        const chartData = DataSourceName ? dataSource : distributionChartData;
+        const chartData = DataSourceName ? dataSource : dimensionsInPart;
         const contentClassName = isLoading || !chartData ? 'v-hide-div' : '';
         let subTitle = '';
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
-        this.getCurrentPartData();
+        const outOfToleranceGroups = this.getCurrentPartData(dimensionsInPart);
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white'>
                 <div className="v-distribution-chart">
                     <div ref="distributionChart" className='v-report-chart'/>
                 </div>
                 <div className="v-distribution-chart-box">
-                    <FMOutOfToleranceDistributionBox data={chartData}/>
+                    <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
                 </div>
             </div>
         }
@@ -52,7 +53,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                         <div ref="distributionChart" className='v-report-chart'/>
                     </div>
                     <div className="v-distribution-chart-box">
-                        <FMOutOfToleranceDistributionBox data={chartData}/>
+                        <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
                     </div>
                 </div>
             </div>
@@ -71,31 +72,22 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataStatus,parts} = nextProps;
+        const {params,dataStatus} = nextProps;
         const {DataSourceName} = params || {};
-        if(DataSourceName){
-            if(dataStatus != this.props.dataStatus && dataStatus != 100){
-                this.setState({
-                    isLoading: false,
-                });
-            }
-        }else{
-            if(parts != this.props.parts){
-                this.setState({
-                    isLoading: false,
-                    isDataLoaded: true
-                });
-            }
+        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
+            this.setState({
+                isLoading: false,
+            });
         }
     }
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {onDataLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving,parts} = this.props;
-        const {isDataLoaded,distributionChartData} = this.state;
+        const {onDataLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
+        const {isDataLoaded,dimensionsInPart} = this.state;
         const {DataSourceName} = params || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = parts != nextProps.parts || isMoving != nextProps.isMoving ||
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) && !DataSourceName;
+        let isUpdateChart = dimensionsInPart != nextState.dimensionsInPart || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isPageLoaded = isDataLoaded;
         if(DataSourceName){
@@ -123,14 +115,134 @@ class FMOutOfToleranceDistributionChart extends Component {
         this.isMountedFlag = false;
     }
 
-    getCurrentPartData(){
-        const {parts,params} = this.props;
-        const {partId} = params || {};
-        const currentModel = parts && partId && parts.getById(partId);
-        if(currentModel){
-            console.log("dimensions",currentModel.get("dimensions"));
-            console.log("regions",currentModel.get("regions"));
+    getCurrentPartData(dimensionsInPart){
+        const totalDimensionsOfFM = [];
+        const outOfToleranceOneGroup = [];
+        const outOfToleranceTwoGroup = [];
+        const outOfToleranceThreeGroup = [];
+        const outOfToleranceFourGroup = [];
+        const outOfToleranceFiveGroup = [];
+        if(dimensionsInPart){
+            const {regions,dimensions} = dimensionsInPart;
+            let dimensionIdsInRegion = [];
+            regions && regions.forEach(region => {
+                const lowerFunctionCode = region.code && region.code.toLowerCase();
+                if(lowerFunctionCode == 'functioncode'){
+                    dimensionIdsInRegion = region.dimensionIds || [];
+                }
+            });
+            dimensions && dimensions.forEach(dimension => {
+                const dimensionId = dimension.id;
+                if(dimensionIdsInRegion.indexOf(dimensionId) > -1){
+                    const lowerTol = dimension.lowerTol;
+                    const upperTol = dimension.upperTol;
+                    const tolerances = dimension.tolerances;
+                    const description = dimension.description;
+                    const code = dimension.code;
+                    let specLower = null;
+                    let specUpper = null;
+                    tolerances && tolerances.forEach(tolerance => {
+                        if(tolerance.code == 'SpecLower'){
+                            specLower = tolerance.value;
+                        }else if(tolerance.code == 'SpecUpper'){
+                            specUpper = tolerance.value;
+                        }
+                    });
+                    totalDimensionsOfFM.push({
+                        code: code,
+                        description: description
+                    });
+                    if(specUpper != null && specUpper < upperTol){
+                        const diffValue = upperTol - specUpper;
+                        if(0 < diffValue && diffValue <= 0.5){
+                            outOfToleranceOneGroup.push({
+                                value: diffValue,
+                                code: code,
+                                description: description
+                            });
+                        }else if(0.5 < diffValue && diffValue <= 1){
+                            outOfToleranceTwoGroup.push({
+                                value: diffValue,
+                                code: code,
+                                description: description
+                            });
+                        }else if(1 < diffValue && diffValue <= 1.5){
+                            outOfToleranceThreeGroup.push({
+                                value: diffValue,
+                                code: code,
+                                description: description
+                            });
+                        }else if(1.5 < diffValue && diffValue <= 2){
+                            outOfToleranceFourGroup.push({
+                                value: diffValue,
+                                code: code,
+                                description: description
+                            });
+                        }else if(2 < diffValue){
+                            outOfToleranceFiveGroup.push({
+                                value: diffValue,
+                                code: code,
+                                description: description
+                            });
+                        }
+                    }else{
+                        if(specLower != null && specLower > lowerTol){
+                            const diffValue = specLower - lowerTol;
+                            if(0 < diffValue && diffValue <= 0.5){
+                                outOfToleranceOneGroup.push({
+                                    value: diffValue,
+                                    code: code,
+                                    description: description
+                                });
+                            }else if(0.5 < diffValue && diffValue <= 1){
+                                outOfToleranceTwoGroup.push({
+                                    value: diffValue,
+                                    code: code,
+                                    description: description
+                                });
+                            }else if(1 < diffValue && diffValue <= 1.5){
+                                outOfToleranceThreeGroup.push({
+                                    value: diffValue,
+                                    code: code,
+                                    description: description
+                                });
+                            }else if(1.5 < diffValue && diffValue <= 2){
+                                outOfToleranceFourGroup.push({
+                                    value: diffValue,
+                                    code: code,
+                                    description: description
+                                });
+                            }else if(2 < diffValue){
+                                outOfToleranceFiveGroup.push({
+                                    value: diffValue,
+                                    code: code,
+                                    description: description
+                                });
+                            }
+                        }
+                    }
+                }
+            });
         }
+        return [{
+            name: totalDimensionsOfFM.length,
+            data: totalDimensionsOfFM
+        },{
+            name: '0-0.5mm',
+            data: outOfToleranceOneGroup
+        },{
+            name: '0.5-1.0mm',
+            data: outOfToleranceTwoGroup
+        },{
+            name: '1.0-1.5mm',
+            data: outOfToleranceThreeGroup
+        },{
+            name: '1.5-2.0mm',
+            data: outOfToleranceFourGroup
+        },{
+            name: '>2.0mm',
+            data: outOfToleranceFiveGroup
+        }];
     }
 
     initChartDataSourceSetting(){
@@ -152,19 +264,19 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     setDistributionChart() {
         const {lang,params,chartConfig,dataSource,isMoving} = this.props;
-        const {distributionChartData} = this.state;
+        const {dimensionsInPart} = this.state;
         const {DataSourceName} = params || {};
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const chartData = DataSourceName ? dataSource : distributionChartData;
-        // const option = chartUtility.setQualificationRateChart(chartData,chartSet);
-        // let myChart = this.myChart = echarts.init(this.refs.distributionChart);
-        // if (myChart) {
-        //     myChart.setOption(option);
-        // }
+        const chartData = this.getCurrentPartData(dimensionsInPart);
+        const option = chartUtility.setDistributionChart(chartData,chartSet);
+        let myChart = this.myChart = echarts.init(this.refs.distributionChart);
+        if (myChart) {
+            myChart.setOption(option);
+        }
     }
 
     getDistributionChartData() {
-        const {getModelDetailRequest} = this.props;
+        const {setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
             return null;
@@ -173,22 +285,36 @@ class FMOutOfToleranceDistributionChart extends Component {
             isLoading: true,
             isDataLoaded: false
         },() => {
-            getModelDetailRequest(options);
+            modelApi.getModelDetail(options).then(({response,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        dimensionsInPart: body.model,
+                        isDataLoaded: true,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isDataLoaded: true,
+                        isLoading: false
+                    });
+                    setError(err);
+                }
+            });
         });
     }
 
     setRequestArgs() {
-        const {parts} = this.props;
         const {partId} = this.props.params || {};
         let options = null;
-        const part = parts && partId && parts.getById(partId);
-        const dimensions = part && part.get('dimensions');
-        if (partId && !dimensions) {
+        if (partId) {
             options = {
                 modelId: partId
             };
         }else{
             this.setState({
+                dimensionsInPart: null,
                 isDataLoaded: true
             });
         }
@@ -200,10 +326,8 @@ export default reduxUtility.connectComponent({
     component: FMOutOfToleranceDistributionChart,
     stateProps: [
         'lang',
-        'dimensions'
     ],
     actionProps: [
-        'setError',
-        'getModelDetailRequest'
+        'setError'
     ]
 });

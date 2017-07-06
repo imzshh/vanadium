@@ -20,10 +20,11 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             top,
             left,
             width,
-            height
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColor}`
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
@@ -52,7 +53,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleMoveFMOutOfToleranceDistributionChart.bind(this)}
+                <div className="v-report-chart v-position-relative" onMouseDown={this.handleMoveFMOutOfToleranceDistributionChart.bind(this)}
                      onClick={this.handleSelectFMOutOfToleranceDistributionChart.bind(this)}>
                     <FMOutOfToleranceDistributionChart componentState={componentState} params={params} chartConfig={config}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={chartData}/>

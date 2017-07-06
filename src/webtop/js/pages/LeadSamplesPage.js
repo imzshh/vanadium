@@ -96,7 +96,6 @@ class LeadSamplesPage extends Component {
         if(fileName){
             uploadBtnStatues = false;
         }
-        console.log("format",format);
         return (
             <div className="v-lead-samples-module">
                 <ul className="v-select-lead-cycle-file">
