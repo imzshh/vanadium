@@ -22,7 +22,7 @@ class ControlChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,config,componentState,lang} = this.props;
         const {isLoading,controlCharts} = this.state;
         const {dimensionId,limit,codes,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
@@ -33,14 +33,21 @@ class ControlChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+        const {borderWidth,borderType,borderColor} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div className='v-report-chart v-background-color-white'>
+            return <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <div ref="controlChartTop" className='v-report-control-chart'></div>
                 <div ref="controlChartBottom" className='v-report-control-chart'></div>
             </div>;
         }
         return (
-            <div className='v-report-chart v-background-color-white'>
+            <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
                 <div ref="controlChartTop" className={chartClassName}></div>

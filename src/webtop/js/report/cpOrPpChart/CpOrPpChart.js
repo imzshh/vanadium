@@ -23,7 +23,7 @@ class CpOrPpChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,chartConfig,componentState,lang} = this.props;
         const {isLoading,chartData} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
@@ -34,11 +34,18 @@ class CpOrPpChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white'></div>
+            return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white' style={borderStyle}></div>
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.cpCpkReport} subTitle={subTitle}/>
                 <div ref="cpOrPpChart" className={chartClassName}/>

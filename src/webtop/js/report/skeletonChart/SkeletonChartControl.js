@@ -19,11 +19,10 @@ class SkeletonChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -31,7 +30,7 @@ class SkeletonChartControl extends Component {
             zoomClassName = '';
         }
         const params = {features,timeFrom,timeTo,limit,codes};
-        const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax};
+        const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SkeletonChart componentState={componentState} params={params} config={chartConfig}

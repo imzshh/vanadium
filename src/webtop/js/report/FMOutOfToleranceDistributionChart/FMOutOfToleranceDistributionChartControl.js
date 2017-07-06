@@ -20,11 +20,10 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }

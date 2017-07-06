@@ -22,7 +22,7 @@ class TendencyChart extends Component {
     }
 
     render(){
-        const {params,componentState,dataSource,lang} = this.props;
+        const {params,chartConfig,componentState,dataSource,lang} = this.props;
         const {isLoading,tendencyMetrics} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const data = DataSourceName ? dataSource : tendencyMetrics;
@@ -34,11 +34,18 @@ class TendencyChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div ref="tendencyChart" className='v-report-chart v-background-color-white'></div>
+            return <div ref="tendencyChart" className='v-report-chart v-background-color-white' style={borderStyle}></div>
         }
         return (
-            <div className='v-report-chart v-background-color-white'>
+            <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
                 <div ref="tendencyChart" className={chartClassName}/>

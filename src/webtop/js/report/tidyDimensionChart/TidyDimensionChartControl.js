@@ -35,8 +35,13 @@ class DimensionChartControl extends Component {
                 }
             });
         }
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
         return (
-            <div style={defaultStyle} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)} onClick={this.handleSelectTidyDimensionChart.bind(this)}>
+            <div style={defaultStyle} className={className} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)}
+                 onClick={this.handleSelectTidyDimensionChart.bind(this)}>
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet} dataStatus={dataStatus}
                                     isMoving={isMoving} selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>

@@ -19,11 +19,10 @@ class HistogramChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
@@ -31,15 +30,17 @@ class HistogramChartControl extends Component {
             zoomClassName = '';
         }
         const params = {dimensionId,timeFrom,timeTo,codes,limit};
+        const config = {borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <HistogramChart componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
+                <HistogramChart componentState={componentState} params={params} config={config}
+                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveHistogramChart.bind(this)} onClick={this.handleSelectHistogramChart.bind(this)}>
-                    <HistogramChart componentState={componentState} params={params} isMoving={isMoving}/>
+                    <HistogramChart componentState={componentState} params={params} isMoving={isMoving} config={config}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomHistogramComponent(e,'nw',defaultStyle)}></div>

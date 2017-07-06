@@ -19,11 +19,10 @@ class ControlChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -31,16 +30,18 @@ class ControlChartControl extends Component {
             zoomClassName = '';
         }
         const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
+        const config = {borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <ControlChart componentState={componentState} params={controlParams} onLoaded={this.handleListenControlChartMounted.bind(this)}/>
+                <ControlChart componentState={componentState} params={controlParams} config={config}
+                              onLoaded={this.handleListenControlChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveControlChart.bind(this)}
                      onClick={this.handleSelectControlChart.bind(this)}>
-                    <ControlChart componentState={componentState} params={controlParams} isMoving={isMoving}/>
+                    <ControlChart componentState={componentState} params={controlParams} isMoving={isMoving} config={config} />
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomControlComponent(e,'nw',defaultStyle)}></div>

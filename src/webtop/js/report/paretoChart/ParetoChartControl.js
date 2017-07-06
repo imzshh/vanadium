@@ -19,11 +19,10 @@ class ParetoChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -31,7 +30,7 @@ class ParetoChartControl extends Component {
             zoomClassName = '';
         }
         const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
-        const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine};
+        const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine,borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} onLoaded={this.handleListenParetoChartMounted.bind(this)}/>

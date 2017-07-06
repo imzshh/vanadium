@@ -36,7 +36,11 @@ class DimensionAttributeControl extends Component {
                 }
             });
         }
-        return <div style={defaultStyle}>
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        return <div style={defaultStyle} className={className}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
                 <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}

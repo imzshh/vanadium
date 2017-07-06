@@ -68,7 +68,7 @@ class DimensionChart extends Component {
         }
         let controlClassName = 'v-dimension-control';
         if(selected && (!componentState || componentState == 'edit')){
-            controlClassName = "v-dimension-control v-cursor-move v-primary-border";
+            controlClassName = "v-dimension-control v-cursor-move";
         }
         const statisticOptions = this.parseStatisticParams();
         let dimensionNameHtml = dimensionName;

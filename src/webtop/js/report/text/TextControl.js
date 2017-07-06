@@ -66,9 +66,13 @@ class TextControl extends Component {
                 }
             }
         }
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
-        return <div style={divStyle}>
+        return <div style={divStyle} className={className}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
                  onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}

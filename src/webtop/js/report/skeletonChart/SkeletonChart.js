@@ -22,7 +22,7 @@ class SkeletonChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,config,componentState,lang} = this.props;
         const {isLoading,skeletonChartData} = this.state;
         const {features,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !skeletonChartData ? 'v-hide-div' : 'v-report-chart';
@@ -33,11 +33,18 @@ class SkeletonChart extends Component {
         if(!features || !features.length){
             subTitle = lang.noPointSelect;
         }
+        const {borderWidth,borderColor,borderType} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div ref="skeletonChart" className='v-report-chart' style={{position: 'relative',zIndex: 1}}></div>
+            return <div ref="skeletonChart" className='v-report-chart' style={borderStyle}></div>
         }
         return (
-            <div className='v-report-chart' style={{position: 'relative',zIndex: 1}}>
+            <div className='v-report-chart' style={borderStyle}>
                 <LoadingControl isLoading={isLoading} isOpacity={true}/>
                 <DefaultContentPromptControl isShow={!skeletonChartData && !isLoading} title={lang.skeletonChart}
                                              isOpacity={true} subTitle={subTitle}/>

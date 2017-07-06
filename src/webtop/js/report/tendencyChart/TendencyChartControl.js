@@ -19,11 +19,10 @@ class TendencyChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -31,7 +30,7 @@ class TendencyChartControl extends Component {
             zoomClassName = '';
         }
         const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
-        const config = {chartType,valueType,isShowNullValue};
+        const config = {chartType,valueType,isShowNullValue,borderColor,borderWidth,borderType};
         let metricSet = null;
         let dataStatus = null;
         if(DataSourceName && dataSource){

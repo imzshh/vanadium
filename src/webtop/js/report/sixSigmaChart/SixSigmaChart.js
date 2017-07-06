@@ -23,7 +23,7 @@ class SixSigmaChartControl extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,chartConfig,componentState,lang} = this.props;
         const {isLoading,chartData} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
@@ -34,11 +34,18 @@ class SixSigmaChartControl extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+        const {borderWidth,borderColor,borderType} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+           borderStyle = {
+               border: `${borderWidth}px ${borderType} ${borderColor}`
+           };
+        }
         if(componentState == 'export'){
-            return <div ref="sixSigmaChart" className='v-report-chart v-background-color-white'/>
+            return <div ref="sixSigmaChart" className='v-report-chart v-background-color-white' style={borderStyle}/>
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.sixSigmaReport} subTitle={subTitle}/>
                 <div ref="sixSigmaChart" className={chartClassName}/>

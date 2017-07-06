@@ -19,28 +19,33 @@ class ProductQualityReportControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
         if(isZoom){
             zoomClassName = '';
         }
-        const params = {timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds};
+        const params = {timeFrom,timeTo,codes,limit,partId,regionId};
+        const config = {borderColor,borderWidth,borderType};
+        let dimensionIdList = [];
+        if(dimensionIds){
+            dimensionIdList = dimensionIdList.concat(dimensionIds);
+        }
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <ProductQualityControl componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
+                <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                                       onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
                      onClick={this.handleSelectProductQuality.bind(this)}>
-                    <ProductQualityControl componentState={componentState} params={params}/>
+                    <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'nw',defaultStyle)}></div>

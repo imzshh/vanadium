@@ -22,7 +22,7 @@ class HistogramChart extends Component {
     }
 
     render() {
-        const {componentState,lang,params} = this.props;
+        const {componentState,lang,params,config} = this.props;
         const {isLoading,histogramData} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !histogramData ? 'v-hide-div' : 'v-report-chart';
@@ -33,11 +33,18 @@ class HistogramChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+        const {borderWidth,borderType,borderColor} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div ref="histogramChart" className='v-report-chart v-background-color-white'/>;
+            return <div ref="histogramChart" className='v-report-chart v-background-color-white' style={borderStyle}/>;
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart} subTitle={subTitle}/>
                 <div ref="histogramChart" className={chartClassName}/>

@@ -21,9 +21,9 @@ class ProductQualityControl extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,config,componentState,lang,dimensionIds} = this.props;
         const {isLoading,metricSet} = this.state;
-        const {timeFrom,timeTo,limit,codes,partId,regionId,dimensionIds} = params || {};
+        const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
         const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
@@ -32,11 +32,20 @@ class ProductQualityControl extends Component {
         if(!partId && !regionId && !dimensionIds){
             subTitle = lang.noPointSelect;
         }
+        const {borderWidth,borderColor,borderType} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <ProductQualityTable data={metricSet}/>
+            return <div className="v-report-chart" style={borderStyle}>
+                <ProductQualityTable data={metricSet}/>
+            </div>
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
@@ -52,9 +61,9 @@ class ProductQualityControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params} = this.props;
+        const {onLoaded,componentState,params,dimensionIds} = this.props;
         const {isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDimensionIds(dimensionIds,nextProps.dimensionIds);
         if(isUpdateData){
             this.getProductQualityReportData();
         }
@@ -65,6 +74,27 @@ class ProductQualityControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    isEqualDimensionIds(dimensionIds,nextDimensionIds){
+        let isEqual = true;
+        if(!dimensionIds && !nextDimensionIds){
+            return isEqual;
+        }
+        if(objectUtility.isArray(dimensionIds) && objectUtility.isArray(nextDimensionIds)){
+            if(dimensionIds.length == nextDimensionIds.length){
+                dimensionIds.forEach(id => {
+                    if(nextDimensionIds.indexOf(id) == -1){
+                        isEqual = false;
+                    }
+                });
+            }else {
+                isEqual = false;
+            }
+        }else{
+            isEqual = dimensionIds == nextDimensionIds;
+        }
+        return isEqual;
     }
 
     getProductQualityReportData() {
@@ -97,7 +127,8 @@ class ProductQualityControl extends Component {
     }
 
     setRequestArgs() {
-        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = this.props.params || {};
+        const {dimensionIds} = this.props;
+        const {partId,regionId,timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
         if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit || codes)) {
             options = {

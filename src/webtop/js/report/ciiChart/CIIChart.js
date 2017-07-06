@@ -33,9 +33,6 @@ class CIIChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
-        if(componentState == 'export'){
-            return <div ref="ciiChart" className='v-report-chart v-background-color-white'/>;
-        }
         let chartBorder = null;
         const {borderWidth,borderType,borderColor} = chartConfig || {};
         if(borderWidth && borderColor){
@@ -43,11 +40,14 @@ class CIIChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+        if(componentState == 'export'){
+            return <div ref="ciiChart" className='v-report-chart v-background-color-white' style={chartBorder}/>;
+        }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={chartBorder}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} style={chartBorder} title={lang.ciiReport} subTitle={subTitle}/>
-                <div ref="ciiChart" className={chartClassName} style={chartBorder}/>
+                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
+                <div ref="ciiChart" className={chartClassName}/>
             </div>
         )
     }

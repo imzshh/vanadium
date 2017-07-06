@@ -126,6 +126,10 @@ class ProductQualityTable extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.data != this.props.data;
+    }
+
     getDimensionData() {
         const {data} = this.props;
         if(!data){

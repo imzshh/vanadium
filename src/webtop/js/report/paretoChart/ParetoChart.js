@@ -22,7 +22,7 @@ class ParetoChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,chartConfig,componentState,lang} = this.props;
         const {isLoading,paretoItems} = this.state;
         const {partId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !paretoItems ? 'v-hide-div' : 'v-report-chart';
@@ -33,11 +33,18 @@ class ParetoChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div ref="paretoChart" className='v-report-chart v-background-color-white'/>
+            return <div ref="paretoChart" className='v-report-chart v-background-color-white' style={borderStyle}/>
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!paretoItems && !isLoading} title={lang.paretoChart} subTitle={subTitle}/>
                 <div ref="paretoChart" className={chartClassName}/>

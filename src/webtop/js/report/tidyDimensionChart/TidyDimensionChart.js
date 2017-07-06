@@ -27,9 +27,12 @@ class DimensionChart extends Component {
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const {borderColor,borderWidth,borderType} = chartConfig || {};
-        const borderStyle = {
-            border: `${borderWidth}px ${borderType} ${borderColor}`
-        };
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            };
+        }
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
@@ -59,7 +62,7 @@ class DimensionChart extends Component {
         }
         let controlTwoClassName = 'v-dimension-control-two';
         if(selected && (!componentState || componentState == 'edit')){
-            controlTwoClassName = "v-dimension-control-two v-cursor-move v-primary-border";
+            controlTwoClassName = "v-dimension-control-two v-cursor-move";
         }
         let dimensionNameHtml = dimensionName;
         if(componentState == 'view' || componentState == 'export'){

@@ -109,7 +109,7 @@ class DimensionAttributeTable extends Component {
         const tableClassName = isLoading ? 'v-hide-div' : '';
         let tableContentClassName = 'v-dimension-attribute-table';
         if(selected && (!componentState || componentState == 'edit')){
-            tableContentClassName = 'v-dimension-attribute-table v-cursor-move v-primary-border';
+            tableContentClassName = 'v-dimension-attribute-table v-cursor-move';
         }
         return (
             <div className="v-relative-wrapper">

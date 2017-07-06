@@ -24,7 +24,7 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     render() {
-        const {params,componentState,lang,dataSource} = this.props;
+        const {params,chartConfig,componentState,lang,dataSource} = this.props;
         const {isLoading,dimensionsInPart} = this.state;
         const {partId,DataSourceName} = params || {};
         const chartData = DataSourceName ? dataSource : dimensionsInPart;
@@ -34,8 +34,15 @@ class FMOutOfToleranceDistributionChart extends Component {
             subTitle = lang.noSelectedPart;
         }
         const {outOfToleranceGroups} = this.getCurrentPartData(dimensionsInPart);
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
         if(componentState == 'export'){
-            return <div className='v-relative-wrapper v-background-color-white'>
+            return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
                 <div className="v-distribution-chart">
                     <div ref="distributionChart" className='v-report-chart'/>
                 </div>
@@ -45,7 +52,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             </div>
         }
         return (
-            <div className="v-relative-wrapper v-background-color-white">
+            <div className="v-relative-wrapper v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.FMOutOfToleranceDistributionChart} subTitle={subTitle}/>
                 <div className={contentClassName}>

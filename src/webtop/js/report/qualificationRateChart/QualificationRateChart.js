@@ -36,9 +36,6 @@ class QualificationRateChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
-        if(componentState == 'export'){
-            return <div ref="qualificationRateChart" className='v-report-chart'/>
-        }
         let chartBorder = null;
         const {borderWidth,borderType,borderColor} = chartConfig || {};
         if(borderWidth && borderColor){
@@ -46,11 +43,14 @@ class QualificationRateChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+        if(componentState == 'export'){
+            return <div ref="qualificationRateChart" className='v-report-chart' style={chartBorder}/>
+        }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart v-background-color-white" style={chartBorder}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl style={chartBorder} isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
-                <div ref="qualificationRateChart" className={chartClassName} style={chartBorder}/>
+                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
+                <div ref="qualificationRateChart" className={chartClassName}/>
             </div>
         )
     }

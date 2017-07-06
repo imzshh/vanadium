@@ -19,11 +19,10 @@ class SixSigmaChartControl extends Component {
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -33,7 +32,7 @@ class SixSigmaChartControl extends Component {
         const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
         const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject};
-        const chartConfig = {showFormatter};
+        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}
