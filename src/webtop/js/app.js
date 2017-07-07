@@ -104,10 +104,11 @@ import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
+import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import MakeReportPage from './report/MakeReportPage';
+import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
 import ReportListPage from './report/ReportListPage';
 import ReportPage from './report/ReportPage';
-import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import ViewReportPage from './report/ViewReportPage';
 
 import WebtopApp from './containers/WebtopApp';
@@ -235,6 +236,9 @@ class Root extends Component {
                         <Route path="onlineUsers" component={OnlineUsersPage}/>
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
+                    </Route>
+                    <Route path="/viewReports" component={ExportReportContainer}>
+                        <Route path="reportTemplate/:reportId" component={PreviewReportTemplatePage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
