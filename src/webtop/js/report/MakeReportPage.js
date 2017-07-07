@@ -33,7 +33,7 @@ class MakeReportPage extends Component {
             currentPageIndex: null,
             pageType: 'page',
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
-            pageDataSource: [],
+            reportDataSources: [],
             currentPageInfo: null,
             isMovingComponent: false,
             isZoomingComponent: false,
@@ -59,7 +59,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+            rightClickSet,currentReportName,reportDataSources,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
@@ -124,7 +124,7 @@ class MakeReportPage extends Component {
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                             <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
-                                        <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
+                                        <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
                                                                      isZooming={isZoomingComponent}
@@ -138,7 +138,7 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageIndex={currentPageIndex}
+                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
                                                 isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
@@ -146,7 +146,7 @@ class MakeReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} reportAttributes={attributes}
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} reportAttributes={attributes}
                                                      onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -690,7 +690,7 @@ class MakeReportPage extends Component {
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource
+            reportDataSources: dataSource
         });
     }
     /*---------------------------------- dataSource change end ---------------------------------*/

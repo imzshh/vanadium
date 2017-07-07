@@ -15,12 +15,12 @@ class ExportReportTemplatePage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            pageDataSource: []
+            reportDataSources: []
         };
     }
 
     render(){
-        const {reportTpl,pageDataSource} = this.state;
+        const {reportTpl,reportDataSources} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
@@ -48,7 +48,7 @@ class ExportReportTemplatePage extends Component {
                 });
             }
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={pageDataSource}
+                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && pageInfo.total && index < pageInfo.total - 1){
@@ -59,7 +59,7 @@ class ExportReportTemplatePage extends Component {
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} state="export" urlParams={urlParams}
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
@@ -99,7 +99,7 @@ class ExportReportTemplatePage extends Component {
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource,
+            reportDataSources: dataSource,
         });
     }
 

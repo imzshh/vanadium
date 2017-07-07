@@ -9,11 +9,11 @@ import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQua
 class DataSourceCollectionControl extends Component {
 
     render(){
-        const {dataSources,urlParams} = this.props;
+        const {dataSourceAttributes,urlParams} = this.props;
         let dataSourceComponents = [];
-        dataSources && Object.keys(dataSources).forEach((key,index) => {
-            const dataSource = dataSources[key];
-            const {type,name,attributes,id} = dataSource;
+        dataSourceAttributes && Object.keys(dataSourceAttributes).forEach((key,index) => {
+            const dataSourceAttribute = dataSourceAttributes[key];
+            const {type,name,attributes,id} = dataSourceAttribute;
             const options = {name,id};
             attributes && Object.keys(attributes).forEach(itemKey => {
                 const item = attributes[itemKey];
@@ -46,8 +46,8 @@ class DataSourceCollectionControl extends Component {
     }
 
     shouldComponentUpdate(nextProps){
-        const {dataSources,urlParams,reportAttributes} = this.props;
-        return nextProps.dataSources != dataSources || nextProps.reportAttributes != reportAttributes || nextProps.urlParams != urlParams;
+        const {dataSourceAttributes,urlParams,reportAttributes} = this.props;
+        return nextProps.dataSourceAttributes != dataSourceAttributes || nextProps.reportAttributes != reportAttributes || nextProps.urlParams != urlParams;
     }
 
     getReportAttributeParam(fieldName){
@@ -66,8 +66,8 @@ class DataSourceCollectionControl extends Component {
     }
 
     updateDataSourceData(metricSet,id,dataSourceName,status){
-        const {onDataSourceChange,sourceData} = this.props;
-        const dataList = sourceData ? [].concat(sourceData) : [];
+        const {onDataSourceChange,dataSources} = this.props;
+        const dataList = dataSources ? [].concat(dataSources) : [];
         let currentDataIsExist = false;
         dataList && dataList.forEach(source => {
             if(source.id == id){

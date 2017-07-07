@@ -21,14 +21,15 @@ class ViewReportPage extends Component {
             reportName: '',
             pageIndex: '',
             isUpdateFormParams: false,
-            pageInfo: null
+            pageInfo: null,
+            reportDataSources: []
         };
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,pageDataSource,pageInfo} = this.state;
+        const {reportTpl,pageIndex,reportName,reportDataSources,pageInfo} = this.state;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
@@ -78,7 +79,7 @@ class ViewReportPage extends Component {
                                 </div>
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
+                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
                                                                      mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
                                     </div>
                                 </div>
@@ -86,13 +87,13 @@ class ViewReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <div className="v-report-set-content">
-                                <AttributesForm state="view" formItems={attributes} dataSource={pageDataSource} level="report"
+                                <AttributesForm state="view" formItems={attributes} dataSource={reportDataSources} level="report"
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}/>
                             </div>
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} reportAttributes={reportAttributes} report={reportTpl} sourceData={pageDataSource} state="view"
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} dataSources={reportDataSources} state="view"
                                                      urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -111,7 +112,7 @@ class ViewReportPage extends Component {
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource,
+            reportDataSources: dataSource,
         });
     }
 
