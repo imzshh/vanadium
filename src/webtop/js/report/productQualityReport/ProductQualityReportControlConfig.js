@@ -126,8 +126,7 @@ export function getProductQualityReportConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'partId',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.dimension,
