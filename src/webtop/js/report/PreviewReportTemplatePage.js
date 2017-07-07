@@ -53,13 +53,14 @@ class PreviewReportTemplatePage extends Component {
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/>);
         });
+        if(isLoading){
+            return (<div className="v-canvas-component-container">
+                <LoadingControl isLoading={isLoading}/>
+            </div>)
+        }
         return (
             <div className="v-export-report">
-                {
-                    isLoading ? <div className="v-canvas-component-container">
-                        <LoadingControl isLoading={isLoading}/>
-                    </div> : reportItems
-                }
+                {reportItems}
                 <div className="v-hide-div">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>

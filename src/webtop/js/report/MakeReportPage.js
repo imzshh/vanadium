@@ -1254,7 +1254,11 @@ class MakeReportPage extends Component {
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
         }
-        if(this.isComponentMove){
+        if(this.isComponentMove && !this.isStartMoveComponent){
+            this.isStartMoveComponent = true;
+            return true;
+        }
+        if(this.isComponentMove && this.isStartMoveComponent){
             this.changeCurrentComponent(e);
         }
         return true;
@@ -1273,6 +1277,7 @@ class MakeReportPage extends Component {
             isZoomingComponent: false,
             isUpdateFormParams: !isUpdateFormParams
         });
+        this.isStartMoveComponent = false;
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
         this.currentComponentXY = null;

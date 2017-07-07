@@ -3,7 +3,6 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import * as webtopUtility from '../../utilities/webtopUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import echarts, {line, bar} from 'echarts';
@@ -123,6 +122,7 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     getCurrentPartData(dimensionsInPart){
+        const {regionId} = this.props.params || {};
         const greenDimensionsOfFM = [];
         const yellowDimensionsOfFM = [];
         const redDimensionsOfFM = [];
@@ -131,12 +131,11 @@ class FMOutOfToleranceDistributionChart extends Component {
         const outOfToleranceThreeGroup = [];
         const outOfToleranceFourGroup = [];
         const outOfToleranceFiveGroup = [];
-        if(dimensionsInPart){
+        if(dimensionsInPart && regionId){
             const {regions,dimensions} = dimensionsInPart;
             let dimensionIdsInRegion = [];
             regions && regions.forEach(region => {
-                const lowerFunctionCode = region.code && region.code.toLowerCase();
-                if(lowerFunctionCode == 'functioncode'){
+                if(region.id == regionId){
                     dimensionIdsInRegion = region.dimensionIds || [];
                 }
             });

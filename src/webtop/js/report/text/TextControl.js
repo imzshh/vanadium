@@ -73,7 +73,7 @@ class TextControl extends Component {
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
         return <div style={divStyle} className={className}>
-            <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
+            <div className="v-background-color-white v-report-chart v-overflow-hidden"
                  onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
                                dataStatus={dataStatus} disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
