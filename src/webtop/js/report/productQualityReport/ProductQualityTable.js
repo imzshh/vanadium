@@ -169,8 +169,8 @@ class ProductQualityTable extends Component {
                 function: dimension.name,
                 dir: dimension.category,
                 description: dimension.description,
-                reject: statistic.amoutOutOfReject || 0,
-                spec: statistic.amoutOutOfSpec || 0,
+                reject: 0,
+                spec: 0,
                 maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
                 minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
                 average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
@@ -187,9 +187,6 @@ class ProductQualityTable extends Component {
                     dataSourceItem.ls = value;
                 }
             });
-            lsValue = lsValue != null ? (lsValue > 0 ? `+${lsValue}` : lsValue) : '--';
-            usValue = usValue != null ? (usValue > 0 ? `+${usValue}` : usValue) : '--';
-            dataSourceItem.tol = usValue + '/' + lsValue;
             const cycleOfDimension = metricObj['dimension_'+ dimension.id];
             if(cycleOfDimension){
                 dataSourceItem = Object.assign({},dataSourceItem,cycleOfDimension);
@@ -197,6 +194,9 @@ class ProductQualityTable extends Component {
                 dataSourceItem.reject = amountOutOfSpec;
                 dataSourceItem.spec = subAmountOutOfSpec;
             }
+            lsValue = lsValue != null ? (lsValue > 0 ? `+${lsValue}` : lsValue) : '--';
+            usValue = usValue != null ? (usValue > 0 ? `+${usValue}` : usValue) : '--';
+            dataSourceItem.tol = usValue + '/' + lsValue;
             dataSource.push(dataSourceItem);
         });
         return {dataSource,columns};

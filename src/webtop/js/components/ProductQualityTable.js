@@ -17,7 +17,7 @@ class ProductQualityTable extends Component {
             columns = tableData.columns;
             dataSource = tableData.dataSource;
         }
-        const xValue = columns.length > 14 ? 1300 + 140*(columns.length - 14) : 1300,yValue = style && style.height ? style.height : 300;
+        const xValue = columns.length > 15 ? 1380 + 140*(columns.length - 15) : 1380,yValue = style && style.height ? style.height : 300;
         let tableParams = {
             columns: columns,
             dataSource: dataSource,
@@ -50,14 +50,19 @@ class ProductQualityTable extends Component {
         const {columns,cycleObj} = this.getCycleData(cycles);
         const metricObj = this.getMetricData(metrics,cycleObj);
         dimensions && dimensions.forEach(dimension => {
-            let reject = 0,spec = 0;
+            let spec = 0,sub = 0;
             let {tolerances,statistic} = dimension;
+            let reject = statistic.amoutOutOfReject || 0;
+            if(statistic.amoutOutOfSpec != null && statistic.amoutOutOfReject != null){
+                spec = statistic.amoutOutOfSpec - statistic.amoutOutOfReject;
+            }
             let dataSourceItem = {
                 key: dimension.id,
                 name: dimension.name,
                 description: dimension.description,
-                reject: statistic.amoutOutOfReject,
-                spec: statistic.amoutOutOfSpec,
+                reject: reject,
+                spec: spec,
+                subSpec: sub,
                 maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
                 minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
                 range: statistic.range ? parseFloat(statistic.range).toFixed(2) : statistic.range,
@@ -91,35 +96,53 @@ class ProductQualityTable extends Component {
                     dataSourceItem.lt = value;
                 }
             });
-            lsValue = lsValue || lsValue === 0 ? lsValue : '--';
-            usValue = usValue || usValue === 0 ? usValue : '--';
-            dataSourceItem.specValue = lsValue + '/' + usValue;
-            if(metricObj['dimension_'+ dimension.id]){
-                dataSourceItem = Object.assign({},dataSourceItem,metricObj['dimension_'+ dimension.id]);
+            const currentMetric = metricObj['dimension_'+ dimension.id];
+            if(currentMetric){
+                dataSourceItem = Object.assign({},dataSourceItem,currentMetric);
+                dataSourceItem.subSpec = this.getAmountOutOfSubSpec(lsValue,usValue,currentMetric);
             }
+            lsValue = lsValue != null ? lsValue : '--';
+            usValue = usValue != null ? usValue : '--';
+            dataSourceItem.specValue = usValue + '/' + lsValue;
             dataSource.push(dataSourceItem);
         });
         return {dataSource,columns};
     }
 
+    getAmountOutOfSubSpec(lowerTol,upperTol,cyclesOfDimension){
+        let subAmountOutOfSpec = 0;
+        cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
+            const deviation = cyclesOfDimension[key];
+            const subLowerTol = lowerTol && lowerTol * 0.75;
+            const subUpperTol = upperTol && upperTol * 0.75;
+            if(deviation != null){
+                if(lowerTol != null && upperTol != null){
+                    if(subLowerTol > deviation || deviation > subUpperTol){
+                        subAmountOutOfSpec ++;
+                    }
+                }else if(lowerTol != null && upperTol == null){
+                    if(subLowerTol > deviation){
+                        subAmountOutOfSpec ++;
+                    }
+                }else if(lowerTol == null && upperTol != null){
+                    if(deviation > subUpperTol){
+                        subAmountOutOfSpec ++;
+                    }
+                }
+            }
+        });
+        return subAmountOutOfSpec;
+    }
+
     getCycleData(cycles){
         const {lang} = this.props;
         const cycleObj = {};
-        let spanOneStyle = {
-            display: 'block',
-            height: '35px',
-            lineHeight: '35px',
-            paddingLeft: '5px',
-            width: 80,
-            margin: 0,
-            wordBreak: 'break-all'
-        };
         let columns = [{
             title: 'reject',
             dataIndex: 'reject',
             sorter: (a, b) => a.reject - b.reject,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.reject}</span>;
+                return <span style={{backgroundColor: webtop.getPurpleColor()}} className="v-product-quality-table-span">{data.reject}</span>;
             },
             width: 80
         },{
@@ -127,29 +150,36 @@ class ProductQualityTable extends Component {
             dataIndex: 'spec',
             sorter: (a, b) => a.spec - b.spec,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.spec}</span>;
+                return <span className="v-product-quality-table-span" style={{backgroundColor: webtop.getRedColor()}}>{data.spec}</span>;
+            },
+            width: 80
+        },{
+            title: 'subSpec',
+            dataIndex: 'subSpec',
+            sorter: (a, b) => a.subSpec - b.subSpec,
+            render: (item,data,index) => {
+                return <span className="v-product-quality-table-span" style={{backgroundColor: webtop.getYellowColor()}}>{data.spec}</span>;
             },
             width: 80
         },{
             title: lang.monitoringName,
             dataIndex: 'name',
             render: (item,data,index) => {
-                const newStyle = Object.assign({},spanOneStyle,{width: 130});
-                return <span style={newStyle}>{data.name}</span>;
+                return <span className="v-product-quality-table-span" style={{width: 130}}>{data.name}</span>;
             },
             width: 130
         },{
             title: lang.spec,
             dataIndex: 'specValue',
             render: (item,data,index) => {
-                return <span style={Object.assign({},spanOneStyle,{width:90})}>{data.specValue}</span>;
+                return <span className="v-product-quality-table-span" style={{width:90}}>{data.specValue}</span>;
             },
             width: 90
         },{
             title: lang.monitoringDescription,
             dataIndex: 'description',
             render: (item,data,index) => {
-                return <span style={Object.assign({},spanOneStyle,{width:200})}>{data.description}</span>;
+                return <span className="v-product-quality-table-span" style={{width:200}}>{data.description}</span>;
             },
             width: 200
         },{
@@ -157,7 +187,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'maximal',
             sorter: (a, b) => a.maximal - b.maximal,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.maximal}</span>;
+                return <span className="v-product-quality-table-span">{data.maximal}</span>;
             },
             width: 80
         },{
@@ -165,7 +195,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'minimal',
             sorter: (a, b) => a.minimal - b.minimal,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.minimal}</span>;
+                return <span className="v-product-quality-table-span">{data.minimal}</span>;
             },
             width: 80
         },{
@@ -173,7 +203,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'range',
             sorter: (a, b) => a.range - b.range,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.range}</span>;
+                return <span className="v-product-quality-table-span">{data.range}</span>;
             },
             width: 80
         },{
@@ -181,7 +211,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'average',
             sorter: (a, b) => a.average - b.average,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.average}</span>;
+                return <span className="v-product-quality-table-span">{data.average}</span>;
             },
             width: 80
         },{
@@ -189,7 +219,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'sixSigma',
             sorter: (a, b) => a.sixSigma - b.sixSigma,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.sixSigma}</span>;
+                return <span className="v-product-quality-table-span">{data.sixSigma}</span>;
             },
             width: 80
         },{
@@ -197,7 +227,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'cp',
             sorter: (a, b) => a.cp - b.cp,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.cp}</span>;
+                return <span className="v-product-quality-table-span">{data.cp}</span>;
             },
             width: 80
         },{
@@ -205,7 +235,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'cpk',
             sorter: (a, b) => a.cpk - b.cpk,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.cpk}</span>;
+                return <span className="v-product-quality-table-span">{data.cpk}</span>;
             },
             width: 80
         },{
@@ -213,7 +243,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'pp',
             sorter: (a, b) => a.pp - b.pp,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.pp}</span>;
+                return <span className="v-product-quality-table-span">{data.pp}</span>;
             },
             width: 80
         },{
@@ -221,7 +251,7 @@ class ProductQualityTable extends Component {
             dataIndex: 'ppk',
             sorter: (a, b) => a.ppk - b.ppk,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.ppk}</span>;
+                return <span className="v-product-quality-table-span">{data.ppk}</span>;
             },
             width: 80
         }];
@@ -230,15 +260,6 @@ class ProductQualityTable extends Component {
                 textAlign: 'center',
                 height:'35px',
                 width: '100%'
-            };
-            const spanStyle = {
-                display: 'block',
-                height: '35px',
-                lineHeight: '35px',
-                width: 140,
-                textAlign: 'center',
-                margin: 0,
-                wordBreak: 'break-all'
             };
             let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
             const titleHtml = <div style={divStyle}>
@@ -249,24 +270,9 @@ class ProductQualityTable extends Component {
                 title:  titleHtml,
                 dataIndex: `deviation_${cycle.id}`,
                 render: (text,record,index) => {
-                    const {ut,lt,us,ls,ur,lr} = record || {};
-                    const currentText = Math.abs(parseFloat(text));
-                    let currentBG;
-
-                    if(text == undefined || text == 'undefined'){
-                        text = "　";
-                    }else if((ut || ut === 0) && (lt || lt === 0) && currentText <= ut && currentText >= lt){
-                        currentBG = webtop.getGreenColor();
-                    }else if(((ut || ut === 0) && (us || us === 0) && currentText > ut && currentText <= us) ||
-                        ((lt || lt === 0) && (ls || ls === 0) && currentText < lt && currentText >= ls)){
-                        currentBG = webtop.getYellowColor();
-                    }else if((((us || us === 0) && (ur || ur === 0) && currentText > us && currentText <= ur) ||
-                        ((ls || ls === 0) && (lr || lr === 0) && currentText < ls && currentText >= lr))){
-                        currentBG = webtop.getRedColor();
-                    }else if((((ur || ur === 0) && currentText > ur) || ((lr || lr === 0) && currentText < lr))){
-                        currentBG = webtop.getPurpleColor();
-                    }
-                    return <span style={Object.assign({},spanStyle,{backgroundColor: currentBG})}>{text}</span>;
+                    const {us,ls,ur,lr} = record || {};
+                    let currentBG = this.getBGColor(us,ls,ur,lr,text);
+                    return <span className="v-product-quality-table-cycle-span" style={{backgroundColor: currentBG}}>{text}</span>;
                 },
                 width: 140
             };
@@ -274,6 +280,40 @@ class ProductQualityTable extends Component {
             cycleObj['cycle_'+cycle.id] = true;
         });
         return {columns,cycleObj};
+    }
+
+    getBGColor(us,ls,ur,lr,value){
+        let bgColor = null;
+        const subUS = us && us * 0.75;
+        const subLS = ls && ls * 0.75;
+        if(value != null){
+            if(us != null && ls != null && ur != null && lr != null){
+                if(subUS >= value && value >= subLS){
+                    bgColor = webtop.getGreenColor();
+                }else if((subUS < value && value <= us) || (ls < value && value <= subLS)){
+                    bgColor = webtop.getYellowColor();
+                }else if((us < value && value <= ur) || (lr <= value && value < ls)){
+                    bgColor = webtop.getRedColor();
+                }else if(ur < value || value < lr){
+                    bgColor = webtop.getPurpleColor();
+                }
+            }else if(us != null && ls != null && ur == null && lr == null){
+                if(subUS >= value && value >= subLS){
+                    bgColor = webtop.getGreenColor();
+                }else if((subUS < value && value <= us) || (ls < value && value <= subLS)){
+                    bgColor = webtop.getYellowColor();
+                }else if(us < value || value < ls){
+                    bgColor = webtop.getRedColor();
+                }
+            }else if(us == null && ls == null && ur != null && lr != null){
+                if(ur >= value && value >= lr){
+                    bgColor = webtop.getGreenColor();
+                }else if(ur < value || value < lr){
+                    bgColor = webtop.getPurpleColor();
+                }
+            }
+        }
+        return bgColor;
     }
 
     getMetricData(metrics,cycleObj){
