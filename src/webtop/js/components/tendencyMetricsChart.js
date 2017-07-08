@@ -73,6 +73,7 @@ class TendencyMetricChart extends Component {
         }
         const myChart = this.myChart = echarts.init(this.refs.container);
         const option = chartUtility.setMetricChart(chartData,chartParams,activities);
+        option.grid.left = 50;
         myChart.setOption(option);
     }
 }

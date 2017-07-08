@@ -259,11 +259,17 @@ export function setMetricChart(chartData,chartSet,activities){
                 minValue = toleranceValue.minValue;
             }
             let ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
+            ut = ut && ut.toFixed(2);
             let lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
+            lt = lt && lt.toFixed(2);
             let us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
+            us = us && us.toFixed(2);
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
+            ls = ls && ls.toFixed(2);
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
+            ur = ur && ur.toFixed(2);
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
+            lr = lr && lr.toFixed(2);
             if(isShowActivities){
                 activityList = parseDimensionActivities(activities,metrics,cycleJson);
             }

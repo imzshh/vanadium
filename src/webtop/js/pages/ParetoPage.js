@@ -87,8 +87,7 @@ class ParetoPage extends Component {
             ppkLine: cpkLine,
             specLine: specLine,
             displayLine: displayLine,
-            statisticType: chartType,
-            orderByDesc: orderByDesc
+            statisticType: chartType
         };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
@@ -303,7 +302,7 @@ class ParetoPage extends Component {
             message.error(lang.noSelectedPart);
             return null;
         }
-        const {sampleFormData,chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
+        const {sampleFormData,chartType,orderByDesc} = this.state;
         return {
             timeFrom: sampleFormData.timeFrom,
             timeTo: sampleFormData.timeTo,
@@ -311,15 +310,7 @@ class ParetoPage extends Component {
             limit: sampleFormData.limit,
             orderByDesc: orderByDesc,
             statType: chartType,
-            displayLine: displayLine,
             modelId: partId,
-            avgLine: avgLine,
-            rangeLine: rangeLine,
-            sigmaLine: sigmaLine,
-            sixSigmaLine: sixSigmaLine,
-            cpLine: cpLine,
-            cpkLine: cpkLine,
-            specLine: specLine
         };
     }
 }
