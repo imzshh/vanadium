@@ -27,7 +27,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 300
+        value: 545
     },{
         groupName: lang.size,
         groupId: 1,

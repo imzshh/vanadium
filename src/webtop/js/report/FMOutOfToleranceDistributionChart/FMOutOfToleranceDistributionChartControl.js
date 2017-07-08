@@ -31,7 +31,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             zoomClassName = '';
         }
         const params = {partId,regionId,DataSourceName};
-        const config = {showFormatter,borderColor,borderWidth,borderType};
+        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
         let chartData = null;
         let dataStatus = null;
         if(DataSourceName){

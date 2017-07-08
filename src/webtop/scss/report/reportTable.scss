@@ -62,7 +62,7 @@
   .v-product-quality-table-thead,.v-product-quality-table-tbody,.v-product-quality-table-tfoot {
     tr {
       width: 100%;
-      height: 25px;
+      height: 20px;
       box-sizing: border-box;
     }
     tr:not(:last-child) {
@@ -100,8 +100,7 @@
 }
 
 .v-table-font-size {
-  font-size: 9px;
-  transform: scale(0.75);
+  font-size: 8px;
 }
 
 .v-font-weight {

@@ -697,7 +697,6 @@ export function setDistributionChart(chartData,chartSet) {
     let greenYAxis = [];
     let yellowYAxis = [];
     let redYAxis = [];
-    let series = [];
     if(chartData){
         const {totalOutOfTolerances,outOfToleranceGroups} = chartData;
         outOfToleranceGroups && outOfToleranceGroups.forEach(item => {
@@ -723,7 +722,7 @@ export function setDistributionChart(chartData,chartSet) {
                 }
             });
             xAxis.unshift(total);
-            yAxis.unshift({value: 0,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+            yAxis.unshift({value: '',itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
         }
     }
 
@@ -790,6 +789,7 @@ export function setDistributionChart(chartData,chartSet) {
             data: yAxis,
             label: {
                 normal: {
+                    show: yAxis.length ? true : false,
                     textStyle: {
                         fontSize: 8
                     }

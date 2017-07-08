@@ -39,6 +39,9 @@ class ReportTemplateCanvasControl extends Component {
                 case 'dimensionChart':
                     currentDataSource = dataSource;
                     break;
+                case 'FMOutOfToleranceDistributionChart':
+                    currentDataSource = dataSource;
+                    break;
                 case 'measuredValueInfo':
                     currentDataSource = dataSource;
                     break;

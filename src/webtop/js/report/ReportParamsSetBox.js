@@ -229,6 +229,9 @@ class ReportParamsSetBox extends Component {
     handleSwitchSettingTab(key){
         this.setState({
             selectedTabKey: key
+        },() => {
+            const {onTreeSelect} = this.props;
+            onTreeSelect && onTreeSelect();
         });
     }
 }

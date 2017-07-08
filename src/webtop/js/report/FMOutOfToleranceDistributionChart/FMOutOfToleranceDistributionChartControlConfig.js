@@ -73,20 +73,18 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         },
         valueSource: 'specified',
         value: 'solid'
-    },
-    //     {
-    //     groupName: lang.binding,
-    //     groupId: 8,
-    //     label: lang.dataSource,
-    //     name: 'DataSourceName',
-    //     valueSource: 'specified',
-    //     controlType: 'select',
-    //     controlProps: {
-    //         type: 'partSizePassRate'
-    //     },
-    //     value: ''
-    // },
-        {
+    },{
+        groupName: lang.binding,
+        groupId: 8,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlProps: {
+            type: 'dimensionChart'
+        },
+        value: ''
+    },{
         groupName: lang.dimension,
         groupId: 4,
         label: lang.part,

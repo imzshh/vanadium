@@ -15,8 +15,10 @@ class ProductQualityTable extends Component {
         const tableBodyTr = [];
         const tableFootReject = [],footReject = {};
         const tableFootSpec = [],footSpec = {};
-        dataSource && dataSource.forEach(item => {
-            const {ut,lt,us,ls,ur,lr,key} = item || {};
+        dataSource && dataSource.sort((a,b) => b.reject - a.reject);
+        const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
+        topTwentyDataSource && topTwentyDataSource.forEach(item => {
+            const {us,ls,key} = item || {};
             const tdList = [];
             columns && columns.forEach((column,index) => {
                 const {dataIndex,width} = column || {};
@@ -45,19 +47,40 @@ class ProductQualityTable extends Component {
                 if(dataIndex.indexOf('cycle_') > -1){
                     !footReject[dataIndex] && (footReject[dataIndex] = 0);
                     !footSpec[dataIndex] && (footSpec[dataIndex] = 0);
-                    if((ut || ut === 0) && (lt || lt === 0) && value <= ut && value >= lt){
-                        tdClassName = 'v-td-bg-green';
-                    }else if(((ut || ut === 0) && (us || us === 0) && value > ut && value <= us) ||
-                        ((lt || lt === 0) && (ls || ls === 0) && value < lt && value >= ls)){
-                        tdClassName = 'v-td-bg-yellow';
-                        footSpec[dataIndex] = footSpec[dataIndex] + 1
-                    }else if((((us || us === 0) && (ur || ur === 0) && value > us && value <= ur) ||
-                        ((ls || ls === 0) && (lr || lr === 0) && value < ls && value >= lr))){
-                        footReject[dataIndex] = footReject[dataIndex] + 1;
-                        tdClassName = 'v-td-bg-red';
-                    }else if((((ur || ur === 0) && value > ur) || ((lr || lr === 0) && value < lr))){
-                        footReject[dataIndex] = footReject[dataIndex] + 1;
-                        tdClassName = 'v-td-bg-red';
+                    if(value != null){
+                        const subUS = us && us * 0.75;
+                        const subLS = ls && ls * 0.75;
+                        if(us != null && ls != null){
+                            if(subUS >= value && value >= subLS){
+                                tdClassName = 'v-td-bg-green';
+                            }else if((subUS < value && value <= us) || (ls < value && value <= subLS)){
+                                tdClassName = 'v-td-bg-yellow';
+                                footSpec[dataIndex] = footSpec[dataIndex] + 1
+                            }else if(us < value || value < ls){
+                                footReject[dataIndex] = footReject[dataIndex] + 1;
+                                tdClassName = 'v-td-bg-red';
+                            }
+                        }else if(us != null && ls == null){
+                            if(subUS >= value){
+                                tdClassName = 'v-td-bg-green';
+                            }else if(subUS < value && value <= us){
+                                tdClassName = 'v-td-bg-yellow';
+                                footSpec[dataIndex] = footSpec[dataIndex] + 1
+                            }else if(us < value){
+                                footReject[dataIndex] = footReject[dataIndex] + 1;
+                                tdClassName = 'v-td-bg-red';
+                            }
+                        }else if(us == null && ls != null){
+                            if(value >= subLS){
+                                tdClassName = 'v-td-bg-green';
+                            }else if(ls < value && value <= subLS){
+                                tdClassName = 'v-td-bg-yellow';
+                                footSpec[dataIndex] = footSpec[dataIndex] + 1
+                            }else if(value < ls){
+                                footReject[dataIndex] = footReject[dataIndex] + 1;
+                                tdClassName = 'v-td-bg-red';
+                            }
+                        }
                     }
                     value = value && value > 0 ? `+${value}` : value;
                 }
@@ -153,7 +176,7 @@ class ProductQualityTable extends Component {
                 average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
                 sixSigma: statistic.sixSigma ? parseFloat(statistic.sixSigma).toFixed(2) : statistic.sixSigma
             };
-            let usValue = null,lsValue = null,urValue = null,lrValue = null,utValue = null,ltValue = null;
+            let usValue = null,lsValue = null;
             tolerances.forEach(tolerance => {
                 const value = tolerance.value ? tolerance.value : '';
                 if(tolerance.code == 'SpecUpper'){
@@ -162,25 +185,17 @@ class ProductQualityTable extends Component {
                 }else if(tolerance.code == 'SpecLower'){
                     lsValue = value;
                     dataSourceItem.ls = value;
-                }else if(tolerance.code == 'RejectUpper'){
-                    urValue = value;
-                    dataSourceItem.ur = value;
-                }else if(tolerance.code == 'RejectLower'){
-                    lrValue = value;
-                    dataSourceItem.lr = value;
-                }else if(tolerance.code == 'TrendUpper'){
-                    utValue = value;
-                    dataSourceItem.ut = value;
-                }else if(tolerance.code == 'TrendLower'){
-                    ltValue = value;
-                    dataSourceItem.lt = value;
                 }
             });
-            lsValue = lsValue || lsValue === 0 ? (lsValue > 0 ? `+${lsValue}` : lsValue) : '--';
-            usValue = usValue || usValue === 0 ? (usValue > 0 ? `+${usValue}` : usValue) : '--';
-            dataSourceItem.tol = lsValue + '/' + usValue;
-            if(metricObj['dimension_'+ dimension.id]){
-                dataSourceItem = Object.assign({},dataSourceItem,metricObj['dimension_'+ dimension.id]);
+            lsValue = lsValue != null ? (lsValue > 0 ? `+${lsValue}` : lsValue) : '--';
+            usValue = usValue != null ? (usValue > 0 ? `+${usValue}` : usValue) : '--';
+            dataSourceItem.tol = usValue + '/' + lsValue;
+            const cycleOfDimension = metricObj['dimension_'+ dimension.id];
+            if(cycleOfDimension){
+                dataSourceItem = Object.assign({},dataSourceItem,cycleOfDimension);
+                const {amountOutOfSpec,subAmountOutOfSpec} = this.getAmountOutOfSpecAndSub(lsValue,usValue,cycleOfDimension);
+                dataSourceItem.reject = amountOutOfSpec;
+                dataSourceItem.spec = subAmountOutOfSpec;
             }
             dataSource.push(dataSourceItem);
         });
@@ -260,6 +275,38 @@ class ProductQualityTable extends Component {
             metricObj['dimension_'+metric.dimensionId] = currentDimension;
         });
         return metricObj;
+    }
+
+    getAmountOutOfSpecAndSub(lowerTol,upperTol,cyclesOfDimension){
+        let amountOutOfSpec = 0;
+        let subAmountOutOfSpec = 0;
+        cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
+            const deviation = cyclesOfDimension[key];
+            const subLowerTol = lowerTol && lowerTol * 0.75;
+            const subUpperTol = upperTol && upperTol * 0.75;
+            if(deviation != null){
+                if(lowerTol != null && upperTol != null){
+                    if(lowerTol > deviation || deviation > upperTol){
+                        amountOutOfSpec ++;
+                    }else if(subLowerTol > deviation || deviation > subUpperTol){
+                        subAmountOutOfSpec ++;
+                    }
+                }else if(lowerTol != null && upperTol == null){
+                    if(lowerTol > deviation){
+                        amountOutOfSpec ++;
+                    }else if(subLowerTol > deviation){
+                        subAmountOutOfSpec ++;
+                    }
+                }else if(lowerTol == null && upperTol != null){
+                    if(deviation > upperTol){
+                        amountOutOfSpec ++;
+                    }else if(deviation > subUpperTol){
+                        subAmountOutOfSpec ++;
+                    }
+                }
+            }
+        });
+        return {amountOutOfSpec,subAmountOutOfSpec};
     }
 }
 

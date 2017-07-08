@@ -72,9 +72,8 @@ class FMOutOfToleranceDistributionChart extends Component {
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
             this.initChartDataSourceSetting();
-        }else{
-            this.getDistributionChartData();
         }
+        this.getDistributionChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
@@ -92,7 +91,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         const {onDataLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {isDataLoaded,dimensionsInPart} = this.state;
         const {DataSourceName} = params || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) && !DataSourceName;
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dimensionsInPart != nextState.dimensionsInPart || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isPageLoaded = isDataLoaded;
@@ -109,6 +108,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             this.getDistributionChartData();
         }
         if(isUpdateChart){
+            this.deviationOfDimensions = this.parseDataSources();
             this.setDistributionChart();
         }
         myChart && myChart.resize();
@@ -121,6 +121,19 @@ class FMOutOfToleranceDistributionChart extends Component {
         this.isMountedFlag = false;
     }
 
+    parseDataSources(){
+        const {dataSource} = this.props;
+        const {dimensions} = dataSource || {};
+        const dimensionsJson = {};
+        let cycleId = null;
+        dimensions && dimensions.forEach(dimension => {
+            const lastMetric = dimension.metrics && dimension.metrics[0];
+            lastMetric && cycleId != null && (cycleId = lastMetric.cycleId);
+            dimensionsJson['dimension_'+dimension.id] = lastMetric && lastMetric.deviation;
+        });
+        return dimensionsJson;
+    }
+
     getCurrentPartData(dimensionsInPart){
         const {regionId} = this.props.params || {};
         const greenDimensionsOfFM = [];
@@ -131,6 +144,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         const outOfToleranceThreeGroup = [];
         const outOfToleranceFourGroup = [];
         const outOfToleranceFiveGroup = [];
+        const deviationOfDimensions = this.deviationOfDimensions || {};
         if(dimensionsInPart && regionId){
             const {regions,dimensions} = dimensionsInPart;
             let dimensionIdsInRegion = [];
@@ -141,9 +155,12 @@ class FMOutOfToleranceDistributionChart extends Component {
             });
             dimensions && dimensions.forEach(dimension => {
                 const dimensionId = dimension.id;
+                const deviation = deviationOfDimensions["dimension_"+dimensionId];
                 if(dimensionIdsInRegion.indexOf(dimensionId) > -1){
-                    const lowerTol = dimension.lowerTol;
-                    const upperTol = dimension.upperTol;
+                    if(deviation == null){
+                        greenDimensionsOfFM.push(0);
+                        return;
+                    }
                     const tolerances = dimension.tolerances;
                     const description = dimension.description;
                     const code = dimension.code;
@@ -167,33 +184,33 @@ class FMOutOfToleranceDistributionChart extends Component {
                     const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
                     const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
                     if(isTrendToleranceSet && isSpecToleranceSet){
-                        if(trendLower <= lowerTol || upperTol <= trendUpper){
+                        if(trendLower <= deviation && deviation <= trendUpper){
                             greenDimensionsOfFM.push(0);
-                        }else if((trendUpper < upperTol && upperTol <= specUpper) || (specLower <= lowerTol && lowerTol < trendLower)){
+                        }else if((trendUpper < deviation && deviation <= specUpper) || (specLower <= deviation && deviation < trendLower)){
                             yellowDimensionsOfFM.push(0);
-                        }else if(lowerTol < specLower || specUpper < upperTol){
+                        }else if(deviation < specLower || specUpper < deviation){
                             redDimensionsOfFM.push(0);
                         }
                     }
                     if(isTrendToleranceSet && !isSpecToleranceSet){
-                        if(trendLower <= lowerTol || upperTol <= trendUpper){
+                        if(trendLower <= deviation && deviation <= trendUpper){
                             greenDimensionsOfFM.push(0);
-                        }else if(trendUpper < upperTol || lowerTol < trendLower){
+                        }else if(trendUpper < deviation || deviation < trendLower){
                             redDimensionsOfFM.push(0);
                         }
                     }
                     if(!isTrendToleranceSet && isSpecToleranceSet){
-                        if(specLower <= lowerTol || upperTol <= specUpper){
+                        if(specLower <= deviation && deviation <= specUpper){
                             greenDimensionsOfFM.push(0);
-                        }else if(specUpper < upperTol || lowerTol < specLower){
+                        }else if(specUpper < deviation || deviation < specLower){
                             redDimensionsOfFM.push(0);
                         }
                     }
                     if(!isTrendToleranceSet && !isSpecToleranceSet){
                         greenDimensionsOfFM.push(0);
                     }
-                    if(specUpper != null && specUpper < upperTol){
-                        const diffValue = upperTol - specUpper;
+                    if(specUpper != null && specUpper < deviation){
+                        const diffValue = deviation - specUpper;
                         if(0 < diffValue && diffValue <= 0.5){
                             outOfToleranceOneGroup.push({
                                 value: diffValue,
@@ -226,8 +243,8 @@ class FMOutOfToleranceDistributionChart extends Component {
                             });
                         }
                     }else{
-                        if(specLower != null && specLower > lowerTol){
-                            const diffValue = specLower - lowerTol;
+                        if(specLower != null && specLower > deviation){
+                            const diffValue = specLower - deviation;
                             if(0 < diffValue && diffValue <= 0.5){
                                 outOfToleranceOneGroup.push({
                                     value: diffValue,
@@ -297,6 +314,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                     isLoading: true
                 });
             }else{
+                this.deviationOfDimensions = this.parseDataSources();
                 this.setDistributionChart();
                 if(componentState == "export"){
                     onDataLoaded && onDataLoaded();
@@ -306,9 +324,8 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     setDistributionChart() {
-        const {lang,params,chartConfig,dataSource,isMoving} = this.props;
+        const {lang,params,chartConfig,isMoving} = this.props;
         const {dimensionsInPart} = this.state;
-        const {DataSourceName} = params || {};
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const chartData = this.getCurrentPartData(dimensionsInPart);
         const option = chartUtility.setDistributionChart(chartData,chartSet);

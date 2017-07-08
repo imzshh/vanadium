@@ -24,6 +24,12 @@ const report = {
         valueSource: 'specified',
         value: '#ffffff',
     }],
+    dataet: [{
+        id: "1212", // 组件的id，或者数据源的id
+        data: {}
+    },{
+        id: "24"
+    }],
     dataSources: [{
         name: 'PassRate',   //数据源名称（和id共同确定组件UI绑定数据源项）
         type: 'FMPassRate',   //数据源类型
