@@ -28,8 +28,8 @@ class PartSizeQualificationRateChart extends Component {
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        const chartData = DataSourceName ? dataSource : qualityStatistics;
-        const contentClassName = isLoading || !chartData ? 'v-hide-div' : '';
+        const contentClassName = isLoading || !dataSource ? 'v-hide-div' : '';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -37,6 +37,7 @@ class PartSizeQualificationRateChart extends Component {
         if(!partId && !regionId){
             subTitle = lang.noPointSelect;
         }
+
         const {borderWidth,borderColor,borderType} = chartConfig || {};
         let borderStyle = null;
         if(borderWidth && borderColor){
@@ -44,26 +45,27 @@ class PartSizeQualificationRateChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                 </div>
                 <div className="v-PartSizeQualificationRate-table">
-                    <PartSizeQualificationRateTable data={chartData} params={tableParams}/>
+                    <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
                 </div>
             </div>
         }
         return (
             <div className="v-relative-wrapper v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                     </div>
                     <div className="v-PartSizeQualificationRate-table">
-                        <PartSizeQualificationRateTable data={chartData} params={tableParams}/>
+                        <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
                     </div>
                 </div>
             </div>
@@ -73,51 +75,48 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
-        const {DataSourceName} = this.props.params || {};
-        if(DataSourceName){
-            this.initChartDataSourceSetting();
-        }else{
-            this.getQualificationRateChartData();
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
         }
+        this.getQualificationRateChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataStatus} = nextProps;
-        const {DataSourceName} = params || {};
-        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
-            this.setState({
-                isLoading: false
-            });
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
         }
     }
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {onDataLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
-        const {qualityStatistics,isDataLoaded} = this.state;
+        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {DataSourceName} = params || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = qualityStatistics != nextState.qualityStatistics || isMoving != nextProps.isMoving ||
+        let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        let isPageLoaded = isDataLoaded;
-        if(DataSourceName){
-            isUpdateData = false;
-            isPageLoaded = dataStatus != nextProps.dataStatus && dataStatus != 100;
-            isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        }
         if(isMoving != nextProps.isMoving){
             this.myChart = echarts.init(this.refs.partSizeQRChart);
         }
-        if(isUpdateData){
+        if(!DataSourceName && isUpdateData){
             this.getQualificationRateChartData();
         }
         if(isUpdateChart){
             this.setQualificationRateChart();
         }
         myChart && myChart.resize();
-        if(isPageLoaded && componentState == "export"){
-            onDataLoaded && onDataLoaded();
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
+            onLoaded && onLoaded();
         }
     }
 
@@ -125,30 +124,10 @@ class PartSizeQualificationRateChart extends Component {
         this.isMountedFlag = false;
     }
 
-    initChartDataSourceSetting(){
-        const {componentState,onDataLoaded,dataStatus} = this.props;
-        const {DataSourceName} = this.props.params || {};
-        if(DataSourceName && dataStatus != null){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setQualificationRateChart();
-                if(componentState == "export"){
-                    onDataLoaded && onDataLoaded();
-                }
-            }
-        }
-    }
-
     setQualificationRateChart() {
         const {lang,params,chartConfig,dataSource,isMoving} = this.props;
-        const {DataSourceName} = params || {};
-        const {qualityStatistics} = this.state;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const chartData = DataSourceName ? dataSource : qualityStatistics;
-        const option = chartUtility.setQualificationRateChart(chartData,chartSet);
+        const option = chartUtility.setQualificationRateChart(dataSource,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
         if (myChart) {
             myChart.setOption(option);
@@ -156,31 +135,22 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     getQualificationRateChartData() {
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        qualityStatistics: body.qualityStatistics,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag) {
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.qualityStatistics,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag) {
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -204,11 +174,6 @@ class PartSizeQualificationRateChart extends Component {
                 isRejectSelected: isRejectSelected,
                 isUndeterminedSelected: isUndeterminedSelected
             };
-        }else{
-            this.setState({
-                qualityStatistics: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

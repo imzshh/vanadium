@@ -14,9 +14,7 @@ class ProductQualityControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isLoading: false,
-            metricSet: null,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
@@ -25,6 +23,7 @@ class ProductQualityControl extends Component {
         const {isLoading,metricSet} = this.state;
         const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
         const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -32,6 +31,7 @@ class ProductQualityControl extends Component {
         if(!partId && !regionId && !dimensionIds){
             subTitle = lang.noPointSelect;
         }
+
         const {borderWidth,borderColor,borderType} = config || {};
         let borderStyle = null;
         if(borderWidth && borderColor){
@@ -39,6 +39,7 @@ class ProductQualityControl extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
         if(componentState == 'export'){
             return <div className="v-report-chart" style={borderStyle}>
                 <ProductQualityTable data={metricSet}/>
@@ -57,7 +58,27 @@ class ProductQualityControl extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getProductQualityReportData();
+    }
+
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
     }
 
     componentDidUpdate(nextProps,nextState) {
@@ -98,31 +119,22 @@ class ProductQualityControl extends Component {
     }
 
     getProductQualityReportData() {
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading : true,
-            isDataLoaded: false
-        },() => {
-            metricSetApi.getMetricSet(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        metricSet: body.metricSet,
-                        isLoading : false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading : false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.metricSet,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -141,11 +153,6 @@ class ProductQualityControl extends Component {
                 limit: limit,
                 codes: codes
             };
-        }else{
-            this.setState({
-                metricSet: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

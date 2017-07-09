@@ -10,10 +10,13 @@ import {getHistogramChartConfig} from './HistogramChartControlConfig';
 class HistogramChartControl extends Component {
 
     render() {
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getHistogramChartConfig(lang);
         const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {dimensionId,timeFrom,timeTo,codes,limit};
+        const config = {borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -21,26 +24,36 @@ class HistogramChartControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {dimensionId,timeFrom,timeTo,codes,limit};
-        const config = {borderColor,borderWidth,borderType};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <HistogramChart componentState={componentState} params={params} config={config}
+                                dataSource={chartData} dataStatus={dataStatus}
+                                onDataRequest={this.handleListenHistogramChartDataRequest.bind(this)}
                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveHistogramChart.bind(this)} onClick={this.handleSelectHistogramChart.bind(this)}>
-                    <HistogramChart componentState={componentState} params={params} isMoving={isMoving} config={config}/>
+                    <HistogramChart componentState={componentState} params={params} isMoving={isMoving} config={config}
+                                    dataSource={chartData} dataStatus={dataStatus}
+                                    onDataRequest={this.handleListenHistogramChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomHistogramComponent(e,'nw',defaultStyle)}></div>
@@ -57,8 +70,14 @@ class HistogramChartControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenHistogramChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveHistogramChart(e) {

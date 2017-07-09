@@ -132,6 +132,7 @@ class MakeReportPage extends Component {
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
                                                                      onMove={this.handleListenMoveComponent.bind(this)}
+                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
@@ -189,6 +190,23 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
+        });
     }
 
     getReportListOfCurrentPart(){

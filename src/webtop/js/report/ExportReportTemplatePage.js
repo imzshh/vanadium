@@ -50,7 +50,7 @@ class ExportReportTemplatePage extends Component {
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
-                                                          onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+                                                          onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
         });
         return (
             <div className="v-export-report">

@@ -15,9 +15,7 @@ class ParetoChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            paretoItems: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
@@ -26,6 +24,7 @@ class ParetoChart extends Component {
         const {isLoading,paretoItems} = this.state;
         const {partId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !paretoItems ? 'v-hide-div' : 'v-report-chart';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -33,6 +32,7 @@ class ParetoChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+
         const {borderWidth,borderType,borderColor} = chartConfig || {};
         let borderStyle = null;
         if(borderWidth && borderColor){
@@ -40,6 +40,7 @@ class ParetoChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
         if(componentState == 'export'){
             return <div ref="paretoChart" className='v-report-chart v-background-color-white' style={borderStyle}/>
         }
@@ -55,15 +56,34 @@ class ParetoChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.paretoChart = echarts.init(this.refs.paretoChart);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getParetoChartData();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus} = this.props;
         const paretoChart = this.paretoChart;
-        const {paretoItems,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = paretoItems != nextState.paretoItems || isMoving != nextProps.isMoving ||
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getParetoChartData();
@@ -73,7 +93,7 @@ class ParetoChart extends Component {
             this.setParetoChart();
         }
         paretoChart && paretoChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -83,43 +103,30 @@ class ParetoChart extends Component {
     }
 
     setParetoChart(){
-        const {lang,params,chartConfig,isMoving} = this.props;
-        const {paretoItems,isLoading} = this.state;
-        if(isLoading){
-            return false;
-        }
+        const {lang,params,chartConfig,isMoving,dataSource} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const option = chartUtility.setParetoChart(paretoItems,chartSet);
+        const option = chartUtility.setParetoChart(dataSource,chartSet);
         const paretoChart = this.paretoChart;
         paretoChart && paretoChart.setOption(option);
     }
 
     getParetoChartData(){
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestAgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            paretoApi.getParetoReport(options).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        paretoItems: body.paretoItems,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        paretoApi.getParetoReport(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.paretoItems,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -139,11 +146,6 @@ class ParetoChart extends Component {
                 orderByDesc: orderByDesc,
                 statType: statType,
             };
-        }else{
-            this.setState({
-                paretoItems: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

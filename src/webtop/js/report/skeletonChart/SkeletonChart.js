@@ -15,17 +15,16 @@ class SkeletonChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            skeletonChartData: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render(){
-        const {params,config,componentState,lang} = this.props;
-        const {isLoading,skeletonChartData} = this.state;
+        const {params,config,componentState,lang,dataSource} = this.props;
+        const {isLoading} = this.state;
         const {features,timeFrom,timeTo,limit,codes} = params || {};
-        const chartClassName = isLoading || !skeletonChartData ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -33,6 +32,7 @@ class SkeletonChart extends Component {
         if(!features || !features.length){
             subTitle = lang.noPointSelect;
         }
+
         const {borderWidth,borderColor,borderType} = config || {};
         let borderStyle = null;
         if(borderWidth && borderColor){
@@ -40,13 +40,14 @@ class SkeletonChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
         if(componentState == 'export'){
             return <div ref="skeletonChart" className='v-report-chart' style={borderStyle}></div>
         }
         return (
             <div className='v-report-chart' style={borderStyle}>
                 <LoadingControl isLoading={isLoading} isOpacity={true}/>
-                <DefaultContentPromptControl isShow={!skeletonChartData && !isLoading} title={lang.skeletonChart}
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.skeletonChart}
                                              isOpacity={true} subTitle={subTitle}/>
                 <div ref="skeletonChart" className={chartClassName}/>
             </div>
@@ -56,14 +57,33 @@ class SkeletonChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.skeletonChart);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getSkeletonChartDataRequest();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,config,isMoving} = this.props;
-        const {skeletonChartData,isDataLoaded} = this.state;
+        const {onLoaded,componentState,params,config,isMoving,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = skeletonChartData != nextState.skeletonChartData || isMoving != nextProps.isMoving ||
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(config,nextProps.config);
         if(isMoving != nextProps.isMoving){
             this.myChart = echarts.init(this.refs.skeletonChart);
@@ -76,7 +96,7 @@ class SkeletonChart extends Component {
             this.setSkeletonChart();
         }
         myChart && myChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -86,13 +106,9 @@ class SkeletonChart extends Component {
     }
 
     setSkeletonChart(){
-        const {lang,params,config,componentState,isMoving} = this.props;
-        const {skeletonChartData,isLoading} = this.state;
-        if(isLoading){
-            return false;
-        }
+        const {lang,params,config,componentState,isMoving,dataSource} = this.props;
         const chartSet = Object.assign({},params,config,{lang,componentState,isShowTooltip: !isMoving});
-        const option = chartUtility.setSkeletonChartOption(skeletonChartData,chartSet);
+        const option = chartUtility.setSkeletonChartOption(dataSource,chartSet);
         let myChart = this.myChart;
         if(myChart){
             myChart.setOption(option);
@@ -100,31 +116,22 @@ class SkeletonChart extends Component {
     }
 
     getSkeletonChartDataRequest(){
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        skeletonChartData: body.metricSet,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.metricSet,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -152,11 +159,6 @@ class SkeletonChart extends Component {
                 dimensionIds: dimensionIds,
                 includeDimensionStatistic: true
             };
-        }else{
-            this.setState({
-                skeletonChartData: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

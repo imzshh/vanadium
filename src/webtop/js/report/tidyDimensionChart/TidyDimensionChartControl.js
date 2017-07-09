@@ -49,8 +49,8 @@ class DimensionChartControl extends Component {
     }
 
     handleListenDimensionChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleMoveTidyDimensionChart(e){

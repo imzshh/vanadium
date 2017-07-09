@@ -38,8 +38,8 @@ class MeasuredValueInfoControl extends Component {
     }
 
     handleListenInfoLoaded(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleMoveMeasuredValueInfo(e){

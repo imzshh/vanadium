@@ -59,8 +59,8 @@ class ImageControl extends Component {
     }
 
     handleListenImageLoaded(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleListenUpLoadImage(data){

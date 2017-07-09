@@ -93,8 +93,8 @@ class TextControl extends Component {
     }
 
     handleListenTextComponentLoaded(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleTextChange(value){

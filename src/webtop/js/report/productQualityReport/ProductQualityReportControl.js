@@ -10,10 +10,17 @@ import {getProductQualityReportConfig} from './ProductQualityReportControlConfig
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {selected,componentState,isZoom,lang} = this.props;
+        const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
         const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {timeFrom,timeTo,codes,limit,partId,regionId};
+        const config = {borderColor,borderWidth,borderType};
+        let dimensionIdList = [];
+        if(dimensionIds){
+            dimensionIdList = dimensionIdList.concat(dimensionIds);
+        }
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -21,23 +28,27 @@ class ProductQualityReportControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {timeFrom,timeTo,codes,limit,partId,regionId};
-        const config = {borderColor,borderWidth,borderType};
-        let dimensionIdList = [];
-        if(dimensionIds){
-            dimensionIdList = dimensionIdList.concat(dimensionIds);
-        }
+
+        let tableData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                tableData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                                       dataSource={tableData} dataStatus={dataStatus}
+                                       onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}
                                        onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
@@ -45,7 +56,9 @@ class ProductQualityReportControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
                      onClick={this.handleSelectProductQuality.bind(this)}>
-                    <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}/>
+                    <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                                           dataSource={tableData} dataStatus={dataStatus}
+                                           onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'nw',defaultStyle)}></div>
@@ -62,8 +75,14 @@ class ProductQualityReportControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenProductQualityDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveProductQuality(e) {

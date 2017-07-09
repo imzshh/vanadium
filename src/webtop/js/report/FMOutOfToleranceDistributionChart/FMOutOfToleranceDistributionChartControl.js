@@ -15,6 +15,9 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
             borderType} =objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {partId,regionId,DataSourceName};
+        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -22,16 +25,12 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {partId,regionId,DataSourceName};
-        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
+
         let chartData = null;
         let dataStatus = null;
         if(DataSourceName){
@@ -43,6 +42,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
                 }
             });
         }
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <FMOutOfToleranceDistributionChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
@@ -72,8 +72,8 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleGetDataSource(dataSource){

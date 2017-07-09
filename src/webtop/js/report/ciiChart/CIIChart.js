@@ -15,17 +15,16 @@ class CIIChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            ciiStatistics: null,
             isLoading: false,
-            isDataLoaded: false
         };
     }
 
     render(){
-        const {componentState,lang,params,chartConfig} = this.props;
-        const {isLoading,ciiStatistics} = this.state;
+        const {componentState,lang,params,dataSource,chartConfig} = this.props;
+        const {isLoading} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
-        const chartClassName = isLoading || !ciiStatistics ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
+
         let subTitle = '';
         if(!(timeFrom && timeTo)){
             subTitle = lang.noTimeIntervalIsSet;
@@ -33,6 +32,7 @@ class CIIChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+
         let chartBorder = null;
         const {borderWidth,borderType,borderColor} = chartConfig || {};
         if(borderWidth && borderColor){
@@ -40,13 +40,14 @@ class CIIChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
         if(componentState == 'export'){
             return <div ref="ciiChart" className='v-report-chart v-background-color-white' style={chartBorder}/>;
         }
         return (
             <div className="v-report-chart v-background-color-white" style={chartBorder}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
                 <div ref="ciiChart" className={chartClassName}/>
             </div>
         )
@@ -55,15 +56,34 @@ class CIIChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.ciiChart = echarts.init(this.refs.ciiChart);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getCIIChartData();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
+        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const ciiChart = this.ciiChart;
-        const {ciiStatistics,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = ciiStatistics != nextState.ciiStatistics || isMoving != nextProps.isMoving ||
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getCIIChartData();
@@ -75,7 +95,7 @@ class CIIChart extends Component {
             this.setCIIChart();
         }
         ciiChart && ciiChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -85,43 +105,34 @@ class CIIChart extends Component {
     }
 
     setCIIChart(){
-        const {lang,params,chartConfig,isMoving} = this.props;
-        const {ciiStatistics,isLoading} = this.state;
+        const {lang,params,chartConfig,dataSource,isMoving} = this.props;
+        const {isLoading} = this.state;
         if(isLoading){
             return false;
         }
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const option = chartUtility.setCIIChart(ciiStatistics,chartSet);
+        const option = chartUtility.setCIIChart(dataSource,chartSet);
         const ciiChart = this.ciiChart;
         ciiChart && ciiChart.setOption(option);
     }
 
     getCIIChartData(){
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestAgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            ciiApi.getCiiReport(options).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        ciiStatistics: body.statistics,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        ciiApi.getCiiReport(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.statistics,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -138,11 +149,6 @@ class CIIChart extends Component {
                 statisticPeriodType: statisticPeriodType,
                 modelId: partId
             };
-        }else{
-            this.setState({
-                ciiStatistics: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

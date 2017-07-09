@@ -14,18 +14,21 @@ class DimensionAttributeControl extends Component {
         const formConfig = getDimensionAttributeConfig(lang);
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
+        const config = {borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width
         };
-        let zoomClassName = "v-hide-div";
-        if(isZoom){
-            zoomClassName = "";
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
         }
-        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
-        const config = {borderColor,borderWidth,borderType};
+        const zoomClassName = isZoom ? "" : "v-hide-div";
+
         let data = null;
         let dataStatus = null;
         if(DataSourceName){
@@ -36,10 +39,7 @@ class DimensionAttributeControl extends Component {
                 }
             });
         }
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
+
         return <div style={defaultStyle} className={className}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>

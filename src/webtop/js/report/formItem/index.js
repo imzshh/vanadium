@@ -23,6 +23,7 @@ import UpLoadFormControl from './UpLoadFormControl';
 
 module.exports = {
     'checkbox': CheckBoxFormControl,
+    'checkboxGroup': CheckBoxGroupFormControl,
     'color': ColorFormControl,
     'dateTime': DatePickerFormControl,
     'dimension': DimensionIdSelectFormControl,

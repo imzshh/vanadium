@@ -10,10 +10,13 @@ import {getControlChartConfig} from './ControlChartControlConfig';
 class ControlChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getControlChartConfig(lang);
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
             subGroupCapacity,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
+        const config = {borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -21,19 +24,27 @@ class ControlChartControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
-        const config = {borderColor,borderWidth,borderType};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ControlChart componentState={componentState} params={controlParams} config={config}
+                              dataSource={chartData} dataStatus={dataStatus}
+                              onDataRequest={this.handleListenControlChartDataRequest.bind(this)}
                               onLoaded={this.handleListenControlChartMounted.bind(this)}/>
             </div>
         }
@@ -41,7 +52,9 @@ class ControlChartControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveControlChart.bind(this)}
                      onClick={this.handleSelectControlChart.bind(this)}>
-                    <ControlChart componentState={componentState} params={controlParams} isMoving={isMoving} config={config} />
+                    <ControlChart componentState={componentState} params={controlParams} isMoving={isMoving} config={config}
+                                  dataSource={chartData} dataStatus={dataStatus}
+                                  onDataRequest={this.handleListenControlChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomControlComponent(e,'nw',defaultStyle)}></div>
@@ -58,8 +71,14 @@ class ControlChartControl extends Component {
     }
 
     handleListenControlChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenControlChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveControlChart(e){

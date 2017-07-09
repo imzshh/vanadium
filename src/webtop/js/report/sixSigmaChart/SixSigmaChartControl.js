@@ -10,10 +10,14 @@ import {getSixSigmaChartConfig} from './SixSigmaChartControlConfig';
 class SixSigmaChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getSixSigmaChartConfig(lang);
-        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
+        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
+        const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
+        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -21,28 +25,36 @@ class SixSigmaChartControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
-        const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,directionSelected,
-            reportStatType,spec,reject};
-        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}
+                               dataSource={chartData} dataStatus={dataStatus}
+                               onDataRequest={this.handleListenSixSigmaChartDataRequest.bind(this)}
                                onLoaded={this.handleListenSixSigmaChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveSixSigmaChart.bind(this)} onClick={this.handleSelectSixSigmaChart.bind(this)}>
-                    <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig} isMoving={isMoving}/>
+                    <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig} isMoving={isMoving}
+                                   dataSource={chartData} dataStatus={dataStatus}
+                                   onDataRequest={this.handleListenSixSigmaChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomSixSigmaChartComponent(e,'nw',defaultStyle)}></div>
@@ -59,8 +71,14 @@ class SixSigmaChartControl extends Component {
     }
 
     handleListenSixSigmaChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenSixSigmaChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveSixSigmaChart(e){
