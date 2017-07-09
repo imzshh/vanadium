@@ -1321,10 +1321,6 @@ class MakeReportPage extends Component {
         if(!zoomType || !currentComponentKey || currentPageIndex == null){
             return;
         }
-        const changeStyle = this.getZoomComponentValue({
-            zoomX: e.pageX - zoomX,
-            zoomY: e.pageY - zoomY
-        });
         let pageComponents = null;
         if(pageType == 'mastPage'){
             pageComponents = mastPages[currentPageIndex].components;
@@ -1334,6 +1330,10 @@ class MakeReportPage extends Component {
         if(pageComponents && currentComponentIndex != null){
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             const componentAttributes = Object.assign({},attributes);
+            const changeStyle = this.getZoomComponentValue({
+                zoomX: e.pageX - zoomX,
+                zoomY: e.pageY - zoomY
+            },type);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(type == 'line'){
                 if(componentAttributes.beginX && beginX !== undefined){
@@ -1379,27 +1379,48 @@ class MakeReportPage extends Component {
         }
     }
 
-    getZoomComponentValue(zoomXY){
+    getZoomComponentValue(zoomXY,componentType){
         const {currentComponentStyle} = this.state;
         const newStyle = currentComponentStyle ? objectUtility.deepCloneObject(currentComponentStyle) : {};
         const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
+        const imageZoomRate = height && width / height || 1;
         switch (type){
             case 'nw':
-                newStyle.top = top + zoomY;
-                newStyle.left = left + zoomX;
-                newStyle.width = width - zoomX;
-                newStyle.height = height - zoomY;
+                let adjustedTop = top + zoomY;
+                let adjustedLeft = left + zoomX;
+                let adjustedWidth = width - zoomX;
+                let adjustedHeight = height - zoomY;
+                if(componentType == "image"){
+                    if(adjustedHeight < 2){
+                        return;
+                    }
+                    adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                    adjustedLeft = adjustedLeft + width - zoomX - adjustedWidth;
+                }
+                newStyle.top = adjustedTop;
+                newStyle.left = adjustedLeft;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'n':
                 newStyle.top = top + zoomY;
                 newStyle.height = height - zoomY;
                 break;
             case 'ne':
-                newStyle.top = top + zoomY;
-                newStyle.width = width + zoomX;
-                newStyle.height = height - zoomY;
+                adjustedTop = top + zoomY;
+                adjustedWidth = width + zoomX;
+                adjustedHeight = height - zoomY;
+                if(componentType == "image"){
+                    if(adjustedHeight < 2){
+                        return;
+                    }
+                    adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                }
+                newStyle.top = adjustedTop;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'w':
                 newStyle.left = left + zoomX;
@@ -1409,16 +1430,40 @@ class MakeReportPage extends Component {
                 newStyle.width = width + zoomX;
                 break;
             case 'sw':
-                newStyle.left = left + zoomX;
-                newStyle.width = width - zoomX;
-                newStyle.height = height + zoomY;
+                adjustedLeft = left + zoomX;
+                adjustedWidth = width - zoomX;
+                adjustedHeight = height + zoomY;
+                if(componentType == "image"){
+                    if(adjustedWidth < 2){
+                        return;
+                    }
+                    adjustedHeight = Math.round(adjustedWidth / imageZoomRate);
+                }
+                newStyle.left = adjustedLeft;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 's':
                 newStyle.height = height + zoomY;
                 break;
             case 'se':
-                newStyle.width = width + zoomX;
-                newStyle.height = height + zoomY;
+                adjustedWidth = width + zoomX;
+                adjustedHeight = height + zoomY;
+                if(componentType == "image"){
+                    if(zoomX > zoomY){
+                        if(adjustedWidth < 2){
+                            return;
+                        }
+                        adjustedHeight = Math.round(adjustedWidth / imageZoomRate);
+                    }else{
+                        if(adjustedHeight < 2){
+                            return;
+                        }
+                        adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                    }
+                }
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'left':
                 newStyle.beginX = beginX + zoomX;
