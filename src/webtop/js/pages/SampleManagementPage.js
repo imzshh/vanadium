@@ -149,6 +149,9 @@ class SampleManagementPage extends Component {
     }
 
     handleGetSamples(options){
+        if(this.state.isLoading){
+            return;
+        }
         this.setState({
             isLoading : true
         },() => {

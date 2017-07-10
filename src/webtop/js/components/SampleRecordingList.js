@@ -54,11 +54,11 @@ class SampleItem extends Component {
         });
         let deviation = null;
         const nominal = feature.get('nominal');
-        if((actual || actual === 0) && (nominal || nominal === 0)){
+        if(actual != null && nominal != null){
             deviation = (actual - nominal).toFixed(2);
         }
         let color = webtopUtility.getGreenColor();
-        if(deviation || deviation === 0){
+        if(deviation != null){
             if((deviation >= us && deviation < ur) || (deviation <= ls && deviation > lr)){
                 color = webtopUtility.getYellowColor();
             }else if (deviation >= ur || deviation <= lr){

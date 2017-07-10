@@ -6,14 +6,17 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {
-    Icon,
+    Tooltip,
     message,
     Modal,
-    Button
+    Button,
+    Radio
 } from 'antd';
 const confirm = Modal.confirm;
+const RadioGroup = Radio.Group;
 import {Link} from 'react-router';
 import FontAwesome from 'FontAwesome';
+import ArchivedReportListModal from './ArchivedReportListModal';
 
 import * as reportApi from '../apis/reportApi';
 
@@ -22,16 +25,26 @@ class ReportListPage extends Component {
     constructor(props){
         super(props);
         this.state = {
+            settingArchiveTypeModal: false,
+            archivedReportListModal: false
         }
     }
 
     render(){
         const {lang,reportTemplates,appState,parts} = this.props;
         const {partId,regionId} = this.props.params;
+        const {settingArchiveTypeModal,archiveType,archivedReportListModal} = this.state;
+
         let paddingTop = '60px';
         if(partId){
             paddingTop = '100px';
         }
+        const radioStyle = {
+            display: 'block',
+            height: '30px',
+            lineHeight: '30px',
+        };
+
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
         return (
@@ -62,24 +75,32 @@ class ReportListPage extends Component {
                                             <div className="v-report-template-item" key={item.get('id')}>
                                                 <div className="v-template-btn-menu">
                                                     <div className="v-template-btn-menu-item">
-                                                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                                                            <FontAwesome type="trash-o" />
-                                                        </span>
+                                                        <Tooltip placement="top" title={lang.deleteReport}>
+                                                            <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
+                                                                <FontAwesome type="trash-o" />
+                                                            </span>
+                                                        </Tooltip>
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
-                                                        <Link to={editReportUrl}>
-                                                            <FontAwesome type="edit" />
-                                                        </Link>
+                                                        <Tooltip placement="top" title={lang.editReport}>
+                                                            <Link to={editReportUrl}>
+                                                                <FontAwesome type="edit" />
+                                                            </Link>
+                                                        </Tooltip>
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
-                                                        <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
-                                                            <FontAwesome type="cog" />
-                                                        </span>
+                                                        <Tooltip placement="top" title={lang.setArchivesStrategy}>
+                                                            <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
+                                                                <FontAwesome type="cog" />
+                                                            </span>
+                                                        </Tooltip>
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
-                                                        <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
-                                                            <FontAwesome type="eye" />
-                                                        </span>
+                                                        <Tooltip placement="top" title={lang.viewReport}>
+                                                            <span onClick={this.handleViewCurrentReportTplArchiveType.bind(this)}>
+                                                                <FontAwesome type="eye" />
+                                                            </span>
+                                                        </Tooltip>
                                                     </div>
                                                 </div>
                                                 <Link to={viewReportUrl} className="v-template-menu-link">{item.get('name')}</Link>
@@ -88,6 +109,16 @@ class ReportListPage extends Component {
                                     })
                                 }
                             </div>
+                            <ArchivedReportListModal visible={archivedReportListModal} onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
+                            <Modal visible={settingArchiveTypeModal} title={lang.archivesStrategy} onOk={this.handleSureArchiveType.bind(this)}
+                                   onCancel={this.handleCancelSettingArchiveType.bind(this)}>
+                                <div className="v-archives-strategy-setting">
+                                    <RadioGroup onChange={this.handleListenArchiveTypeChange.bind(this)} value={archiveType}>
+                                        <Radio style={radioStyle} value={1}>Option A</Radio>
+                                        <Radio style={radioStyle} value={2}>Option B</Radio>
+                                    </RadioGroup>
+                                </div>
+                            </Modal>
                         </div>
                     </div>
                 </div>
@@ -146,11 +177,39 @@ class ReportListPage extends Component {
     }
 
     handleViewCurrentReportTplArchiveType(){
+        this.setState({
+            archivedReportListModal: true
+        });
+    }
 
+    handleCancelArchivedReportListModal(){
+        this.setState({
+            archivedReportListModal: false
+        });
+    }
+
+    handleListenArchiveTypeChange(e){
+        this.setState({
+            archiveType: e.target.value
+        });
+    }
+
+    handleCancelSettingArchiveType(){
+        this.setState({
+            settingArchiveTypeModal: false
+        });
+    }
+
+    handleSureArchiveType(){
+        this.setState({
+            settingArchiveTypeModal: false
+        });
     }
 
     handleSettingCurrentReportTplArchiveType(){
-
+        this.setState({
+            settingArchiveTypeModal: true
+        });
     }
 
     handleDeleteCurrentReportTpl(report){

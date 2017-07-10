@@ -94,6 +94,12 @@ class CrossCorrelationPartsPage extends Component {
             "CycleMappings" : cycleMappings,
             "DimensionMappings" : dimensionMappings
         });
+        const firstCycleIds = [];
+        const secondCycleIds = [];
+        cycleMappings && cycleMappings.forEach(cycle => {
+            firstCycleIds.push(cycle.cycleId1);
+            secondCycleIds.push(cycle.cycleId2);
+        });
         return (
             <div>
                 <div className='v-left-form '>
@@ -147,9 +153,9 @@ class CrossCorrelationPartsPage extends Component {
                                 </div>
                                 <div className={tableClassName}>
                                     <label>{lang.part}1</label>
-                                    <CrossCorrelationPartsTable data={metricSet1}/>
+                                    <CrossCorrelationPartsTable data={metricSet1} cycleIds={firstCycleIds}/>
                                     <label>{lang.part}2</label>
-                                    <CrossCorrelationPartsTable data={metricSet2}/>
+                                    <CrossCorrelationPartsTable data={metricSet2} cycleIds={secondCycleIds}/>
                                 </div>
                             </Card>
                         </div>
@@ -179,7 +185,7 @@ class CrossCorrelationPartsPage extends Component {
         this.isMountedFlag = true;
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentWillReceiveProps(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextState.secondPartId != this.state.secondPartId;
         if(isUpdate){
@@ -275,8 +281,9 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     getDualModelsDimensionCorrelationsData(){
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
+        if (this.state.isLoading) {
+            return false;
+        }
         const {partId} = this.props.params;
         const {secondPartId,cycleMappings,dimensionMappings} = this.state;
         let options = {
@@ -286,21 +293,27 @@ class CrossCorrelationPartsPage extends Component {
             dimensionMappings: dimensionMappings,
             includeMetricSet: true
         };
-        correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    correlations: body.correlations,
-                    correlationDimensions: null,
-                    metricSet1: body.metricSet1,
-                    metricSet2: body.metricSet2,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-            }
-            this.props.setError(err);
+        this.setState({
+            isLoading : true
+        },() => {
+            correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        correlations: body.correlations,
+                        correlationDimensions: null,
+                        metricSet1: body.metricSet1,
+                        metricSet2: body.metricSet2,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading : false
+                    });
+                }
+                this.props.setError(err);
+            });
         });
     }
 }

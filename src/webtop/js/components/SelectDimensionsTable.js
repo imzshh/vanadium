@@ -62,11 +62,11 @@ class SelectDimensionsTable extends Component {
         };
         return(
             <div style={divStyle}>
-                <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}></VTable>
+                <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}/>
                 <SelectPointsForm visible={firstVisible} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
-                                  onSelectRow={this.handleSelectedFirstDimensions.bind(this)}></SelectPointsForm>
+                                  onSelectRow={this.handleSelectedFirstDimensions.bind(this)}/>
                 <SelectPointsForm visible={secondVisible} onShowModal={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
-                                  onSelectRow={this.handleSelectedSecondDimensions.bind(this)}></SelectPointsForm>
+                                  onSelectRow={this.handleSelectedSecondDimensions.bind(this)}/>
             </div>
         )
     }
@@ -265,56 +265,53 @@ class SelectDimensionsTable extends Component {
         });
     }
 
-    getPoints(dimensions){
-        let points = [];
-        if(dimensions){
-            dimensions.forEach(dimension => {
-                let featureName = dimension.get('code');
-                let obj = {
-                    name: featureName,
-                    id: dimension.get('id')
-                };
-                points.push(obj);
-            });
-        }
-        return points;
-    }
-
     trimDimensionsList(firstDimensions,secondDimensions){
-        let equalDimensions = [],firstNoEqual = [],secondNoEqual = [],newSecondDimensions = [];
-        if(secondDimensions && secondDimensions.length){
-            newSecondDimensions = [].concat(secondDimensions);
-        }
+        let equalDimensions = [],firstNoEqual = [],secondNoEqual = [];
+        let secondDimensionJson = {};
+        let equalDimensionCodes = [];
+        secondDimensions && secondDimensions.forEach(secondItem => {
+            const dimensionCode = secondItem.code;
+            if(dimensionCode != null){
+                secondDimensionJson['dimension_'+dimensionCode] = {
+                    id: secondItem.id,
+                    code: dimensionCode
+                };
+            }
+        });
         if(firstDimensions && firstDimensions.length){
             firstDimensions.forEach(firstItem => {
                 let firstIsAdd = true;
+                const firstDimensionId = firstItem.id;
+                const firstDimensionCode = firstItem.code;
                 let objTwo = {
-                    key: `firstDimension_${firstItem.id}`,
-                    firstDimensionCode: firstItem.name
+                    key: `firstDimension_${firstDimensionId}`,
+                    firstDimensionCode: firstDimensionCode
                 };
-                newSecondDimensions.forEach((secondItem,index) => {
-                    if(firstItem.id == secondItem.id){
-                        firstIsAdd = false;
-                        newSecondDimensions.splice(index,1);
-                        let objOne = {
-                            key: `firstDimension_${firstItem.id}_secondDimension_${secondItem.id}`,
-                            firstDimensionCode: firstItem.name,
-                            secondDimensionCode: secondItem.name
-                        };
-                        equalDimensions.push(objOne);
-                    }
-                });
+                const equalCodeDimension = secondDimensionJson['dimension_'+firstDimensionCode];
+                if(equalCodeDimension){
+                    firstIsAdd = false;
+                    equalDimensionCodes.push(firstDimensionCode);
+                    let objOne = {
+                        key: `firstDimension_${firstDimensionId}_secondDimension_${equalCodeDimension.id}`,
+                        firstDimensionCode: firstDimensionCode,
+                        secondDimensionCode: equalCodeDimension.code
+                    };
+                    equalDimensions.push(objOne);
+                }
                 if(firstIsAdd){
                     firstNoEqual.push(objTwo);
                 }
             });
         }
-        newSecondDimensions.forEach(item => {
-            let secondObj = {
-                key: `secondDimension_${item.id}`,
-                secondDimensionCode: item.name
-            };
-            secondNoEqual.push(secondObj);
+        secondDimensions && secondDimensions.forEach(item => {
+            const code = item.code;
+            if(equalDimensionCodes.indexOf(code) == -1){
+                let secondObj = {
+                    key: `secondDimension_${item.id}`,
+                    secondDimensionCode: code
+                };
+                secondNoEqual.push(secondObj);
+            }
         });
         let dimensionsList1 = equalDimensions.concat(firstNoEqual);
         let dimensionsList2 = dimensionsList1.concat(secondNoEqual);

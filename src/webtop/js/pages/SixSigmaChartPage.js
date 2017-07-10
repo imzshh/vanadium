@@ -218,7 +218,9 @@ class SixSigmaChartPage extends Component {
     }
 
     getSixSigmasData(){
-        if (this.state.isLoading) {return false;}
+        if (this.state.isLoading) {
+            return false;
+        }
         const {statisticPeriodType} = this.state;
         const options = this.setRequestParams();
         if(!options.timeFrom || !options.timeTo){

@@ -162,7 +162,9 @@ class ProductQualityPage extends Component {
     }
 
     getProductQualityDataRequest(options){
-        if (this.state.isLoading) {return false;}
+        if (this.state.isLoading) {
+            return false;
+        }
         this.setState({
             isLoading : true
         },() => {

@@ -133,7 +133,10 @@ class AlarmEventsPage extends Component {
     }
 
     getAlarmEventsRequest(pageNum){
-        let {dimensionIds,data} = this.state;
+        let {dimensionIds,data,isLoading} = this.state;
+        if(isLoading){
+            return;
+        }
         const {lang} = this.props;
         let modelId = this.props.params.partId;
         if(!modelId){
