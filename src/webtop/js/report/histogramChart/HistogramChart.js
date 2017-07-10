@@ -57,7 +57,7 @@ class HistogramChart extends Component {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.histogramChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setHistogramChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

@@ -573,6 +573,7 @@ export default {
     noSelectedActivity: 'Event log is not selected',
     noSelectedAdjustmentRecord: 'No adjustment records selected',
     noSelectedCalibrationRecord: 'The calibration record is not selected',
+    noSelectedDataSource: 'No data source selected',
     noSelectedFixture: 'No benchmark selected',
     noSelectedFrockChart: 'No tooling drawings selected',
     noSelectedImage:'No image selected',

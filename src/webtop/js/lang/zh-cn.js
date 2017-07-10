@@ -570,6 +570,7 @@ export default {
     noSelectedActivity: '未选取事件日志',
     noSelectedAdjustmentRecord: '未选取调整记录',
     noSelectedCalibrationRecord: '未选取标定记录',
+    noSelectedDataSource: '未选择数据源',
     noSelectedFixture: '未选择基准',
     noSelectedFrockChart: '未选择工装图',
     noSelectedImage:'未选择图片',

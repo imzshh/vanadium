@@ -91,7 +91,7 @@ class TendencyChartControl extends Component {
     handleListenTendencyChartDataRequest(data,status){
         const {component,onComponentData} = this.props;
         const {id} = component || {};
-        onComponentData && onComponentData({id,status,data})
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveTendencyChart(e){

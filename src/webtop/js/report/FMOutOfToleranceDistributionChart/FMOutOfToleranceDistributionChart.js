@@ -16,23 +16,26 @@ class FMOutOfToleranceDistributionChart extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            dimensionsInPart: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render() {
-        const {params,chartConfig,componentState,lang,dataSource} = this.props;
-        const {isLoading,dimensionsInPart} = this.state;
-        const {partId,DataSourceName} = params || {};
-        const chartData = DataSourceName ? dataSource : dimensionsInPart;
-        const contentClassName = isLoading || !chartData ? 'v-hide-div' : '';
+        const {params,chartConfig,componentState,lang,dataSource,dimensionsInPart} = this.props;
+        const {isLoading} = this.state;
+        const {partId} = params || {};
+
+        const contentClassName = isLoading || !dataSource || !dimensionsInPart ? 'v-hide-div' : '';
+        const isShowPrompt = (!dataSource || !dimensionsInPart) && !isLoading;
+
         let subTitle = '';
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
-        const {outOfToleranceGroups} = this.getCurrentPartData(dimensionsInPart);
+        if(!dataSource){
+            subTitle = lang.noSelectedDataSource;
+        }
+
         const {borderWidth,borderType,borderColor} = chartConfig || {};
         let borderStyle = null;
         if(borderWidth && borderColor){
@@ -40,6 +43,9 @@ class FMOutOfToleranceDistributionChart extends Component {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             }
         }
+
+        const {outOfToleranceGroups} = this.getCurrentPartData();
+
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
                 <div className="v-distribution-chart">
@@ -53,7 +59,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         return (
             <div className="v-relative-wrapper v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.FMOutOfToleranceDistributionChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={isShowPrompt} title={lang.FMOutOfToleranceDistributionChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
                     <div className="v-distribution-chart">
                         <div ref="distributionChart" className='v-report-chart'/>
@@ -69,41 +75,37 @@ class FMOutOfToleranceDistributionChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.distributionChart);
-        const {DataSourceName} = this.props.params || {};
-        if(DataSourceName){
-            this.initChartDataSourceSetting();
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null && dataStatus != 100){
+            this.deviationOfDimensions = this.parseDataSources();
+            this.setDistributionChart();
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
         }
         this.getDistributionChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataStatus} = nextProps;
-        const {DataSourceName} = params || {};
-        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
-            this.setState({
-                isLoading: false,
-            });
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
         }
     }
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
-        const {isDataLoaded,dimensionsInPart} = this.state;
-        const {DataSourceName} = params || {};
+        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving,dimensionsInPart} = this.props;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = dimensionsInPart != nextState.dimensionsInPart || isMoving != nextProps.isMoving ||
+        let isUpdateChart = dimensionsInPart != nextProps.dimensionsInPart || dataSource != nextProps.dataSource ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        let isPageLoaded = isDataLoaded;
-        if(DataSourceName){
-            isUpdateData = false;
-            isPageLoaded = dataStatus != nextProps.dataStatus && dataStatus != 100;
-            isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        }
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.distributionChart);
-        }
         if(isUpdateData){
             this.getDistributionChartData();
         }
@@ -112,7 +114,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             this.setDistributionChart();
         }
         myChart && myChart.resize();
-        if(isPageLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -134,7 +136,8 @@ class FMOutOfToleranceDistributionChart extends Component {
         return dimensionsJson;
     }
 
-    getCurrentPartData(dimensionsInPart){
+    getCurrentPartData(){
+        const {dimensionsInPart} = this.props;
         const {regionId} = this.props.params || {};
         const greenDimensionsOfFM = [];
         const yellowDimensionsOfFM = [];
@@ -305,29 +308,10 @@ class FMOutOfToleranceDistributionChart extends Component {
         return {totalOutOfTolerances,outOfToleranceGroups};
     }
 
-    initChartDataSourceSetting(){
-        const {componentState,onLoaded,dataStatus} = this.props;
-        const {DataSourceName} = this.props.params || {};
-        if(DataSourceName && dataStatus != null){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.deviationOfDimensions = this.parseDataSources();
-                this.setDistributionChart();
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
-            }
-        }
-    }
-
     setDistributionChart() {
         const {lang,params,chartConfig,isMoving} = this.props;
-        const {dimensionsInPart} = this.state;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const chartData = this.getCurrentPartData(dimensionsInPart);
+        const chartData = this.getCurrentPartData();
         const option = chartUtility.setDistributionChart(chartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.distributionChart);
         if (myChart) {
@@ -336,32 +320,22 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     getDistributionChartData() {
-        const {setError} = this.props;
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            modelApi.getModelDetail(options).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        dimensionsInPart: body.model,
-                        isDataLoaded: true,
-                        isLoading: false
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        isDataLoaded: true,
-                        isLoading: false
-                    });
-                    setError(err);
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        modelApi.getModelDetail(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.model,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -372,11 +346,6 @@ class FMOutOfToleranceDistributionChart extends Component {
             options = {
                 modelId: partId
             };
-        }else{
-            this.setState({
-                dimensionsInPart: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

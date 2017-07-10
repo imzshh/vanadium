@@ -60,8 +60,10 @@ class PaginationControl extends Component {
     }
 
     componentDidMount(){
-        const {onComponentLoaded} = this.props;
-        onComponentLoaded && onComponentLoaded();
+        const {onComponentLoaded,componentState} = this.props;
+        if(componentState == "export"){
+            onComponentLoaded && onComponentLoaded();
+        }
     }
 
     handleMovePagination(e){

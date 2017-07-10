@@ -80,6 +80,10 @@ class MakeReportPage extends Component {
             }
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
+        let canvasZoomValue = 100;
+        if(zoom != null){
+            canvasZoomValue = parseFloat(zoom).toFixed(1) * 100;
+        }
         const {partId} = params || {};
         let makeReportLayout = 'v-app-wrap';
         if(partId){
@@ -111,9 +115,9 @@ class MakeReportPage extends Component {
                              onFocus={this.handleListenMakeReportFocus.bind(this)}
                              onBlur={this.handleListenMakeReportBlur.bind(this)}>
                             <div className="v-report-canvas">
-                                <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
+                                <div className="v-canvas-info-container">
                                     <div className="v-canvas-page-title">{pageName}</div>
-                                    <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
+                                    <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
                                 </div>
                                 <div className="v-report-canvas-content">
                                     <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}

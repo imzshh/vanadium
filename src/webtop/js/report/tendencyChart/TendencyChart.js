@@ -57,7 +57,7 @@ class TendencyChart extends Component {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.tendencyChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setTendencyChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

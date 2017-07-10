@@ -59,7 +59,7 @@ class ProductQualityControl extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

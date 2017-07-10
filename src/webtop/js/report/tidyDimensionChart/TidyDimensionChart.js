@@ -94,7 +94,7 @@ class DimensionChart extends Component {
         this.myChart = echarts.init(this.refs.dimensionChart);
         this.getDimensionData();
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setDimensionChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
