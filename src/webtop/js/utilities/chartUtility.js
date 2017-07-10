@@ -19,19 +19,19 @@ export function parseCycles(cycles) {
 }
 
 /*--------------------------------------------- Tendency chart setting start ---------------------------------------------*/
-function isTrendToleranceSet(tolerance) {
+export function isTrendToleranceSet(tolerance) {
     const {TrendUpper,TrendLower} = tolerance || {};
-    return (TrendUpper || TrendUpper === 0) && (TrendLower || TrendLower === 0)
+    return TrendUpper != null && TrendLower != null;
 }
 
 export function isSpecToleranceSet(tolerance) {
     const {SpecUpper,SpecLower} = tolerance || {};
-    return (SpecUpper || SpecUpper === 0) && (SpecLower || SpecLower === 0)
+    return SpecUpper != null && SpecLower != null;
 }
 
 function isRejectToleranceSet(tolerance) {
     const {RejectUpper,RejectLower} = tolerance || {};
-    return (RejectUpper || RejectUpper === 0) && (RejectLower || RejectLower === 0)
+    return RejectUpper != null && RejectLower != null;
 }
 
 function getDisplayColorViaTrend(tolerance,value) {
@@ -259,11 +259,17 @@ export function setMetricChart(chartData,chartSet,activities){
                 minValue = toleranceValue.minValue;
             }
             let ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
+            ut = ut && ut.toFixed(2);
             let lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
+            lt = lt && lt.toFixed(2);
             let us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
+            us = us && us.toFixed(2);
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
+            ls = ls && ls.toFixed(2);
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
+            ur = ur && ur.toFixed(2);
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
+            lr = lr && lr.toFixed(2);
             if(isShowActivities){
                 activityList = parseDimensionActivities(activities,metrics,cycleJson);
             }
@@ -694,20 +700,43 @@ export function setDistributionChart(chartData,chartSet) {
     const {isShowTooltip,lang} = chartSet || {};
     let xAxis = [];
     let yAxis = [];
+    let greenYAxis = [];
+    let yellowYAxis = [];
+    let redYAxis = [];
     if(chartData){
-        chartData.forEach(item => {
+        const {totalOutOfTolerances,outOfToleranceGroups} = chartData;
+        outOfToleranceGroups && outOfToleranceGroups.forEach(item => {
             const {data,name} = item;
             const dataLength = data.length;
-            yAxis.push(dataLength);
+            yAxis.push({value: dataLength,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
             xAxis.push(name);
         });
+        if(totalOutOfTolerances){
+            let total = 0;
+            Object.keys(totalOutOfTolerances).forEach(key => {
+                const outOfTolerances = totalOutOfTolerances[key];
+                const len = outOfTolerances.length;
+                outOfTolerances && (total += len);
+                if(key == 'green' && len){
+                    greenYAxis.push({value: len,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                }
+                if(key == 'yellow' && len){
+                    yellowYAxis.push({value: len,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                }
+                if(key == 'red' && len){
+                    redYAxis.push({value: len,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                }
+            });
+            xAxis.unshift(total);
+            yAxis.unshift({value: '',itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+        }
     }
 
     return {
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: isShowTooltip !== false
+            show: false
         },
         grid: {
             top: '5px',
@@ -724,21 +753,55 @@ export function setDistributionChart(chartData,chartSet) {
             type: 'value',
             min: 0
         },
-        series: [
-            {
-                type: 'bar',
-                stack: 'report',
-                data: yAxis,
-                label: {
-                    normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 8
-                        }
+        series: [{
+            type: 'bar',
+            stack: 'distribution',
+            data: greenYAxis,
+            label: {
+                normal: {
+                    show: greenYAxis.length ? true : false,
+                    textStyle: {
+                        fontSize: 8
                     }
-                },
-            },
-        ]
+                }
+            }
+        },{
+            type: 'bar',
+            stack: 'distribution',
+            data: yellowYAxis,
+            label: {
+                normal: {
+                    show: yellowYAxis.length ? true : false,
+                    textStyle: {
+                        fontSize: 8
+                    }
+                }
+            }
+        },{
+            type: 'bar',
+            stack: 'distribution',
+            data: redYAxis,
+            label: {
+                normal: {
+                    show: redYAxis.length ? true : false,
+                    textStyle: {
+                        fontSize: 8
+                    }
+                }
+            }
+        },{
+            type: 'bar',
+            stack: 'distribution',
+            data: yAxis,
+            label: {
+                normal: {
+                    show: yAxis.length ? true : false,
+                    textStyle: {
+                        fontSize: 8
+                    }
+                }
+            }
+        }]
     };
 }
 /*--------------------------------------------- FM out-of-tolerance distribution chart setting end ---------------------------------------------*/
@@ -1898,9 +1961,9 @@ function settingMonthSub(date){
 }
 
 function settingDate(startTime,date,periodType,isShowTime){
-    if(!date){
-        date = new Date();
-    }
+    // if(!date){
+    //     date = new Date();
+    // }
     if(date.constructor === String){
         date = new Date(date);
     }
@@ -1962,7 +2025,8 @@ export function getDateValues(data){
 function setReportDateString(adjustTime,isShowTime){
     const currentDate = new Date();
     if(!adjustTime){
-        adjustTime = currentDate;
+        return null;
+        // adjustTime = currentDate;
     }
     let currentHHmmss = null;
     if(adjustTime.constructor === String){

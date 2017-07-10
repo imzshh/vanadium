@@ -10,33 +10,42 @@ import {getCpOrPpChartConfig} from './CpOrPpChartControlConfig';
 class CpOrPpChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getCpOrPpChartConfig(lang);
         const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
+        const cpOrPpParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
+        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
-        let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
-        const cpOrPpParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,directionSelected,
-            reportStatType,spec,reject};
-        const chartConfig = {showFormatter};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
+                             dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                             onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}
                              onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
             </div>
         }
@@ -44,7 +53,9 @@ class CpOrPpChartControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveCpOrPpChart.bind(this)}
                      onClick={this.handleSelectCpOrPpChart.bind(this)}>
-                    <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig} isMoving={isMoving}/>
+                    <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig} isMoving={isMoving}
+                                 dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                                 onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomCpOrPpComponent(e,'nw',defaultStyle)}></div>
@@ -61,8 +72,14 @@ class CpOrPpChartControl extends Component {
     }
 
     handleListenCpOrPpChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenCpOrCpkChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveCpOrPpChart(e){

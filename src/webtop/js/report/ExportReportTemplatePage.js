@@ -15,12 +15,12 @@ class ExportReportTemplatePage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            pageDataSource: []
+            reportDataSources: []
         };
     }
 
     render(){
-        const {reportTpl,pageDataSource} = this.state;
+        const {reportTpl,reportDataSources} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
@@ -48,18 +48,16 @@ class ExportReportTemplatePage extends Component {
                 });
             }
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={pageDataSource}
+                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
-                                                          onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-            if(!paramsLength && pageInfo.total && index < pageInfo.total - 1){
-                reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
-            }
+                                                          onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                                          onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
         });
         return (
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} state="export" urlParams={urlParams}
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
@@ -80,26 +78,30 @@ class ExportReportTemplatePage extends Component {
         this.getReportsTemplate();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const {reportTpl} = nextState;
-        if(reportTpl != this.state.reportTpl){
-            const {pages} = reportTpl || {};
-            let len = pages ? pages.length : 0;
-            if(len){
-                this.pageDataLoadCount = len;
-            }else{
-                window.dataLoadOverFlag = true;
-            }
-        }
-    }
-
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
     }
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource,
+            reportDataSources: dataSource,
+        });
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
         });
     }
 
@@ -118,12 +120,20 @@ class ExportReportTemplatePage extends Component {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
                     const reportTpl = objectUtility.parseReportTemplateData(detail);
+                    const {pages} = reportTpl || {};
+                    let len = pages ? pages.length : 0;
+                    if(len){
+                        this.pageDataLoadCount = len;
+                    }else{
+                        window.dataLoadOverFlag = true;
+                    }
                     this.setState({
                         reportTpl: reportTpl,
                     });
                 }
             }).catch(err => {
                 if(this.isMountedReportTplFlag){
+                    window.dataLoadOverFlag = true;
                     setError && setError(err);
                 }
             });

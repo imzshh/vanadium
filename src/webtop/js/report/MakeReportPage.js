@@ -33,7 +33,7 @@ class MakeReportPage extends Component {
             currentPageIndex: null,
             pageType: 'page',
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
-            pageDataSource: [],
+            reportDataSources: [],
             currentPageInfo: null,
             isMovingComponent: false,
             isZoomingComponent: false,
@@ -59,7 +59,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+            rightClickSet,currentReportName,reportDataSources,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
@@ -124,7 +124,7 @@ class MakeReportPage extends Component {
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                             <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
-                                        <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
+                                        <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
                                                                      isZooming={isZoomingComponent}
@@ -132,13 +132,14 @@ class MakeReportPage extends Component {
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
                                                                      onMove={this.handleListenMoveComponent.bind(this)}
+                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageIndex={currentPageIndex}
+                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
                                                 isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
@@ -146,7 +147,7 @@ class MakeReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} reportAttributes={attributes}
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} reportAttributes={attributes}
                                                      onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -191,6 +192,23 @@ class MakeReportPage extends Component {
         this.removeResizeCanvasListener();
     }
 
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
+        });
+    }
+
     getReportListOfCurrentPart(){
         const {listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
@@ -226,6 +244,7 @@ class MakeReportPage extends Component {
                 isUpdateFormParams: !isUpdateFormParams,
             },() => {
                 this.cacheReportTemplateVersions = reportTemplateVersions;
+                this.cacheTemplateInNew(tpl)
             });
         }
     }
@@ -494,58 +513,6 @@ class MakeReportPage extends Component {
         };
     }
 
-    setReportTemplateVersionCaches(pageVersion){
-        const {currentPageIndex,pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        let currentPageVersions = [];
-        if(pageType == 'mastPage'){
-            reportTplVersions && reportTplVersions.mastPages && (currentPageVersions =  reportTplVersions.mastPages[currentPageIndex] || []);
-        }else if(pageType == 'page'){
-            reportTplVersions && reportTplVersions.pages && (currentPageVersions =  reportTplVersions.pages[currentPageIndex] || []);
-        }
-        if(currentPageVersions){
-            const len = currentPageVersions.length;
-            currentPageVersions.unshift(pageVersion);
-            if(len >= 5){
-                currentPageVersions.pop();
-            }
-            if(pageType == 'mastPage'){
-                reportTplVersions.mastPages || (reportTplVersions.mastPages = []);
-                reportTplVersions.mastPages[currentPageIndex] = currentPageVersions;
-            }else if(pageType == 'page'){
-                reportTplVersions.pages || (reportTplVersions.pages = []);
-                reportTplVersions.pages[currentPageIndex] = currentPageVersions;
-            }
-            this.cacheReportTemplateVersions = reportTplVersions;
-        }
-    }
-
-    resetSortReportTemplateVersionCaches(index,oldIndex){
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        if(reportTplVersions && reportTplVersions.pages){
-            const currentPageVersions =  reportTplVersions.pages[oldIndex] || [];
-            const nextPageVersions = reportTplVersions.pages[index] || [];
-            reportTplVersions.pages[index] = currentPageVersions;
-            reportTplVersions.pages[oldIndex] = nextPageVersions;
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
-    }
-
-    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
-        const {pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        if(pageType == 'mastPage'){
-            if(reportTplVersions && reportTplVersions.mastPages && reportTplVersions.mastPages.length > pageIndex){
-                reportTplVersions.mastPages.splice(pageIndex,1);
-            }
-        }else if(pageType == 'page'){
-            if(reportTplVersions && reportTplVersions.pages && reportTplVersions.pages.length > pageIndex){
-                reportTplVersions.pages.splice(pageIndex,1);
-            }
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
-    }
-
     cacheTemplateInNew(reportTpl){
         const {reportId,partId} = this.props.params;
         const {currentPageIndex,pageType} = this.state;
@@ -620,6 +587,60 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- init report setting end ---------------------------------*/
 
+    /*---------------------------------- operation back setting start ---------------------------------*/
+    setReportTemplateVersionCaches(pageVersion){
+        const {currentPageIndex,pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        let currentPageVersions = [];
+        if(pageType == 'mastPage'){
+            reportTplVersions && reportTplVersions.mastPages && (currentPageVersions =  reportTplVersions.mastPages[currentPageIndex] || []);
+        }else if(pageType == 'page'){
+            reportTplVersions && reportTplVersions.pages && (currentPageVersions =  reportTplVersions.pages[currentPageIndex] || []);
+        }
+        if(currentPageVersions){
+            const len = currentPageVersions.length;
+            currentPageVersions.unshift(pageVersion);
+            if(len >= 5){
+                currentPageVersions.pop();
+            }
+            if(pageType == 'mastPage'){
+                reportTplVersions.mastPages || (reportTplVersions.mastPages = []);
+                reportTplVersions.mastPages[currentPageIndex] = currentPageVersions;
+            }else if(pageType == 'page'){
+                reportTplVersions.pages || (reportTplVersions.pages = []);
+                reportTplVersions.pages[currentPageIndex] = currentPageVersions;
+            }
+            this.cacheReportTemplateVersions = reportTplVersions;
+        }
+    }
+
+    resetSortReportTemplateVersionCaches(index,oldIndex){
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(reportTplVersions && reportTplVersions.pages){
+            const currentPageVersions =  reportTplVersions.pages[oldIndex] || [];
+            const nextPageVersions = reportTplVersions.pages[index] || [];
+            reportTplVersions.pages[index] = currentPageVersions;
+            reportTplVersions.pages[oldIndex] = nextPageVersions;
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+
+    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
+        const {pageType} = this.state;
+        const reportTplVersions = this.cacheReportTemplateVersions || {};
+        if(pageType == 'mastPage'){
+            if(reportTplVersions && reportTplVersions.mastPages && reportTplVersions.mastPages.length > pageIndex){
+                reportTplVersions.mastPages.splice(pageIndex,1);
+            }
+        }else if(pageType == 'page'){
+            if(reportTplVersions && reportTplVersions.pages && reportTplVersions.pages.length > pageIndex){
+                reportTplVersions.pages.splice(pageIndex,1);
+            }
+        }
+        this.cacheReportTemplateVersions = reportTplVersions;
+    }
+    /*---------------------------------- operation back setting end ---------------------------------*/
+
     /*---------------------------------- delete current component start ---------------------------------*/
     handleDeleteCurrentComponent(e){
         e = e || window.event;
@@ -638,10 +659,10 @@ class MakeReportPage extends Component {
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = currentPage && currentPage.components;
+            pageComponents = mastPages[currentPageIndex].components;
         }else{
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = currentPage && currentPage.components;
+            pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents && currentComponentIndex != null){
             pageComponents.splice(currentComponentIndex,1);
@@ -687,7 +708,7 @@ class MakeReportPage extends Component {
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource
+            reportDataSources: dataSource
         });
     }
     /*---------------------------------- dataSource change end ---------------------------------*/
@@ -714,10 +735,10 @@ class MakeReportPage extends Component {
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = currentPage.components;
+            pageComponents = mastPages[currentPageIndex].components;
         }else{
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = currentPage.components;
+            pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents && (currentComponentIndex != null || selectedComponents)){
             if(currentComponentIndex != null){
@@ -1251,7 +1272,11 @@ class MakeReportPage extends Component {
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
         }
-        if(this.isComponentMove){
+        if(this.isComponentMove && !this.isStartMoveComponent){
+            this.isStartMoveComponent = true;
+            return true;
+        }
+        if(this.isComponentMove && this.isStartMoveComponent){
             this.changeCurrentComponent(e);
         }
         return true;
@@ -1270,6 +1295,7 @@ class MakeReportPage extends Component {
             isZoomingComponent: false,
             isUpdateFormParams: !isUpdateFormParams
         });
+        this.isStartMoveComponent = false;
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
         this.currentComponentXY = null;
@@ -1313,10 +1339,6 @@ class MakeReportPage extends Component {
         if(!zoomType || !currentComponentKey || currentPageIndex == null){
             return;
         }
-        const changeStyle = this.getZoomComponentValue({
-            zoomX: e.pageX - zoomX,
-            zoomY: e.pageY - zoomY
-        });
         let pageComponents = null;
         if(pageType == 'mastPage'){
             pageComponents = mastPages[currentPageIndex].components;
@@ -1326,6 +1348,10 @@ class MakeReportPage extends Component {
         if(pageComponents && currentComponentIndex != null){
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             const componentAttributes = Object.assign({},attributes);
+            const changeStyle = this.getZoomComponentValue({
+                zoomX: e.pageX - zoomX,
+                zoomY: e.pageY - zoomY
+            },type);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(type == 'line'){
                 if(componentAttributes.beginX && beginX !== undefined){
@@ -1371,27 +1397,48 @@ class MakeReportPage extends Component {
         }
     }
 
-    getZoomComponentValue(zoomXY){
+    getZoomComponentValue(zoomXY,componentType){
         const {currentComponentStyle} = this.state;
         const newStyle = currentComponentStyle ? objectUtility.deepCloneObject(currentComponentStyle) : {};
         const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
+        const imageZoomRate = height && width / height || 1;
         switch (type){
             case 'nw':
-                newStyle.top = top + zoomY;
-                newStyle.left = left + zoomX;
-                newStyle.width = width - zoomX;
-                newStyle.height = height - zoomY;
+                let adjustedTop = top + zoomY;
+                let adjustedLeft = left + zoomX;
+                let adjustedWidth = width - zoomX;
+                let adjustedHeight = height - zoomY;
+                if(componentType == "image"){
+                    if(adjustedHeight < 2){
+                        return;
+                    }
+                    adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                    adjustedLeft = adjustedLeft + width - zoomX - adjustedWidth;
+                }
+                newStyle.top = adjustedTop;
+                newStyle.left = adjustedLeft;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'n':
                 newStyle.top = top + zoomY;
                 newStyle.height = height - zoomY;
                 break;
             case 'ne':
-                newStyle.top = top + zoomY;
-                newStyle.width = width + zoomX;
-                newStyle.height = height - zoomY;
+                adjustedTop = top + zoomY;
+                adjustedWidth = width + zoomX;
+                adjustedHeight = height - zoomY;
+                if(componentType == "image"){
+                    if(adjustedHeight < 2){
+                        return;
+                    }
+                    adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                }
+                newStyle.top = adjustedTop;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'w':
                 newStyle.left = left + zoomX;
@@ -1401,16 +1448,40 @@ class MakeReportPage extends Component {
                 newStyle.width = width + zoomX;
                 break;
             case 'sw':
-                newStyle.left = left + zoomX;
-                newStyle.width = width - zoomX;
-                newStyle.height = height + zoomY;
+                adjustedLeft = left + zoomX;
+                adjustedWidth = width - zoomX;
+                adjustedHeight = height + zoomY;
+                if(componentType == "image"){
+                    if(adjustedWidth < 2){
+                        return;
+                    }
+                    adjustedHeight = Math.round(adjustedWidth / imageZoomRate);
+                }
+                newStyle.left = adjustedLeft;
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 's':
                 newStyle.height = height + zoomY;
                 break;
             case 'se':
-                newStyle.width = width + zoomX;
-                newStyle.height = height + zoomY;
+                adjustedWidth = width + zoomX;
+                adjustedHeight = height + zoomY;
+                if(componentType == "image"){
+                    if(zoomX > zoomY){
+                        if(adjustedWidth < 2){
+                            return;
+                        }
+                        adjustedHeight = Math.round(adjustedWidth / imageZoomRate);
+                    }else{
+                        if(adjustedHeight < 2){
+                            return;
+                        }
+                        adjustedWidth = Math.round(adjustedHeight * imageZoomRate);
+                    }
+                }
+                newStyle.width = adjustedWidth;
+                newStyle.height = adjustedHeight;
                 break;
             case 'left':
                 newStyle.beginX = beginX + zoomX;

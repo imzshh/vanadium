@@ -14,36 +14,12 @@ class MastPageCanvasControl extends Component {
         pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = componentIndex[type];
-            let currentDataSource = null;
-            switch (type){
-                case 'dimensionAttribute':
-                    currentDataSource = dataSource;
-                    break;
-                case 'dimensionChart':
-                    currentDataSource = dataSource;
-                    break;
-                case 'measuredValueInfo':
-                    currentDataSource = dataSource;
-                    break;
-                case 'partSizeQualificationRate':
-                    currentDataSource = dataSource;
-                    break;
-                case 'tendencyChart':
-                    currentDataSource = dataSource;
-                    break;
-                case 'text':
-                    currentDataSource = dataSource;
-                    break;
-                case 'tidyDimensionChart':
-                    currentDataSource = dataSource;
-                    break;
-            }
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState="export" index={index} dataSource={currentDataSource} params={params}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState="export" index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
-                                          onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
+                                          onComponentLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         const componentData = {
             params,
@@ -80,8 +56,8 @@ class MastPageCanvasControl extends Component {
     handleListenComponentLoadingCount(){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
-            const {onLoaded} = this.props;
-            onLoaded && onLoaded();
+            const {onPageLoaded} = this.props;
+            onPageLoaded && onPageLoaded();
         }
     }
 }

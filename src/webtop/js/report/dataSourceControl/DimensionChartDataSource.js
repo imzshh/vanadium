@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import * as objectUtility from '../../utilities/objectUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import * as metricSetApi from  '../../apis/metricSetApi';
 
 class DimensionChartDataSource extends Component {
@@ -22,13 +22,38 @@ class DimensionChartDataSource extends Component {
 
     componentDidUpdate(nextProps){
         const {options} = this.props;
-        if(!objectUtility.isEqualObj(nextProps.options,options)){
+        const {timeFrom,timeTo,codes,limit,partId,dimensionIds} = options || {};
+        const nextOptions = nextProps.options || {};
+        const isUpdateData = timeFrom != nextOptions.timeFrom || timeTo != nextOptions.timeTo ||
+            codes != nextOptions.codes || limit != nextOptions.limit || partId != nextOptions.partId ||
+            !this.isEqualDimensionIds(dimensionIds,nextOptions.dimensionIds);
+        if(isUpdateData){
             this.dimensionChartDataRequest(options);
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    isEqualDimensionIds(dimensionIds,nextDimensionIds){
+        let isEqual = true;
+        if(typeUtility.isArray(dimensionIds) && typeUtility.isArray(nextDimensionIds)){
+            if(dimensionIds.length == nextDimensionIds.length){
+                dimensionIds.forEach(id => {
+                    if(nextDimensionIds.indexOf(id) == -1){
+                        isEqual = false;
+                    }
+                });
+            }else{
+                isEqual = false;
+            }
+        }else{
+            if(dimensionIds != nextDimensionIds){
+                isEqual = false;
+            }
+        }
+        return isEqual;
     }
 
     dimensionChartDataRequest(params){

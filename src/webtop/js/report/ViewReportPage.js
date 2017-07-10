@@ -10,6 +10,7 @@ import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import AttributesForm from './AttributesForm';
+import LoadingControl from './LoadingControl';
 import * as reportApi from '../apis/reportApi';
 
 class ViewReportPage extends Component {
@@ -21,14 +22,16 @@ class ViewReportPage extends Component {
             reportName: '',
             pageIndex: '',
             isUpdateFormParams: false,
-            pageInfo: null
+            pageInfo: null,
+            reportDataSources: [],
+            isLoading: false
         };
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,pageDataSource,pageInfo} = this.state;
+        const {reportTpl,pageIndex,reportName,reportDataSources,pageInfo,isLoading} = this.state;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
@@ -78,21 +81,23 @@ class ViewReportPage extends Component {
                                 </div>
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
-                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
+                                        <LoadingControl isLoading={isLoading}/>
+                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
+                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
+                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
                             <div className="v-report-set-content">
-                                <AttributesForm state="view" formItems={attributes} dataSource={pageDataSource} level="report"
+                                <AttributesForm state="view" formItems={attributes} dataSource={reportDataSources} level="report"
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}/>
                             </div>
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} reportAttributes={reportAttributes} report={reportTpl} sourceData={pageDataSource} state="view"
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} dataSources={reportDataSources} state="view"
                                                      urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -111,7 +116,24 @@ class ViewReportPage extends Component {
 
     handleListenDataSourceChange(dataSource){
         this.setState({
-            pageDataSource: dataSource,
+            reportDataSources: dataSource,
+        });
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
         });
     }
 
@@ -137,28 +159,40 @@ class ViewReportPage extends Component {
     }
 
     getReportsTemplate(){
-        const {setError} = this.props;
         const {reportId} = this.props.params || {};
         if(reportId && reportId != 'new'){
-            reportApi.getReportById(reportId).then(({response,body}) => {
-                if(this.isMountedReportFlag){
-                    const {detail,name} = body.report || {};
-                    const reportTpl = objectUtility.parseReportTemplateData(detail);
-                    let reports = detail && detail.pages;
-                    this.setState({
-                        reportTpl: reportTpl,
-                        isUpdateFormParams: !this.state.isUpdateFormParams,
-                        pageInfo: {total: reports.length || 1,pageNum:1},
-                        reportName: name,
-                        pageIndex: 0
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedReportFlag){
-                    setError && setError(err);
-                }
+            this.setState({
+                isLoading: true
+            },() => {
+                this.reportTemplateDataRequest(reportId);
             });
         }
+    }
+
+    reportTemplateDataRequest(reportId){
+        const {setError} = this.props;
+        reportApi.getReportById(reportId).then(({response,body}) => {
+            if(this.isMountedReportFlag){
+                const {detail,name} = body.report || {};
+                const reportTpl = objectUtility.parseReportTemplateData(detail);
+                let reports = detail && detail.pages;
+                this.setState({
+                    reportTpl: reportTpl,
+                    isUpdateFormParams: !this.state.isUpdateFormParams,
+                    pageInfo: {total: reports.length || 1,pageNum:1},
+                    reportName: name,
+                    pageIndex: 0,
+                    isLoading: false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedReportFlag){
+                setError && setError(err);
+                this.setState({
+                    isLoading: false
+                });
+            }
+        });
     }
 }
 

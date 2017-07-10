@@ -15,17 +15,16 @@ class HistogramChart extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            histogramData: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render() {
-        const {componentState,lang,params} = this.props;
-        const {isLoading,histogramData} = this.state;
+        const {componentState,lang,params,config,dataSource} = this.props;
+        const {isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
-        const chartClassName = isLoading || !histogramData ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -33,13 +32,22 @@ class HistogramChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+
+        const {borderWidth,borderType,borderColor} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
+
         if(componentState == 'export'){
-            return <div ref="histogramChart" className='v-report-chart v-background-color-white'/>;
+            return <div ref="histogramChart" className='v-report-chart v-background-color-white' style={borderStyle}/>;
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.histogramChart} subTitle={subTitle}/>
                 <div ref="histogramChart" className={chartClassName}/>
             </div>
         )
@@ -48,14 +56,34 @@ class HistogramChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.histogramChart);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            this.setHistogramChart();
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getHistogramData();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params,isMoving} = this.props;
-        const {histogramData,isDataLoaded} = this.state;
+        const {onLoaded,componentState,params,isMoving,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = histogramData != nextState.histogramData || isMoving != nextProps.isMoving;
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
         if(isMoving != nextProps.isMoving){
             this.myChart = echarts.init(this.refs.histogramChart);
         }
@@ -67,7 +95,7 @@ class HistogramChart extends Component {
             this.setHistogramChart();
         }
         myChart && myChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -77,13 +105,9 @@ class HistogramChart extends Component {
     }
 
     setHistogramChart() {
-        const {lang,params,isMoving} = this.props;
-        const {histogramData,isLoading} = this.state;
-        if(isLoading){
-            return null;
-        }
+        const {lang,params,isMoving,dataSource} = this.props;
         const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
-        const option = chartUtility.setHistogramChart(histogramData,chartSet);
+        const option = chartUtility.setHistogramChart(dataSource,chartSet);
         let myChart = this.myChart;
         if (myChart) {
             myChart.setOption(option);
@@ -91,31 +115,22 @@ class HistogramChart extends Component {
     }
 
     getHistogramData() {
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            histogramApi.getHistogramData(options).then(({response, body}) => {
-                if (this.isMountedFlag) {
-                    this.setState({
-                        histogramData: body.histogram,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if (this.isMountedFlag) {
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        histogramApi.getHistogramData(options).then(({response, body}) => {
+            if (this.isMountedFlag) {
+                onDataRequest && onDataRequest(body.histogram,200);
+            }
+        }).catch(err => {
+            if (this.isMountedFlag) {
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -130,11 +145,6 @@ class HistogramChart extends Component {
                 limit: limit,
                 dimensionId: parseInt(dimensionId, 10),
             };
-        }else{
-            this.setState({
-                histogramData: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

@@ -24,6 +24,15 @@ const report = {
         valueSource: 'specified',
         value: '#ffffff',
     }],
+    dataSet: [{
+        id: "1212", // 组件的id，或者数据源的id
+        status: 200,  //数据状态：100,当前数据源已发出数据请求；200,数据请求成功；400,数据请求失败；600,数据源的数据请求参数不全，无法请求
+        data: {}
+    },{
+        id: "24",
+        status: 200,
+        data: {}
+    }],
     dataSources: [{
         name: 'PassRate',   //数据源名称（和id共同确定组件UI绑定数据源项）
         type: 'FMPassRate',   //数据源类型

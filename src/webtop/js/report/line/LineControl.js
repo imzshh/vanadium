@@ -64,9 +64,9 @@ class LineControl extends Component {
     }
 
     componentDidMount(){
-        const {componentState,onLoaded} = this.props;
+        const {componentState,onComponentLoaded} = this.props;
         if(componentState == "export"){
-            onLoaded && onLoaded();
+            onComponentLoaded && onComponentLoaded();
         }
     }
 

@@ -10,33 +10,31 @@ import {getTendencyChartConfig} from './TendencyChartControlConfig';
 class TendencyChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
         const formConfig = getTendencyChartConfig(lang);
         const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor,borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
+        const config = {chartType,valueType,isShowNullValue,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
-        let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
-        const config = {chartType,valueType,isShowNullValue};
+
         let metricSet = null;
         let dataStatus = null;
-        if(DataSourceName && dataSource){
-            dataSource.forEach(item => {
-                const {data,name,status} = item;
+        dataSource && dataSource.forEach(item => {
+            const {data,name,status,id} = item;
+            if(DataSourceName){
                 const {dimensions} = data || {};
                 if(name == DataSourceName){
                     dataStatus = status;
@@ -48,18 +46,28 @@ class TendencyChartControl extends Component {
                     });
                     metricSet = {dimensions:dimensionsList};
                 }
-            });
-        }
+            }else{
+                if(component.id == id){
+                    metricSet = data;
+                    dataStatus = status;
+                }
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet}
-                               dataStatus={dataStatus} onLoaded={this.handleListenChartMounted.bind(this)}/>
+                <TendencyChart componentState={componentState} params={params} chartConfig={config}
+                               dataSource={metricSet} dataStatus={dataStatus}
+                               onDataRequest={this.handleListenTendencyChartDataRequest.bind(this)}
+                               onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleMoveTendencyChart.bind(this)} onClick={this.handleSelectTendencyChart.bind(this)}>
-                    <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet} dataStatus={dataStatus} isMoving={isMoving}/>
+                    <TendencyChart componentState={componentState} params={params} chartConfig={config} isMoving={isMoving}
+                                   dataStatus={dataStatus}  dataSource={metricSet}
+                                   onDataRequest={this.handleListenTendencyChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'nw',defaultStyle)}></div>
@@ -76,8 +84,14 @@ class TendencyChartControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenTendencyChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data})
     }
 
     handleMoveTendencyChart(e){

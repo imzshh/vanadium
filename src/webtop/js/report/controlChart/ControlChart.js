@@ -15,17 +15,16 @@ class ControlChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            controlCharts: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
-        const {isLoading,controlCharts} = this.state;
+        const {params,config,componentState,lang,dataSource} = this.props;
+        const {isLoading} = this.state;
         const {dimensionId,limit,codes,timeFrom,timeTo} = params || {};
-        const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-control-chart';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -33,16 +32,25 @@ class ControlChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+
+        const {borderWidth,borderType,borderColor} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
+
         if(componentState == 'export'){
-            return <div className='v-report-chart v-background-color-white'>
+            return <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <div ref="controlChartTop" className='v-report-control-chart'></div>
                 <div ref="controlChartBottom" className='v-report-control-chart'></div>
             </div>;
         }
         return (
-            <div className='v-report-chart v-background-color-white'>
+            <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
                 <div ref="controlChartTop" className={chartClassName}></div>
                 <div ref="controlChartBottom" className={chartClassName}></div>
             </div>
@@ -53,16 +61,36 @@ class ControlChart extends Component {
         this.isMountedFlag = true;
         this.topChart = echarts.init(this.refs.controlChartTop);
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            this.setControlChart();
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getControlChartsData();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,isMoving} = this.props;
+        const {onLoaded,componentState,params,dataSource,dataStatus,isMoving} = this.props;
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
-        const {controlCharts,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = controlCharts != nextState.controlCharts || isMoving != nextProps.isMoving;
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
         if(isUpdateData){
             this.getControlChartsData();
         }
@@ -75,7 +103,7 @@ class ControlChart extends Component {
         }
         topChart && topChart.resize();
         bottomChart && bottomChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -85,13 +113,13 @@ class ControlChart extends Component {
     }
 
     setControlChart(){
-        const {lang,params,isMoving} = this.props;
-        const {isLoading,controlCharts} = this.state;
+        const {lang,params,isMoving,dataSource} = this.props;
+        const {isLoading} = this.state;
         if(isLoading){
             return false;
         }
         const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
-        const {topOption,bottomOption} = chartUtility.setControlChart(controlCharts,chartSet);
+        const {topOption,bottomOption} = chartUtility.setControlChart(dataSource,chartSet);
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
         topChart && topChart.setOption(topOption);
@@ -99,31 +127,22 @@ class ControlChart extends Component {
     }
 
     getControlChartsData(){
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestAgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            controlChartApi.getControlChartsData(options).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        controlCharts: body.controlCharts,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        controlChartApi.getControlChartsData(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.controlCharts,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -140,11 +159,6 @@ class ControlChart extends Component {
                 subGroupCapacity: subGroupCapacity,
                 dimensionId: dimensionId
             };
-        }else{
-            this.setState({
-                controlCharts: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

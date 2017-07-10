@@ -14,17 +14,16 @@ class ProductQualityControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isLoading: false,
-            metricSet: null,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
-        const {isLoading,metricSet} = this.state;
-        const {timeFrom,timeTo,limit,codes,partId,regionId,dimensionIds} = params || {};
-        const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
+        const {params,config,componentState,lang,dimensionIds,dataSource} = this.props;
+        const {isLoading} = this.state;
+        const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
+
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -32,15 +31,26 @@ class ProductQualityControl extends Component {
         if(!partId && !regionId && !dimensionIds){
             subTitle = lang.noPointSelect;
         }
+
+        const {borderWidth,borderColor,borderType} = config || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
+
         if(componentState == 'export'){
-            return <ProductQualityTable data={metricSet}/>
+            return <div className="v-report-chart" style={borderStyle}>
+                <ProductQualityTable data={dataSource}/>
+            </div>
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
-                    <ProductQualityTable data={metricSet}/>
+                    <ProductQualityTable data={dataSource}/>
                 </div>
             </div>
         )
@@ -48,13 +58,33 @@ class ProductQualityControl extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.getProductQualityReportData();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params} = this.props;
+        const {onLoaded,componentState,params,dimensionIds} = this.props;
         const {isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDimensionIds(dimensionIds,nextProps.dimensionIds);
         if(isUpdateData){
             this.getProductQualityReportData();
         }
@@ -67,37 +97,50 @@ class ProductQualityControl extends Component {
         this.isMountedFlag = false;
     }
 
+    isEqualDimensionIds(dimensionIds,nextDimensionIds){
+        let isEqual = true;
+        if(!dimensionIds && !nextDimensionIds){
+            return isEqual;
+        }
+        if(objectUtility.isArray(dimensionIds) && objectUtility.isArray(nextDimensionIds)){
+            if(dimensionIds.length == nextDimensionIds.length){
+                dimensionIds.forEach(id => {
+                    if(nextDimensionIds.indexOf(id) == -1){
+                        isEqual = false;
+                    }
+                });
+            }else {
+                isEqual = false;
+            }
+        }else{
+            isEqual = dimensionIds == nextDimensionIds;
+        }
+        return isEqual;
+    }
+
     getProductQualityReportData() {
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading : true,
-            isDataLoaded: false
-        },() => {
-            metricSetApi.getMetricSet(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        metricSet: body.metricSet,
-                        isLoading : false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading : false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.metricSet,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
     setRequestArgs() {
-        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = this.props.params || {};
+        const {dimensionIds} = this.props;
+        const {partId,regionId,timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
         if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit || codes)) {
             options = {
@@ -110,11 +153,6 @@ class ProductQualityControl extends Component {
                 limit: limit,
                 codes: codes
             };
-        }else{
-            this.setState({
-                metricSet: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

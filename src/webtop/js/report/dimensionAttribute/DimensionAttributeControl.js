@@ -14,32 +14,36 @@ class DimensionAttributeControl extends Component {
         const formConfig = getDimensionAttributeConfig(lang);
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
+        const config = {borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width
         };
-        let zoomClassName = "v-hide-div";
-        if(isZoom){
-            zoomClassName = "";
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
         }
-        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
-        const config = {borderColor,borderWidth,borderType};
-        let data = null;
+        const zoomClassName = isZoom ? "" : "v-hide-div";
+
+        let tableData = null;
         let dataStatus = null;
         if(DataSourceName){
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
                     dataStatus = item.status;
-                    data = item.data || {};
+                    tableData = item.data || {};
                 }
             });
         }
-        return <div style={defaultStyle}>
+
+        return <div style={defaultStyle} className={className}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
-                <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}
+                <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             </div>
@@ -51,8 +55,8 @@ class DimensionAttributeControl extends Component {
     }
 
     handleListenAttributeTableLoaded(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleListenImageLoad(data){

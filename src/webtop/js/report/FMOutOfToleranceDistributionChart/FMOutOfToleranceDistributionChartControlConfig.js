@@ -81,7 +81,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
-            type: 'partSizePassRate'
+            type: 'dimensionChart'
         },
         value: ''
     },{

@@ -10,38 +10,50 @@ import {getSkeletonChartConfig} from './SkeletonChartControlConfig';
 class SkeletonChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getSkeletonChartConfig(lang);
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {features,timeFrom,timeTo,limit,codes};
+        const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
-        let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {features,timeFrom,timeTo,limit,codes};
-        const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SkeletonChart componentState={componentState} params={params} config={chartConfig}
+                               dataSource={chartData} dataStatus={dataStatus}
+                               onDataRequest={this.handleListenSkeletonChartDataRequest.bind(this)}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleMoveSkeletonChart.bind(this)} onClick={this.handleSelectSkeletonChart.bind(this)}>
-                    <SkeletonChart componentState={componentState} params={params} config={chartConfig} isMoving={isMoving}/>
+                    <SkeletonChart componentState={componentState} params={params} config={chartConfig} isMoving={isMoving}
+                                   dataSource={chartData} dataStatus={dataStatus}
+                                   onDataRequest={this.handleListenSkeletonChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomSkeletonChartComponent(e,'nw',defaultStyle)}></div>
@@ -58,8 +70,14 @@ class SkeletonChartControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenSkeletonChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveSkeletonChart(e){

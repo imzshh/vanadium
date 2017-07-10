@@ -13,6 +13,7 @@ import {
 } from 'antd';
 const confirm = Modal.confirm;
 import {Link} from 'react-router';
+import FontAwesome from 'FontAwesome';
 
 import * as reportApi from '../apis/reportApi';
 
@@ -62,13 +63,23 @@ class ReportListPage extends Component {
                                                 <div className="v-template-btn-menu">
                                                     <div className="v-template-btn-menu-item">
                                                         <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                                                            <Icon type="delete" />
+                                                            <FontAwesome type="trash-o" />
                                                         </span>
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
                                                         <Link to={editReportUrl}>
-                                                            <Icon type="edit" />
+                                                            <FontAwesome type="edit" />
                                                         </Link>
+                                                    </div>
+                                                    <div className="v-template-btn-menu-item">
+                                                        <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
+                                                            <FontAwesome type="cog" />
+                                                        </span>
+                                                    </div>
+                                                    <div className="v-template-btn-menu-item">
+                                                        <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
+                                                            <FontAwesome type="eye" />
+                                                        </span>
                                                     </div>
                                                 </div>
                                                 <Link to={viewReportUrl} className="v-template-menu-link">{item.get('name')}</Link>
@@ -132,6 +143,14 @@ class ReportListPage extends Component {
             }
         }
         this.context.router.push(newReportUrl);
+    }
+
+    handleViewCurrentReportTplArchiveType(){
+
+    }
+
+    handleSettingCurrentReportTplArchiveType(){
+
     }
 
     handleDeleteCurrentReportTpl(report){

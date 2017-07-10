@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages,selectedComponents,isZooming} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -27,34 +27,9 @@ class ReportTemplateCanvasControl extends Component {
         pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = componentIndex[type];
-            let currentDataSource = null;
             let isMovingComponent = false;
             let isZoomComponent = false;
-            let isZoomingComponent = false;
             let selected = false;
-            switch (type){
-                case 'dimensionAttribute':
-                    currentDataSource = dataSource;
-                    break;
-                case 'dimensionChart':
-                    currentDataSource = dataSource;
-                    break;
-                case 'measuredValueInfo':
-                    currentDataSource = dataSource;
-                    break;
-                case 'partSizeQualificationRate':
-                    currentDataSource = dataSource;
-                    break;
-                case 'tendencyChart':
-                    currentDataSource = dataSource;
-                    break;
-                case 'text':
-                    currentDataSource = dataSource;
-                    break;
-                case 'tidyDimensionChart':
-                    currentDataSource = dataSource;
-                    break;
-            }
             if(!ComponentType){
                 return null;
             }
@@ -67,24 +42,27 @@ class ReportTemplateCanvasControl extends Component {
             }
             if(selected){
                 isMovingComponent = isMoving;
-                isZoomingComponent = isZooming;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMoving={isMovingComponent} isZoom={isZoomComponent} isZooming={isZoomingComponent}
+                                          isMoving={isMovingComponent} isZoom={isZoomComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}
                                           onSelect={this.handleSureSelectComponent.bind(this)}
                                           onZoom={this.handleListenZoomComponent.bind(this)}
-                                          onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
+                                          onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                          onComponentLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
         if (!state || state === "edit") {
             className += " v-canvas-with-dot-bg";
         }
-        if(state == 'export' && isPaging){
-            className = "v-canvas-component-container v-paging-tag";
+        if(state == 'export'){
+            className = "v-canvas-component-container";
+        }
+        if(isPaging){
+            className += " v-paging-tag";
         }
         const componentData = {
             params,
@@ -111,7 +89,9 @@ class ReportTemplateCanvasControl extends Component {
                 {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
-                                                            state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}/> :
+                                               state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}
+                                               onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
+                                               onPageLoaded={this.handleListenMasterLoaded.bind(this)}/> :
                         <div className="v-report-chart" style={borderStyle}>
 
                         </div>
@@ -122,19 +102,43 @@ class ReportTemplateCanvasControl extends Component {
     }
 
     componentWillMount(){
-        const {pageComponents} = this.props;
+        const {pageComponents,mastPages,pageAttributes} = this.props;
         this.loadingComponentDataCount = 0;
         const componentCount = pageComponents ? pageComponents.length : 0;
         if(componentCount){
             this.loadingComponentDataCount = componentCount;
+        }
+        const {value} = pageAttributes && pageAttributes.master || {};
+        mastPages && mastPages.forEach(mastPage => {
+            if(value == mastPage.id){
+                this.loadingComponentDataCount += 1;
+            }
+        });
+    }
+
+    handleListenMastComponentDataRequest(componentData){
+        const {onComponentData} = this.props;
+        onComponentData && onComponentData(componentData);
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {onComponentData} = this.props;
+        onComponentData && onComponentData(componentData);
+    }
+
+    handleListenMasterLoaded(){
+        this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
+        if(!this.loadingComponentDataCount){
+            const {onPageLoaded} = this.props;
+            onPageLoaded && onPageLoaded();
         }
     }
 
     handleListenComponentLoadingCount(){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
-            const {onLoaded} = this.props;
-            onLoaded && onLoaded();
+            const {onPageLoaded} = this.props;
+            onPageLoaded && onPageLoaded();
         }
     }
 

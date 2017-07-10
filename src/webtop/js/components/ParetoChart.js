@@ -3,9 +3,9 @@
  */
 import React, {Component} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
@@ -38,7 +38,10 @@ class ParetoChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        if (this.props.chartData != nextProps.chartData) {
+        const {chartData,chartSet} = this.props;
+        const currentChartSet = chartSet && Object.assign({},chartSet,{statisticType: null});
+        const nextChartSet = nextProps.chartSet && Object.assign({},nextProps.chartSet,{statisticType: null});
+        if (chartData != nextProps.chartData || !objectUtility.isEqualObj(currentChartSet,nextChartSet)) {
             this.setChartData();
         }
     }
@@ -68,7 +71,7 @@ class ParetoChart extends Component {
 
     setChartData(){
         const {chartData,animation,lang,chartSet} =this.props;
-        const {statisticType,tooltip,orderByDesc,targetLineValue,isShowCii} = chartSet || {};
+        const {statisticType,tooltip,targetLineValue,isShowCii} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null,notNullValues = [];
         if (chartData) {

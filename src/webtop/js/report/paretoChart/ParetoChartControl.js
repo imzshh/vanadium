@@ -10,37 +10,50 @@ import {getParetoChartConfig} from './ParetoChartControlConfig';
 class ParetoChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getParetoChartConfig(lang);
         const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor,borderWidth,borderType,
             avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
+        const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
             width,
-            height,
-            border: `${borderWidth}px ${borderType} ${borderColor}`
+            height
         };
-        let zoomClassName = 'v-hide-div';
-        let className = componentState != 'view' && 'v-cursor-move';
+        const zoomClassName = isZoom? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
-        const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
+                <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig}
+                             dataSource={chartData} dataStatus={dataStatus}
+                             onDataRequest={this.handleListenParetoChartDataRequest.bind(this)}
+                             onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveParetoChart.bind(this)} onClick={this.handleSelectParetoChart.bind(this)}>
-                    <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} isMoving={isMoving}/>
+                    <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} isMoving={isMoving}
+                                 dataSource={chartData} dataStatus={dataStatus}
+                                 onDataRequest={this.handleListenParetoChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomParetoChartComponent(e,'nw',defaultStyle)}></div>
@@ -57,8 +70,14 @@ class ParetoChartControl extends Component {
     }
 
     handleListenParetoChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenParetoChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveParetoChart(e){

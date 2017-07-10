@@ -16,22 +16,22 @@ class DimensionChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            metrics: null,
             isLoading: false,
-            isDataLoaded: false
         }
     }
 
     render(){
-        const {params,chartConfig,componentState,lang,metricSet,selected,dimension} = this.props;
-        const {metrics,isLoading} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
+        const {params,chartConfig,componentState,lang,dataSource,selected,dimension} = this.props;
+        const {isLoading} = this.state;
+        const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const {borderColor,borderWidth,borderType} = chartConfig || {};
-        const borderStyle = {
-            border: `${borderWidth}px ${borderType} ${borderColor}`
-        };
-        const data = DataSourceName ? metricSet : metrics;
-        const {dimensions} = data || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            };
+        }
+        const {dimensions} = dataSource || {};
         let dimensionName = '';
         let rangeValue = '-';
         let meanValue = '-';
@@ -49,7 +49,7 @@ class DimensionChart extends Component {
             partId = modelId;
             dimensionName = code || name;
         }
-        const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -59,7 +59,7 @@ class DimensionChart extends Component {
         }
         let controlTwoClassName = 'v-dimension-control-two';
         if(selected && (!componentState || componentState == 'edit')){
-            controlTwoClassName = "v-dimension-control-two v-cursor-move v-primary-border";
+            controlTwoClassName = "v-dimension-control-two v-cursor-move";
         }
         let dimensionNameHtml = dimensionName;
         if(componentState == 'view' || componentState == 'export'){
@@ -81,7 +81,7 @@ class DimensionChart extends Component {
                         </li> :
                         <li>
                             <LoadingControl title=" " isLoading={isLoading}/>
-                            <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
+                            <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
                             <div ref="dimensionChart" className={chartClassName}/>
                         </li>
                 }
@@ -92,41 +92,39 @@ class DimensionChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
-        const {DataSourceName} = this.props.params || {};
         this.getDimensionData();
-        if(DataSourceName){
-            this.initChartDataSourceSetting();
-        }else{
-            this.listMetricsRequest();
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            this.setDimensionChart();
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
         }
+        this.listMetricsRequest();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataStatus} = nextProps;
-        const {DataSourceName} = params || {};
-        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
-            this.setState({
-                isLoading: false
-            });
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
         }
     }
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {onLoaded,componentState,params,metricSet,dataStatus,chartConfig,isMoving} = this.props;
+        const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = params || {};
-        const {metrics,isDataLoaded} = this.state;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = metrics != nextState.metrics || isMoving != nextState.isMoving ||
+        let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextState.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        let isLoaded = isDataLoaded;
-        if(DataSourceName){
-            isUpdateData = false;
-            isLoaded = dataStatus != nextProps.dataStatus && dataStatus != 100;
-            isUpdateChart = metricSet != nextProps.metricSet || isMoving != nextProps.isMoving ||
-                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        }
-        if(isUpdateData){
+        if(!DataSourceName && isUpdateData){
             this.listMetricsRequest();
         }
         if(isUpdateChart){
@@ -136,7 +134,7 @@ class DimensionChart extends Component {
             this.setDimensionChart();
         }
         myChart && myChart.resize();
-        if(isLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -145,30 +143,10 @@ class DimensionChart extends Component {
         this.isMountedFlag = false;
     }
 
-    initChartDataSourceSetting(){
-        const {componentState,onLoaded,dataStatus} = this.props;
-        const {DataSourceName} = this.props.params || {};
-        if(DataSourceName && dataStatus != null){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setDimensionChart();
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
-            }
-        }
-    }
-
     setDimensionChart(){
-        const {lang,params,metricSet,chartConfig,isMoving} = this.props;
-        const {DataSourceName} = params || {};
-        const {metrics} = this.state;
+        const {lang,params,dataSource,chartConfig,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const chartData = DataSourceName ? metricSet : metrics;
-        const option = chartUtility.setDimensionChart(chartData,chartSet);
+        const option = chartUtility.setDimensionChart(dataSource,chartSet);
         let myChart = this.myChart;
         if(myChart){
             myChart.setOption(option);
@@ -184,31 +162,22 @@ class DimensionChart extends Component {
     }
 
     listMetricsRequest(){
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs();
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        metrics: body.metricSet,
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+        onDataRequest && onDataRequest(null,100);
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(body.metricSet,200);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
@@ -224,11 +193,6 @@ class DimensionChart extends Component {
                 dimensionIds: [parseInt(dimensionId,10)],
                 includeDimensionStatistic: true
             };
-        }else{
-            this.setState({
-                metrics: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

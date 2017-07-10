@@ -27,6 +27,12 @@ class DimensionIdSelectFormControl extends Component {
         }
         const {modalVisible} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
+        let isShowDeleteBtn = false;
+        if(multiple){
+            value && value.length && (isShowDeleteBtn = true);
+        }else {
+            value && (isShowDeleteBtn = true);
+        }
         return (
             <div className="v-display-inline">
                 <SelectPointsModal visible={modalVisible} multiple={multiple} onCancel={this.handleHideModal.bind(this)}
@@ -35,7 +41,7 @@ class DimensionIdSelectFormControl extends Component {
                     {btnTitle}
                 </Button>
                 {
-                    !disabled && <span className={value ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}>
+                    !disabled && <span className={isShowDeleteBtn ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}>
                         <Icon type="close-circle-o" />
                     </span>
                 }

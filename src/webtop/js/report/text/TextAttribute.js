@@ -46,9 +46,9 @@ class TextAttribute extends Component {
         if(componentState != 'view' && componentState != 'export'){
             if(selected){
                 if(disabled){
-                    return <span className="v-text-span-edit v-primary-border" style={textStyle}>{textValue}</span>;
+                    return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;
                 }
-                return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input v-primary-border"
+                return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"
                               onChange={this.handleTextChange.bind(this)}/>;
             }
             return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;

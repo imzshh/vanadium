@@ -15,18 +15,17 @@ class CpOrPpChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            chartData: null,
-            subChartData: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
-        const {isLoading,chartData} = this.state;
+        const {params,chartConfig,componentState,lang,dataSource} = this.props;
+        const {chartData} = dataSource || {};
+        const {isLoading} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
+
         let subTitle = '';
         if(!(timeFrom && timeTo)){
             subTitle = lang.noTimeIntervalIsSet;
@@ -34,11 +33,20 @@ class CpOrPpChart extends Component {
         if(!partId){
             subTitle = lang.noSelectedPart;
         }
+
+        const {borderWidth,borderType,borderColor} = chartConfig || {};
+        let borderStyle = null;
+        if(borderWidth && borderColor){
+            borderStyle = {
+                border: `${borderWidth}px ${borderType} ${borderColor}`
+            }
+        }
+
         if(componentState == 'export'){
-            return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white'></div>
+            return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white' style={borderStyle}></div>
         }
         return (
-            <div className="v-report-chart v-background-color-white">
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.cpCpkReport} subTitle={subTitle}/>
                 <div ref="cpOrPpChart" className={chartClassName}/>
@@ -49,17 +57,39 @@ class CpOrPpChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.cpOrPpChart);
+        const {onLoaded,componentState,dataStatus} = this.props;
+        if(dataStatus != null){
+            this.setCpOrPpChart();
+            componentState  == "export" && onLoaded && onLoaded();
+            return;
+        }
         this.requestCpPpReport();
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
+    }
+
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus,directionSelected} = this.props;
+        const {chartData,subChartData} = dataSource || {};
+        const nextDataSource = nextProps.dataSource || {};
         const {periodType} = params || {};
-        const {chartData,subChartData,isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = chartData != nextState.chartData || isMoving != nextProps.isMoving ||
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDirectionSelected(directionSelected,nextProps.directionSelected);
+        const isUpdateChart = chartData != nextDataSource.chartData || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        const isUpdateSubChart = subChartData != nextState.subChartData || isMoving != nextProps.isMoving ||
+        const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isMoving != nextProps.isMoving){
             this.myChart = echarts.init(this.refs.cpOrPpChart);
@@ -75,7 +105,7 @@ class CpOrPpChart extends Component {
         }
         let myChart = this.myChart;
         myChart && myChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
@@ -84,9 +114,31 @@ class CpOrPpChart extends Component {
         this.isMountedFlag = false;
     }
 
+    isEqualDirectionSelected(directionSelected,nextDirectionSelected){
+        let isEqual = true;
+        if(!directionSelected && !nextDirectionSelected){
+            return isEqual;
+        }
+        if(objectUtility.isArray(directionSelected) && objectUtility.isArray(nextDirectionSelected)){
+            if(directionSelected.length == nextDirectionSelected.length){
+                directionSelected.forEach(item => {
+                    if(nextDirectionSelected.indexOf(item) == -1){
+                        isEqual = false;
+                    }
+                });
+            }else {
+                isEqual = false;
+            }
+        }else{
+            isEqual = directionSelected == nextDirectionSelected;
+        }
+        return isEqual;
+    }
+
     setCpOrPpChart(){
-        const {lang,params,chartConfig,isMoving} = this.props;
-        const {chartData,subChartData,isLoading} = this.state;
+        const {lang,params,chartConfig,isMoving,dataSource} = this.props;
+        const {isLoading} = this.state;
+        const {chartData,subChartData} = dataSource || {};
         if(isLoading){
             return false;
         }
@@ -99,70 +151,66 @@ class CpOrPpChart extends Component {
     }
 
     requestCpPpReport(){
+        const {onDataRequest,setError} = this.props;
         const {periodType} = this.props.params || {};
         let period = periodType ? parseInt(periodType,10) : periodType;
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
+            onDataRequest && onDataRequest(null,600);
             return;
         }
-        this.setState({
-            isLoading: true,
-            isDataLoaded: false
-        },() => {
-            dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
-                if(this.isMountedFlag){
+        onDataRequest && onDataRequest(null,100);
+        let chartData = null;
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                if(period == 16){
                     const updateState = {
-                        chartData: body.rangeStatistics
+                        chartData: body.rangeStatistics,
+                        subChartData: null
                     };
-                    if(period == 16){
-                        updateState.subChartData = null;
-                        updateState.isLoading = false;
-                        updateState.isDataLoaded = true;
-                    }
-                    this.setState(updateState);
+                    onDataRequest && onDataRequest(updateState,200);
+                }else{
+                    chartData = body.rangeStatistics;
                 }
-            }).then(() => {
-                if(period != 16){
-                    this.requestSubCpPpReport();
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                    this.setState({
-                        isLoading: false,
-                        isDataLoaded: true
-                    });
-                }
-            });
+            }
+        }).then(() => {
+            if(period != 16){
+                this.requestSubCpPpReport(chartData);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
+            }
         });
     }
 
-    requestSubCpPpReport() {
+    requestSubCpPpReport(chartData) {
+        const {onDataRequest,setError} = this.props;
         const options = this.setRequestArgs('sub');
         if(!options){
+            onDataRequest && onDataRequest(null,600);
             return null;
         }
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                this.setState({
-                    subChartData: body.rangeStatistics,
-                    isLoading: false,
-                    isDataLoaded: true
-                });
+                const updateState = {
+                    chartData: chartData,
+                    subChartData: body.rangeStatistics
+                };
+                onDataRequest && onDataRequest(updateState,200);
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                this.props.setError(err);
-                this.setState({
-                    isLoading: false,
-                    isDataLoaded: true
-                });
+                onDataRequest && onDataRequest(null,400);
+                setError(err);
             }
         });
     }
 
     setRequestArgs(level){
-        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,directionSelected,
+        const {directionSelected} = this.props;
+        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,
             reportStatType,spec,reject} = chartUtility.getDateValues(this.props.params || {});
         let options = null;
         if(periodType){
@@ -208,12 +256,6 @@ class CpOrPpChart extends Component {
                 options.timeFrom = subTimeFrom;
                 options.timeTo = subTimeTo;
             }
-        }else{
-            this.setState({
-                chartData: null,
-                subChartData: null,
-                isDataLoaded: true
-            });
         }
         return options;
     }

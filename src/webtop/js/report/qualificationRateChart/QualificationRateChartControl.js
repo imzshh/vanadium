@@ -10,10 +10,14 @@ import {getQualificationRateChartConfig} from './QualificationRateChartControlCo
 class QualificationRateChartControl extends Component {
 
     render() {
-        const {selected,componentState,isZoom,lang} = this.props;
+        const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
         const formConfig = getQualificationRateChartConfig(lang);
         const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,beginTime,reportDurationType,
             timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType,reportGroupType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
+            timeFrom,timeTo,codes,limit,reportGroupType,beginTime,reportDurationType};
+        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+
         const defaultStyle = {
             position: 'absolute',
             top,
@@ -21,27 +25,36 @@ class QualificationRateChartControl extends Component {
             width,
             height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if (selected) {
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit,reportGroupType,beginTime,reportDurationType};
-        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
+                                        dataSource={chartData} dataStatus={dataStatus}
+                                        onDataRequest={this.handleListenPassOfRateDataRequest.bind(this)}
                                         onLoaded={this.handleListenPassRateChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveQualificationRateChart.bind(this)} onClick={this.handleSelectQualificationRateChart.bind(this)}>
-                    <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}/>
+                    <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
+                                            dataSource={chartData} dataStatus={dataStatus}
+                                            onDataRequest={this.handleListenPassOfRateDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'nw',defaultStyle)}></div>
@@ -58,8 +71,14 @@ class QualificationRateChartControl extends Component {
     }
 
     handleListenPassRateChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenPassOfRateDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveQualificationRateChart(e) {

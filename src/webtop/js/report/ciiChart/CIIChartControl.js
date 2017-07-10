@@ -10,10 +10,13 @@ import {getCIIChartConfig} from './CIIChartControlConfig';
 class CIIChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving,isZoom,lang} = this.props;
+        const {selected,component,componentState,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getCIIChartConfig(lang);
         const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue,
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {partId,timeFrom,timeTo,statisticPeriodType};
+        const config = {targetLineValue,borderColor,borderWidth,borderType};
+
         let defaultStyle = {
             position: 'absolute',
             top: top,
@@ -21,19 +24,27 @@ class CIIChartControl extends Component {
             width: width,
             height: height
         };
-        let zoomClassName = 'v-hide-div';
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
-        if(isZoom){
-            zoomClassName = '';
-        }
-        const params = {partId,timeFrom,timeTo,statisticPeriodType};
-        const config = {targetLineValue,borderColor,borderWidth,borderType};
+
+        let chartData = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,status,id} = item || {};
+            if(component.id == id){
+                chartData = data;
+                dataStatus = status;
+            }
+        });
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <CIIChart componentState={componentState} params={params} chartConfig={config}
+                          dataSource={chartData} dataStatus={dataStatus}
+                          onDataRequest={this.handleListenChartDataRequest.bind(this)}
                           onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
@@ -41,7 +52,9 @@ class CIIChartControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveCIIChart.bind(this)}
                      onClick={this.handleSelectCIIChart.bind(this)}>
-                    <CIIChart componentState={componentState} params={params} chartConfig={config} isMoving={isMoving}/>
+                    <CIIChart componentState={componentState} params={params} chartConfig={config} isMoving={isMoving}
+                              dataSource={chartData} dataStatus={dataStatus}
+                              onDataRequest={this.handleListenChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomCIIChartComponent(e,'nw',defaultStyle)}></div>
@@ -58,8 +71,14 @@ class CIIChartControl extends Component {
     }
 
     handleListenChartMounted(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleListenChartDataRequest(data,status){
+        const {component,onComponentData} = this.props;
+        const {id} = component || {};
+        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveCIIChart(e){

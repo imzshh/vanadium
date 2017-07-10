@@ -21,16 +21,18 @@ class ImageBox extends Component {
     render() {
         const {params,componentState,lang} = this.props;
         const {loadingImage} = this.state;
-        const {width,height,imageData,borderColor,borderWidth,borderType} = params || {};
+        const {width,height,imageData,borderColor,borderWidth=0,borderType} = params || {};
         const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
         const imageStyle = {
             border: `${borderWidth}px ${borderType} ${borderColor}`
         };
+        let imageWidth = width && width - 2 * (1 + borderWidth);
+        let imageHeight = height && height - 2 * (1 + borderWidth);
         return (
-            <div className="v-background-color-white v-report-chart">
+            <div className="v-background-color-white v-report-chart" style={imageStyle}>
                 {
-                    imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={width && width - 2}
-                                     height={height && height - 2} className={imgClassName} style={imageStyle}/>
+                    imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={imageWidth}
+                                     height={imageHeight} className={imgClassName} style={imageStyle}/>
                 }
                 <LoadingControl isLoading={loadingImage} title={lang.uploading}/>
                 <DefaultContentPromptControl isShow={!imageData && !loadingImage} title="No image selected"/>
