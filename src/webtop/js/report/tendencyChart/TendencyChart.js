@@ -15,9 +15,7 @@ class TendencyChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            tendencyMetrics: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
@@ -60,6 +58,7 @@ class TendencyChart extends Component {
         this.myChart = echarts.init(this.refs.tendencyChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setTendencyChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

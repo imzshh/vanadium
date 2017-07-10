@@ -61,6 +61,7 @@ class QualificationRateChart extends Component {
         this.myChart = echarts.init(this.refs.qualificationRateChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setQualificationRateChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

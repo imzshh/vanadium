@@ -29,13 +29,13 @@ class DimensionAttributeControl extends Component {
         }
         const zoomClassName = isZoom ? "" : "v-hide-div";
 
-        let data = null;
+        let tableData = null;
         let dataStatus = null;
         if(DataSourceName){
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
                     dataStatus = item.status;
-                    data = item.data || {};
+                    tableData = item.data || {};
                 }
             });
         }
@@ -43,7 +43,7 @@ class DimensionAttributeControl extends Component {
         return <div style={defaultStyle} className={className}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
-                <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}
+                <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             </div>
@@ -55,8 +55,8 @@ class DimensionAttributeControl extends Component {
     }
 
     handleListenAttributeTableLoaded(){
-        const {onLoaded} = this.props;
-        onLoaded && onLoaded();
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
     }
 
     handleListenImageLoad(data){

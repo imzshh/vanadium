@@ -50,6 +50,7 @@ class ExportReportTemplatePage extends Component {
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
+                                                          onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
         });
         return (
@@ -77,19 +78,6 @@ class ExportReportTemplatePage extends Component {
         this.getReportsTemplate();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const {reportTpl} = nextState;
-        if(reportTpl != this.state.reportTpl){
-            const {pages} = reportTpl || {};
-            let len = pages ? pages.length : 0;
-            if(len){
-                this.pageDataLoadCount = len;
-            }else{
-                window.dataLoadOverFlag = true;
-            }
-        }
-    }
-
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
     }
@@ -97,6 +85,23 @@ class ExportReportTemplatePage extends Component {
     handleListenDataSourceChange(dataSource){
         this.setState({
             reportDataSources: dataSource,
+        });
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
         });
     }
 
@@ -115,12 +120,20 @@ class ExportReportTemplatePage extends Component {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
                     const reportTpl = objectUtility.parseReportTemplateData(detail);
+                    const {pages} = reportTpl || {};
+                    let len = pages ? pages.length : 0;
+                    if(len){
+                        this.pageDataLoadCount = len;
+                    }else{
+                        window.dataLoadOverFlag = true;
+                    }
                     this.setState({
                         reportTpl: reportTpl,
                     });
                 }
             }).catch(err => {
                 if(this.isMountedReportTplFlag){
+                    window.dataLoadOverFlag = true;
                     setError && setError(err);
                 }
             });

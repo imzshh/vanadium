@@ -39,11 +39,11 @@ class PartSizeQualificationRateControl extends Component {
                 if(name == DataSourceName){
                     dataStatus = status;
                     qualificationRateData = data || [];
-                }else{
-                    if(component.id == id){
-                        qualificationRateData = data;
-                        dataStatus = status;
-                    }
+                }
+            }else{
+                if(component.id == id){
+                    qualificationRateData = data;
+                    dataStatus = status;
                 }
             }
         });

@@ -75,7 +75,7 @@ class ProductQualityTable extends Component {
             };
             let usValue = null,lsValue = null,urValue = null,lrValue = null,utValue = null,ltValue = null;
             tolerances.forEach(tolerance => {
-                const value = tolerance.value ? tolerance.value : '';
+                const value = tolerance.value ? tolerance.value : null;
                 if(tolerance.code == 'SpecUpper'){
                     usValue = value;
                     dataSourceItem.us = value;

@@ -15,16 +15,14 @@ class SixSigmaChartControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            chartData: null,
-            subChartData: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render(){
-        const {params,chartConfig,componentState,lang} = this.props;
-        const {isLoading,chartData} = this.state;
+        const {params,chartConfig,componentState,dataSource,lang} = this.props;
+        const {isLoading} = this.state;
+        const {chartData} = dataSource || {};
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
 
@@ -61,10 +59,26 @@ class SixSigmaChartControl extends Component {
         this.myChart = echarts.init(this.refs.sixSigmaChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setSixSigmaChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
         this.requestSixSigmaReport();
+    }
+
+    componentWillReceiveProps(nextProps,nextState){
+        const {dataStatus} = nextProps;
+        if(dataStatus != this.props.dataStatus){
+            if(dataStatus == 100){
+                this.setState({
+                    isLoading: true
+                });
+            }else{
+                this.setState({
+                    isLoading: false
+                });
+            }
+        }
     }
 
     componentDidUpdate(nextProps,nextState){

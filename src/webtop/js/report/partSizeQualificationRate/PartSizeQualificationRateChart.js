@@ -16,17 +16,15 @@ class PartSizeQualificationRateChart extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            qualityStatistics: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         };
     }
 
     render() {
         const {params,chartConfig,componentState,lang,dataSource} = this.props;
-        const {isLoading,qualityStatistics} = this.state;
+        const {isLoading} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
+            isUndeterminedSelected,timeFrom,timeTo,limit,codes} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
         const contentClassName = isLoading || !dataSource ? 'v-hide-div' : '';
 
@@ -77,6 +75,7 @@ class PartSizeQualificationRateChart extends Component {
         this.myChart = echarts.init(this.refs.partSizeQRChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setQualificationRateChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

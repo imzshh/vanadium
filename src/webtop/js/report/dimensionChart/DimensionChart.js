@@ -121,6 +121,7 @@ class DimensionChart extends Component {
         this.getDimensionData();
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setDimensionChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

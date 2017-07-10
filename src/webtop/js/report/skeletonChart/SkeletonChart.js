@@ -59,6 +59,7 @@ class SkeletonChart extends Component {
         this.myChart = echarts.init(this.refs.skeletonChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setSkeletonChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

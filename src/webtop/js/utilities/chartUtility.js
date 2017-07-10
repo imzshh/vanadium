@@ -1961,9 +1961,9 @@ function settingMonthSub(date){
 }
 
 function settingDate(startTime,date,periodType,isShowTime){
-    if(!date){
-        date = new Date();
-    }
+    // if(!date){
+    //     date = new Date();
+    // }
     if(date.constructor === String){
         date = new Date(date);
     }
@@ -2025,7 +2025,8 @@ export function getDateValues(data){
 function setReportDateString(adjustTime,isShowTime){
     const currentDate = new Date();
     if(!adjustTime){
-        adjustTime = currentDate;
+        return null;
+        // adjustTime = currentDate;
     }
     let currentHHmmss = null;
     if(adjustTime.constructor === String){

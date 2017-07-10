@@ -46,8 +46,8 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <FMOutOfToleranceDistributionChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataStatus={dataStatus} dataSource={chartData} onDataLoaded={this.handleListenChartMounted.bind(this)}
-                                                onDataChange={this.handleGetDataSource.bind(this)}/>
+                                                dataStatus={dataStatus} dataSource={chartData}
+                                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
@@ -74,11 +74,6 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     handleListenChartMounted(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();
-    }
-
-    handleGetDataSource(dataSource){
-        const {onDataChange} = this.props;
-        onDataChange && onDataChange(dataSource);
     }
 
     handleMoveFMOutOfToleranceDistributionChart(e) {

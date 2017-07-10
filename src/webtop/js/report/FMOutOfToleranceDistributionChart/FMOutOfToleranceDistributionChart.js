@@ -88,7 +88,7 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {onDataLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
+        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {isDataLoaded,dimensionsInPart} = this.state;
         const {DataSourceName} = params || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
@@ -113,7 +113,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         }
         myChart && myChart.resize();
         if(isPageLoaded && componentState == "export"){
-            onDataLoaded && onDataLoaded();
+            onLoaded && onLoaded();
         }
     }
 
@@ -306,7 +306,7 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     initChartDataSourceSetting(){
-        const {componentState,onDataLoaded,dataStatus} = this.props;
+        const {componentState,onLoaded,dataStatus} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName && dataStatus != null){
             if(dataStatus == 100){
@@ -317,7 +317,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                 this.deviationOfDimensions = this.parseDataSources();
                 this.setDistributionChart();
                 if(componentState == "export"){
-                    onDataLoaded && onDataLoaded();
+                    onLoaded && onLoaded();
                 }
             }
         }

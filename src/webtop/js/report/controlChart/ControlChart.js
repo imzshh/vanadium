@@ -63,6 +63,7 @@ class ControlChart extends Component {
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setControlChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

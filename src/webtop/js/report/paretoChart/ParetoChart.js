@@ -20,10 +20,10 @@ class ParetoChart extends Component {
     }
 
     render(){
-        const {params,chartConfig,componentState,lang} = this.props;
-        const {isLoading,paretoItems} = this.state;
+        const {params,chartConfig,componentState,lang,dataSource} = this.props;
+        const {isLoading} = this.state;
         const {partId,timeFrom,timeTo,limit,codes} = params || {};
-        const chartClassName = isLoading || !paretoItems ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
 
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
@@ -47,7 +47,7 @@ class ParetoChart extends Component {
         return (
             <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!paretoItems && !isLoading} title={lang.paretoChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.paretoChart} subTitle={subTitle}/>
                 <div ref="paretoChart" className={chartClassName}/>
             </div>
         )
@@ -58,6 +58,7 @@ class ParetoChart extends Component {
         this.paretoChart = echarts.init(this.refs.paretoChart);
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null){
+            this.setParetoChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }

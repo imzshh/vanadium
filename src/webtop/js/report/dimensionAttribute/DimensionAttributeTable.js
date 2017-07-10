@@ -43,7 +43,7 @@ class DimensionAttributeTable extends Component {
         let sampleFourteen = '';
         if(dataSource){
             const {dimensions} = dataSource;
-            const {modelId,metrics} = dimensions[0] || {};
+            const {modelId,metrics} = dimensions && dimensions[0] || {};
             const partObj = this.getObjectOfParts();
             if(modelId){
                 const {code,description} = partObj['part_'+modelId] || {};

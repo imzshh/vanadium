@@ -19,10 +19,10 @@ class ProductQualityControl extends Component {
     }
 
     render(){
-        const {params,config,componentState,lang,dimensionIds} = this.props;
-        const {isLoading,metricSet} = this.state;
+        const {params,config,componentState,lang,dimensionIds,dataSource} = this.props;
+        const {isLoading} = this.state;
         const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
-        const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
+        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
 
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
@@ -42,15 +42,15 @@ class ProductQualityControl extends Component {
 
         if(componentState == 'export'){
             return <div className="v-report-chart" style={borderStyle}>
-                <ProductQualityTable data={metricSet}/>
+                <ProductQualityTable data={dataSource}/>
             </div>
         }
         return (
             <div className="v-report-chart" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
-                    <ProductQualityTable data={metricSet}/>
+                    <ProductQualityTable data={dataSource}/>
                 </div>
             </div>
         )

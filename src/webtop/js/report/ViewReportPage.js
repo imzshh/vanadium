@@ -83,7 +83,8 @@ class ViewReportPage extends Component {
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <LoadingControl isLoading={isLoading}/>
                                         <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
-                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
+                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
+                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
@@ -116,6 +117,23 @@ class ViewReportPage extends Component {
     handleListenDataSourceChange(dataSource){
         this.setState({
             reportDataSources: dataSource,
+        });
+    }
+
+    handleListenComponentDataRequest(componentData){
+        const {reportDataSources} = this.state;
+        let newDataSources = [];
+        if(reportDataSources){
+            newDataSources = [].concat(reportDataSources);
+        }
+        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
+        if(currentComponentDataIndex == -1){
+            newDataSources.push(componentData);
+        }else{
+            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
+        }
+        this.setState({
+            reportDataSources: newDataSources
         });
     }
 
