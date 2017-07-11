@@ -6,7 +6,6 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
 import {addDimensions,editDimensions} from '../apis/dimensionsApi';
 import MathTypeModal from '../components/MathTypeModal';
-import VForm from '../components/VForm';
 import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
 const createForm = Form.create;
