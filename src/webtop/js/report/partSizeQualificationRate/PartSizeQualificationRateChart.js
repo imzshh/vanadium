@@ -74,7 +74,7 @@ class PartSizeQualificationRateChart extends Component {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setQualificationRateChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

@@ -68,6 +68,14 @@ class CorrelationDimensionsTable extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps,nextState){
+        if(nextProps.data != this.props.data){
+            this.setState({
+                selectedRowKeys: []
+            });
+        }
+    }
+
     handleSelectedRows(keys){
         const {onChange} = this.props;
         this.setState({

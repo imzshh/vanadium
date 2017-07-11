@@ -58,7 +58,7 @@ class CpOrPpChart extends Component {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.cpOrPpChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setCpOrPpChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

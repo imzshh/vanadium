@@ -219,8 +219,11 @@ class CpPpPage extends Component {
     }
 
     requestListCpPpReport() {
+        const {reportDurationType,isLoading} = this.state;
+        if(isLoading){
+            return;
+        }
         const options = this._handleQuery();
-        const {reportDurationType} = this.state;
         if(!options.timeFrom || !options.timeTo){
             return;
         }

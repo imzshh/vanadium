@@ -58,7 +58,7 @@ class SixSigmaChartControl extends Component {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.sixSigmaChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setSixSigmaChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

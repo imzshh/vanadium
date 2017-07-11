@@ -274,6 +274,9 @@ class ParetoPage extends Component {
     }
 
     getParetoData(options){
+        if(this.state.isLoading){
+            return;
+        }
         this.setState({
             isLoading : true
         },() => {

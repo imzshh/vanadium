@@ -57,7 +57,7 @@ class CIIChart extends Component {
         this.isMountedFlag = true;
         this.ciiChart = echarts.init(this.refs.ciiChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setCIIChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

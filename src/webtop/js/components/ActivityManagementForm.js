@@ -29,6 +29,7 @@ class ActivityManagementForm extends Component {
             controlPropsMapper: (controlProps, data) => {
                 controlProps.format = "YYYY-MM-DD HH:mm:ss";
                 controlProps.showTime = true;
+                controlProps.style = {width: '100%'};
                 return controlProps;
             }
         },{
@@ -55,7 +56,7 @@ class ActivityManagementForm extends Component {
 
         return (
             <div className="v-modal-body-padding">
-                <VForm items={items} actions={actions} data={formData} onSubmitData={this.handleSave.bind(this)}></VForm>
+                <VForm items={items} actions={actions} data={formData} onSubmitData={this.handleSave.bind(this)}/>
             </div>
         )
     }

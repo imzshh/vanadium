@@ -358,6 +358,9 @@ class AlarmSettingPage extends Component {
     }
 
     getAlarmRuleDetails(alarmRuleId){
+        if(this.state.isLoadingAlarmRule){
+            return;
+        }
         this.setState({
             isLoadingAlarmRule: true
         },() => {
@@ -624,7 +627,6 @@ class AlarmSettingPage extends Component {
             });
         } else{
             alarmApi.saveAlarmSetting(options).then(({request,body}) => {
-                console.log(1111,body.alarmRule);
                 if(this.isMountedFlag){
                     message.success(lang.saveSuccess);
                     this.isSaveAlarmSettingInfo = true;

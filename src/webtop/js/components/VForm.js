@@ -30,11 +30,20 @@ class BindableForm extends Component {
                         }
 
                         let fieldOptions = {
-                            valuePropName: item.valuePropName,
-                            trigger: item.trigger,
-                            rules: item.rules,
                             initialValue: fieldValue,
                         };
+
+                        if(item.valuePropName){
+                            fieldOptions.valuePropName = item.valuePropName;
+                        }
+
+                        if(item.trigger){
+                            fieldOptions.trigger = item.trigger;
+                        }
+
+                        if(item.rules){
+                            fieldOptions.rules = item.rules;
+                        }
 
                         if (fieldOptionsMapper) {
                             fieldOptions = fieldOptionsMapper(fieldOptions, data);
@@ -82,17 +91,17 @@ class BindableForm extends Component {
 
     handleFormSubmit(e) {
         e.preventDefault();
-        this.props.form.validateFields((errors, values) => {
-            this.props.onSubmitData && this.props.onSubmitData(values, this.props.data);
+        const {form,onSubmitData,data} = this.props;
+        form.validateFields((errors, values) => {
+            onSubmitData && onSubmitData(values, data);
         });
     }
 }
 
 
 class VForm extends Component {
-    constructor() {
-        super();
-
+    constructor(props) {
+        super(props);
         this.state = {
             bindedForm : Form.create({
                 onFieldsChange: this.__hFormFieldsChange.bind(this)
@@ -144,10 +153,8 @@ class VForm extends Component {
                 changedData[key] = changedField.value;
             }
         }
-
-        if (this.props.onChangeData) {
-            this.props.onChangeData(changedData, this.props.data);
-        }
+        const {onChangeData,data} = this.props;
+        onChangeData && onChangeData(changedData, data);
     }
 }
 

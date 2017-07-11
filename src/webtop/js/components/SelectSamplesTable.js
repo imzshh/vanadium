@@ -61,7 +61,7 @@ class SelectSamplesTable extends Component {
         };
         return(
             <div style={divStyle}>
-                <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}></VTable>
+                <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}/>
                 <SelectSamplesTableModal visible={firstVisible} showModal={this.handleShowOrCancelFirstModal.bind(this)} partId={firstPartId}
                             data={firstSamples} onSelect={this.handleFirstSelectedSample.bind(this)}/>
                 <SelectSamplesTableModal visible={secondVisible} showModal={this.handleShowOrCancelSecondModal.bind(this)} partId={secondPartId} 
@@ -283,10 +283,19 @@ class SelectSamplesTable extends Component {
     }
 
     trimSamplesList(firstSamples,secondSamples){
-        let equalSamples = [],firstNoEqual = [],secondNoEqual = [],newSecondSamples = [];
-        if(secondSamples && secondSamples.length){
-            newSecondSamples = [].concat(secondSamples);
-        }
+        let equalSamples = [],firstNoEqual = [],secondNoEqual = [];
+        let secondSampleJson = {};
+        let equalSampleCodes = [];
+        secondSamples && secondSamples.forEach(secondItem => {
+            const sampleId = secondItem.id;
+            const sampleCode = secondItem.code;
+            if(sampleCode != null){
+                secondSampleJson['sample_'+ sampleCode] = {
+                    id: sampleId,
+                    code: sampleCode
+                }
+            }
+        });
         if(firstSamples && firstSamples.length){
             firstSamples.forEach(firstItem => {
                 let firstIsAdd = true;
@@ -294,29 +303,30 @@ class SelectSamplesTable extends Component {
                     key: `firstSample_${firstItem.id}`,
                     firstSampleCode: firstItem.code
                 };
-                newSecondSamples.forEach((secondItem,index) => {
-                    if(firstItem.id == secondItem.id){
-                        firstIsAdd = false;
-                        newSecondSamples.splice(index,1);
-                        let objOne = {
-                            key: `firstSample_${firstItem.id}_secondSample_${secondItem.id}`,
-                            firstSampleCode: firstItem.code,
-                            secondSampleCode: secondItem.code
-                        };
-                        equalSamples.push(objOne);
-                    }
-                });
+                const equalSampleCode = secondSampleJson['sample_'+ firstItem.code];
+                if(equalSampleCode){
+                    firstIsAdd = false;
+                    equalSampleCodes.push(firstItem.code);
+                    let objOne = {
+                        key: `firstSample_${firstItem.id}_secondSample_${equalSampleCode.id}`,
+                        firstSampleCode: firstItem.code,
+                        secondSampleCode: equalSampleCode.code
+                    };
+                    equalSamples.push(objOne);
+                }
                 if(firstIsAdd){
                     firstNoEqual.push(objTwo);
                 }
             });
         }
-        newSecondSamples.forEach(item => {
-            let secondObj = {
-                key: `secondSample_${item.id}`,
-                secondSampleCode: item.code
-            };
-            secondNoEqual.push(secondObj);
+        secondSamples && secondSamples.forEach(item => {
+            if(equalSampleCodes.indexOf(item.code) == -1){
+                let secondObj = {
+                    key: `secondSample_${item.id}`,
+                    secondSampleCode: item.code
+                };
+                secondNoEqual.push(secondObj);
+            }
         });
         let samplesList1 = equalSamples.concat(firstNoEqual);
         let samplesList2 = samplesList1.concat(secondNoEqual);

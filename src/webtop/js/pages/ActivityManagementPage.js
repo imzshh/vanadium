@@ -244,6 +244,9 @@ class ActivityManagementPage extends Component {
 
     handleListActivities(modelId){
         if(modelId){
+            if(this.state.isLoadingFlag){
+                return;
+            }
             this.setState({
                 isLoadingFlag: true
             },() => {

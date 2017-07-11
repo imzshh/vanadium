@@ -57,7 +57,7 @@ class ParetoChart extends Component {
         this.isMountedFlag = true;
         this.paretoChart = echarts.init(this.refs.paretoChart);
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(dataStatus != null){
+        if(dataStatus != null && dataStatus != 100){
             this.setParetoChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;

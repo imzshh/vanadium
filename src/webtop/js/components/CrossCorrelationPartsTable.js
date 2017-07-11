@@ -36,6 +36,10 @@ class CrossCorrelationPartsTable extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.data != this.props.data;
+    }
+
     trimData(){
         const {lang,data} = this.props;
         let columns = [],dataSource = [];
@@ -61,19 +65,23 @@ class CrossCorrelationPartsTable extends Component {
     }
 
     getCycleData(cycles){
-        const {lang} = this.props;
+        const {lang,cycleIds} = this.props;
         const columns = [{
             title: lang.monitoring,
             dataIndex: 'name',
             width: 120
         }];
+        const cycleJson = {};
         cycles && cycles.forEach(cycle => {
-            let columnsObj = {
+            const key = 'cycle_' + cycle.id;
+            cycleJson[key] = {
                 title: cycle.code,
                 dataIndex: 'cycle_' + cycle.id,
                 width: 80
             };
-            columns.push(columnsObj);
+        });
+        cycleIds && cycleIds.forEach(item => {
+            columns.push(cycleJson['cycle_'+item]);
         });
         return columns;
     }
