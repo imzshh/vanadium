@@ -60,11 +60,11 @@ class QualificationRatePage extends Component {
         if(data){
             chartSet = Object.assign({},data,{reportGroupType,showType});
         }
-        let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>;
+        let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>;
         if(reportGroupType == 'period'){
-            cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
+            cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}/>;
         }
-        const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
+        const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}/>;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         const exportUrl =`/export/QualificationRateExport?ModelId=${partId}&RegionId=${regionId}&TimeFrom=${sampleFormData.timeFrom}
@@ -75,9 +75,9 @@ class QualificationRatePage extends Component {
         return (
             <div>
                 <div className='v-left-form'>
-                    <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}></QueryTypeCard>
+                    <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}/>
                     {cardHtml}
-                    <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}></ProductionTrendCard>
+                    <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}/>
                     <div className='v-btn'>
                         <div className="v-query-btn">
                             <Button type="primary" loading={this.state.isLoading} onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
@@ -117,16 +117,15 @@ class QualificationRatePage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this._handleQuery(this.props,this.state);
-        this.requestQualificationRate(options);
+        this.requestQualificationRate();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        let isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
+    componentDidUpdate(nextProps,nextState){
+        const {partId,regionId} = this.props.params;
+        const nextParams = nextProps.params || {};
+        const isUpdate = nextParams.partId != partId || nextParams.regionId != regionId;
         if(isUpdate){
-            let options = this._handleQuery(nextProps,nextState);
-            this.requestQualificationRate(options);
+            this.requestQualificationRate();
         }
     }
 
@@ -208,23 +207,24 @@ class QualificationRatePage extends Component {
     }
 
     handleExportPdf() {
-        let options = this._handleQuery(this.props,this.state);
+        const options = this._handleQuery();
         ExportAction('qualificationRateReport', options);
     }
 
-    _handleQuery(nowProps,nowState) {
-        const {partId,regionId} = nowProps.params;
+    _handleQuery() {
+        const {lang} = this.props;
+        const {partId,regionId} = this.props.params;
         const {sampleFormData,data} = this.state;
-        const {reportGroupType} = nowState;
+        const {reportGroupType} = this.state;
         if(!partId){
-            message.error(nowProps.lang.pleaseSelectRelevantDevice);
+            message.error(lang.pleaseSelectRelevantDevice);
             return;
         }
         let periodDate = data.periodDate;
         if(periodDate){
             periodDate = new Date(periodDate)
         }
-        var options = {
+        return {
             reportGroupType: reportGroupType,
             limit: sampleFormData.limit,
             codes: sampleFormData.codes,
@@ -240,35 +240,37 @@ class QualificationRatePage extends Component {
             timeFrom: sampleFormData.timeFrom,
             timeTo: sampleFormData.timeTo
         };
-        return options;
     }
 
     handleDataQuery() {
-        let options = this._handleQuery(this.props,this.state);
-        this.requestQualificationRate(options);
+        this.requestQualificationRate();
     }
 
-    requestQualificationRate(options) {
+    requestQualificationRate() {
+        const options = this._handleQuery();
         if (this.state.isLoading) {
             return;
         }
         if(options.reportGroupType == 'period' && !options.beginTime){
             return;
         }
-        this.setState({isLoading : true});
-        qualificationApi.getQualificationRate(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    qualityStatistics: body.qualityStatistics,
-                    qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag) {
-                this.setState({isLoading: false});
-            }
-        })
+        this.setState({
+            isLoading : true
+        },() => {
+            qualificationApi.getQualificationRate(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        qualityStatistics: body.qualityStatistics,
+                        qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag) {
+                    this.setState({isLoading: false});
+                }
+            });
+        });
     }
 
     getSamplesSettingFormData(values){
