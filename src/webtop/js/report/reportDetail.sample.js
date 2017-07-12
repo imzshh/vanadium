@@ -2,6 +2,15 @@
  * Created by benyue.liu on 2017/5/4.
  */
 const report = {
+    archiveStrategy: {
+        enabled: true,  // 启用归档
+        enablePublishingApproval: true,  // 启用发布审核
+        triggerMode: 'timing',  // 报告的归档策略：timing(定时归档报告)；sample(新增样本后归档报告)
+        period: "day", // day, week, month
+        time: "18:00", // 触发的时间
+        weekDay: "friday",  // 星期几触发。Monday, Tuesday, Wednesday, Thursday, Friday, Satday, Sunday
+        monthDay: 1, // 每月几日触发。FirstDay, LastDay, 1 - 31
+    },
     attributes: [{
         label: "开始时间",  // 标题
         name: "timeFrom",  // 用于关联（或被关联）其它项字段关键字

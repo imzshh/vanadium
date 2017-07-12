@@ -23,15 +23,17 @@ class ViewReportPage extends Component {
             pageIndex: '',
             isUpdateFormParams: false,
             pageInfo: null,
-            reportDataSources: [],
-            isLoading: false
+            isLoading: false,
+            updatePage: false
         };
+        this.reportDataSources = [];
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,reportDataSources,pageInfo,isLoading} = this.state;
+        const {reportTpl,pageIndex,reportName,pageInfo,isLoading} = this.state;
+        const reportDataSources = this.reportDataSources;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
@@ -97,7 +99,7 @@ class ViewReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} dataSources={reportDataSources} state="view"
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} state="view"
                                                      urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -115,25 +117,18 @@ class ViewReportPage extends Component {
     }
 
     handleListenDataSourceChange(dataSource){
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
         this.setState({
-            reportDataSources: dataSource,
+            updatePage: !this.state.updatePage,
         });
     }
 
     handleListenComponentDataRequest(componentData){
-        const {reportDataSources} = this.state;
-        let newDataSources = [];
-        if(reportDataSources){
-            newDataSources = [].concat(reportDataSources);
-        }
-        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
-        if(currentComponentDataIndex == -1){
-            newDataSources.push(componentData);
-        }else{
-            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
-        }
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
         this.setState({
-            reportDataSources: newDataSources
+            updatePage: !this.state.updatePage,
         });
     }
 

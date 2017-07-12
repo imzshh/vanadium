@@ -9,14 +9,13 @@ import {
     Tooltip,
     message,
     Modal,
-    Button,
-    Radio
+    Button
 } from 'antd';
 const confirm = Modal.confirm;
-const RadioGroup = Radio.Group;
 import {Link} from 'react-router';
 import FontAwesome from 'FontAwesome';
 import ArchivedReportListModal from './ArchivedReportListModal';
+import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
 
 import * as reportApi from '../apis/reportApi';
 
@@ -26,24 +25,21 @@ class ReportListPage extends Component {
         super(props);
         this.state = {
             settingArchiveTypeModal: false,
-            archivedReportListModal: false
+            archivedReportListModal: false,
+            currentArchiveStrategy: null,
+            reportId: null
         }
     }
 
     render(){
         const {lang,reportTemplates,appState,parts} = this.props;
         const {partId,regionId} = this.props.params;
-        const {settingArchiveTypeModal,archiveType,archivedReportListModal} = this.state;
+        const {settingArchiveTypeModal,archivedReportListModal,reportId,currentArchiveStrategy} = this.state;
 
         let paddingTop = '60px';
         if(partId){
             paddingTop = '100px';
         }
-        const radioStyle = {
-            display: 'block',
-            height: '30px',
-            lineHeight: '30px',
-        };
 
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
@@ -97,7 +93,7 @@ class ReportListPage extends Component {
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.viewReport}>
-                                                            <span onClick={this.handleViewCurrentReportTplArchiveType.bind(this)}>
+                                                            <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
                                                                 <FontAwesome type="eye" />
                                                             </span>
                                                         </Tooltip>
@@ -109,16 +105,10 @@ class ReportListPage extends Component {
                                     })
                                 }
                             </div>
-                            <ArchivedReportListModal visible={archivedReportListModal} onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
-                            <Modal visible={settingArchiveTypeModal} title={lang.archivesStrategy} onOk={this.handleSureArchiveType.bind(this)}
-                                   onCancel={this.handleCancelSettingArchiveType.bind(this)}>
-                                <div className="v-archives-strategy-setting">
-                                    <RadioGroup onChange={this.handleListenArchiveTypeChange.bind(this)} value={archiveType}>
-                                        <Radio style={radioStyle} value={1}>Option A</Radio>
-                                        <Radio style={radioStyle} value={2}>Option B</Radio>
-                                    </RadioGroup>
-                                </div>
-                            </Modal>
+                            <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
+                                                     onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
+                            <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
+                                                         onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
                         </div>
                     </div>
                 </div>
@@ -176,38 +166,41 @@ class ReportListPage extends Component {
         this.context.router.push(newReportUrl);
     }
 
-    handleViewCurrentReportTplArchiveType(){
+    setUrl(reportId){
+        const url = `/widgets/reportArchive/${reportId}`;
+        this.context.router.push(url);
+    }
+
+    handleViewCurrentReportTplArchiveType(item){
         this.setState({
+            reportId: item.get('id'),
             archivedReportListModal: true
         });
     }
 
     handleCancelArchivedReportListModal(){
         this.setState({
+            reportId: null,
             archivedReportListModal: false
-        });
-    }
-
-    handleListenArchiveTypeChange(e){
-        this.setState({
-            archiveType: e.target.value
         });
     }
 
     handleCancelSettingArchiveType(){
         this.setState({
-            settingArchiveTypeModal: false
+            reportId: null,
+            settingArchiveTypeModal: false,
+            currentArchiveStrategy: null,
         });
     }
 
-    handleSureArchiveType(){
-        this.setState({
-            settingArchiveTypeModal: false
-        });
+    handleSureArchiveType(archiveStrategy){
+        this.updateReportArchiveStrategy(archiveStrategy);
     }
 
-    handleSettingCurrentReportTplArchiveType(){
+    handleSettingCurrentReportTplArchiveType(item){
         this.setState({
+            reportId: item.get('id'),
+            currentArchiveStrategy: item.get('archiveStrategy'),
             settingArchiveTypeModal: true
         });
     }
@@ -240,6 +233,30 @@ class ReportListPage extends Component {
             onCancel() {
 
             },
+        });
+    }
+
+    updateReportArchiveStrategy(archiveStrategy){
+        const {reportId} = this.state;
+        const {setError,lang} = this.props;
+        const option = {
+            reportId: reportId,
+            archiveStrategy: archiveStrategy
+        };
+        reportApi.updateReportArchiveStrategy(option).then(({response,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    reportId: null,
+                    currentArchiveStrategy: null,
+                    settingArchiveTypeModal: false
+                });
+                message.success(lang.setUpSuccessfully);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                message.success(lang.setUpFailed);
+                setError(err);
+            }
         });
     }
 }

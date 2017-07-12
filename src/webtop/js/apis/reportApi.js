@@ -37,6 +37,14 @@ export function updateReport(options) {
     });
 }
 
+export function updateReportArchiveStrategy(options) {
+    var requestOptions = {
+        endPoint: `/reports/${options.reportId}/archiveStrategy`,
+        body: options,
+    };
+    return apiUtility.post(requestOptions);
+}
+
 export function getReportById(reportId) {
     var requestOptions = {
         endPoint: `/reports/${reportId}`,

@@ -33,14 +33,15 @@ class MakeReportPage extends Component {
             currentPageIndex: null,
             pageType: 'page',
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
-            reportDataSources: [],
             currentPageInfo: null,
             isMovingComponent: false,
             isZoomingComponent: false,
             rightClickSet: null,
             isUpdateFormParams: false,
-            selectedComponents: null
+            selectedComponents: null,
+            updateCurrentPage: false,
         };
+        this.reportDataSources = [];
         this.initComponentMoveXY = null;
         this.isComponentMove = false;
         this.currentComponentXY = null;
@@ -59,7 +60,8 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,reportDataSources,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+        const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = [];
@@ -151,7 +153,7 @@ class MakeReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} reportAttributes={attributes}
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={attributes}
                                                      onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
@@ -197,19 +199,10 @@ class MakeReportPage extends Component {
     }
 
     handleListenComponentDataRequest(componentData){
-        const {reportDataSources} = this.state;
-        let newDataSources = [];
-        if(reportDataSources){
-            newDataSources = [].concat(reportDataSources);
-        }
-        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
-        if(currentComponentDataIndex == -1){
-            newDataSources.push(componentData);
-        }else{
-            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
-        }
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
         this.setState({
-            reportDataSources: newDataSources
+            updateCurrentPage: !this.state.updateCurrentPage
         });
     }
 
@@ -711,8 +704,10 @@ class MakeReportPage extends Component {
     }
 
     handleListenDataSourceChange(dataSource){
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
         this.setState({
-            reportDataSources: dataSource
+            updateCurrentPage: !this.state.updateCurrentPage
         });
     }
     /*---------------------------------- dataSource change end ---------------------------------*/

@@ -18,7 +18,7 @@ class DataGridTable extends Component {
     render(){
         const {lang,cycles,dimensions,metrics,dimensionIds} = this.props;
         let tableStyle = {
-            height: 'calc(100vh - 270px)',
+            height: 'calc(100vh - 290px)',
             minHeight: 300
         };
         let columns = [];

@@ -190,10 +190,6 @@ export function getMeasuredValueMaxOrMin(tolerance,valueType) {
             minValue = tolerance.RejectLower + tolerance.Nominal;
         }
     }
-    if(!isTrendSet && !isSpecSet && !isRejectSet){
-        maxValue = 0;
-        minValue = 0;
-    }
     return {maxValue,minValue};
 }
 

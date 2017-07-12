@@ -104,6 +104,8 @@ import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
+
+import ArchivedReportDetailsPage from './report/ArchivedReportDetailsPage';
 import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import MakeReportPage from './report/MakeReportPage';
 import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
@@ -237,8 +239,10 @@ class Root extends Component {
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Route path="/viewReports" component={ExportReportContainer}>
-                        <Route path="reportTemplate/:reportId" component={PreviewReportTemplatePage}/>
+                    <Route path="widgets" component={ExportReportContainer}>
+                        <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
+                        <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
+                        <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>

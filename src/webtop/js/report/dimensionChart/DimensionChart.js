@@ -17,9 +17,7 @@ class DimensionChart extends Component {
     constructor(props){
         super(props);
         this.state = {
-            metrics: null,
-            isLoading: false,
-            isDataLoaded: false
+            isLoading: false
         }
     }
 
@@ -118,13 +116,17 @@ class DimensionChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
-        this.getDimensionData();
-        const {onLoaded,componentState,dataStatus} = this.props;
+        const {onLoaded,componentState,dataStatus,dataSource} = this.props;
         if(dataStatus != null && dataStatus != 100){
+            const {dimensions} = dataSource || {};
+            if(!dimensions || !dimensions[0]){
+                this.getDimensionData();
+            }
             this.setDimensionChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
+        this.getDimensionData();
         this.listMetricsRequest();
     }
 

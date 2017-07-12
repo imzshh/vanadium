@@ -408,11 +408,11 @@ class ReportHeaderToolControl extends Component {
         const {router,params} = this.props;
         if(params && params.reportId){
             const href = this.parseExportReportUrlParams();
-            let exportUrl = `/viewReports/reportTemplate/${params.reportId}`;
+            let exportUrl = `/widgets/reports/${params.reportId}`;
             if(href){
                 exportUrl = exportUrl + '?' + href;
             }
-            router.push(exportUrl);
+            router && router.push(exportUrl);
             return false;
         }
     }

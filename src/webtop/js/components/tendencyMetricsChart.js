@@ -6,18 +6,10 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as chartUtility from '../utilities/chartUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
-import {Spin} from 'antd';
 
 class TendencyMetricChart extends Component {
     render() {
-        const {chartData,isSpin,lang,style} = this.props;
-        // if(!chartData && isSpin){
-        //     return (
-        //         <div className='v-init-loading'>
-        //             {lang.pleaseWaitLoadingData} <Spin />
-        //         </div>
-        //     )
-        // }
+        const {style} = this.props;
         let containerStyle = {
             height: 'calc(100vh - 337px)',
             minHeight: 300
