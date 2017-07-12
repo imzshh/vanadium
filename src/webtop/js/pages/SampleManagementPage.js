@@ -54,8 +54,9 @@ class SampleManagementPage extends Component {
                 <div className='v-right-chart'>
                     <LoadingControl isLoading={isLoading}/>
                     {
-                        !isLoading && <SamplesTable sampleList={sampleList} params={params} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
-                                                    height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
+                        !isLoading && <SamplesTable sampleList={sampleList} params={params} pagination={pagination}  height={tableHeight}
+                                                    onSelectRowKey={this.handleSelectSample.bind(this)} onEdit={this.handleEditSample.bind(this)}
+                                                    onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
                     }
                 </div>
             </div>
@@ -93,8 +94,13 @@ class SampleManagementPage extends Component {
         this.setState({
             sampleId:sampleId
         });
+        let sampleDetailUrl = this.setSampleInPartUrl();
+        sampleDetailUrl = sampleDetailUrl + `samples/sampleDetail/${sampleId}`;
+        this.context.router.push(sampleDetailUrl);
+    }
+
+    setSampleInPartUrl(){
         const {partId,regionId} = this.props.params;
-        const {routes} = this.props;
         let part_id = '',region_id = '';
         if(partId){
             part_id = partId;
@@ -102,15 +108,14 @@ class SampleManagementPage extends Component {
         if(regionId){
             region_id = regionId;
         }
-        let sampleDetailUrl = `/parts/`;
+        let sampleUrl = `/parts/`;
         if(part_id){
-            sampleDetailUrl = `/parts/${part_id}/`;
+            sampleUrl = `/parts/${part_id}/`;
         }
         if(region_id){
-            sampleDetailUrl = `/parts/${part_id}/regions/${region_id}/`;
+            sampleUrl = `/parts/${part_id}/regions/${region_id}/`;
         }
-        sampleDetailUrl = sampleDetailUrl + `samples/sampleDetail/${sampleId}`;
-        this.context.router.push(sampleDetailUrl);
+        return sampleUrl;
     }
 
     getSamplesSettingFormData(values){
@@ -194,6 +199,12 @@ class SampleManagementPage extends Component {
                 onCancel() {}
             });
         }
+    }
+
+    handleEditSample(sampleId){
+        let editSampleUrl = this.setSampleInPartUrl();
+        editSampleUrl = editSampleUrl + `samples/${sampleId}/edit`;
+        this.context.router.push(editSampleUrl);
     }
 }
 

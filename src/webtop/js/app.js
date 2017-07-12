@@ -40,6 +40,7 @@ import DataGridPage from './pages/DataGridPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditPointChartPage from './pages/EditPointChartPage';
+import EditSamplePage from './pages/EditSamplePage';
 import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import RetrievePasswordPage from './pages/RetrievePasswordPage';
@@ -216,6 +217,7 @@ class Root extends Component {
                                 <Route path=":reportId/edit" component={MakeReportPage}/>
                             </Route>
                             <Route path="samples" component={SamplesPage}>
+                                <Route path=":sampleId/edit" component={EditSamplePage}/>
                                 <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>

@@ -119,7 +119,7 @@ class SampleRecordingList extends Component {
         if (!dimensions) {
             return (
                 <div style={msgStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
+                    {lang.loading} <Spin />
                 </div>
             )
         }
