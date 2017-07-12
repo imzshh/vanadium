@@ -12,7 +12,7 @@ System.config({
         'react-redux': 'react-redux/dist/react-redux.js',
         'react-router': 'react-router/umd/ReactRouter.js',
         redux: 'redux/dist/redux.js',
-        vanadium: '/build/webtop/lib/vanadium-0.1.2'
+        vanadium: '/build/webtop/lib/vanadium-0.2.0'
     },
     meta: {
         antd: {
