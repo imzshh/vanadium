@@ -190,10 +190,6 @@ export function getMeasuredValueMaxOrMin(tolerance,valueType) {
             minValue = tolerance.RejectLower + tolerance.Nominal;
         }
     }
-    if(!isTrendSet && !isSpecSet && !isRejectSet){
-        maxValue = 0;
-        minValue = 0;
-    }
     return {maxValue,minValue};
 }
 
@@ -1440,7 +1436,9 @@ export function setQualificationRateChart(chartData,chartSet) {
                 label: {
                     normal: {
                         show: yAxisGreen.length < 16,
-                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
+                        formatter: (params) => {
+                            return setLabelShowFormatter(params.value,showFormatter);
+                        }
                     }
                 },
                 itemStyle: {
@@ -1461,7 +1459,9 @@ export function setQualificationRateChart(chartData,chartSet) {
                 label: {
                     normal: {
                         show: yAxisYellow.length < 16,
-                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
+                        formatter: (params) => {
+                            return setLabelShowFormatter(params.value,showFormatter);
+                        }
                     }
                 },
                 itemStyle: {
@@ -1555,6 +1555,18 @@ export function setQualificationRateChart(chartData,chartSet) {
         series: series
     };
     return option;
+}
+
+function setLabelShowFormatter(value,showType){
+    let formatterHtml = null;
+    if(value != null && 0 != value){
+        if(showType == 'percentage'){
+            formatterHtml = `${value}%`;
+        }
+    }else{
+        formatterHtml = '';
+    }
+    return formatterHtml;
 }
 /*--------------------------------------------- Qualification rate chart setting end ---------------------------------------------*/
 

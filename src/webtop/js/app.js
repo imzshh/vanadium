@@ -40,6 +40,7 @@ import DataGridPage from './pages/DataGridPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditPointChartPage from './pages/EditPointChartPage';
+import EditSamplePage from './pages/EditSamplePage';
 import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import RetrievePasswordPage from './pages/RetrievePasswordPage';
@@ -104,6 +105,8 @@ import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
+
+import ArchivedReportDetailsPage from './report/ArchivedReportDetailsPage';
 import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import MakeReportPage from './report/MakeReportPage';
 import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
@@ -214,6 +217,7 @@ class Root extends Component {
                                 <Route path=":reportId/edit" component={MakeReportPage}/>
                             </Route>
                             <Route path="samples" component={SamplesPage}>
+                                <Route path=":sampleId/edit" component={EditSamplePage}/>
                                 <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
@@ -237,8 +241,10 @@ class Root extends Component {
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Route path="/viewReports" component={ExportReportContainer}>
-                        <Route path="reportTemplate/:reportId" component={PreviewReportTemplatePage}/>
+                    <Route path="widgets" component={ExportReportContainer}>
+                        <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
+                        <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
+                        <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>

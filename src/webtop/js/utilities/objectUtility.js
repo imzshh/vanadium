@@ -275,7 +275,8 @@ export function isExistRelativeAttribute(component,valueSource) {
 export function parseReportTemplateData(detail){
     const reportTpl = {};
     if(detail){
-        const {pages,attributes,dataSources,mastPages} = detail;
+        const {pages,attributes,dataSources,mastPages,dataSet} = detail;
+        reportTpl.dataSet = dataSet;
         reportTpl.attributes = parseAttributesToJson(attributes);
         reportTpl.dataSources = parseDataSourcesToJson(dataSources);
         if(pages){
@@ -371,4 +372,18 @@ export function deepCloneArray(array) {
         result.push(currentItem);
     });
     return result;
+}
+
+export function adjustReportDataSources(dataSource,dataSources) {
+    let newDataSources = [];
+    if(dataSources){
+        newDataSources = [].concat(dataSources);
+    }
+    const currentComponentDataIndex = newDataSources.findIndex(item => item.id == dataSource.id);
+    if(currentComponentDataIndex == -1){
+        newDataSources.push(dataSource);
+    }else{
+        newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],dataSource)
+    }
+    return newDataSources;
 }

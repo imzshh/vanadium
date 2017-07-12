@@ -9,20 +9,23 @@ import DataSourceCollectionControl from './DataSourceCollectionControl';
 import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
+import * as reportArchivesApi from '../apis/reportArchivesApi';
 
 class PreviewReportTemplatePage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
+            report: null,
             reportTpl: null,
-            reportDataSources: [],
-            isLoading: false
+            isLoading: false,
+            updateCurrentPage: false
         };
+        this.reportDataSources = [];
     }
 
     render(){
-        const {reportTpl,reportDataSources,isLoading} = this.state;
+        const {reportTpl,isLoading} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
@@ -49,6 +52,7 @@ class PreviewReportTemplatePage extends Component {
                     }
                 });
             }
+            const reportDataSources = this.reportDataSources;
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}
@@ -64,7 +68,7 @@ class PreviewReportTemplatePage extends Component {
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} state="export" urlParams={urlParams}
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
@@ -89,35 +93,29 @@ class PreviewReportTemplatePage extends Component {
         console.log(22222,this.pageDataLoadCount);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
+            this.createReportArchive();
         }
     }
 
     handleListenDataSourceChange(dataSource){
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
         this.setState({
-            reportDataSources: dataSource,
+            updateCurrentPage: !this.state.updateCurrentPage
         });
     }
 
     handleListenComponentDataRequest(componentData){
-        const {reportDataSources} = this.state;
-        let newDataSources = [];
-        if(reportDataSources){
-            newDataSources = [].concat(reportDataSources);
-        }
-        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
-        if(currentComponentDataIndex == -1){
-            newDataSources.push(componentData);
-        }else{
-            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
-        }
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
         this.setState({
-            reportDataSources: newDataSources
+            updateCurrentPage: !this.state.updateCurrentPage
         });
     }
 
     getReportsTemplate(){
         const {setError} = this.props;
-        const {reportId} = this.props.params || {};
+        const {reportId,} = this.props.params || {};
         if(reportId && reportId != 'new'){
             this.setState({
                 isLoading: true
@@ -130,6 +128,7 @@ class PreviewReportTemplatePage extends Component {
                         this.pageDataLoadCount = pages ? pages.length : 0;
                         console.log(11111,this.pageDataLoadCount);
                         this.setState({
+                            report: body.report,
                             reportTpl: reportTpl,
                             isLoading: false
                         });
@@ -144,6 +143,37 @@ class PreviewReportTemplatePage extends Component {
                 });
             });
         }
+    }
+
+    createReportArchive(){
+        const urlParams = apiUtility.getParams() || {};
+        const {setError} = this.props;
+        const {reportId,isArchive} = this.props.params || {};
+        const {report} = this.state;
+        if(!isArchive || !report || !reportId){
+            return;
+        }
+        const {category,name,detail={},lastRevisionId} = report;
+        if(!lastRevisionId){
+            return;
+        }
+        detail.dataSet = this.reportDataSources;
+        const options = {
+            name: urlParams.archiveName || name,
+            category,
+            detail: detail,
+            reportId: reportId,
+            revisionId: lastRevisionId,
+        };
+        reportArchivesApi.createReportArchive(options).then(({response,body}) => {
+            if(this.isMountedReportTplFlag){
+
+            }
+        }).catch(err => {
+            if(this.isMountedReportTplFlag){
+                setError && setError(err);
+            }
+        });
     }
 }
 

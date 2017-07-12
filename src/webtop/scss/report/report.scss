@@ -31,9 +31,20 @@
   overflow: auto;
 }
 
+.v-report-archives-list {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+
+  .ant-table-pagination {
+    margin: 8px 0;
+  }
+}
+
 .v-archives-strategy-setting {
   margin: 0 auto;
-  padding-left: 8px;
+  min-height: 200px;
+  padding: 8px;
 }
 
 .v-report-template-item {

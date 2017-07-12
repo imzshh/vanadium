@@ -15,12 +15,14 @@ class ExportReportTemplatePage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            reportDataSources: []
+            updatePage: false
         };
+        this.reportDataSources = [];
     }
 
     render(){
-        const {reportTpl,reportDataSources} = this.state;
+        const {reportTpl} = this.state;
+        const reportDataSources = this.reportDataSources;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
@@ -57,7 +59,7 @@ class ExportReportTemplatePage extends Component {
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSourceAttributes={dataSources} dataSources={reportDataSources} state="export" urlParams={urlParams}
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
@@ -83,25 +85,18 @@ class ExportReportTemplatePage extends Component {
     }
 
     handleListenDataSourceChange(dataSource){
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
         this.setState({
-            reportDataSources: dataSource,
+            updatePage: !this.state.updatePage
         });
     }
 
     handleListenComponentDataRequest(componentData){
-        const {reportDataSources} = this.state;
-        let newDataSources = [];
-        if(reportDataSources){
-            newDataSources = [].concat(reportDataSources);
-        }
-        const currentComponentDataIndex = newDataSources.findIndex(item => item.id == componentData.id);
-        if(currentComponentDataIndex == -1){
-            newDataSources.push(componentData);
-        }else{
-            newDataSources[currentComponentDataIndex] = Object.assign({},newDataSources[currentComponentDataIndex],componentData)
-        }
+        const reportDataSources = this.reportDataSources;
+        this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
         this.setState({
-            reportDataSources: newDataSources
+            updatePage: !this.state.updatePage
         });
     }
 

@@ -61,27 +61,42 @@ class SampleDetailPage extends Component {
             width:100
         }];
         const dimensionList = this.parseCycle(cycle);
+        const tableHeight = 'calc(100vh - 220px)';
         const options = {
-                            size: "middle",
-                            columns: columns,
-                            dataSource: dimensionList || [],
-                        }
-        return (<div>
-                    <Table {...options}></Table>
-                </div>
-               )
+            size: "middle",
+            columns: columns,
+            dataSource: dimensionList || [],
+            scroll: {y: tableHeight},
+            bodyStyle: {
+                height: tableHeight
+            }
+        };
+        const pagination = {
+            pageSize: 50,
+            totalCount: options.dataSource.length
+        };
+
+        return (<Table {...options} pagination={pagination}/>)
     }
 
     componentDidMount() {
-        const {lang} = this.props;
-        let {sampleId} = this.props.params;
+        this.isSampleDetailsMountedFlag = true;
+        const {sampleId} = this.props.params;
         getCycleDetail(sampleId).then(({request,body}) => {
+            if(this.isSampleDetailsMountedFlag){
                 this.setState({
                     cycle: body.cycle
                 });
-            }).catch(err => {
-                message.error(err.message);
-            });
+            }
+        }).catch(err => {
+            if(this.isSampleDetailsMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        this.isSampleDetailsMountedFlag = false;
     }
 
     parseCycle(cycle) {

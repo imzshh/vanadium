@@ -97,8 +97,8 @@ class ComparisonOfActivityChart extends Component {
                     const currentDimension = dimensionObj['dimension_'+metric.dimensionId];
                     if(index == 0){
                         const tolerance = chartUtility.getMeasuredValueMaxOrMin(currentDimension.tolerance,"deviation");
-                        maxValue = tolerance.maxValue;
-                        minValue = tolerance.minValue;
+                        maxValue = tolerance.maxValue || 0;
+                        minValue = tolerance.minValue || 0;
                     }
                     if (currentDimension) {
                         limitSeries = currentDimension.limitSeries;

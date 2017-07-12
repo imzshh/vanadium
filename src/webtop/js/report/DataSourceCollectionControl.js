@@ -65,26 +65,14 @@ class DataSourceCollectionControl extends Component {
         return reportParamValue;
     }
 
-    updateDataSourceData(metricSet,id,dataSourceName,status){
-        const {onDataSourceChange,dataSources} = this.props;
-        const dataList = dataSources ? [].concat(dataSources) : [];
-        let currentDataIsExist = false;
-        dataList && dataList.forEach(source => {
-            if(source.id == id){
-                currentDataIsExist = true;
-                source.data = metricSet;
-                source.status = status || 600;
-            }
+    updateDataSourceData(data,id,dataSourceName,status){
+        const {onDataSourceChange} = this.props;
+        onDataSourceChange && onDataSourceChange({
+            id: id,
+            name: dataSourceName,
+            data: data,
+            status: status
         });
-        if(!currentDataIsExist){
-            dataList.push({
-                id: id,
-                name: dataSourceName,
-                data: metricSet,
-                status: status || 600
-            });
-        }
-        onDataSourceChange && onDataSourceChange(dataList);
     }
 }
 

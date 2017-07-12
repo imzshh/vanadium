@@ -48,8 +48,9 @@ class SamplesTable extends Component {
                 title: lang.operation,
                 render: (text,data,index) => {
                     return <span>
-                    <a onClick={(e) => this.handleDelete(e,data,index)}>{lang.delete}</a>
-                </span>
+                        <a onClick={(e) => this.handleEditSample(e,data,index)}>{lang.edit}</a>
+                        <a style={{marginLeft: 5}} onClick={(e) => this.handleDelete(e,data,index)}>{lang.delete}</a>
+                    </span>
                 },
                 width:'10%'
             });
@@ -112,6 +113,14 @@ class SamplesTable extends Component {
             pageNum = current - 1;
         }
         onDelete && onDelete(data.id,pageNum);
+    }
+
+    handleEditSample(e,data){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        const {onEdit} = this.props;
+        onEdit && onEdit(data.id);
     }
 }
 
