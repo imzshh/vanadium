@@ -295,7 +295,7 @@
   left: 10px;
   height: 40px;
   li{
-    display: inline-block;
+    float: left;
     &:nth-child(2){
       margin-left: 5px;
       width: 200px;

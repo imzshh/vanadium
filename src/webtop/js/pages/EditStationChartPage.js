@@ -67,30 +67,6 @@ class EditStationChartPage extends Component {
                 }
             });
         }
-        const fileStyle = {
-            position: 'absolute',
-            top: 0,
-            zIndex: 10,
-            left: 0,
-            height: '28px',
-            width: '80px',
-            opacity: 0
-        };
-        const addImgDiv = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '28px',
-            lineHeight: '28px'
-        };
-        const addImgBtn = {
-            position: 'relative',
-            top: "4px",
-            left: 0,
-            width: '80px',
-            height: '28px'
-        };
         return (
             <div>
                 <div className='v-fixture-chart-content-top-tool'>
@@ -99,9 +75,9 @@ class EditStationChartPage extends Component {
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
                         <li className='v-toolbar'>
                             <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
-                            <Button style={addImgBtn}>
-                                <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
-                                <div style={addImgDiv}>{lang.addImg}</div>
+                            <Button className="v-position-relative">
+                                {lang.addImg}
+                                <input type="file"  className="v-update-file-input" onChange={this.handleAddImgClick.bind(this)}/>
                             </Button>
                             <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
                             <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
