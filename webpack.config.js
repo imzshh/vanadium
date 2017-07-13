@@ -31,7 +31,6 @@ if (__DEV__) {
     ];
 } else {
     entry = [
-        'babel-polyfill',
         'matchmedia-polyfill',
         'app.js'
     ];
@@ -41,22 +40,19 @@ var sourceMapFilename = '[file].map';
 
 var devtool = 'source-map';
 
-var externals = {};
-if (__DEV__) {
-    externals = {
-        antd: 'antd',
-        'babel-polyfill': 'babel-polyfill',
-        echarts: 'echarts',
-        history: 'history',
-        immutable: 'immutable',
-        react: 'react',
-        'react-bootstrap': 'react-bootstrap',
-        'react-dom': 'react-dom',
-        'react-redux': 'react-redux',
-        'react-router': 'react-router',
-        redux: 'redux',
-    };
-}
+var externals = {
+    antd: 'antd',
+    'babel-polyfill': 'babel-polyfill',
+    echarts: 'echarts',
+    history: 'history',
+    immutable: 'immutable',
+    moment: 'moment',
+    react: 'react',
+    'react-dom': 'react-dom',
+    'react-redux': 'react-redux',
+    'react-router': 'react-router',
+    redux: 'redux',
+};
 
 var plugins = [
     definePlugin

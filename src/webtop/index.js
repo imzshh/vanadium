@@ -1,5 +1,6 @@
-System.transpiler='babel';
 System.config({
+    warnings: true,
+    transpiler: 'babel',
     baseURL: '/node_modules',
     map: {
         antd: '/vendors/antd/antd-with-locales.min.js',
@@ -12,14 +13,16 @@ System.config({
         'react-redux': 'react-redux/dist/react-redux.js',
         'react-router': 'react-router/umd/ReactRouter.js',
         redux: 'redux/dist/redux.js',
-        vanadium: '/build/webtop/lib/vanadium-0.2.0'
+        vanadium: '/build/webtop/lib/vanadium-0.2.1'
     },
     meta: {
         antd: {
             format: 'cjs',
+            deps: []
         },
         'babel-polyfill': {
             format: 'cjs',
+            deps: []
         },
     }
 });

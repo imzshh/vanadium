@@ -9,7 +9,17 @@ var versions = {
     vanadium: vanadiumVersion,
     antd: require("antd/package.json").version,
     babelPolyfill: require("babel-polyfill/package.json").version,
-    fontAwesome: require("font-awesome/package.json").version
+    echarts: require("echarts/package.json").version,
+    fontAwesome: require("font-awesome/package.json").version,
+    history: require("history/package.json").version,
+    immutable: require("immutable/package.json").version,
+    moment: require("moment/package.json").version,
+    react: require("react/package.json").version,
+    reactDom: require("react-dom/package.json").version,
+    reactRedux: require("react-redux/package.json").version,
+    reactRouter: require("react-router/package.json").version,
+    redux: require("redux/package.json").version,
+    systemjs: require("systemjs/package.json").version,
 };
 
 var nodeRoot = "./node_modules";
@@ -63,6 +73,11 @@ gulp.task("vendors-babel-polyfill", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/babel-polyfill-' + versions.babelPolyfill));
 });
 
+gulp.task("vendors-echarts", function () {
+    return gulp.src(nodeRoot + '/echarts/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/echarts-' + versions.echarts));
+});
+
 gulp.task("vendors-font-awesome-css", function () {
     return gulp.src(nodeRoot + '/font-awesome/css/*.*')
         .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome + '/css'));
@@ -76,8 +91,66 @@ gulp.task("vendors-font-awesome-fonts", function () {
 gulp.task("vendors-font-awesome", ["vendors-font-awesome-css", "vendors-font-awesome-fonts"], function () {
 });
 
-gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill", "vendors-font-awesome"], function () {
+gulp.task("vendors-history", function () {
+    return gulp.src(nodeRoot + '/history/umd/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/history-' + versions.history));
+});
 
+gulp.task("vendors-immutable", function () {
+    return gulp.src(nodeRoot + '/immutable/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/immutable-' + versions.immutable));
+});
+
+gulp.task("vendors-moment", function () {
+    return gulp.src(nodeRoot + '/moment/min/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/moment-' + versions.moment));
+});
+
+gulp.task("vendors-react", function () {
+    return gulp.src(nodeRoot + '/react/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/react-' + versions.react));
+});
+
+gulp.task("vendors-react-dom", function () {
+    return gulp.src(nodeRoot + '/react-dom/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/react-dom-' + versions.reactDom));
+});
+
+gulp.task("vendors-react-redux", function () {
+    return gulp.src(nodeRoot + '/react-redux/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/react-redux-' + versions.reactRedux));
+});
+
+gulp.task("vendors-react-router", function () {
+    return gulp.src(nodeRoot + '/react-router/umd/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/react-router-' + versions.reactRouter));
+});
+
+gulp.task("vendors-redux", function () {
+    return gulp.src(nodeRoot + '/redux/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/redux-' + versions.redux));
+});
+
+gulp.task("vendors-systemjs", function () {
+    return gulp.src(nodeRoot + '/systemjs/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/systemjs-' + versions.systemjs));
+});
+
+gulp.task("vendors", [
+    "vendors-antd",
+    "vendors-babel-polyfill",
+    "vendors-echarts",
+    "vendors-font-awesome",
+    "vendors-history",
+    "vendors-immutable",
+    "vendors-moment",
+    "vendors-react",
+    "vendors-react-dom",
+    "vendors-react-redux",
+    "vendors-react-router",
+    "vendors-redux",
+    "vendors-systemjs",
+], function () {
 });
 
 
