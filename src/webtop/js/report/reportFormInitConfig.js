@@ -42,6 +42,7 @@ export function getReportInitConfig(lang,partId) {
     },{
         label: lang.startTime,
         name: 'reportTimeFrom',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -52,6 +53,7 @@ export function getReportInitConfig(lang,partId) {
     },{
         label: lang.endTime,
         name: 'reportTimeTo',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -62,12 +64,14 @@ export function getReportInitConfig(lang,partId) {
     },{
         label: lang.carBodyCode,
         name: 'reportCodes',
+        editableInViewMode: true,
         controlType: 'string',
         valueSource: 'specified',
         value: ''
     },{
         label: lang.samplesCount,
         name: 'reportLimit',
+        editableInViewMode: true,
         controlType: 'number',
         controlProps: {
             min: 0

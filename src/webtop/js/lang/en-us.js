@@ -977,6 +977,7 @@ export default {
     sureDeleteCurrentStation:'Are you sure to delete the current station?',
     sureDeleteCurrentStationChart:'Are you sure to delete the current station chart?',
     sureDeleteCurrentSummaryChart:'Are you sure to delete the current summary chart?',
+    sureDeleteDataSource: (name) => `Are you sure to delete the "${name}"?`,
     sureDeleteFormItem:(name) => {return `Are you sure to delete the "${name}"?`},
     sureDeletePoint:'Are you sure to delete dimension?',
     sureDeleteReportPage: 'Are you sure to delete current page of report?',

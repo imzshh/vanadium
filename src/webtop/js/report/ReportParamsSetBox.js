@@ -37,8 +37,14 @@ class ReportParamsSetBox extends Component {
         let currentPage = null;
         let currentMastPage = null;
         let currentComponentType = null;
+        let stateViewReportAttributes = {};
         const {pages,attributes,dataSources,mastPages} = reportTpl || {};
-        if("report_one" == selectedKey){
+        if(state == 'view'){
+            const {partId} = params || {};
+            const stateViewReportConfig = getReportInitConfig(lang,partId);
+            stateViewReportAttributes = this.getFormAttributesNewVersion(attributes,stateViewReportConfig);
+        }
+        if(state != 'view' && "report_one" == selectedKey){
             const {partId} = params || {};
             const reportConfig = getReportInitConfig(lang,partId);
             currentFormItems = this.getFormAttributesNewVersion(attributes,reportConfig);
@@ -149,6 +155,24 @@ class ReportParamsSetBox extends Component {
             }
             currentFormItems[item.name] = Object.assign({},item,attribute);
         });
+        if(state == 'view' && selectedTabKey == 'components'){
+            return(
+                <div className="v-report-set-content v-report-tool-wrapper">
+                    <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
+                        <TabPane key="components" tab={lang.component}>
+
+                        </TabPane>
+                        <TabPane key="dataSources" tab={lang.dataSource}>
+
+                        </TabPane>
+                    </Tabs>
+                    <div className="v-view-report-attributes">
+                        <AttributesForm state="view" formItems={stateViewReportAttributes} dataSource={dataSource} level="report"
+                                        onChange={this.handleListenCurrentFormChange.bind(this)}/>
+                    </div>
+                </div>
+            )
+        }
         return(
             <div className="v-report-set-content v-report-tool-wrapper">
                 <div className="v-attribute-component-tree">
@@ -158,13 +182,15 @@ class ReportParamsSetBox extends Component {
                                                         onSelect={this.handleSelectTreeNode.bind(this)}/>
                         </TabPane>
                         <TabPane key="dataSources" tab={lang.dataSource}>
-                            <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} onSelect={this.handleSelectTreeNode.bind(this)}
+                            <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} deleteBtn={true}
+                                                   onDeleteNode={this.handleDeleteCurrentDataSource.bind(this)}
+                                                   onSelect={this.handleSelectTreeNode.bind(this)}
                                                    onAddDataSource={this.handleAddDataSourceOk.bind(this)}/>
                         </TabPane>
                     </Tabs>
                 </div>
                 <div className="v-attribute-component-form">
-                    <AttributesForm state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
+                    <AttributesForm formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
                                     level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params} pageSetting={pageSetting}
                                     formState={selectedKey} onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>
@@ -187,6 +213,11 @@ class ReportParamsSetBox extends Component {
                 selectedTabKey: dataSources && dataSources[selectedKey] ? "dataSources" : "components"
             });
         }
+    }
+
+    handleDeleteCurrentDataSource(key,name){
+        const {onDeleteDataSource} = this.props;
+        onDeleteDataSource && onDeleteDataSource(key,name);
     }
 
     getFormAttributesNewVersion(oldAttributeJson = {},newAttributeArray){
@@ -230,8 +261,9 @@ class ReportParamsSetBox extends Component {
         this.setState({
             selectedTabKey: key
         },() => {
-            const {onTreeSelect} = this.props;
-            onTreeSelect && onTreeSelect();
+            const {onTreeSelect,state} = this.props;
+            const reportKey = state == 'view' && key == 'components' ?  'report_one' : null;
+            onTreeSelect && onTreeSelect(reportKey);
         });
     }
 }

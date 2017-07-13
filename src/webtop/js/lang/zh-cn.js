@@ -975,6 +975,7 @@ export default {
     sureDeleteCurrentStation:'您确认要删除当前工位吗？',
     sureDeleteCurrentStationChart:'您确认要删除当前工装图吗？',
     sureDeleteCurrentSummaryChart:'您确认要删除当前概览图吗？',
+    sureDeleteDataSource: (name) => `确认要删除“${name}”数据源？`,
     sureDeleteFormItem: (name) => {return `您确认要删除“${name}”表单项？`},
     sureDeletePoint:'您确认要删除测点',
     sureDeleteReportPage: '确认要删除当前报表设置页？',
