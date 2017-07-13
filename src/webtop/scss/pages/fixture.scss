@@ -2,7 +2,9 @@
 @import "../components/variables";
 
 .v-fixture-content-left {
-  @extend .v-fixed-left-bottom;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   top: 90px;
   width: 300px;
   overflow: auto;
@@ -10,14 +12,18 @@
 }
 
 .v-fixture-content-right {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   top: 50px;
   left: 501px;
   overflow: auto;
 }
 
 .v-fixture-chart-left-nav {
-  @extend .v-fixed-left-bottom;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   top: 90px;
   z-index: 100;
   width: 200px;
@@ -25,7 +31,10 @@
   border-right: 1px solid $border-color;
 
   .v-station-chart-add-btn {
-    @extend .v-absolute-no-bottom;;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 40px;
     text-align: center;
     >div {
@@ -35,7 +44,9 @@
   }
 
   .v-station-chart-search-input {
-    @extend .v-absolute-left-right;
+    position: absolute;
+    left: 0;
+    right: 0;
     top: 40px;
     height: 32px;
     border-bottom: 1px solid $border-color;
@@ -46,7 +57,10 @@
   }
 
   .v-station-chart-report-list {
-    @extend .v-absolute-no-top;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     top: 72px;
     box-sizing: border-box;
     overflow: auto;
@@ -54,20 +68,28 @@
 }
 
 .v-fixture-chart-content {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   top: 90px;
   left: 200px;
   overflow: auto;
 }
 
 .v-fixture-chart-content-top-tool {
-  @extend .v-absolute-no-bottom;;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   line-height: 40px;
   height: 40px;
 }
 
 .v-fixture-chart-content-middle {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 40px;
   overflow: auto;
 }
@@ -82,7 +104,9 @@
 }
 
 .v-station-page-left-tree {
-  @extend .v-fixed-left-bottom;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   top: 50px;
   z-index: 200;
   width: 220px;
@@ -165,7 +189,9 @@
 }
 
 .v-fixtureId-menu {
-  @extend .v-fixed-left-bottom;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   border-right: 1px solid $border-color;
   z-index: 100;
   top: 90px;
@@ -181,7 +207,9 @@
 .v-fixture-summary-table {
   border: 1px solid rgba(0, 0, 0, 0.2);
   .v-title {
-    @extend .v-relative-top-left;
+    position: relative;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 21px;
     text-align: center;
@@ -261,7 +289,9 @@
 }
 
 .v-station-report-name-ul {
-  @extend .v-absolute-top-bottom;
+  position: absolute;
+  top: 0;
+  bottom: 0;
   left: 10px;
   height: 40px;
   li{

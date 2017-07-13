@@ -2,13 +2,20 @@
 @import "../components/variables";
 
 .v-setting-page {
-  @extend .v-absolute-all;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   padding: 10px;
   overflow: hidden;
 }
 
 .v-setting-tools {
-  @extend .v-absolute-no-bottom;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   padding: 10px;
   height: 50px;
   border-bottom: 1px solid $border-color;
@@ -22,7 +29,9 @@
 }
 
 .v-setting-left-nav {
-  @extend .v-absolute-left-bottom;
+  position: absolute;
+  left: 0;
+  bottom: 0;
   padding-top: 5px;
   top: 50px;
   width: 200px;
@@ -35,7 +44,9 @@
 }
 
 .v-setting-right-form {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   padding-top: 5px;
   top: 50px;
   left: 200px;
@@ -43,7 +54,10 @@
 }
 
 .v-table {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 50px;
   padding: 10px;
   overflow: auto;
@@ -54,12 +68,20 @@
 }
 
 .v-only-form {
-  @extend .v-absolute-all;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   max-width: 400px;
   padding: 10px;
 }
 .v-main-form{
-  @extend .v-absolute-all;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 600px;
   margin-right: 0;
   padding: 30px;

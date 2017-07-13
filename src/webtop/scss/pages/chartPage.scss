@@ -2,7 +2,10 @@
 @import "../components/variables";
 
 .v-chart-page {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 120px;
   overflow: hidden;
 }
@@ -12,7 +15,10 @@
 }
 
 .v-left-form {
-  @extend .v-absolute-no-right;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: 300px;
   overflow: auto;
   background-color: #EDEDED;
@@ -68,7 +74,10 @@
   line-height: 28px;
 
   .v-export-btn {
-    @extend .v-absolute-no-left;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
     padding-right: 20px;
   }
 }

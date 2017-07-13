@@ -23,28 +23,37 @@
 }
 
 .v-select-dimension-table {
-  @extend .v-absolute-no-right;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: 450px;
   box-sizing: border-box;
   border-right: 1px solid #DBDBDB;
-  //padding-right: 10px;
   overflow: auto;
 }
 
 .v-cross-part-correlation-chart {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   top: 10px;
   left: 450px;
   overflow: auto;
 
   .v-chart-switch-radio {
-    @extend .v-absolute-top-right;
+    position: absolute;
+    top: 0;
+    right: 0;
     left: 18px;
     height: 28px;
   }
 
   .v-data-show-div {
-    @extend .v-absolute-no-top;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     top: 38px;
     overflow: auto;
   }

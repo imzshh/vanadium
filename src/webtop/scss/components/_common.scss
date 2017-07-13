@@ -53,11 +53,11 @@
 }
 
 .v-left-nav-container {
-    @extend .v-absolute-left-bottom;
-    box-sizing: border-box;
-    top: 50px;
+    position: absolute;
     left: 0;
     bottom: 0;
+    box-sizing: border-box;
+    top: 50px;
     width: 220px;
     border-right: 1px solid $border-color;
     overflow: auto;
@@ -72,7 +72,9 @@
 }
 
 .v-right-center {
-    @extend .v-absolute-right-bottom;
+    position: absolute;
+    right: 0;
+    bottom: 0;
     box-sizing: border-box;
     top: 50px;
     left: 220px;
@@ -80,12 +82,19 @@
 }
 
 .v-parts-page {
-    @extend .v-absolute-all;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     overflow: auto;
 }
 
 .v-parts-right-content {
-    @extend .v-absolute-no-left;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
     left: 220px;
     padding: 10px;
     overflow: auto;
