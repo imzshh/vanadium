@@ -19,7 +19,7 @@ class ReportDataSourcesTree extends Component {
     }
 
     render(){
-        const {selectedKey,options,lang,deleteBtn} = this.props;
+        const {selectedKey,options,lang,deleteBtn,addBtn} = this.props;
         const {addDataSourceModalVisible,AddDataSourceFormModal} = this.state;
 
         return (
@@ -46,11 +46,13 @@ class ReportDataSourcesTree extends Component {
                         })
                     }
                 </ul>
-                <div className="v-data-source-add-btn">
-                    <Button type="dashed" style={{width: '100%'}} onClick={this.handleAddDataSource.bind(this)}>
+                {
+                    addBtn && <div className="v-data-source-add-btn">
+                        <Button type="dashed" style={{width: '100%'}} onClick={this.handleAddDataSource.bind(this)}>
                         <Icon type="plus"/>{lang.addDataSource}
-                    </Button>
-                </div>
+                        </Button>
+                    </div>
+                }
                 <AddDataSourceFormModal visible={addDataSourceModalVisible} dataSources={options} onSure={this.handleSureAddDataSource.bind(this)}
                                         onCancel={this.handleCancelModal.bind(this)}/>
             </div>

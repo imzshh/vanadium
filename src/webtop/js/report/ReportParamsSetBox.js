@@ -182,7 +182,7 @@ class ReportParamsSetBox extends Component {
                                                         onSelect={this.handleSelectTreeNode.bind(this)}/>
                         </TabPane>
                         <TabPane key="dataSources" tab={lang.dataSource}>
-                            <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} deleteBtn={true}
+                            <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} deleteBtn={state != 'view'} addBtn={state != 'view'}
                                                    onDeleteNode={this.handleDeleteCurrentDataSource.bind(this)}
                                                    onSelect={this.handleSelectTreeNode.bind(this)}
                                                    onAddDataSource={this.handleAddDataSourceOk.bind(this)}/>
