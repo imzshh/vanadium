@@ -12,8 +12,53 @@
 
 .v-data-source-add-btn {
   display: block;
-  width: 250px;
+  margin-top: 5px;
+  padding: 0 10px;
   height: 30px;
-  margin: 0 auto;
 }
 
+.v-data-source-delete-btn {
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 5px 8px;
+  cursor: pointer;
+  color: $dark-color;
+  &:hover {
+    color: $primary-color;
+  }
+}
+
+.v-data-source-menu {
+  display: block;
+  overflow: auto;
+
+  .v-data-source-item {
+    .v-data-source-delete-btn {
+      display: none;
+    }
+    &:hover {
+      .v-data-source-delete-btn {
+        display: block;
+        float: right;
+      }
+    }
+  }
+
+  .v-data-source-item-content {
+    display: block;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    background-color: #FFFFFF;
+
+    &:hover {
+      color: $primary-color;
+      background-color: $selected-background-color;
+    }
+  }
+
+  .v-data-source-item-content-selected {
+    color: $primary-color !important;
+    background-color: $selected-background-color !important;
+  }
+}

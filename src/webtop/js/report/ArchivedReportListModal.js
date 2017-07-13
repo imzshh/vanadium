@@ -7,6 +7,7 @@ import DateTime from '../utilities/DateTime';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 import DefaultContentPromptControl from './DefaultContentPromptControl';
 import LoadingControl from './LoadingControl';
+import {Link} from 'react-router';
 import {Modal, Table} from 'antd';
 
 class ArchivedReportListModal extends Component {
@@ -34,7 +35,13 @@ class ArchivedReportListModal extends Component {
         };
 
         const columns = [{
-            dataIndex: 'name'
+            dataIndex: 'name',
+            render: (text,item) => {
+                const url = `/widgets/reportArchives/${item.key}`;
+                return <div className="v-report-archives-link">
+                    <Link to={url} target='_blank'>{text}</Link>
+                </div>;
+            }
         }];
         const dataSource = [];
         reportArchives && reportArchives.forEach(item => {
@@ -59,7 +66,7 @@ class ArchivedReportListModal extends Component {
                     <DefaultContentPromptControl isShow={isShowPrompt} title={lang.noData}/>
                     {
                         !isShowPrompt && <Table size="small" dataSource={dataSource} columns={columns} pagination={pagination} scroll={{y: 260}}
-                                                showHeader={false} bodyStyle={{minHeight: 260}} onRowClick={this.handleViewReportArchiveDetails.bind(this)}/>
+                                                showHeader={false} bodyStyle={{minHeight: 260}}/>
                     }
                 </div>
             </Modal>
@@ -89,12 +96,6 @@ class ArchivedReportListModal extends Component {
 
     handlePageNumChange(page,pageSize){
         this.reportArchiveListRequest(page);
-    }
-
-    handleViewReportArchiveDetails(row){
-        const {router} = this.props;
-        const url = `/widgets/reportArchives/${row.key}`;
-        router && router.push(url);
     }
 
     reportArchiveListRequest(pageNum){

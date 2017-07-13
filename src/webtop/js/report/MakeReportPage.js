@@ -15,6 +15,7 @@ import {getFormConfig} from './reportFormConfigIndex';
 import {getMastPageInitConfig} from './mastPageFormInitConfig';
 import {getPageInitConfig} from './pageFormInitConfig';
 import {getReportInitConfig} from './reportFormInitConfig';
+import {getDimensionChartConfig} from './dataSourceConfig/DimensionChartDataSourdeConfig';
 import {Form,Modal,message} from 'antd';
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
@@ -149,6 +150,7 @@ class MakeReportPage extends Component {
                                                 isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                                onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
                                                 onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                         </div>
                     </div>
@@ -477,6 +479,7 @@ class MakeReportPage extends Component {
     initReportParamsSet(){
         const {lang,params} = this.props;
         const {partId} = params || {};
+        const dataSourceId = uuid.v1();
         const  pageId = uuid.v1();
         const  mastPageId = uuid.v1();
         const reportConfig = getReportInitConfig(lang,partId);
@@ -494,9 +497,21 @@ class MakeReportPage extends Component {
         pageConfig.forEach(config => {
             pageAttributes[config.name] = config;
         });
+        const dataSourceAttributes = getDimensionChartConfig(lang,true);
+        const dataSourceAttributeJson = {};
+        dataSourceAttributes && dataSourceAttributes.forEach(attribute => {
+            dataSourceAttributeJson[attribute.name] = attribute;
+        });
         return {
             attributes: reportAttributes,
-            dataSources: {},
+            dataSources: {
+                ['_'+dataSourceId]: {
+                    name: lang.measuringData,
+                    type: 'dimensionChart',
+                    id: dataSourceId,
+                    attributes: dataSourceAttributeJson
+                }
+            },
             mastPages: [{
                 id: mastPageId,
                 attributes: mastPageAttributes,
@@ -685,6 +700,31 @@ class MakeReportPage extends Component {
     /*---------------------------------- delete current component end ---------------------------------*/
 
     /*---------------------------------- dataSource change start ---------------------------------*/
+    handleDeleteDataSource(key,name){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteDataSource(name),
+            onOk: () => {
+                const {reportTpl,isUpdateFormParams} = this.state;
+                const {dataSources} = reportTpl || {};
+                let newDataSources = {};
+                if(dataSources){
+                    newDataSources = objectUtility.deepCloneObject(dataSources);
+                }
+                delete newDataSources[key];
+                const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
+                this.setState({
+                    reportTpl: tpl,
+                    currentComponentKey: null,
+                    isUpdateFormParams: !isUpdateFormParams
+                },() => {
+                    this.cacheTemplateInNew(tpl);
+                });
+            },
+            onCancel() {},
+        });
+    }
+
     handleDataSourcesFormChange(dataSource){
         const {reportTpl,isUpdateFormParams} = this.state;
         const {dataSources} = reportTpl || {};

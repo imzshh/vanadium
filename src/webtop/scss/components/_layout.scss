@@ -11,7 +11,9 @@
 }
 
 .v-one-level-menu {
-  @extend .v-fixed-left-right;
+  position: fixed;
+  left: 0;
+  right: 0;
   z-index: 100;
   top: 0;
   height: 50px;
@@ -43,7 +45,10 @@
   }
 
   .v-menu {
-    @extend .v-absolute-no-bottom;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 47px;
     font-size: 16px;
     .v-div-horizontal{
@@ -94,7 +99,9 @@
 }
 
 .v-two-level-menu {
-  @extend .v-fixed-left-right;
+  position: fixed;
+  left: 0;
+  right: 0;
   z-index: 90;
   top: 50px;
   height: 40px;
@@ -128,7 +135,10 @@
   }
 
   .v-middle-menu {
-    @extend .v-absolute-no-bottom;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 10;
     height: 40px;
     font-size: 14px;
@@ -150,7 +160,9 @@
 }
 
 .v-three-level-menu {
-  @extend .v-fixed-left-right;
+  position: fixed;
+  left: 0;
+  right: 0;
   z-index: 90;
   top: 90px;
   height: 30px;
@@ -164,7 +176,11 @@
 }
 
 .v-page-content {
-  @extend .v-absolute-all;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 1;
   padding-top: 90px;
   overflow: auto;
@@ -192,7 +208,9 @@
 }
 
 .v-page-left-tree {
-  @extend .v-fixed-left-bottom;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   top: 50px;
   z-index: 200;
   width: 220px;
@@ -226,7 +244,9 @@
 }
 
 .v-no-data-prompt {
-  @extend .v-relative-top-left;
+  position: relative;
+  top: 0;
+  left: 0;
   margin-top: 50px;
   width: 100%;
   vertical-align: middle;
@@ -272,7 +292,10 @@
 }
 
 .v-no-fixture-prompt {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 150px;
   vertical-align: middle;
   text-align: center;

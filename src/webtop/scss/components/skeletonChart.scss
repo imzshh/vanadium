@@ -2,20 +2,28 @@
 @import "./variables";
 
 .v-skeleton-chart-box {
-  @extend .v-relative-top-left;
+  position: relative;
+  top: 0;
+  left: 0;
   width: 800px;
   height: 500px;
 }
 
 .v-skeleton-chart-box-left {
-  @extend .v-absolute-no-right;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: 500px;
   border-right: 1px solid $border-color;
   box-sizing: border-box;
 }
 
 .v-skeleton-chart-box-right-form {
-  @extend .v-absolute-no-left;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
   left: 500px;
   width: 350px;
   box-sizing: border-box;

@@ -11,7 +11,10 @@
   border-right: 1px solid $border-color;
 
   .v-permission-search-input {
-    @extend .v-absolute-no-bottom;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 32px;
     border-bottom: 1px solid $border-color;
     box-sizing: border-box;
@@ -21,21 +24,29 @@
   }
 
   .v-user-list {
-    @extend .v-absolute-no-top;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     top: 32px;
     overflow: auto;
   }
 }
 
 .v-permission-list {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   top: 0;
   left: 222px;
   overflow: auto;
 }
 
 .v-permission-btn {
-  @extend .v-absolute-no-bottom;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 50px;
   line-height: 50px;
   box-sizing: border-box;
@@ -43,19 +54,27 @@
 }
 
 .v-permission-tree {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 50px;
   overflow: auto;
 }
 
 .v-batch-list-content {
-  @extend .v-absolute-no-top;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   top: 50px;
   overflow-x: auto;
 }
 
 .v-part-permission-tree {
-  @extend .v-absolute-top-bottom;
+  position: absolute;
+  top: 0;
+  bottom: 0;
   box-sizing: border-box;
   border-right: 1px solid $border-color;
   overflow: auto;

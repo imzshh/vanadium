@@ -9,7 +9,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
-import AttributesForm from './AttributesForm';
+import ReportParamsSetBox from './ReportParamsSetBox';
 import LoadingControl from './LoadingControl';
 import * as reportApi from '../apis/reportApi';
 
@@ -24,7 +24,8 @@ class ViewReportPage extends Component {
             isUpdateFormParams: false,
             pageInfo: null,
             isLoading: false,
-            updatePage: false
+            updatePage: false,
+            currentDataSourceKey: null
         };
         this.reportDataSources = [];
     }
@@ -32,7 +33,7 @@ class ViewReportPage extends Component {
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,pageInfo,isLoading} = this.state;
+        const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey} = this.state;
         const reportDataSources = this.reportDataSources;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
@@ -92,10 +93,10 @@ class ViewReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <div className="v-report-set-content">
-                                <AttributesForm state="view" formItems={attributes} dataSource={reportDataSources} level="report"
-                                                onChange={this.handleComponentFormParamsChange.bind(this)}/>
-                            </div>
+                            <ReportParamsSetBox state="view" isUpdate={isUpdateFormParams} dataSource={reportDataSources} reportTpl={reportTpl}
+                                                params={params} selectedKey={currentDataSourceKey} onChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                                onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                         </div>
                     </div>
                     <div className="v-hide-div">
@@ -132,12 +133,43 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleComponentFormParamsChange(attrs){
-        const {reportTpl,isUpdateFormParams} = this.state;
-        const tpl = Object.assign({},reportTpl);
-        tpl.attributes = attrs;
+    handleComponentFormParamsChange(attrs,tabKey){
+        const {currentDataSourceKey,reportTpl,isUpdateFormParams} = this.state;
+        const tpl = objectUtility.deepCloneObject(reportTpl);
+        const {dataSources} = tpl || {};
+        if(tabKey == 'dataSources' && currentDataSourceKey){
+            dataSources[currentDataSourceKey].attributes = attrs;
+            tpl.dataSources = Object.assign({},dataSources);
+        }
+        if(tabKey == 'components' && currentDataSourceKey){
+            if(currentDataSourceKey == 'report_one'){
+                tpl.attributes = attrs;
+            }
+        }
         this.setState({
             reportTpl: tpl,
+            isUpdateFormParams: !isUpdateFormParams,
+        });
+    }
+
+    handleComponentTreeNodeSelect(key,index){
+        this.setState({
+            currentDataSourceKey: key,
+        });
+    }
+
+    handleDataSourcesFormChange(dataSource){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {dataSources} = reportTpl || {};
+        let newDataSources = {};
+        if(dataSources){
+            newDataSources = objectUtility.deepCloneObject(dataSources);
+        }
+        newDataSources["_"+dataSource.id] = dataSource;
+        const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
+        this.setState({
+            reportTpl: tpl,
+            currentDataSourceKey: "_" + dataSource.id,
             isUpdateFormParams: !isUpdateFormParams
         });
     }
