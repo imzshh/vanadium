@@ -40,30 +40,6 @@ class EditSummaryChartPage extends Component {
     render() {
         const {lang} = this.props;
         const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,currentComponents,selectedComponentId,editCoordinate} = this.state;
-        const fileStyle = {
-            position: 'absolute',
-            top: 0,
-            zIndex: 10,
-            left: 0,
-            height: '28px',
-            width: '80px',
-            opacity: 0
-        };
-        const addImgDiv = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '28px',
-            lineHeight: '28px'
-        };
-        const addImgBtn = {
-            position: 'relative',
-            top: "4px",
-            left: 0,
-            width: '80px',
-            height: '28px'
-        };
         let addImgHtml = [],addNodeHtml = [];
         if(currentComponents && currentComponents.length){
             currentComponents.forEach(component => {
@@ -93,9 +69,9 @@ class EditSummaryChartPage extends Component {
                         <li><Input value={reportTitle} onChange={this.handleReportNameChange.bind(this)}/></li>
                         <li className='v-toolbar'>
                             <Button onClick={this.handleAddNodeClick.bind(this)}>{lang.addNode}</Button>
-                            <Button style={addImgBtn}>
-                                <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
-                                <div style={addImgDiv}>{lang.addImg}</div>
+                            <Button className="v-position-relative">
+                                {lang.addImg}
+                                <input type="file" className="v-update-file-input" onChange={this.handleAddImgClick.bind(this)}/>
                             </Button>
                             <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
                             <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>

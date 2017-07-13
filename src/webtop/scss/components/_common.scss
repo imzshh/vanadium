@@ -125,3 +125,13 @@
     width: 100px;
     text-align: center;
 }
+
+.v-update-file-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    opacity: 0;
+}
