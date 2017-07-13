@@ -14,7 +14,7 @@ class SkeletonChartControl extends Component {
         const formConfig = getSkeletonChartConfig(lang);
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {features,timeFrom,timeTo,limit,codes};
+        const params = {timeFrom,timeTo,limit,codes};
         const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
 
         const defaultStyle = {
@@ -43,7 +43,7 @@ class SkeletonChartControl extends Component {
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SkeletonChart componentState={componentState} params={params} config={chartConfig}
-                               dataSource={chartData} dataStatus={dataStatus}
+                               dataSource={chartData} dataStatus={dataStatus} features={features}
                                onDataRequest={this.handleListenSkeletonChartDataRequest.bind(this)}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -52,7 +52,7 @@ class SkeletonChartControl extends Component {
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleMoveSkeletonChart.bind(this)} onClick={this.handleSelectSkeletonChart.bind(this)}>
                     <SkeletonChart componentState={componentState} params={params} config={chartConfig} isMoving={isMoving}
-                                   dataSource={chartData} dataStatus={dataStatus}
+                                   dataSource={chartData} dataStatus={dataStatus} features={features}
                                    onDataRequest={this.handleListenSkeletonChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>

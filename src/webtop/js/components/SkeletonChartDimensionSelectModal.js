@@ -143,7 +143,7 @@ class SkeletonChartDimensionSelectModal extends Component {
             const nominalValueY = this.getTolerancesNominalValue(verticalDimension);
             const options = {
                 pointXId: horizontalDimension ? horizontalDimension.key : null,
-                offsetValueX: horizontalDeviationValue,
+                offsetValueX: horizontalDeviationValue || 0,
                 useSpecifiedValueX: horizontalSetType == 'dimension' ? false : true,
                 nominalValueX: nominalValueX,
                 displayX: horizontalDimension ? horizontalDimension.name : '',
