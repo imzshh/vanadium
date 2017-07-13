@@ -1839,25 +1839,37 @@ export function setSkeletonChartOption(chartData,chartSet){
 }
 
 function getFeaturesAxisItem(feature){
+    const {nominalValueX,offsetValueX,nominalValueY,offsetValueY,
+        useSpecifiedValueX,useSpecifiedValueY,specifiedValueX,specifiedValueY} = feature || {};
     let limitStyle = {
         normal: {
             color: webtopUtility.getGreenColor(),
             width: 1
         }
     };
-    let xValue = parseFloat(feature.nominalValueX);
-    if(xValue){
-        xValue = xValue.toFixed(2);
+    let xValue = specifiedValueX;
+    if(!useSpecifiedValueX){
+        xValue = nominalValueX && parseFloat(nominalValueX).toFixed(2);
+        if(offsetValueX){
+            if(xValue){
+                xValue = parseFloat(xValue);
+                xValue = xValue + parseInt(offsetValueX,10);
+            }else{
+                xValue = parseInt(offsetValueX,10);
+            }
+        }
     }
-    if(feature.offsetValueX){
-        xValue = xValue + parseInt(feature.offsetValueX,10);
-    }
-    let yValue = parseFloat(feature.nominalValueY);
-    if(yValue){
-        yValue = yValue.toFixed(2);
-    }
-    if(feature.offsetValueY){
-        yValue = yValue + parseInt(feature.offsetValueY,10);
+    let yValue = specifiedValueY;
+    if(!useSpecifiedValueY){
+        yValue = nominalValueY && parseFloat(nominalValueY).toFixed(2);
+        if(offsetValueY){
+            if(yValue){
+                yValue = parseFloat(yValue);
+                yValue = yValue + parseInt(offsetValueY,10);
+            }else{
+                yValue = parseInt(offsetValueY,10);
+            }
+        }
     }
     return {value:[xValue,yValue],itemStyle: {lineStyle:limitStyle}};
 }

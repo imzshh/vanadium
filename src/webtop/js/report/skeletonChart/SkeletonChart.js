@@ -20,9 +20,9 @@ class SkeletonChart extends Component {
     }
 
     render(){
-        const {params,config,componentState,lang,dataSource} = this.props;
+        const {params,config,features,componentState,lang,dataSource} = this.props;
         const {isLoading} = this.state;
-        const {features,timeFrom,timeTo,limit,codes} = params || {};
+        const {timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
 
         let subTitle = '';
@@ -82,8 +82,8 @@ class SkeletonChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,config,isMoving,dataSource,dataStatus} = this.props;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const {onLoaded,componentState,params,config,isMoving,dataSource,dataStatus,features} = this.props;
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualFeatures(features,nextProps.features);
         const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(config,nextProps.config);
         if(isMoving != nextProps.isMoving){
@@ -106,9 +106,31 @@ class SkeletonChart extends Component {
         this.isMountedFlag = false;
     }
 
+    isEqualFeatures(features,nextFeatures){
+        let isEqual = true;
+        if(!features && !nextFeatures){
+            return isEqual;
+        }
+        if(objectUtility.isArray(features) && objectUtility.isArray(nextFeatures)){
+            if(features.length == nextFeatures.length){
+                features.forEach(feature => {
+                    const index = nextFeatures.findIndex(nextFeature => objectUtility.isEqualObj(feature,nextFeature));
+                    if(index == -1){
+                        isEqual = false;
+                    }
+                });
+            }else {
+                isEqual = false;
+            }
+        }else{
+            isEqual = features == nextFeatures;
+        }
+        return isEqual;
+    }
+
     setSkeletonChart(){
-        const {lang,params,config,componentState,isMoving,dataSource} = this.props;
-        const chartSet = Object.assign({},params,config,{lang,componentState,isShowTooltip: !isMoving});
+        const {lang,params,config,componentState,isMoving,dataSource,features} = this.props;
+        const chartSet = Object.assign({},params,config,{lang,componentState,features,isShowTooltip: !isMoving});
         const option = chartUtility.setSkeletonChartOption(dataSource,chartSet);
         let myChart = this.myChart;
         if(myChart){
@@ -137,7 +159,8 @@ class SkeletonChart extends Component {
     }
 
     setRequestArgs(){
-        const {features,timeFrom,timeTo,codes,limit} = this.props.params || {};
+        const {features} = this.props;
+        const {timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
         let dimensionIds = null;
         if(features && features.length){
