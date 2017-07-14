@@ -2,7 +2,7 @@
  * Created by Administrator on 2016-7-15.
  */
 import React, {Component} from 'react';
-import {message,Modal,Table} from 'antd';
+import {Modal,Table} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as userApi from '../apis/usersApi';
 
@@ -96,19 +96,14 @@ class SelectUsersModal extends Component {
     }
 
     handleSelectUsersOk(){
-        if(this.props.onChange){
-            const {userList} = this.state;
-            this.props.onChange(userList);
-        }
-        if(this.props.onShowModal){
-            this.props.onShowModal(false);
-        }
+        const {onChange} = this.props;
+        const {userList} = this.state;
+        onChange && onChange(userList);
     }
 
     handleCancelModal(){
-        if(this.props.onShowModal){
-            this.props.onShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 

@@ -312,20 +312,16 @@ class ComparisonOfActivityModal extends Component {
             message.error(lang.noSelectedActivity);
             return null;
         }
-        const options = {
-            backtracking: samples,
-            activityId: activity.id
-        };
-        if(regionId){
-            options.regionId = regionId;
-        }else if(!regionId && partId){
-            options.modelId = partId;
-        }else{
+        if(!partId){
             message.error(lang.noSelectedPart);
             return null;
         }
-
-        return options;
+        return {
+            backtracking: samples,
+            activityId: activity.id,
+            regionId: regionId,
+            modelId: partId
+        };
     }
 
     getComparisonsData() {

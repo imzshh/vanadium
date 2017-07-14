@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Tree, Input,Popover} from 'antd';
+import {Tree, Input, Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class FeaturesMultipleTree extends Component {
@@ -17,13 +17,15 @@ class FeaturesMultipleTree extends Component {
     }
 
     render() {
-        const {model,regionId,lang,style} = this.props;
+        const {parts,partId,regionId,lang,style} = this.props;
         const {searchValue,selectedKeys} = this.state;
-        let regions = [],dimensions = [],treeNodes = [], keys = [], featureNodes = [];
-        if(model){
-            regions = model.get('regions');
-            dimensions = model.get('dimensions');
+        const model = parts && parts.getById(partId);
+        if(!model){
+            return null;
         }
+        let treeNodes = [], keys = [], featureNodes = [];
+        const regions = model.get('regions');
+        const dimensions = model.get('dimensions');
         if (dimensions) {
             const dimensionIdsInRegion = [];
             if (regions) {
@@ -52,7 +54,7 @@ class FeaturesMultipleTree extends Component {
                             titleHtml = featureName;
                         }
                         dimensionIdsInRegion.push(dimension.get('id'));
-                        featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}></TreeNode>);
+                        featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}/>);
                     });
 
                     let key = "region_" + region.get('id');
@@ -81,7 +83,7 @@ class FeaturesMultipleTree extends Component {
                     } else {
                         titleHtml = featureName;
                     }
-                    featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}></TreeNode>);
+                    featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}/>);
                 });
 
                 treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
@@ -116,26 +118,21 @@ class FeaturesMultipleTree extends Component {
     }
 
     componentDidMount(){
-        const {parts,listPartsRequest,partId,dimensions,getModelDetailRequest} = this.props;
-        if(!parts || !parts.count()){
-            listPartsRequest && listPartsRequest();
-        }
-        if(partId && (!dimensions || !dimensions.count())){
-            getModelDetailRequest && getModelDetailRequest({modelId:partId});
-        }
+        const {partId} = this.props;
+        partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {getModelDetailRequest} = this.props;
-        if(nextProps.partId != this.props.partId){
-            getModelDetailRequest && getModelDetailRequest({modelId:nextProps.partId});
+    componentDidUpdate(nextProps) {
+        const {partId} = this.props;
+        if(nextProps.partId != partId){
+            partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
         }
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {model,regionId,style} = this.props;
+        const {parts,regionId,style} = this.props;
         const {searchValue,selectedKeys} = this.state;
-        return nextProps.model != model || nextProps.regionId != regionId ||
+        return nextProps.parts != parts || nextProps.regionId != regionId ||
             nextProps.style != style || nextState.searchValue != searchValue ||
             nextState.selectedKeys != selectedKeys;
     }
@@ -160,15 +157,11 @@ class FeaturesMultipleTree extends Component {
 export default reduxUtility.connectComponent({
     component: FeaturesMultipleTree,
     stateProps: [
-        'appState',
         'lang',
-        'models',
-        'dimensions',
         'parts'
     ],
     actionProps: [
         'setError',
-        'listPartsRequest',
         'getModelDetailRequest'
     ]
 });

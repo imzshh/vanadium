@@ -8,6 +8,7 @@ System.config({
         echarts: 'echarts/dist/echarts.js',
         history: 'history/umd/History.js',
         immutable: 'immutable/dist/immutable.js',
+        moment: 'moment/min/moment.min.js',
         react: 'react/dist/react-with-addons.min.js',
         'react-dom': 'react-dom/dist/react-dom.min.js',
         'react-redux': 'react-redux/dist/react-redux.js',

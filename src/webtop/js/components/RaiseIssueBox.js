@@ -456,19 +456,9 @@ class RaiseIssueBox extends Component {
     }
 
     handleSelectPartsChange(values){
-        const {liteParts} = this.state;
         let newList = [];
         if(values && values.length){
             values.forEach(value => {
-                // if(liteParts && liteParts.length){
-                    // newList = [].concat(liteParts);
-                    // const isExist = liteParts.isExistObj('id',value);
-                    // if(!isExist){
-                    //     newList.push({id: value});
-                    // }
-                // }else{
-                //     newList.push({id: value});
-                // }
                 newList.push({id: value});
             });
         }

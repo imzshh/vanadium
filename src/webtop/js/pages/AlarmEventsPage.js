@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Spin,message} from 'antd';
+import {Button,Card,message} from 'antd';
 
 import AlarmEventTable from '../components/AlarmEventTable';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -33,28 +33,27 @@ class AlarmEventsPage extends Component {
     }
 
     render(){
-
-        let {lang,parts} = this.props;
+        const {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
+        const {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let model = parts && parts.getById(partId);
+
         return (
             <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
-                                              model={model} current={selectedDimensionIdKeys} partId={partId}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
+                                              current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -178,10 +177,7 @@ class AlarmEventsPage extends Component {
 export default reduxUtility.connectComponent({
     component: AlarmEventsPage,
     stateProps: [
-        'appState',
         'lang',
-        'regions',
-        'dimensions',
         'parts'
     ],
     actionProps: [

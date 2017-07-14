@@ -5,14 +5,14 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Modal,Button,Form,Spin,Input,Switch,InputNumber,Card,Table,Checkbox,message} from 'antd';
-
+import {Menu, Modal, Button, Form, Input, Switch, InputNumber, Card, Table, Checkbox, message} from 'antd';
 const confirm = Modal.confirm;
 
 import AlarmConditionModal from '../components/AlarmConditionModal';
 import DimensionAlarmTable from '../components/DimensionAlarmTable';
 import SelectPointsForm from '../components/SelectPointsForm';
 import SelectUsersModal from '../components/SelectUsersModal';
+import LoadingControl from 'LoadingControl';
 
 import * as alarmApi from '../apis/alarmEventsApi';
 
@@ -22,7 +22,7 @@ class AlarmSettingPage extends Component {
         super(props);
         this.state = {
             AlarmConditionModal: Form.create()(AlarmConditionModal),
-            visible: false,
+            alarmConditionModalVisible: false,
             pointData: null,
             conditions: [],
             pointsModalVisible: false,
@@ -38,7 +38,8 @@ class AlarmSettingPage extends Component {
             minAbnormalTargetsCount: 1,
             followers: [],
             searchValue: '',
-            isLoadingAlarmRule: false
+            isLoadingAlarmRule: false,
+            isLoadingAlarmRules: false
         };
         this.isSaveAlarmSettingInfo = true;
     }
@@ -48,8 +49,8 @@ class AlarmSettingPage extends Component {
         const {partId,alarmId} = this.props.params;
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,isLoadingAlarmRule,
-            pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal} = this.state;
+        const {alarmConditionModalVisible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,isLoadingAlarmRule,
+            pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal,isLoadingAlarmRules} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
                 if(searchValue){
@@ -74,7 +75,7 @@ class AlarmSettingPage extends Component {
                 if(data.channels.indexOf('sms') != -1){
                     checked = true;
                 }
-                return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
+                return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}/>
             },
             width: 100
         },{
@@ -84,7 +85,7 @@ class AlarmSettingPage extends Component {
                 if(data.channels.indexOf('email') != -1){
                     checked = true;
                 }
-                return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
+                return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}/>
             },
             width: 100
         }];
@@ -145,23 +146,22 @@ class AlarmSettingPage extends Component {
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
-                    <div className="v-alarm-list">
-                        <div className={leftNavNoData}>{lang.noData}</div>
-                        <div className={leftNavStyle}>
-                            <Menu selectedKeys={[alarmId]} onClick={this.handleSelectedMenuNode.bind(this)}>
-                                {menuNodes}
-                            </Menu>
-                        </div>
-                    </div>
+                    {
+                        isLoadingAlarmRules ? <div className="v-alarm-list">
+                            <LoadingControl isLoading={isLoadingAlarmRules}/>
+                        </div> : <div className="v-alarm-list">
+                                <div className={leftNavNoData}>{lang.noData}</div>
+                                <div className={leftNavStyle}>
+                                    <Menu selectedKeys={[alarmId]} onClick={this.handleSelectedMenuNode.bind(this)}>
+                                        {menuNodes}
+                                    </Menu>
+                                </div>
+                            </div>
+                    }
                 </div>
                 <div className='v-alarm-right-content'>
                     {
-                        isLoadingAlarmRule ?
-                            <div className='v-alarm-loading'>
-                                <div className="v-alarm-loading-content">
-                                    <Spin /> {lang.loading}
-                                </div>
-                            </div> :
+                        isLoadingAlarmRule ? <LoadingControl isLoading={isLoadingAlarmRule}/> :
                             <ul className='v-show-ul'>
                                 <li className='v-alarm-form-item-title'>{lang.alarmName}</li>
                                 <li>
@@ -183,7 +183,7 @@ class AlarmSettingPage extends Component {
                                 <li className={addUsersBtnStyle}>
                                     <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
                                     <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible}
-                                                      onShowModal={this.handleShowOrHideUserModal.bind(this)}/>
+                                                      onCancel={this.handleHideUserModal.bind(this)}/>
                                 </li>
                                 <br/>
                                 <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
@@ -204,7 +204,7 @@ class AlarmSettingPage extends Component {
                                     <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
                                     <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
                                                       partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
-                                    <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
+                                    <AlarmConditionModal visible={alarmConditionModalVisible} onCancel={this.handleHideAlarmSettingModal.bind(this)} data={pointData}
                                                          onChange={this.getAlarmSettingFormValues.bind(this)}/>
                                 </li>
                                 <br/>
@@ -243,7 +243,6 @@ class AlarmSettingPage extends Component {
         const {alarmId,partId} = this.props.params;
         if(partId != nextProps.params.partId){
             partId && this.getAlarmRules();
-            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
         }
         if(alarmId != nextProps.params.alarmId){
             alarmId && this.getAlarmRuleDetails(alarmId);
@@ -281,23 +280,23 @@ class AlarmSettingPage extends Component {
 
     handleAddAlarm(){
         const {partId} = this.props.params;
-        this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
+        this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/new`);
     }
 
     handleDeleteAlarm(){
-        const {lang} = this.props;
-        const {partId,alarmId} = this.props.params;
-        const {name} = this.state;
+        const {alarmId,partId} = this.props.params;
         if(!alarmId){
             return;
         }
+        const {lang} = this.props;
+        const {name} = this.state;
         confirm({
             title: lang.sureDeleteAlarm(name),
             onOk:() => {
                 alarmApi.deleteAlarmRule(alarmId).then(({request,body}) => {
                     message.success(lang.deletedSuccessfully);
-                }).then(() => {
                     this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
+                }).then(() => {
                     this.getAlarmRules();
                 }).catch(err => {
                     this.props.setError(err)
@@ -319,9 +318,9 @@ class AlarmSettingPage extends Component {
         });
     }
 
-    handleShowOrHideUserModal(visible){
+    handleHideUserModal(){
         this.setState({
-            usersModalVisible: visible
+            usersModalVisible: false
         });
     }
 
@@ -346,7 +345,7 @@ class AlarmSettingPage extends Component {
                 targetId: null,
                 pointIndex: null,
                 AlarmConditionModal: Form.create()(AlarmConditionModal),
-                visible: true
+                alarmConditionModalVisible: true
             });
         }
     }
@@ -365,8 +364,8 @@ class AlarmSettingPage extends Component {
             isLoadingAlarmRule: true
         },() => {
             alarmApi.detailsAlarmRule(alarmRuleId).then(({request,body}) => {
-                const data = body.alarmRule;
                 if(this.isMountedFlag){
+                    const data = body.alarmRule;
                     const minCount = data.detail.minAbnormalTargetsCount;
                     this.setState({
                         name: data.name,
@@ -389,27 +388,37 @@ class AlarmSettingPage extends Component {
     }
 
     getAlarmRules(){
-        const {lang} = this.props;
+        const {lang,setError} = this.props;
         const {partId} = this.props.params;
         if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }
-        alarmApi.listAlarmRules(partId).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    alarmRules: body.alarmRules
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoadingAlarmRules: true
+        },() => {
+            alarmApi.listAlarmRules(partId).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        alarmRules: body.alarmRules,
+                        isLoadingAlarmRules: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingAlarmRules: false
+                    });
+                    setError(err);
+                }
+            });
         });
     }
 
     handleSettingPoint(data,index){
         this.setState({
             AlarmConditionModal: Form.create()(AlarmConditionModal),
-            visible: true,
+            alarmConditionModalVisible: true,
             pointData: data.point,
             pointIndex: data.key,
             targetId: data.targetId,
@@ -517,7 +526,8 @@ class AlarmSettingPage extends Component {
             }
         });
         this.setState({
-            followers: list
+            followers: list,
+            usersModalVisible: false
         });
     }
 
@@ -555,17 +565,17 @@ class AlarmSettingPage extends Component {
         }
         this.setState({
             conditions: list,
-            visible: false
+            alarmConditionModalVisible: false
         });
     }
 
-    handleShowAlarmSettingModal(visible){
+    handleHideAlarmSettingModal(){
         const {lang} = this.props;
         confirm({
             title: lang.sureCancelAlarmSet,
             onOk: () => {
                 this.setState({
-                    visible: visible
+                    alarmConditionModalVisible: false
                 });
             },
             onCancel: () => {}

@@ -86,18 +86,16 @@ class AlarmConditionModal extends Component {
     }
 
     handleOk(){
-        this.props.form.validateFields((errors, values) => {
-            if(this.props.onChange){
-                let data = this.getAlarmConditionData(values);
-                this.props.onChange(data);
-            }
+        const {form, onChange} = this.props;
+        form.validateFields((errors, values) => {
+            const data = this.getAlarmConditionData(values);
+            onChange && onChange(data);
         });
     }
 
     handleCancel(){
-        if(this.props.onShowModal){
-            this.props.onShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 
     getAlarmConditionData(data){
@@ -123,7 +121,7 @@ class AlarmConditionModal extends Component {
     }
 
     trimProcessControlFormData(data){
-        let obj = {
+        return {
             limitType: data.limitType,
             lowerLimit: data.lowerLimit,
             upperLimit: data.upperLimit,
@@ -167,7 +165,6 @@ class AlarmConditionModal extends Component {
                 }
             }
         };
-        return obj;
     }
 
     trimDeviationFormData(data){

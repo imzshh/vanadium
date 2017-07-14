@@ -301,12 +301,9 @@ class SolveIssueBox extends Component {
         let newList = [];
         if(solveTasks && solveTasks.length){
             newList = [].concat(solveTasks);
-            if(solveTasks.isExistObj('id',data.id)){
-                solveTasks.forEach((item,index) => {
-                    if(data.id == item.id){
-                        newList[index] = data;
-                    }
-                });
+            const taskIndex = newList.findIndex(task => data.id == task.id);
+            if(taskIndex != -1){
+                newList[taskIndex] = data;
             }else{
                 newList.push(data);
             }

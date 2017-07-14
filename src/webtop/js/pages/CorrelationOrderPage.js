@@ -6,10 +6,12 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
 import * as correlationApi from '../apis/correlationApi';
+import ExportAction from '../actions/exportActions';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
+import LoadingControl from 'LoadingControl';
 
-import {Card,Form,Button,InputNumber,Radio,message,Spin,Modal} from 'antd';
+import {Card, Form, Button, InputNumber, Radio, message, Spin} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
@@ -39,7 +41,7 @@ class CorrelationOrderPage extends Component {
         const {lang} = this.props;
         const {regionId,partId} = this.props.params;
         let model = this.getModel();
-        const {sampleFormData,topN,greatThan,topNOrGreatThan,isPositive,dimensionIds,isLoading} = this.state;
+        const {sampleFormData,topN,greatThan,topNOrGreatThan,dimensionIds,isLoading} = this.state;
         let pointIds = [];
         if(dimensionIds){
             pointIds = dimensionIds;
@@ -67,8 +69,9 @@ class CorrelationOrderPage extends Component {
             maxHeight: 'calc(100vh - 520px)',
             overflow:'auto'
         };
-        const exportUrl =`/export/CorrelationOrderExport`;
         const exportData = this.getExportData(greatThanNum,topNum);
+        const exportUrl =`/export/CorrelationOrderExport?${exportData}`;
+
         return <div>
             <div className='v-left-form'>
                 <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
@@ -112,17 +115,17 @@ class CorrelationOrderPage extends Component {
             </div>
             <div className='v-right-chart-top-tools'>
                 <div className='v-export-btn'>
-                    <form className="excelExportForm" action={exportUrl} method="Post">
-                        <input type="hidden" name="exportDataPost" value={exportData} />
-                        <Button className="exportDataButton" type="ghost" htmlType="submit" style={{border: "none",color: "#2db7f5"}}>{lang.export}</Button>
-                    </form>
+                    <a href={exportUrl}>{lang.export}</a>
+                    {/*<form className="excelExportForm" action={exportUrl} method="Post">*/}
+                        {/*<input type="hidden" name="exportDataPost" value={exportData} />*/}
+                        {/*<Button className="exportDataButton" type="ghost" htmlType="submit" style={{border: "none",color: "#2db7f5"}}>{lang.export}</Button>*/}
+                    {/*</form>*/}
                 </div>
             </div>
             <div className='v-right-chart-content'>
                 {
-                    isLoading ? <div className="v-init-loading">
-                        {lang.pleaseWaitLoadingData} <Spin />
-                    </div> : <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}/>
+                    isLoading ? <LoadingControl isLoading={isLoading}/> :
+                        <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}/>
                 }
             </div>
         </div>
@@ -171,10 +174,7 @@ class CorrelationOrderPage extends Component {
         const isUpdate = nextProps.params.partId != partId ||
             nextProps.params.regionId != regionId;
         if(isUpdate){
-            let options = this.setRequestAgrs();
-            if(options){
-                this.getCorrelationData(options);
-            }
+            this.getCorrelationData(options);
         }
         if(partId){
             const model = parts.getById(partId);
@@ -199,7 +199,7 @@ class CorrelationOrderPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this.setRequestAgrs();
+        let options = this.setRequestParams();
         if(options){
             ExportAction('correlationReport', options);
         }else{
@@ -232,32 +232,37 @@ class CorrelationOrderPage extends Component {
         });
     }
 
-    getCorrelationData(options){
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-        correlationApi.getCorrelationData(options).then(({response, body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    correlationArrangements: body.correlationArrangements,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({
-                    isLoading : false
-                });
-            }
+    getCorrelationData(){
+        const options = this.setRequestParams();
+        if (this.state.isLoading) {
+            return false;
+        }
+        this.setState({
+            isLoading : true
+        },() => {
+            correlationApi.getCorrelationData(options).then(({response, body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        correlationArrangements: body.correlationArrangements,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading : false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
     handleQuery() {
-        let options = this.setRequestAgrs();
-        this.getCorrelationData(options);
-
+        this.getCorrelationData();
     }
 
-    setRequestAgrs() {
+    setRequestParams() {
         const {partId} = this.props.params;
         const {sampleFormData,topN,isPositive,greatThan,topNOrGreatThan, dimensionIds} = this.state;
         if(!partId){
@@ -283,7 +288,7 @@ class CorrelationOrderPage extends Component {
         }else if(topNOrGreatThan == 'greatThan'){
             greatThanNum = greatThan;
         }
-        let options = {
+        return {
             modelId: partId,
             limit: sampleFormData.limit,
             codes: sampleFormData.codes,
@@ -294,7 +299,6 @@ class CorrelationOrderPage extends Component {
             greatThan: greatThanNum,
             dimensionIds: pointIds
         };
-        return options;
     }
 
     getDimensionIds(value){
@@ -302,15 +306,16 @@ class CorrelationOrderPage extends Component {
             dimensionIds: value
         });
     }
+
     getModel(){
         const {partId} = this.props.params;
         if(partId){
             const {parts} = this.props;
-            const model = parts.getById(partId);
-            return model;
+            return parts.getById(partId);
         }
         return null;
     }
+
      getExportData (greatThanNum,topNum){
         const {sampleFormData,isPositive,dimensionIds} = this.state;
         const {partId,regionId} = this.props.params;
@@ -325,7 +330,7 @@ class CorrelationOrderPage extends Component {
                 }
             });
         }
-        let exportData = JSON.stringify({
+         const options = {
             "PartId" : partId,
             "IsPositive" : isPositive,
             "GreatThan" : greatThanNum,
@@ -333,11 +338,15 @@ class CorrelationOrderPage extends Component {
             "Codes" : sampleFormData.codes,
             "Limit" : sampleFormData.limit,
             "TimeFrom" : sampleFormData.timeFrom,
-            "TimeTo" : sampleFormData.tomeTo,
+            "TimeTo" : sampleFormData.timeTo,
             "dimensionIds" : pointIds,
             "regionId" : regionId
-        });
-        return exportData;
+         };
+         let queryUrl = '';
+         Object.keys(options).forEach((key,index) => {
+             queryUrl += index == 0 ? `${key}=${options[key]}` : `&${key}=${options[key]}`;
+         });
+         return queryUrl;
     }
 }
 
@@ -354,7 +363,7 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'changeAppState',
-        'clearError',
+        'setError',
         'getModelDetailRequest',
     ]
 });
