@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {message,Table} from 'antd';
+import {Table} from 'antd';
 
 class CorrelationDimensionsTable extends Component {
 

@@ -6,12 +6,12 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Table,Modal,Form,Spin,message} from 'antd';
-
+import {Button, Table, Modal, Form, message} from 'antd';
 const confirm = Modal.confirm;
 const create = Form.create;
 
 import CalibrationFormModal from '../components/CalibrationFormModal';
+import LoadingControl from 'LoadingControl';
 import * as calibrationApi from '../apis/calibrationApi';
 
 class CalibrationPage extends Component {
@@ -36,11 +36,9 @@ class CalibrationPage extends Component {
             height: 'calc(100vh - 250px)'
         };
         if(isLoading){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
+            return <div className="v-init-loading">
+                <LoadingControl isLoading={isLoading}/>
+            </div>;
         }
         let columns = [{
             title: lang.calibrationTime,
@@ -92,7 +90,7 @@ class CalibrationPage extends Component {
                     <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
                            size='middle' rowClassName={this.settingRowStyle.bind(this)}/>
                     <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData}
-                                          onIsShowModal={this.handleCancelCalibrationFormModal.bind(this)}
+                                          onCancel={this.handleCancelCalibrationFormModal.bind(this)}
                                           onSave={this.handleSaveCalibrationFormData.bind(this)}/>
                 </div>
             </div>
@@ -109,14 +107,13 @@ class CalibrationPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {fixtureId} = this.props.params;
-        this.getCalibrationDetailsOfFixture(fixtureId);
+        this.getCalibrationDetailsOfFixture();
     }
 
-    componentWillReceiveProps(nextProps){
+    componentDidUpdate(nextProps){
         const {fixtureId} = nextProps.params;
         if(fixtureId != this.props.params.fixtureId){
-            this.getCalibrationDetailsOfFixture(fixtureId);
+            this.getCalibrationDetailsOfFixture();
         }
     }
 
@@ -146,9 +143,9 @@ class CalibrationPage extends Component {
         }
     }
 
-    handleCancelCalibrationFormModal(visible){
+    handleCancelCalibrationFormModal(){
         this.setState({
-            modalVisible: visible
+            modalVisible: false
         });
     }
 
@@ -168,33 +165,23 @@ class CalibrationPage extends Component {
 
     deleteNowSelectedCalibration(modalData){
         calibrationApi.deleteCalibration(modalData.key).then(({request,body}) => {
-            const {lang} = this.props;
-            message.success(lang.deletedSuccessfully);
             if(this.isMountedFlag){
+                const {lang} = this.props;
+                message.success(lang.deletedSuccessfully);
                 this.setState({
                     modalData: null
                 });
             }
         }).then(() => {
-            const {fixtureId} = this.props.params;
-            if(fixtureId){
-                this.getCalibrationDetailsOfFixture(fixtureId);
-            }
+            this.isMountedFlag && this.getCalibrationDetailsOfFixture();
         }).catch(err => {
             this.props.setError(err)
         });
     }
 
     handleTableRowClick(data){
-        let rowData = null;
         const {modalData} = this.state;
-        if(!modalData){
-            rowData = data;
-        }else{
-            if(modalData.key != data.key){
-                rowData = data;
-            }
-        }
+        const rowData = !modalData || modalData.key != data.key ? data : null;
         this.setState({
             modalData: rowData
         });
@@ -219,17 +206,17 @@ class CalibrationPage extends Component {
                 calibratedX: data.calibratedX,
                 calibratedY: data.calibratedY,
                 calibratedZ: data.calibratedZ,
-                operatedAt: this.formatTime(data.operatedAt)
+                operatedAt: data.operatedAt
             };
             calibrationApi.addCalibration({calibration: options}).then(({request,body}) => {
-                message.success(lang.addSuccessfully);
                 if(this.isMountedFlag){
                     this.setState({
                         modalVisible: false
                     });
+                    message.success(lang.addSuccessfully);
                 }
             }).then(() => {
-                this.getCalibrationDetailsOfFixture(fixtureId);
+                this.isMountedFlag && this.getCalibrationDetailsOfFixture();
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -252,18 +239,18 @@ class CalibrationPage extends Component {
                     calibratedX: data.calibratedX,
                     calibratedY: data.calibratedY,
                     calibratedZ: data.calibratedZ,
-                    operatedAt: this.formatTime(data.operatedAt)
+                    operatedAt: data.operatedAt
                 }
             };
             calibrationApi.editCalibration(options).then(({request,body}) => {
-                message.success(lang.editSuccessfully);
                 if(this.isMountedFlag){
                     this.setState({
                         modalVisible: false
                     });
+                    message.success(lang.editSuccessfully);
                 }
             }).then(() => {
-                this.getCalibrationDetailsOfFixture(fixtureId);
+                this.isMountedFlag && this.getCalibrationDetailsOfFixture();
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -283,24 +270,25 @@ class CalibrationPage extends Component {
         }
     }
 
-    getCalibrationDetailsOfFixture(fixtureId){
+    getCalibrationDetailsOfFixture(){
+        const {fixtureId} = this.props.params;
         this.setState({
             isLoading: true
         },() => {
             calibrationApi.getCalibrationDetails(fixtureId).then(({request,body}) => {
-                let data = this.perfectCalibration(body.calibrations);
                 if(this.isMountedFlag){
+                    const data = this.perfectCalibration(body.calibrations);
                     this.setState({
                         dataSource: data,
                         isLoading: false
                     });
                 }
             }).catch(err => {
-                this.props.setError(err);
                 if(this.isMountedFlag){
                     this.setState({
                         isLoading: false
                     });
+                    this.props.setError(err);
                 }
             });
         });
@@ -317,19 +305,6 @@ class CalibrationPage extends Component {
             });
         }
         return calibrationList;
-    }
-
-    formatTime(time){
-        if(time && time.constructor === Date) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            time = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-        }
-        return time;
     }
 }
 

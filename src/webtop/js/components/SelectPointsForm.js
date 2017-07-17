@@ -2,10 +2,8 @@
  * Created by benyue.liu on 2016/5/17.
  */
 import React, {Component} from 'react';
-import {Row,Col,Select,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
+import {Select, Input, Button, Table, Modal} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
-const SubMenu = Menu.SubMenu;
-const MenuItemGroup = Menu.ItemGroup;
 const Option = Select.Option;
 
 class SelectPointsForm extends Component {
@@ -22,10 +20,10 @@ class SelectPointsForm extends Component {
     }
 
     render() {
-        let {lang,visible,radio} = this.props;
+        let {lang,visible,radio,parts,partId} = this.props;
         let {featureValue,selectedKeys,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = [];
-        let model = this.getModel(this.props);
+        let model = parts && parts.getById(partId);
         if(model){
             dimensions = model.get('dimensions');
             regions = model.get('regions');
@@ -124,17 +122,9 @@ class SelectPointsForm extends Component {
 
     initDimensionsList(nowProps){
         const {parts,partId} = nowProps;
-        const {listPartsRequest,getModelDetailRequest} = this.props;
+        const {listPartsRequest} = this.props;
         if(parts){
-            if(partId){
-                const model = parts.getById(partId);
-                if(model){
-                    const dimensions = model.get('dimensions');
-                    if (!dimensions) {
-                        getModelDetailRequest({modelId:partId});
-                    }
-                }
-            }
+            reduxUtility.getModelDetailsByModelId(partId,this.props)
         }else{
             listPartsRequest();
         }
@@ -152,14 +142,6 @@ class SelectPointsForm extends Component {
             }
         });
         return {dimensionIds,dimensions};
-    }
-
-    getModel(props) {
-        const {partId,parts} = props || {};
-        if(!partId || !parts){
-            return null;
-        }
-        return parts.getById(partId);
     }
 
     handleChangeValue(e){

@@ -56,7 +56,7 @@ class StationsPage extends Component {
                         <EditStationModal data={station} visible={stationModalVisible} onSure={this.handleSureStationSet.bind(this)}
                                           onHide={this.handleHideStationModal.bind(this)}/>
                     </div>
-                    {this.props.children}
+                    {stationList && this.props.children}
                 </div>
             </div>
         )
@@ -68,27 +68,15 @@ class StationsPage extends Component {
         if(isLite){
             this.context.router.push('/liteInfo');
         }else{
-            this.initStationsPageRoute();
+            // this.initStationsPageRoute();
         }
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {stationGroups,stations,listStationsRequest,listFixturesRequest} = this.props;
+        const {stationGroups,stations,listStationsRequest} = this.props;
         if (!stationGroups || !stationGroups.count() || !stations || !stations.count()) {
             listStationsRequest();
-        }
-    }
-
-    componentDidUpdate(nextProps,nextState){
-        const {stations,listFixturesRequest} = this.props;
-        const {stationId} = this.props.params;
-        if(nextProps.stations != stations){
-            if(stations && stationId){
-                const model = stations.getById(stationId);
-                const fixtures = model ? model.get('fixtures') : null;
-                !fixtures && listFixturesRequest(stationId);
-            }
         }
     }
 
@@ -322,7 +310,6 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         "setError",
-        'listStationsRequest',
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });

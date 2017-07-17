@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Modal,InputNumber,Input,DatePicker,message} from 'antd';
+import {Form, Modal, InputNumber, Input, DatePicker, message} from 'antd';
 import moment from "moment";
 
 class CalibrationFormModal extends Component {
@@ -62,7 +62,7 @@ class CalibrationFormModal extends Component {
     }
 
     handleSubmitFormData(){
-        const {onSave,onIsShowModal} = this.props;
+        const {onSave} = this.props;
         this.props.form.validateFields((errors, values) => {
             if(values.operatedAt){
                 if(onSave) {
@@ -77,10 +77,8 @@ class CalibrationFormModal extends Component {
     }
 
     handleCancelModal(){
-        const {onIsShowModal} = this.props;
-        if(onIsShowModal){
-            onIsShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 

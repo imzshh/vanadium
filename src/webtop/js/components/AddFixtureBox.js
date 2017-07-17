@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,Icon,Input,message} from 'antd';
+import {Icon} from 'antd';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
 
 class AddFixtureBox extends Component {

@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Steps,Button,Form,Input,Modal,Spin,Icon,message} from 'antd';
@@ -17,6 +18,7 @@ import SolveIssueBox from '../components/SolveIssueBox';
 import DistributeIssueBox from '../components/DistributeIssueBox';
 import IssueDescriptionBox from '../components/IssueDescriptionBox';
 import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
+import LoadingControl from 'LoadingControl';
 import * as issueApi from '../apis/issueApi';
 import IssueState from '../utilities/ProblemResolveIssueState';
 
@@ -49,9 +51,7 @@ class ViewIssueDetailPage extends Component {
             isShowAnalyzeIssueFormFlag, isShowSolveIssueFormFlag, isShowVerifyIssueFormFlag,isShowDistributeIssueFormFlag
         } = this.state;
         if(isLoadingFlag){
-            return <div className="v-init-loading">
-                {lang.pleaseWaitLoadingData} <Spin />
-            </div>
+            return <LoadingControl isLoading={isLoadingFlag}/>;
         }
         const formItemLayout = {
             labelCol: {span: 4},
@@ -257,7 +257,7 @@ class ViewIssueDetailPage extends Component {
         const {issueDetail, returnToState} = this.state;
         if (returnToState) {
             let newData = null;
-            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+            const currentTime = DateTime.format(new Date()).toString('yyyy-MM-dd HH:mm:ss');
             if (returnToState == IssueState.Solving) {
                 newData = {
                     verifyDescription: null,
@@ -486,7 +486,7 @@ class ViewIssueDetailPage extends Component {
         const {issueId} = this.props.params;
         const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
-        const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+        const currentTime = DateTime.format(new Date()).toString('yyyy-MM-dd HH:mm:ss');
         const isReturn = submitType == "reject";
         const isSave = submitType == "save";
         const isSubmit = submitType == "submit";

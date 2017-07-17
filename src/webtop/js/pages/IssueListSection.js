@@ -99,7 +99,6 @@ class IssueListSection extends Component {
     }
 
     handlePagenationChange(pageNum, pageSize) {
-        console.log(pageNum, pageSize);
         this.setState({
             pageNum: pageNum,
         }, () => {

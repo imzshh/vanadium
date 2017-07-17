@@ -76,14 +76,14 @@ class FixturesPage extends Component {
         if(isAddFixtureFlag){
             fixtureObj = null;
         }
+
         return(
             <div className="v-show-left-menu">
                 {
                     stationId ?
                         <div className="v-page-content">
                             {
-                                fixtureId ?
-                                    <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}></ThreeLevelNav> : ''
+                                fixtureId && <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}/>
                             }
                             <div className="v-chart-page">
                                 <div className="v-fixtureId-menu">
@@ -93,7 +93,7 @@ class FixturesPage extends Component {
                                                      onDelete={this.handleDeleteFixture.bind(this)}
                                                      onSelect={this.handleFixtureIdChange.bind(this)}/>
                                     <AddFixtureModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
-                                                             onShowModal={this.handleHideFixtureModal.bind(this)}
+                                                             onCancel={this.handleHideFixtureModal.bind(this)}
                                                              onChange={this.handleGetFixture.bind(this)} />
                                 </div>
                                 {fixtureHtml}
@@ -122,15 +122,16 @@ class FixturesPage extends Component {
     }
 
     componentDidUpdate(nextProps){
+        const {stations} = this.props;
         const {stationId} = this.props.params;
-        if(stationId != nextProps.params.stationId){
+        if(stationId != nextProps.params.stationId || stations != nextProps.stations){
             this.getFixturesListRequest();
         }
     }
 
-    handleHideFixtureModal(visible){
+    handleHideFixtureModal(){
         this.setState({
-            fixtureModalVisible: visible
+            fixtureModalVisible: false
         });
     }
 
@@ -204,13 +205,8 @@ class FixturesPage extends Component {
     }
 
     getFixturesListRequest(){
-        const {stations,listFixturesRequest} = this.props;
         const {stationId} = this.props.params;
-        if(stations && stationId){
-            const model = stations.getById(stationId);
-            const fixtures = model ? model.get('fixtures') : null;
-            !fixtures && listFixturesRequest(stationId);
-        }
+        reduxUtility.getFixturesByStationId(stationId,this.props);
     }
 
     createFixtureRequest(fixture){
@@ -225,6 +221,9 @@ class FixturesPage extends Component {
             };
             fixtureApi.createFixture(options).then(({request,body}) => {
                 if(this.isMountedFlag){
+                    this.setState({
+                        fixtureModalVisible: false
+                    });
                     message.success(lang.addSuccessfully);
                 }
             }).then(() => {
@@ -251,6 +250,9 @@ class FixturesPage extends Component {
             };
             fixtureApi.editFixture(options).then(({request,body}) => {
                 if(this.isMountedFlag){
+                    this.setState({
+                        fixtureModalVisible: false
+                    });
                     message.success(lang.editSuccessfully);
                 }
             }).then(() => {

@@ -68,7 +68,7 @@ class QualificationRatePage extends Component {
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         const exportUrl =`/export/QualificationRateExport?ModelId=${partId}&RegionId=${regionId}&TimeFrom=${sampleFormData.timeFrom}
-        &TimeTo=${sampleFormData.tomeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&beginTime=${data.periodDate}
+        &TimeTo=${sampleFormData.timeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&beginTime=${data.periodDate}
         &reportGroupType=${reportGroupType}&reportDurationType=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
         &IsRejectSelected=${data.isRejectSelected}&IsOutofRejectSelected=${data.isOutofRejectSelected}&IsUndeterminedSelected=${data.isUndeterminedSelected}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;

@@ -6,18 +6,19 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Table,Modal,Spin,Form,message} from 'antd';
-
+import {Button, Table, Modal, Form, message} from 'antd';
 const confirm = Modal.confirm;
 const create = Form.create;
 
 import AdjustmentFormModal from '../components/AdjustmentFormModal';
+import LoadingControl from 'LoadingControl';
 import * as adjustmentApi from '../apis/adjustmentApi';
 
 class AdjustmentPage extends Component {
 
     constructor(props){
         super(props);
+        const {lang} = props;
         this.state = {
             dataSource: null,
             isLoading: true,
@@ -26,23 +27,7 @@ class AdjustmentPage extends Component {
             modalData: null,
             AdjustmentFormModal: create()(AdjustmentFormModal)
         };
-    }
-
-    render(){
-        const {lang,appState} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal,isLoading} = this.state;
-        const tableStyle = {
-            minHeight: 300,
-            height: 'calc(100vh - 240px)'
-        };
-        if(isLoading){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
-        let columns = [{
+        this.tableColumns = [{
             title: lang.adjustmentTime,
             dataIndex: 'time',
             width: 180
@@ -83,6 +68,21 @@ class AdjustmentPage extends Component {
             dataIndex: 'reason',
             width: 200
         }];
+    }
+
+    render(){
+        const {lang,appState} = this.props;
+        const {dataSource, modalVisible, formModalType, modalData, AdjustmentFormModal, isLoading} = this.state;
+        const tableStyle = {
+            minHeight: 300,
+            height: 'calc(100vh - 240px)'
+        };
+        if(isLoading){
+            return <div className="v-init-loading">
+                <LoadingControl isLoading={isLoading}/>
+            </div>
+        }
+        const columns = this.tableColumns;
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const sysPermission = webtopUtility.getSystemPermissions(appState);
@@ -116,7 +116,7 @@ class AdjustmentPage extends Component {
                     <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
                            rowClassName={this.settingRowStyle.bind(this)}/>
                     <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData}
-                                         onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
+                                         onCancel={this.handleCancelAdjustmentFormModal.bind(this)}
                                           onSave={this.handleSaveAdjustmentFormData.bind(this)}/>
                 </div>
             </div>
@@ -133,14 +133,13 @@ class AdjustmentPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {fixtureId} = this.props.params;
-        this.getAdjustmentDetailsOfFixture(fixtureId);
+        this.getAdjustmentDetailsOfFixture();
     }
 
-    componentWillReceiveProps(nextProps){
-        const {fixtureId} = nextProps.params;
-        if(fixtureId != this.props.params.fixtureId){
-            this.getAdjustmentDetailsOfFixture(fixtureId);
+    componentDidUpdate(nextProps){
+        const {fixtureId} = this.props.params;
+        if(fixtureId != nextProps.params.fixtureId){
+            this.getAdjustmentDetailsOfFixture();
         }
     }
 
@@ -170,9 +169,9 @@ class AdjustmentPage extends Component {
         }
     }
 
-    handleCancelAdjustmentFormModal(visible){
+    handleCancelAdjustmentFormModal(){
         this.setState({
-            modalVisible: visible
+            modalVisible: false
         });
     }
 
@@ -192,33 +191,23 @@ class AdjustmentPage extends Component {
 
     deleteNowSelectedAdjustment(modalData){
         adjustmentApi.deleteAdjustment(modalData.key).then(({request,body}) => {
-            const {lang} = this.props;
-            message.success(lang.deletedSuccessfully);
             if(this.isMountedFlag){
                 this.setState({
                     modalData: null
                 });
+                const {lang} = this.props;
+                message.success(lang.deletedSuccessfully);
             }
         }).then(() => {
-            const {fixtureId} = this.props.params;
-            if(fixtureId){
-                this.getAdjustmentDetailsOfFixture(fixtureId);
-            }
+            this.isMountedFlag && this.getAdjustmentDetailsOfFixture();
         }).catch(err => {
-            this.props.setError(err)
+            this.isMountedFlag && this.props.setError(err)
         });
     }
 
     handleTableRowClick(data){
-        let rowData = null;
         const {modalData} = this.state;
-        if(!modalData){
-            rowData = data;
-        }else{
-            if(modalData.key != data.key){
-                rowData = data;
-            }
-        }
+        const rowData = !modalData || modalData.key != data.key ? data : null;
         this.setState({
             modalData: rowData
         });
@@ -234,7 +223,7 @@ class AdjustmentPage extends Component {
     }
 
     handleAddAdjustment(data){
-        const {lang} = this.props;
+        const {lang,setError} = this.props;
         const {fixtureId} = this.props.params;
         if(fixtureId){
             let options = {
@@ -248,19 +237,19 @@ class AdjustmentPage extends Component {
                 shimTotalZ: data.shimTotalZ,
                 reason: data.reason,
                 nextCycleCode: data.nextCycleCode,
-                operatedAt: this.formatTime(data.operatedAt)
+                operatedAt: data.operatedAt
             };
             adjustmentApi.addAdjustment({adjustment: options}).then(({request,body}) => {
-                message.success(lang.addSuccessfully);
                 if(this.isMountedFlag){
                     this.setState({
                         modalVisible: false
                     });
+                    message.success(lang.addSuccessfully);
                 }
             }).then(() => {
-                this.getAdjustmentDetailsOfFixture(fixtureId);
+                this.isMountedFlag && this.getAdjustmentDetailsOfFixture();
             }).catch(err => {
-                this.props.setError(err);
+                this.isMountedFlag && setError(err);
             });
         }else{
             message.error(lang.noSelectedFixture);
@@ -268,7 +257,7 @@ class AdjustmentPage extends Component {
     }
 
     handleEditAdjustment(data){
-        const {lang} = this.props;
+        const {lang,setError} = this.props;
         const {fixtureId} = this.props.params;
         if(fixtureId){
             const {modalData} = this.state;
@@ -286,20 +275,20 @@ class AdjustmentPage extends Component {
                     shimTotalZ: data.shimTotalZ,
                     reason: data.reason,
                     nextCycleCode: data.nextCycleCode,
-                    operatedAt: this.formatTime(data.operatedAt)
+                    operatedAt: data.operatedAt
                 }
             };
             adjustmentApi.editAdjustment(options).then(({request,body}) => {
-                message.success(lang.editSuccessfully);
                 if(this.isMountedFlag){
                     this.setState({
                         modalVisible: false
                     });
+                    message.success(lang.editSuccessfully);
                 }
             }).then(() => {
-                this.getAdjustmentDetailsOfFixture(fixtureId);
+                this.isMountedFlag && this.getAdjustmentDetailsOfFixture();
             }).catch(err => {
-                this.props.setError(err);
+                this.isMountedFlag && setError(err);
             });
         }else{
             message.error(lang.noSelectedFixture);
@@ -317,7 +306,8 @@ class AdjustmentPage extends Component {
         }
     }
 
-    getAdjustmentDetailsOfFixture(fixtureId){
+    getAdjustmentDetailsOfFixture(){
+        const {fixtureId} = this.props.params;
         this.setState({
             isLoading: true
         },() => {
@@ -330,11 +320,11 @@ class AdjustmentPage extends Component {
                     });
                 }
             }).catch(err => {
-                this.props.setError(err);
                 if(this.isMountedFlag){
                     this.setState({
                         isLoading: false
                     });
+                    this.props.setError(err);
                 }
             });
         });
@@ -351,19 +341,6 @@ class AdjustmentPage extends Component {
             });
         }
         return adjustmentList;
-    }
-
-    formatTime(time){
-        if(time && time.constructor === Date) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            time = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-        }
-        return time;
     }
 }
 

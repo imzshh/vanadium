@@ -6,10 +6,11 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,message,Modal,Spin,Table} from 'antd';
-import {listActivities,deleteActivity} from '../apis/activityApi';
-import ActivityManagementForm from '../components/ActivityManagementForm';
+import {Button,message,Modal,Table} from 'antd';
+import * as activityApi from '../apis/activityApi';
+import ActivityManagementModal from '../components/ActivityManagementModal';
 import ComparisonOfActivityModal from '../components/ComparisonOfActivityModal';
+import LoadingControl from 'LoadingControl';
 
 const confirm = Modal.confirm;
 
@@ -20,44 +21,38 @@ class ActivityManagementPage extends Component {
         this.state = {
             comparisonVisible: false,
             activities: [],
-            activity: {},
+            activity: null,
             activityFormVisible: false,
-            formType: 'add',
             isLoadingFlag: false
         };
     }
 
     render(){
-        let {lang,routes,appState,parts} = this.props;
-        let {activities,activity,activityFormVisible,comparisonVisible,formType,isLoadingFlag} = this.state;
+        const {lang, appState, parts} = this.props;
+        const {activities, activity, activityFormVisible, comparisonVisible, isLoadingFlag} = this.state;
         if(isLoadingFlag){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
+            return (<LoadingControl isLoading={isLoadingFlag}/>)
         }
         const {partId,regionId} = this.props.params;
         const part = partId && parts.getById(partId);
         const hasEventManagementPermission = part && webtopUtility.hasPermissionOfEventManagement(appState,part);
-        let formTitle = lang.addActivity;
-        if(activity && activity.key){
-            formTitle = lang.editActivity;
-        }
+
         let activitiesTableData = [];
-        activities.forEach(e => {
-            const {content,nextCycleCode} = e.detail || {};
+        activities.forEach(activity => {
+            const {detail, occurredAt, id, targets, title} = activity || {};
+            const {content,nextCycleCode} = detail || {};
             activitiesTableData.push({
-                "id" : e.id,
-                "key" : e.key,
-                "occurredAt" : e.occurredAt,
+                "id" : id,
+                "key" : id,
+                "occurredAt" : occurredAt ? DateTime.parse(occurredAt).toString() : '',
                 "content" : content,
                 "nextCycleCode" : nextCycleCode,
-                "title" : e.title,
-                "targets" : e.targets
+                "title" : title,
+                "targets" : targets
             });
         });
-        let columns = [{
+
+        const columns = [{
             title: lang.time,
             dataIndex: 'occurredAt',
             width: 200
@@ -74,6 +69,7 @@ class ActivityManagementPage extends Component {
             dataIndex: 'nextCycleCode',
             width: 200
         }];
+
         const tableHeight = {
             height: 'calc(100vh - 240px)',
             minHeight: 300
@@ -90,6 +86,7 @@ class ActivityManagementPage extends Component {
                 scroll: {x:true,y:tableHeight.height}
             };
         }
+
         return (
             <div>
                 <div className="v-toolbar v-btn-list-padding">
@@ -100,14 +97,10 @@ class ActivityManagementPage extends Component {
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}
                                                onCancel={this.handleIsShowComparisonOfActivityModal.bind(this)}/>
-                    <Modal maskClosable={false} title={formTitle} visible={activityFormVisible} footer={[]}
-                           onCancel={this.handleCancelActivityFormModal.bind(this)}>
-                        <div className='v-form-container-sm'>
-                            <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId}
-                                                    onShowModal={this.handleCancelModal.bind(this)}
-                                                    onListActivity={this.handleListActivities.bind(this)}/>
-                        </div>
-                    </Modal>
+
+                    <ActivityManagementModal activity={activity} visible={activityFormVisible} partId={partId}
+                                                    onCancel={this.handleCancelActivityFormModal.bind(this)}
+                                                    onSure={this.handleListActivities.bind(this)}/>
                 </div>
                 <div style={{marginLeft: '8px'}}>
                     <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} {...tableParams} onRowClick={this.handleSelected.bind(this)} bordered/>
@@ -118,31 +111,17 @@ class ActivityManagementPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let modelId = this.props.params.partId;
-        this.handleListActivities(modelId);
-        if(modelId){
-            const {parts,getModelDetailRequest} = this.props;
-            const model = parts.getById(modelId);
-            const dimensions = model ? model.get('dimensions') : '';
-            if (!dimensions) {
-                getModelDetailRequest({modelId});
-            }
-        }
+        const {partId} = this.props.params;
+        this.handleListActivities();
+        reduxUtility.getModelDetailsByModelId(partId,this.props);
     }
 
-    componentWillReceiveProps(nextProps){
-        let oldModelId = this.props.params.partId;
-        let newModelId = nextProps.params.partId;
-        if(oldModelId != newModelId){
-            const {parts} = nextProps;
-            const model = parts.getById(newModelId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId:newModelId});
-                }
-            }
-            this.handleListActivities(newModelId);
+    componentDidUpdate(nextProps,nextState){
+        const {partId} = this.props.params;
+        const nextPartId = nextProps.params.partId;
+        if(partId != nextPartId){
+            reduxUtility.getModelDetailsByModelId(partId,this.props);
+            this.handleListActivities();
         }
     }
 
@@ -181,25 +160,17 @@ class ActivityManagementPage extends Component {
         });
     }
 
-    handleCancelModal(visible){
-        this.setState({
-            activityFormVisible: visible
-        });
-    }
-
     handleAddClick(){
         this.setState({
-            formType: 'add',
             activityFormVisible: true,
-            activity: {}
+            activity: null
         });
     }
 
     handleEditClick(){
-        let {activity} = this.state;
+        const {activity} = this.state;
         if(activity && activity.key){
             this.setState({
-                formType: 'edit',
                 activityFormVisible: true
             });
         }
@@ -212,16 +183,15 @@ class ActivityManagementPage extends Component {
             confirm({
                 title: lang.confirmDeleteActivity,
                 onOk: () => {
-                    deleteActivity(activity.key).then(({response,body}) => {
-                        message.success(lang.deletedSuccessfully);
+                    activityApi.deleteActivity(activity.key).then(({response,body}) => {
                         if(this.isMountedFlag){
+                            message.success(lang.deletedSuccessfully);
                             this.setState({
-                                activity: {}
+                                activity: null
                             });
                         }
                     }).then(() => {
-                        let modelId = this.props.params.partId;
-                        this.handleListActivities(modelId);
+                        this.handleListActivities();
                     }).catch(err => {
                         setError(err);
                     });
@@ -242,39 +212,31 @@ class ActivityManagementPage extends Component {
         });
     }
 
-    handleListActivities(modelId){
-        if(modelId){
-            if(this.state.isLoadingFlag){
-                return;
-            }
-            this.setState({
-                isLoadingFlag: true
-            },() => {
-                listActivities(modelId).then(({response,body}) => {
-                    let activities = body.activities;
-                    activities.forEach(item => {
-                        item.key = item.id;
-                        let occurredAt = item.occurredAt;
-                        if(occurredAt){
-                            item.occurredAt = occurredAt ? DateTime.parse(occurredAt).toString() : '';
-                        }
-                    });
-                    if(this.isMountedFlag){
-                        this.setState({
-                            activities: activities,
-                            isLoadingFlag: false
-                        });
-                    }
-                }).catch(err => {
-                    if(this.isMountedFlag){
-                        this.setState({
-                            isLoadingFlag: false
-                        });
-                        this.props.setError(err);
-                    }
-                });
-            });
+    handleListActivities(){
+        const {partId} = this.props.params;
+        const {isLoadingFlag} = this.state;
+        if(isLoadingFlag || !partId){
+            return;
         }
+        this.setState({
+            isLoadingFlag: true
+        },() => {
+            activityApi.listActivities(partId).then(({response,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        activities: body.activities,
+                        isLoadingFlag: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingFlag: false
+                    });
+                    this.props.setError(err);
+                }
+            });
+        });
     }
 }
 
@@ -287,8 +249,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'parts',
-        'regions',
+        'parts'
     ],
     actionProps: [
         'setError',

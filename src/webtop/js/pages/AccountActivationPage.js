@@ -4,15 +4,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as accountApi from  '../apis/accountApi';
 import * as apiUtility from '../utilities/apiUtility'
 
-import {
-    Button,
-    Form,
-    message,
-    Input,
-    Row,
-} from 'antd';
-
-const createForm = Form.create;
+import {Button, Form, message, Input, Row,} from 'antd';
 const FormItem = Form.Item;
 
 class AccountActivationPage extends Component {
@@ -30,7 +22,8 @@ class AccountActivationPage extends Component {
     render() {
         const {lang} = this.props;
         const {getFieldDecorator} = this.props.form;
-        const {isLoading,organizationName,inviterName,account} = this.state;
+        const {isLoading, organizationName, inviterName, account} = this.state;
+
         return (
             <div className="v-signin-page">
                 <div className="v-signin-form-container" style={{paddingBottom:'25px'}}>
@@ -38,11 +31,12 @@ class AccountActivationPage extends Component {
                     <div  style={{marginTop:'15px'}}>
                         {lang.inviteInformation(inviterName)}
                     </div>
+
                     <Form ref="form" method="POST">
                         <FormItem label={lang.mailBox}>
-                        {
-                            <Input type="text" disabled={true} value={account}/>
-                        }
+                            {
+                                <Input type="text" disabled={true} value={account}/>
+                            }
                         </FormItem>
                     <FormItem label={lang.organizationName}>
                         {
@@ -80,7 +74,7 @@ class AccountActivationPage extends Component {
              message.error(lang.argumentsError);
             return;
         }
-        let values = {"code":params.key}
+        let values = {"code":params.key};
          accountApi.getInvitationInformation(values).then(({response, body}) => {
             this.setState({
                 organizationName :body.organizationName,
@@ -99,9 +93,10 @@ class AccountActivationPage extends Component {
     }
 
     ActivationFormSubmit() {
-        const {lang} = this.props;
-        const {organizationName,account} = this.state;
-        this.props.form.validateFields((errors, values) => {
+        const {lang, form} = this.props;
+        const {organizationName, account} = this.state;
+
+        form.validateFields((errors, values) => {
             if(!values.password){
                 message.error(lang.passwordNullError);
                 return;
@@ -109,21 +104,27 @@ class AccountActivationPage extends Component {
             const params = apiUtility.getParams();
             values.organizationName = organizationName;
             values.account = account;
-            let data = {
+            const options = {
                 ActivateAcccount : values,
                 Code : params.key,
-            }
-            this.setState({isLoading : true});
+            };
+            this.handleActivateAccountRequest(options);
+        });
+    }
 
-            this.props.activateAccountRequest(data, (error) => {
+    handleActivateAccountRequest(options){
+        const {setError, activateAccountRequest} = this.props;
+        this.setState({
+            isLoading : true
+        },() => {
+            activateAccountRequest(options, (error) => {
                 this.setState({
                     isLoading :false,
                 });
                 if (error) {
-                    message.error(error.message);
+                    setError(error);
                     return;
                 }
-                this.props.clearError();
                 this.context.router.push("/parts")
             });
         });
@@ -135,13 +136,14 @@ AccountActivationPage.contextTypes = {
 };
 
 AccountActivationPage = Form.create()(AccountActivationPage);
+
 export default reduxUtility.connectComponent({
     component: AccountActivationPage,
     stateProps: [
         'lang',
     ],
     actionProps: [
-        'clearError',
+        'setError',
         'activateAccountRequest',
     ]
 });

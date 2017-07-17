@@ -43,11 +43,7 @@ class StationFixturesReportPage extends Component {
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        if(stationsReports && stationsReports.length != 0){
-            leftNavStyle = '';
-            leftNavNoData = 'v-hide-div';
-        }
+
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const sysPermission = webtopUtility.getSystemPermissions(appState);
@@ -71,12 +67,12 @@ class StationFixturesReportPage extends Component {
                                        onChange={this.handleSearchChanged.bind(this)}/>
                             </div>
                             <div className="v-station-chart-report-list">
-                                <div className={leftNavNoData}>{lang.noData}</div>
-                                <div className={leftNavStyle}>
-                                    <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                                        {loopMenu(showList)}
-                                    </Menu>
-                                </div>
+                                {
+                                    stationsReports && stationsReports.length ?
+                                        <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                                            {loopMenu(showList)}
+                                        </Menu> : <div className="v-no-data-prompt">{lang.noData}</div>
+                                }
                             </div>
                         </div> : ''
                 }
@@ -96,23 +92,23 @@ class StationFixturesReportPage extends Component {
     }
 
     componentDidMount(){
-        this.getFixtureReportList(this.props);
+        this.getFixtureReportList();
     }
 
-    componentWillReceiveProps(nextProps){
-        const {stationsReports,routes} = nextProps;
-        const {stationId,stationReportId} = nextProps.params;
-        if(stationId != this.props.params.stationId && stationId){
-            this.getFixtureReportList(nextProps);
+    componentDidUpdate(nextProps){
+        const {stationsReports,routes} = this.props;
+        const {stationId,stationReportId} = this.props.params;
+        if(stationId != nextProps.params.stationId && stationId){
+            this.getFixtureReportList();
         }
-        const oldReports = this.props.stationsReports;
+        const oldReports = nextProps.stationsReports;
         if(stationsReports != oldReports){
             if(stationsReports && oldReports && stationsReports.length < oldReports.length){
                 const url = `/stations/${stationId}/stationFixturesReport`;
                 stationId && this.context.router.push(url);
             }else{
                 if(stationsReports && stationsReports.length){
-                    this.routePush(stationsReports[0].id,nextProps);
+                    this.routePush(stationsReports[0].id);
                 }
             }
         }else{
@@ -121,7 +117,7 @@ class StationFixturesReportPage extends Component {
                     if(routes.length == 4 && routes[3].path == 'new'){
                         return;
                     }
-                    this.routePush(stationsReports[0].id,nextProps);
+                    this.routePush(stationsReports[0].id);
                 }
             }
         }
@@ -159,8 +155,8 @@ class StationFixturesReportPage extends Component {
         }
     }
 
-    getFixtureReportList(nowProps){
-        const {stationId} = nowProps.params;
+    getFixtureReportList(){
+        const {stationId} = this.props.params;
         const options = {
             targetType: 'station',
             targetId: stationId,
@@ -180,7 +176,7 @@ class StationFixturesReportPage extends Component {
             title: lang.sureDeleteCurrentStationChart,
             onOk:() => {
                 reportApi.deleteReportById(stationReportId).then(({request,body}) => {
-                    this.getFixtureReportList(this.props);
+                    this.getFixtureReportList();
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -189,9 +185,9 @@ class StationFixturesReportPage extends Component {
         });
     }
 
-    routePush(reportId,nowProps){
-        const {routes} = nowProps;
-        const {stationReportId,stationId} = nowProps.params;
+    routePush(reportId){
+        const {routes} = this.props;
+        const {stationReportId,stationId} = this.props.params;
         if(!stationId){
             return;
         }

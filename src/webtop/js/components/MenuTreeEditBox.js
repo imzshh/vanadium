@@ -35,14 +35,8 @@ class MenuTreeEditBox extends Component {
                 }
             });
         }
-        const loopMenu = data => data.map((item) => {
-            return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
-        });
-        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',parentClassName = 'v-menu-box';
-        if(reports && reports.length != 0){
-            leftNavStyle = '';
-            leftNavNoData = 'v-hide-div';
-        }
+
+        let parentClassName = 'v-menu-box';
         if(title && typeof title === "string"){
             parentClassName = 'v-menu-box v-menu-box-title';
         }
@@ -66,12 +60,15 @@ class MenuTreeEditBox extends Component {
                         </div> : ''
                 }
                 <div className="v-tree-list">
-                    <div className={leftNavNoData}>{lang.noData}</div>
-                    <div className={leftNavStyle}>
-                        <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                            {loopMenu(showList)}
-                        </Menu>
-                    </div>
+                    {
+                        showList && showList.length ? <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                            {
+                                showList.map((item) => {
+                                    return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                                })
+                            }
+                        </Menu> : <div className='v-no-data-prompt'>{lang.noData}</div>
+                    }
                 </div>
             </div>
         )
@@ -85,30 +82,22 @@ class MenuTreeEditBox extends Component {
 
     handleNewAddItemChartClick(){
         const {onAdd} = this.props;
-        if(onAdd){
-            onAdd();
-        }
+        onAdd && onAdd();
     }
 
     handleEditItemChartClick(){
         const {onEdit} = this.props;
-        if(onEdit){
-            onEdit();
-        }
+        onEdit && onEdit();
     }
 
     handleDeleteCurrentItemClick(){
         const {onDelete} = this.props;
-        if(onDelete){
-            onDelete();
-        }
+        onDelete && onDelete();
     }
 
     handleSelectReportId(item){
         const {onSelect} = this.props;
-        if(onSelect){
-            onSelect(item);
-        }
+        onSelect && onSelect(item);
     }
 }
 

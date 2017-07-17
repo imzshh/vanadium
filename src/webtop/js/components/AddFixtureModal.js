@@ -3,8 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Input,Select,message} from 'antd';
-const Option = Select.Option;
+import {Modal, Form, Input} from 'antd';
 
 class AddFixtureModal extends Component {
 
@@ -24,7 +23,7 @@ class AddFixtureModal extends Component {
             labelCol: { span: 7 },
             wrapperCol: { span: 12 },
         };
-        let fixtures = null,fixtureList = [],testList = [];
+        let fixtures = null;
         if(stations && stationId){
             const model = stations.getById(stationId);
             fixtures = model ? model.get('fixtures') : null;
@@ -54,15 +53,6 @@ class AddFixtureModal extends Component {
         }
     }
 
-    componentDidMount(){
-        const {stationId,stations,listFixturesRequest} = this.props;
-        if(stations && stationId){
-            const model = stations.getById(stationId);
-            const fixtures = model ? model.get('fixtures') : null;
-            !fixtures && listFixturesRequest(stationId);
-        }
-    }
-
     componentWillReceiveProps(nextProps){
         const {visible,data} = nextProps;
         if(visible != this.props.visible && visible){
@@ -73,17 +63,6 @@ class AddFixtureModal extends Component {
         }
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {stationId,stations,listFixturesRequest} = this.props;
-        if(stationId != nextProps.stationId){
-            if(stations && stationId){
-                const model = stations.getById(stationId);
-                const fixtures = model ? model.get('fixtures') : null;
-                !fixtures && listFixturesRequest(stationId);
-            }
-        }
-    }
-
     handleFixtureNameChange(e){
         this.setState({
             fixtureCode: e.target.value
@@ -91,7 +70,7 @@ class AddFixtureModal extends Component {
     }
 
     handleSettingFixtureNameOk(){
-        const {stations,onChange,onShowModal,data} = this.props;
+        const {stations, onChange, data} = this.props;
         const {fixtureCode} = this.state;
         this.loopShops(stations);
         if(onChange){
@@ -104,16 +83,11 @@ class AddFixtureModal extends Component {
             }
             onChange(obj);
         }
-        if(onShowModal){
-            onShowModal(false);
-        }
     }
 
     handleSettingCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
-            onShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 
     loopShops(stations){

@@ -93,7 +93,7 @@ class AdjustmentFormModal extends Component {
     }
 
     handleSubmitFormData(){
-        const {onSave,onIsShowModal} = this.props;
+        const {onSave} = this.props;
         this.props.form.validateFields((errors, values) => {
             if(values.operatedAt){
                 if(onSave){
@@ -108,10 +108,8 @@ class AdjustmentFormModal extends Component {
     }
 
     handleCancelModal(){
-        const {onIsShowModal} = this.props;
-        if(onIsShowModal){
-            onIsShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 
