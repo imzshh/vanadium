@@ -52,12 +52,16 @@ class PreviewReportTemplatePage extends Component {
                     }
                 });
             }
+            if(index == 0){
+                reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+            }
             const reportDataSources = this.reportDataSources;
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
         });
         if(isLoading){
             return (<div className="v-canvas-component-container">

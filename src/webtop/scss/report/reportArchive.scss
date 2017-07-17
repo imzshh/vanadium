@@ -13,7 +13,7 @@
   }
 
   .v-report-archives-link {
-    > a {
+    > a,span {
       display: block;
       padding: 8px 16px;
       font-size: 12px;
@@ -128,4 +128,8 @@
   bottom: 0;
   width: 100%;
   overflow: auto;
+}
+
+.v-float-right {
+  float: right;
 }
