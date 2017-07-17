@@ -24,7 +24,7 @@ class ArchivedReportListModal extends Component {
     }
 
     render(){
-        const {lang, visible} = this.props;
+        const {lang, visible, targetType, onOpen} = this.props;
         const {pageNum, totalCount, pageSize, isLoading, reportArchives} = this.state;
 
         const pagination = {
@@ -38,8 +38,15 @@ class ArchivedReportListModal extends Component {
             dataIndex: 'name',
             render: (text,item) => {
                 const url = `/widgets/reportArchives/${item.key}`;
-                return <div className="v-report-archives-link">
-                    <Link to={url} target='_blank'>{text}</Link>
+                const attributes = {
+                    className: "v-report-archives-link"
+                };
+                if(onOpen){
+                    attributes.onClick = (e) => this.handleSwitchArchivePage(e,url);
+                }
+                return <div {...attributes}>
+                    <span className="v-float-right">{item.createdAt}</span>
+                    <Link to={url} target={targetType || '_blank'}>{text}</Link>
                 </div>;
             }
         }];
@@ -48,7 +55,8 @@ class ArchivedReportListModal extends Component {
             const createdAt = item.createdAt && DateTime.parse(item.createdAt).toString();
             dataSource.push({
                 key: item.id,
-                name: item.name || createdAt
+                name: item.name,
+                createdAt: createdAt
             });
         });
         pagination.total = dataSource.length;
@@ -87,6 +95,13 @@ class ArchivedReportListModal extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSwitchArchivePage(e,url){
+        e = e || window.event;
+        e.preventDefault();
+        const {onOpen} = this.props;
+        onOpen && onOpen(url);
     }
 
     handleCancelArchivedReportListModal(){

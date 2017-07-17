@@ -117,6 +117,7 @@ import ViewReportPage from './report/ViewReportPage';
 import WebtopApp from './containers/WebtopApp';
 import AdministrationContainer from './containers/AdministrationContainer';
 import ExportReportContainer from './containers/ExportReportContainer';
+import ViewReportContainer from './containers/ViewReportContainer';
 
 
 class Root extends Component {
@@ -242,7 +243,7 @@ class Root extends Component {
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Route path="widgets" component={ExportReportContainer}>
+                    <Route path="widgets" component={ViewReportContainer}>
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>

@@ -52,12 +52,16 @@ class PreviewReportTemplatePage extends Component {
                     }
                 });
             }
+            if(index == 0){
+                reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+            }
             const reportDataSources = this.reportDataSources;
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
         });
         if(isLoading){
             return (<div className="v-canvas-component-container">
@@ -92,8 +96,12 @@ class PreviewReportTemplatePage extends Component {
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
         console.log(22222,this.pageDataLoadCount);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
-            window.dataLoadOverFlag = true;
-            this.createReportArchive();
+            const {isArchive} = this.props.params || {};
+            if(isArchive){
+                this.createReportArchive();
+            }else{
+                window.dataLoadOverFlag = true;
+            }
         }
     }
 
@@ -115,7 +123,7 @@ class PreviewReportTemplatePage extends Component {
 
     getReportsTemplate(){
         const {setError} = this.props;
-        const {reportId,} = this.props.params || {};
+        const {reportId} = this.props.params || {};
         if(reportId && reportId != 'new'){
             this.setState({
                 isLoading: true
@@ -151,10 +159,12 @@ class PreviewReportTemplatePage extends Component {
         const {reportId,isArchive} = this.props.params || {};
         const {report} = this.state;
         if(!isArchive || !report || !reportId){
+            window.dataLoadOverFlag = true;
             return;
         }
         const {category,name,detail={},lastRevisionId} = report;
         if(!lastRevisionId){
+            window.dataLoadOverFlag = true;
             return;
         }
         detail.dataSet = this.reportDataSources;
@@ -167,10 +177,11 @@ class PreviewReportTemplatePage extends Component {
         };
         reportArchivesApi.createReportArchive(options).then(({response,body}) => {
             if(this.isMountedReportTplFlag){
-
+                window.dataLoadOverFlag = true;
             }
         }).catch(err => {
             if(this.isMountedReportTplFlag){
+                window.dataLoadOverFlag = true;
                 setError && setError(err);
             }
         });
