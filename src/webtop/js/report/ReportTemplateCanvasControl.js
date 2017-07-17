@@ -116,6 +116,21 @@ class ReportTemplateCanvasControl extends Component {
         });
     }
 
+    componentDidMount(){
+        const {pageComponents,mastPages,pageAttributes} = this.props;
+        let componentCount = pageComponents ? pageComponents.length : 0;
+        const {value} = pageAttributes && pageAttributes.master || {};
+        mastPages && mastPages.forEach(mastPage => {
+            if(value == mastPage.id){
+                componentCount += 1;
+            }
+        });
+        if(!componentCount){
+            const {onPageLoaded} = this.props;
+            onPageLoaded && onPageLoaded();
+        }
+    }
+
     handleListenMastComponentDataRequest(componentData){
         const {onComponentData} = this.props;
         onComponentData && onComponentData(componentData);

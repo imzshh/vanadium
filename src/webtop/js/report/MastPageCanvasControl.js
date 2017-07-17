@@ -8,6 +8,11 @@ import componentIndex from './reportComponentsIndex';
 
 class MastPageCanvasControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.loadingComponentDataCount = 0;
+    }
+
     render(){
         const {pageComponents,state,reportAttributes,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
@@ -50,6 +55,15 @@ class MastPageCanvasControl extends Component {
         const componentCount = pageComponents ? pageComponents.length : 0;
         if(componentCount){
             this.loadingComponentDataCount = componentCount;
+        }
+    }
+
+    componentDidMount(){
+        const {pageComponents} = this.props;
+        const componentCount = pageComponents ? pageComponents.length : 0;
+        if(!componentCount){
+            const {onPageLoaded} = this.props;
+            onPageLoaded && onPageLoaded();
         }
     }
 
