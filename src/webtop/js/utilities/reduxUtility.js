@@ -35,4 +35,13 @@ export function getModelDetailsByModelId(modelId,props) {
     }
 }
 
+export function getFixturesByStationId(stationId,props) {
+    if(stationId){
+        const {stations,listFixturesRequest} = props || {};
+        const model = stations && stations.getById(stationId);
+        const fixtures = model && model.get('fixtures');
+        !fixtures && listFixturesRequest(stationId);
+    }
+}
+
 

@@ -78,7 +78,9 @@ class AdjustmentPage extends Component {
             height: 'calc(100vh - 240px)'
         };
         if(isLoading){
-            return <LoadingControl isLoading={isLoading}/>
+            return <div className="v-init-loading">
+                <LoadingControl isLoading={isLoading}/>
+            </div>
         }
         const columns = this.tableColumns;
         let btnDisabled = true;
