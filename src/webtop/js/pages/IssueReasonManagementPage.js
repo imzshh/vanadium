@@ -3,11 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Input,Table,message,Modal} from 'antd';
-import {lists,addListItem,editListItem,deleteListItem} from '../apis/listApi';
 
+import {Button, Form, Input, Table, message, Modal} from 'antd';
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
+
+import {addListItem,editListItem,deleteListItem} from '../apis/listApi';
 
 class IssueReasonManagementPage extends Component {
 
@@ -23,8 +24,8 @@ class IssueReasonManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
-        let {visible,listItemValue,modelTitle} = this.state;
+        const {lang} = this.props;
+        const {visible, listItemValue, modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
             wrapperCol: { span: 13 ,offset:1}

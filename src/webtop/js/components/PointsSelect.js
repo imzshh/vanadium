@@ -2,7 +2,7 @@
  * Created by Administrator on 2016/6/13 0013.
  */
 import React, {Component} from 'react';
-import {Select,TreeSelect} from 'antd';
+import {TreeSelect} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 class PointsSelect extends Component {
@@ -47,9 +47,7 @@ class PointsSelect extends Component {
 
     handleSelectChange(value){
         const {onSelected} = this.props;
-        if(onSelected){
-            onSelected(value);
-        }
+        onSelected && onSelected(value);
     }
 
     handlerGetPoint(){

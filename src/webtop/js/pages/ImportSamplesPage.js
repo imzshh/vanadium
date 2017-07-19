@@ -4,9 +4,11 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,message,Select,Input,Modal,Table} from 'antd';
-import {importCycles} from '../apis/cyclesApi';
+
+import {Button, message, Select, Table} from 'antd';
 const Option = Select.Option;
+
+import {importCycles} from '../apis/cyclesApi';
 
 class ImportSamplesPage extends Component {
 
@@ -15,13 +17,15 @@ class ImportSamplesPage extends Component {
         this.state = {
             samples: [],
             format: 'Dmo',
-            fileName: ''
+            fileName: '',
+            isImportingCycles: false,
+            isSubmitting: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {fileName,samples,format} = this.state;
+        const {fileName, samples, format, isImportingCycles, isSubmitting} = this.state;
         const actionUrl = `/upload/cyclePreview?format=${format}&callback=parent.__callback`;
         const columns = [{
             title: lang.monitoringName,
@@ -64,38 +68,11 @@ class ImportSamplesPage extends Component {
             dataIndex:'RejectLower',
             width:100
         }];
-        const tableHtml = [];
+
         const cycleList = this.parseDimension(samples);
 
-        if(cycleList && cycleList.length){
-            cycleList.forEach(item => {
-                const dataSource = item.dataSource || [];
-                const options = {
-                    scroll: {x: true,y: true},
-                    bodyStyle: {
-                        height: `calc(100vh - 450px)`
-                    },
-                    size: "middle",
-                    columns: columns,
-                    dataSource: dataSource,
-                    pagination: {
-                        pageSize: 50,
-                        total: dataSource.length
-                    }
-                };
-                tableHtml.push(<div key={item.key}>
-                    <div className="v-lead-sample-message">
-                        <label>{lang.sampleCode}</label>: {item.sampleCode}
-                        <label style={{marginLeft: '10px'}}>{lang.measuringTime}</label>: {item.startedAt}
-                    </div>
-                    <Table {...options}></Table>
-                </div>);
-            });
-        }
-        let uploadBtnStatues = true;
-        if(fileName){
-            uploadBtnStatues = false;
-        }
+        const uploadBtnStatues = fileName ? false : true;
+
         return (
             <div className="v-lead-samples-module">
                 <ul className="v-select-lead-cycle-file">
@@ -118,8 +95,9 @@ class ImportSamplesPage extends Component {
                             </Select>
                             <div className="v-upload-sample-btn">
                                 <div className="v-toolbar">
-                                    <Button disabled={uploadBtnStatues} htmlType="submit">{lang.viewSample}</Button>
-                                    <Button disabled={samples && samples.length ? false : true} onClick={this.handleImportSamplesMessageOk.bind(this)}>{lang.importSamples}</Button>
+                                    <Button disabled={uploadBtnStatues} htmlType="submit" loading={isSubmitting}>{lang.viewSample}</Button>
+                                    <Button disabled={samples && samples.length ? false : true} loading={isImportingCycles}
+                                            onClick={this.handleImportSamplesMessageOk.bind(this)}>{lang.importSamples}</Button>
                                 </div>
                             </div>
                         </form>
@@ -131,7 +109,31 @@ class ImportSamplesPage extends Component {
                         <div>
                             <div className="v-lead-sample-title">2.{lang.leadMessagePreview}</div>
                             <div className="v-lead-sample-list">
-                                {tableHtml}
+                                {
+                                    cycleList && cycleList.map(item => {
+                                        const dataSource = item.dataSource || [];
+                                        const options = {
+                                            scroll: {x: true,y: true},
+                                            bodyStyle: {
+                                                height: `calc(100vh - 450px)`
+                                            },
+                                            size: "middle",
+                                            columns: columns,
+                                            dataSource: dataSource,
+                                            pagination: {
+                                                pageSize: 50,
+                                                total: dataSource.length
+                                            }
+                                        };
+                                        return (<div key={item.key}>
+                                            <div className="v-lead-sample-message">
+                                                <label>{lang.sampleCode}</label>: {item.sampleCode}
+                                                <label style={{marginLeft: '10px'}}>{lang.measuringTime}</label>: {item.startedAt}
+                                            </div>
+                                            <Table {...options}/>
+                                        </div>);
+                                    })
+                                }
                             </div>
                         </div> : ''
                 }
@@ -139,12 +141,25 @@ class ImportSamplesPage extends Component {
         )
     }
 
+    componentDidMount(){
+        this.isMountdPageFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountdPageFlag = false;
+    }
+
     handleSubmitSamplesFile(){
-        window.__callback = (data) => {
-            if(data){
-                this.trimSamplesData(data.cycles);
-            }
+        if(this.state.isSubmitting){
+            return;
         }
+        this.setState({
+            isSubmitting: true
+        },() => {
+            window.__callback = (data) => {
+                this.trimSamplesData(data && data.cycles);
+            }
+        });
     }
 
     handleFileTypeChange(value){
@@ -205,24 +220,42 @@ class ImportSamplesPage extends Component {
                 cycle.modelId = partId;
                 samples.push(cycle);
             });
-            this.setState({
-                samples: samples,
-            });
         }
+        this.setState({
+            samples: samples,
+            isSubmitting: false
+        });
     }
 
     handleImportSamplesMessageOk(){
-        const {lang} = this.props;
-        const {samples,format} = this.state;
+        const {lang, setError} = this.props;
+        const {samples, format, isImportingCycles} = this.state;
+        if(isImportingCycles){
+            return;
+        }
         if(samples && samples.length){
             const options = {
                 cycles: samples,
                 dataFormat: format
             };
-            importCycles(options).then(({request,body}) => {
-                message.success(lang.importSuccessfully);
-            }).catch(err => {
-                this.props.setError(err);
+            this.setState({
+                isImportingCycles: true
+            },() => {
+                importCycles(options).then(({request,body}) => {
+                    if(this.isMountdPageFlag){
+                        this.setState({
+                            isImportingCycles: false
+                        });
+                        message.success(lang.importSuccessfully);
+                    }
+                }).catch(err => {
+                    if(this.isMountdPageFlag){
+                        this.setState({
+                            isImportingCycles: false
+                        });
+                        setError(err);
+                    }
+                });
             });
         }
     }

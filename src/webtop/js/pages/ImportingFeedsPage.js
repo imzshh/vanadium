@@ -3,18 +3,19 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Input,Select,Menu,message,Modal,Switch} from 'antd';
-import {addImportFeeds,editImportFeeds,deleteImportFeeds} from '../apis/importingFeedsApi';
-import VForm from '../components/VForm';
 
+import VForm from '../components/VForm';
+import {Button, Select, Menu, message, Modal, Switch} from 'antd';
 const MenuItem = Menu.Item;
 const confirm = Modal.confirm;
 const Option = Select.Option;
 
+import {addImportFeeds,editImportFeeds,deleteImportFeeds} from '../apis/importingFeedsApi';
+
 class ImportingFeedsForm extends Component {
 
     render() {
-        let {lang,importFeed} = this.props;
+        const {lang, importFeed} = this.props;
         const formData = Object.assign({},importFeed,{disabled: !importFeed.disabled});
         let items = [
             {
@@ -75,12 +76,12 @@ class ImportingFeedsForm extends Component {
         ];
 
         return (
-            <VForm items={items} actions={actions} data={formData} onSubmitData={this.props.onSubmitData}></VForm>
+            <VForm items={items} actions={actions} data={formData} onSubmitData={this.props.onSubmitData}/>
         )
     }
 
     getDataTypeSelectOptions(){
-        const {lang,importFeed} = this.props;
+        const {lang} = this.props;
         let obj = [{
             key:'VectorAutomatic',
             name:lang.vectorAutomatic
@@ -105,15 +106,15 @@ class ImportingFeedsPage extends Component{
     constructor(props){
         super(props);
         this.state = {
-            importFeed:{},
-            current:''
+            importFeed: null,
+            current: ''
         };
     }
+
     render(){
-        let {lang,importFeedList} = this.props;
-        const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.id}>{item.directory}</MenuItem>;
-        });
+        const {lang, importFeedList} = this.props;
+        const {current, importFeed} = this.state;
+
         return (
             <div className="v-setting-page">
                 <div className='v-setting-tools'>
@@ -123,16 +124,21 @@ class ImportingFeedsPage extends Component{
                 <div className="v-setting-left-nav">
                     {
                         importFeedList && importFeedList.length ?
-                        <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
-                            {loopMenu(importFeedList)}
-                        </Menu>:
+                        <Menu selectedKeys={[current]} onClick={this.handleSelect.bind(this)}>
+                            {
+                                importFeedList.map((item) => {
+                                    return <MenuItem key={item.id}>{item.directory}</MenuItem>;
+                                })
+                            }
+                        </Menu>
+                            :
                         <div className="v-no-data-prompt">{lang.noData}</div>
                     }
 
                 </div>
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
-                        <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
+                        <ImportingFeedsForm lang={lang} importFeed={importFeed || {}} onSubmitData={this.handleSaveForm.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -153,43 +159,29 @@ class ImportingFeedsPage extends Component{
 
     handleAdd(){
         this.setState({
-            importFeed: {},
+            importFeed: null,
             current: ''
         });
     }
 
     handleSelect(e){
-        let {importFeedList} = this.props;
-        importFeedList.forEach((item) => {
-            if(e.key == item.id){
-                this.setState({
-                    importFeed:item,
-                    current:e.key
-                });
-                return null;
-            }
-        });
+        const {importFeedList} = this.props;
+        const currentImportFeed = importFeedList && importFeedList.find(item => e.key == item.id);
+        if(currentImportFeed){
+            this.setState({
+                importFeed: currentImportFeed,
+                current: e.key
+            });
+        }
     }
 
     handleDelete(){
-        let {lang,listImportFeedsRequest} = this.props;
+        const {lang} = this.props;
         confirm({
             title:lang.confirmDeleteImporting,
             onOk: () => {
-                let id = this.state.importFeed.id;
-                deleteImportFeeds(id).then(({response, body}) => {
-                    message.success(lang.deletedSuccessfully);
-                    if(this.isMountedFlag){
-                        this.setState({
-                            current:'',
-                            importFeed:{}
-                        });
-                    }
-                }).then(() => {
-                    listImportFeedsRequest();
-                }).catch(err => {
-                    this.props.setError(err);
-                });
+                const {id} = this.state.importFeed || {};
+                this.deleteImportFeedRequest(id);
             },
             onCancel() {}
         });
@@ -199,40 +191,72 @@ class ImportingFeedsPage extends Component{
         if(values){
             values.disabled = !values.disabled;
         }
-        let options = {
+        const options = {
             importFeed:values
         };
-        let importFeedId = this.state.importFeed.id;
-        let {lang,listImportFeedsRequest} = this.props;
-        if(importFeedId){
-            options.importFeedId = importFeedId;
-            editImportFeeds(importFeedId,options).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    message.success(lang.editSuccessfully);
-                    this.setState({
-                        importFeed:body.importFeed
-                    });
-                }
-            }).then(() => {
-                listImportFeedsRequest();
-            }).catch(err => {
-                this.props.setError(err);
-            });
+        const {id} = this.state.importFeed || {};
+        if(id){
+            options.importFeedId = id;
+            this.editImportFeedsRequest(options);
         }else{
-            addImportFeeds(options).then(({response, body}) => {
-                message.success(lang.addSuccessfully);
-                if(this.isMountedFlag){
-                    this.setState({
-                        current:'' + body.importFeed.id,
-                        importFeed:body.importFeed
-                    });
-                }
-            }).then(() => {
-                listImportFeedsRequest();
-            }).catch(err => {
-                this.props.setError(err);
-            });
+            this.createImportFeedsRequest(options);
         }
+    }
+
+    deleteImportFeedRequest(importFeedId){
+        const {lang, listImportFeedsRequest, setError} = this.props;
+        deleteImportFeeds(importFeedId).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    current: '',
+                    importFeed: null
+                });
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && listImportFeedsRequest();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+
+    editImportFeedsRequest(options){
+        const {lang, listImportFeedsRequest, setError} = this.props;
+        editImportFeeds(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.editSuccessfully);
+                this.setState({
+                    importFeed: body.importFeed
+                });
+            }
+        }).then(() => {
+            this.isMountedFlag && listImportFeedsRequest();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+
+    createImportFeedsRequest(){
+        const {lang, listImportFeedsRequest, setError} = this.props;
+        addImportFeeds(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.addSuccessfully);
+                this.setState({
+                    current: '' + body.importFeed.id,
+                    importFeed: body.importFeed
+                });
+            }
+        }).then(() => {
+            this.isMountedFlag && listImportFeedsRequest();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
     }
 }
 

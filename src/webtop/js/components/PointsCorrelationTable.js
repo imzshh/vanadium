@@ -2,21 +2,14 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component} from 'react';
-import {Table,Spin} from 'antd';
+import {
+    Table
+} from 'antd';
 
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {height,pageSize,correlations,chartType,noCheck} = this.props;
-        if(!correlations){
-            return null;
-        }
-        let bodyStyle = {
-            height: 290
-        };
-        if(height){
-            bodyStyle.height = height;
-        }
+        const {height,pageSize,chartType,noCheck} = this.props;
         const data = this.integrateData();
         const columns = data.columns;
         const dataSource = data.dataSource;
@@ -31,11 +24,14 @@ class PointsCorrelationTable extends Component {
             onChange: this.handlePointsSelectChange.bind(this)
         };
         const xValue = 140*(columns.length);
-
+        const bodyStyle = {
+            height: height || 290
+        };
         let tableParams = {
             columns: columns,
             dataSource: [],
-            scroll: {x:xValue}
+            scroll: {x:xValue},
+            bodyStyle: bodyStyle
         };
         if(dataSource && dataSource.length){
             tableParams = {
@@ -73,13 +69,7 @@ class PointsCorrelationTable extends Component {
     }
 
     integrateData(){
-        const {lang,correlations,metricSet,tableColumns,model,chartType} = this.props;
-        const headStyle = {
-            display: 'inline-block',
-            height:'35px',
-            lineHeight: '35px',
-            width: 140
-        };
+        const {lang, correlations, metricSet, tableColumns, model, chartType} = this.props;
         const spanStyle = {
             display: 'block',
             height: '35px',
@@ -89,15 +79,23 @@ class PointsCorrelationTable extends Component {
             margin: 0,
             wordBreak: 'break-all'
         };
-        let dataSource = [],pointIds = [],
-            columns = [{
-                title: lang.pointName,
-                dataIndex: 'name',
-                render: (item,data,index) => {
-                    return <span style={spanStyle}>{data.name}</span>;
-                },
-                width:140
-            }];
+        let dataSource = [],pointIds = [];
+        let columns = [{
+            title: lang.pointName,
+            dataIndex: 'name',
+            render: (item,data,index) => {
+                return <span style={spanStyle}>{data.name}</span>;
+            },
+            width:140
+        }];
+
+        if(!correlations){
+            return {
+                dataSource: dataSource,
+                columns: columns
+            };
+        }
+
         if(tableColumns && tableColumns.length){
             let dimensionIdObj = {};
             tableColumns.forEach(item => {
@@ -109,6 +107,7 @@ class PointsCorrelationTable extends Component {
                 }
             });
         }
+
         if(model){
             const dimensions = model.get('dimensions') || [];
             if(pointIds.length && dimensions && correlations){

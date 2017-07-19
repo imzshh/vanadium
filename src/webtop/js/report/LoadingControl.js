@@ -8,7 +8,7 @@ import {Spin} from 'antd';
 class LoadingControl extends Component {
 
     render(){
-        const {lang,isLoading,title,isOpacity} = this.props;
+        const {lang,isLoading,title,isOpacity,style} = this.props;
         if(!isLoading){
             return null;
         }
@@ -17,7 +17,7 @@ class LoadingControl extends Component {
             loadingClassName = 'v-report-loading v-transparent';
         }
         return (
-            <div className={loadingClassName}>
+            <div className={loadingClassName} style={style}>
                 <div className="v-report-loading-content">
                     <Spin /> {title || lang.loading}
                 </div>

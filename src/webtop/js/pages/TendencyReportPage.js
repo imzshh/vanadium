@@ -1,24 +1,37 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import TendencyMetricChart from '../components/TendencyMetricsChart';
+import TendencyMetricGrid from '../components/TendencyMetricsGrid';
+
+import * as metricSetApi from '../apis/metricSetApi';
+
 import {
     Row,
     Col,
     Radio,
-    Checkbox,
-    Select
+    Checkbox
 } from 'antd';
-import TendencyMetricChart from '../components/TendencyMetricsChart';
-import TendencyMetricGrid from '../components/TendencyMetricsGrid';
-
 const RadioGroup = Radio.Group;
-const Option = Select.Option;
 
 class TendencyReportPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            chartType: 'line',
+            isShowNullValue: false,
+            valueType: 'deviation',
+            tendencyMetrics: null
+        };
+    }
+
     render() {
-        const {currentUser, tendencyMetrics, lang} = this.props;
-        const {chartType,valueType,isShowNullValue} = this.state;
-        let children = [], statistics = [];
-        if(tendencyMetrics.dimensions){
+        const {lang} = this.props;
+        const {chartType, valueType, isShowNullValue, tendencyMetrics} = this.state;
+
+        let statistics = [];
+        if(tendencyMetrics && tendencyMetrics.dimensions){
             statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
         }
         const chartSet = {
@@ -26,6 +39,7 @@ class TendencyReportPage extends Component {
             valueType: valueType,
             isShowNullValue: isShowNullValue
         };
+
         return (
             <div >
                 <Row>
@@ -35,7 +49,7 @@ class TendencyReportPage extends Component {
                             <Col span="2">&nbsp;</Col>
                             <Col span="8">
                                 {lang.chartType}:
-                                <RadioGroup value={this.state.chartType}
+                                <RadioGroup value={chartType}
                                             onChange={this.handleChartTypeChanged.bind(this)}>
                                     <Radio key="line" value='line'>{lang.line}</Radio>
                                     <Radio key="bar" value='bar'>{lang.bar}</Radio>
@@ -43,7 +57,7 @@ class TendencyReportPage extends Component {
                             </Col>
                             <Col span="8">
                                 {lang.showValue}:
-                                <RadioGroup value={this.state.valueType}
+                                <RadioGroup value={valueType}
                                             onChange={this.handleValueTypeChanged.bind(this)}>
                                     <Radio key="a" value='deviation'>{lang.deviation}</Radio>
                                     <Radio key="b" value='measured'>{lang.measured}</Radio>
@@ -52,7 +66,7 @@ class TendencyReportPage extends Component {
                             <Col span="6">
                                 {lang.others}:
                                 <label>
-                                    <Checkbox defaultChecked={this.state.isShowNullValue}
+                                    <Checkbox defaultChecked={isShowNullValue}
                                               onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.isShowNullValue}
                                 </label>
                             </Col>
@@ -64,15 +78,31 @@ class TendencyReportPage extends Component {
                         </Row>
                         <Row>
                             <Col>
-                                <TendencyMetricGrid
-                                    statistics={statistics} valueType={this.state.valueType}
-                                    lang={lang}></TendencyMetricGrid>
+                                <TendencyMetricGrid statistics={statistics} valueType={valueType} lang={lang}/>
                             </Col>
                         </Row>
                     </Col>
                 </Row>
             </div>
         )
+    }
+
+    componentDidMount() {
+        const {location} = this.props;
+        const {dimensionId, limit, codes, timeFrom, timeTo} = location && location.query || {};
+        const options = {
+            dimensionIds: [dimensionId],
+            limit: limit,
+            codes: codes,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            includeDimensionStatistic: true
+        };
+        this.listMetricsRequest(options);
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     trimStatisticsData(dimensions){
@@ -100,60 +130,44 @@ class TendencyReportPage extends Component {
     }
 
     handleChartTypeChanged(e) {
-        this.setState({chartType: e.target.value});
+        this.setState({
+            chartType: e.target.value
+        });
     }
 
     handleValueTypeChanged(e) {
-        this.setState({valueType: e.target.value});
+        this.setState({
+            valueType: e.target.value
+        });
     }
 
     handleShowNullValueChanged(e) {
-        this.setState({isShowNullValue: e.target.checked});
+        this.setState({
+            isShowNullValue: e.target.checked
+        });
     }
 
-    componentWillMount() {
-        const {location} = this.props;
-        var options = {
-            dimensionId: location.query.dimensionId,
-            limit: location.query.limit,
-            codes: location.query.codes,
-        };
-        if (location.query.timeFrom && location.query.timeTo) {
-            options.timeFrom = location.query.timeFrom.toDateString();
-            options.timeTo = location.query.timeTo.toDateString();
-        }
-        this.props.listMetricsRequest(options);
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            timeFrom: null,
-            timeTo: null,
-            limit: 50,
-            chartType: 'line',
-            isShowNullValue: false,
-            valueType: 'deviation',
-            isShowCodeModal: false,
-            codes: '',
-        };
+    listMetricsRequest(options){
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    tendencyMetrics: body.metricSet
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
     }
 }
 
 export default reduxUtility.connectComponent({
     component: TendencyReportPage,
     stateProps: [
-        'appState',
-        'currentUser',
-        'error',
-        'regionFeatures',
         'lang',
-        'metrics',
     ],
     actionProps: [
-        'changeAppState',
-        'clearError',
-        'listRegionFeaturesRequest',
-        'listMetricsRequest',
+        'setError'
     ]
 });

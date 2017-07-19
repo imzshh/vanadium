@@ -4,13 +4,19 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
 import HistogramChart from '../components/HistogramChart';
 import SamplesSettingCard from  '../components/SamplesSettingCard';
+import LoadingControl from 'LoadingControl';
 
 import * as histogramApi from  '../apis/histogramApi';
 import ExportAction from '../actions/exportActions';
 
-import {Card,Button,message} from 'antd';
+import {
+    Card,
+    Button,
+    message
+} from 'antd';
 
 class HistogramPage extends Component {
 
@@ -22,33 +28,38 @@ class HistogramPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50,
-                isLoading : false
-            }
+                limit: 50
+            },
+            isLoading : false
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData,histogramData} = this.state;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
-        const exportUrl =`/export/dimensionHistogram?modelId=${partId}&dimensionId=${pointId}&codes=${sampleFormData.codes}&limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}`;
+        const {partId, pointId} = this.props.params;
+        const {sampleFormData, histogramData, isLoading} = this.state;
+        const {codes, limit, timeFrom, timeTo} = sampleFormData || {};
+
+        const exportUrl =`/export/dimensionHistogram?modelId=${partId}&dimensionId=${pointId}&codes=${codes}&limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+
         return (
             <div>
                 <div className='v-points-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.getHistogramData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-points-chart-content'>
-                    <Card title={<div></div>} extra={cardButtonHtml}>
-                        <HistogramChart chartData={histogramData} animation={false}></HistogramChart>
-                    </Card>
+                    {
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                            <Card title={<div></div>} extra={cardButtonHtml}>
+                                <HistogramChart chartData={histogramData} animation={false}/>
+                            </Card>
+                    }
                 </div>
             </div>
         )
@@ -66,21 +77,13 @@ class HistogramPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestAgrs(this.props);
-        if(options){
-            this.getHistogramData(options);
-        }
+        this.getHistogramData();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-                nextProps.params.regionId != this.props.params.regionId ||
-                nextProps.params.pointId != this.props.params.pointId;
+    componentDidUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
-            let options = this.setRequestAgrs(nextProps);
-            if(options){
-                this.getHistogramData(options);
-            }
+            this.getHistogramData();
         }
     }
 
@@ -88,29 +91,48 @@ class HistogramPage extends Component {
         this.isMountedFlag = false;
     }
 
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
     handleExportPdf() {
-        let options = this.setRequestAgrs(this.props);
-        if(options){
-            ExportAction('histogramReport', options);
-        }else{
-            const {lang} = this.props;
-            message.error(lang.noPointSelect);
-        }
+        const options = this.setRequestParams();
+        options && ExportAction('histogramReport', options);
     }
 
-    handleQuery() {
-        let options = this.setRequestAgrs(this.props);
-        if(options){
-            this.getHistogramData(options);
-        }else{
-            const {lang} = this.props;
-            message.error(lang.noPointSelect);
+    getHistogramData(){
+        if (this.state.isLoading) {
+            return;
         }
+        const options = this.setRequestParams();
+        options && this.setState({
+            isLoading : true
+        },() => {
+            this.histogramDataRequest(options);
+        });
     }
 
-    getHistogramData(options){
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
+    setRequestParams(){
+        const {pointId} = this.props.params;
+        if(!pointId){
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+            return null;
+        }
+        const {timeFrom, timeTo, codes, limit=50} = this.state.sampleFormData || {};
+        return {
+            timeFrom,
+            timeTo,
+            codes,
+            limit,
+            dimensionId: pointId
+        };
+    }
+
+    histogramDataRequest(options){
         histogramApi.getHistogramData(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -120,28 +142,12 @@ class HistogramPage extends Component {
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                this.setState({isLoading : false});
+                this.setState({
+                    isLoading : false
+                });
+                this.props.setError(err);
             }
-            this.props.setError(err);
         });
-    }
-
-    setRequestAgrs(nowProps){
-        const {pointId} = nowProps.params;
-        if(pointId){
-            const {sampleFormData} = this.state;
-            let options = sampleFormData;
-            options.dimensionId = pointId;
-            return options;
-        }
-        return null;
-    }
-
-    getSamplesSettingFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 }
 

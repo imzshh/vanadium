@@ -8,6 +8,7 @@ import CiiChart from '../components/CiiChart';
 import * as ciiApi from  '../apis/ciiApi';
 import * as typeUtility from '../utilities/typeUtility';
 import ParetoChart from '../components/ParetoChart';
+import LoadingControl from 'LoadingControl';
 import moment from "moment";
 
 import {
@@ -17,7 +18,6 @@ import {
     Button,
     InputNumber,
     Radio,
-    Modal,
     message
 } from 'antd';
 const RadioGroup = Radio.Group;
@@ -52,14 +52,17 @@ class CIIPage extends Component {
             paretoItems: null,
             displayLine: null,
             targetLineValue: 3,
-            isLoading : false
+            isLoading : false,
+            paretoItemsIsLoading: false
         };
     }
 
     render() {
-        const {lang, appState,displayLine,params} = this.props;
+        const {lang, appState, displayLine, params} = this.props;
+        const {partId} = params || {};
         const userSettings = appState.userSettings;
-        const {measuredAtFrom,measuredAtTo,targetLineValue,ciiStatistics,period,isLoading,paretoItems} = this.state;
+        const {measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading} = this.state;
+
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -79,23 +82,26 @@ class CIIPage extends Component {
                 isShowCii: true
             };
         }
+
+        const chartStyle = {
+            height: 'calc((100vh - 310px)/2)',
+            minHeight: 200
+        };
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 15}
         };
+
         const ciiCardTitleHtml = <div>
             {lang.targetLine}:
             <InputNumber min={0} max={100} value={targetLineValue}
                          onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
-        let partId = params["partId"] ? params["partId"] : 0;
         const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${period}&TargetLine=${targetLineValue}&MeasuredAtFrom=${measuredAtFrom}&MeasuredAtTo=${measuredAtTo}`;
         const ciiCardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
-        const chartStyle = {
-            height: 'calc((100vh - 310px)/2)',
-            minHeight: 200
-        };
+
         const dateFormat = 'YYYY/MM/DD HH:mm:ss';
+
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -124,20 +130,30 @@ class CIIPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">
-                        <Button type="primary" loading={isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
             </div>
-            <div className='v-right-chart'>
-                <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                    <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
-                              chartSet={{targetLineValue: targetLineValue}}
-                              getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
-                </Card>
-                <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                    <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
-                </Card>
-            </div>
+            {
+                isLoading ? <div className='v-right-chart'>
+                    <LoadingControl isLoading={isLoading}/>
+                </div> :
+                <div className='v-right-chart'>
+                    <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
+                        <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
+                                  chartSet={{targetLineValue: targetLineValue}}
+                                  getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
+                    </Card>
+                    <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
+                        {
+                            paretoItemsIsLoading ? <div style={chartStyle}>
+                                <LoadingControl isLoading={paretoItemsIsLoading}/>
+                            </div> :
+                                <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
+                        }
+                    </Card>
+                </div>
+            }
         </div>
     }
 
@@ -162,7 +178,7 @@ class CIIPage extends Component {
     componentDidUpdate(nextProps,nextState){
         const {partId} = this.props.params;
         if(nextProps.params.partId != partId){
-            this.handleQueryCiiData(partId);
+            this.handleQueryCiiData();
         }
     }
 
@@ -171,19 +187,20 @@ class CIIPage extends Component {
     }
 
     getClickedStatisticBeginTime(data) {
-        let {partId} = this.props.params;
-        let options = {
+        const {partId} = this.props.params;
+        const {period, paretoItemsIsLoading} = this.state;
+        if(paretoItemsIsLoading){
+            return;
+        }
+        const options = {
             modelId: partId,
-            statisticPeriodType: this.state.period,
+            statisticPeriodType: period,
             beginTime: data.name
         };
-        ciiApi.getCiiItemDetail(options).then(({response, body}) => {
-            let len = (body.paretoItems).length;
-            if(this.isMountedFlag){
-                this.setState({
-                    paretoItems: body.paretoItems
-                });
-            }
+        this.setState({
+            paretoItemsIsLoading: true
+        },() => {
+           this.ciiItemDetailRequest(options);
         });
     }
 
@@ -210,8 +227,9 @@ class CIIPage extends Component {
             measuredAtTo: dateStr
         });
     }
+
     handleQueryCii() {
-        const {period,measuredAtFrom,measuredAtTo,targetLineValue} = this.state;
+        const {period, measuredAtFrom, measuredAtTo, targetLineValue} = this.state;
         let data = {
             period: period,
             measuredAtFrom: measuredAtFrom,
@@ -219,22 +237,25 @@ class CIIPage extends Component {
             targetLineValue: targetLineValue
         };
         webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
-        let {partId} = this.props.params;
-        this.handleQueryCiiData(partId);
+        this.handleQueryCiiData();
     }
 
-    handleQueryCiiData(modelId) {
-        if (this.state.isLoading) {return false;}
-        const {lang}=this.props;
-        if (!this.state.measuredAtFrom || !this.state.measuredAtTo) {
-            message.error(lang.inputTimeFirst);
+    handleQueryCiiData() {
+        if (this.state.isLoading) {
+            return false;
+        }
+        const options = this._handleQuery();
+        if(!options){
             return;
         }
-        this.setState({isLoading : true});
-        let options = this._handleQuery(modelId);
-        if(!options.timeFrom || !options.timeTo){
-            return;
-        }
+        this.setState({
+            isLoading : true
+        },() => {
+            this.ciiReportDataRequest(options);
+        });
+    }
+
+    ciiReportDataRequest(options){
         ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -243,19 +264,48 @@ class CIIPage extends Component {
                     isLoading : false
                 });
             }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false
+                });
+                this.props.setError(err);
+            }
         });
     }
 
-    _handleQuery(modelId) {
-        let options = {statisticPeriodType: this.state.period, modelId: modelId};
-        if (this.state.measuredAtFrom) {
-            options.timeFrom = this.state.measuredAtFrom;
-        }
+    ciiItemDetailRequest(options){
+        ciiApi.getCiiItemDetail(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    paretoItems: body.paretoItems,
+                    paretoItemsIsLoading: false,
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    paretoItemsIsLoading: false,
+                });
+                this.props.setError(err);
+            }
+        });
+    }
 
-        if (this.state.measuredAtTo) {
-            options.timeTo = this.state.measuredAtTo;
+    _handleQuery() {
+        const {lang} = this.props;
+        const {partId} = this.props.params;
+        const {period, measuredAtFrom, measuredAtTo} = this.state;
+        if(!measuredAtFrom || !measuredAtFrom){
+            message.error(lang.inputTimeFirst);
+            return null;
         }
-        return options;
+        return {
+            statisticPeriodType: period,
+            modelId: partId,
+            timeFrom: measuredAtFrom,
+            timeTo: measuredAtTo
+        };
     }
 }
 
@@ -263,16 +313,9 @@ export default reduxUtility.connectComponent({
     component: CIIPage,
     stateProps: [
         'appState',
-        'currentUser',
-        'error',
         'lang',
-        'models',
-        'features',
-        'dimensions'
     ],
     actionProps: [
-        'changeAppState',
-        'clearError',
-        'getModelDetailRequest',
+        'setError'
     ]
 });

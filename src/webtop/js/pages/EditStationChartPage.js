@@ -3,17 +3,18 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import uuid from 'node-uuid';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,Input,message} from 'antd';
-import uuid from 'node-uuid';
 
 import AddImgBox from '../components/AddImgBox';
 import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
 import AddFixtureBox from '../components/AddFixtureBox';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
+import {Button, Input, message} from 'antd';
+
 import {getReportById, createReport, updateReport} from '../apis/reportApi.js';
 
 class EditStationChartPage extends Component {

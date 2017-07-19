@@ -6,6 +6,7 @@ import * as webtopUtility from '../utilities/webtopUtility';
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
 class IssueListContainer extends Component {
+
     constructor(props) {
         super(props);
         this.state = {
@@ -29,7 +30,7 @@ class IssueListContainer extends Component {
 
         return(
             <div>
-                <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
+                <ThreeLevelNav data={data} routes={routes} context={this.context}/>
                 <div style={divStyle}>
                     {this.props.children}
                 </div>

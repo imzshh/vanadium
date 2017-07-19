@@ -9,33 +9,27 @@ import ExportAction from '../actions/exportActions';
 
 import {
     Row,
-    Col,
-    Radio
+    Col
 } from 'antd';
-const RadioGroup = Radio.Group;
 
 class CIIReportPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
-            measuredAtFrom: null,
-            measuredAtTo: null,
-            period: 1,
-            ciiData: null,
-            paretoData: null,
-            targetLineValue: 3,
-            targetLineVisible: false,
+            ciiData: null
         };
     }
 
     render() {
-        const {lang, location} = this.props;
+        const { location } = this.props;
+        const {targetLineValue} = location && location.query || {};
+        const {ciiData} = this.state;
+
         return <div>
             <Row>
                 <Col span="24">
-                    <CiiChart chartData={this.state.ciiData}
-                              chartSet={{targetLineValue:location.query.targetLineValue}}/>
+                    <CiiChart chartData={ciiData} chartSet={{targetLineValue: targetLineValue}}/>
                 </Col>
             </Row>
         </div>
@@ -48,43 +42,43 @@ class CIIReportPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {location}=this.props;
-        let options = {period: location.query.period, partId: location.query.partId};
-        if (location.query.measuredAtFrom) {
-            options.measuredAtFrom = location.query.measuredAtFrom;
-        }
+        const {location} = this.props;
+        const {period, partId, measuredAtFrom, measuredAtTo} = location && location.query || {};
 
-        if (location.query.measuredAtTo) {
-            options.measuredAtTo = location.query.measuredAtTo;
-        }
+        const options = {
+            period,
+            partId,
+            measuredAtFrom,
+            measuredAtTo
+        };
+        this.ciiStatisticsDataRequest(options);
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    ciiStatisticsDataRequest(options){
         ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     ciiData: body.ciiStatistics
                 });
             }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
         });
-    }
-
-    componentWillUnmount(){
-        this.isMountedFlag = false;
     }
 }
 
 export default reduxUtility.connectComponent({
     component: CIIReportPage,
     stateProps: [
-        'appState',
-        'currentUser',
-        'error',
-        'lang',
-        'models',
-        'dimensions',
-        'regions'
+
     ],
     actionProps: [
-        'changeAppState',
-        'clearError',
-        'getModelDetailRequest',
+        'setError',
     ]
 });

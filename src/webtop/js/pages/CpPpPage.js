@@ -4,6 +4,16 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
+import CpPpReportChart from '../components/CpPpReportChart';
+import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
+import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
+import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
+import ShowFormatterCard from '../components/ShowFormatterCard';
+import LoadingControl from 'LoadingControl';
+
+import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
+
 import {
     Button,
     Radio,
@@ -11,13 +21,6 @@ import {
     Card,
     message
 } from 'antd';
-import CpPpReportChart from '../components/CpPpReportChart';
-import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
-import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
-import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
-import ShowFormatterCard from '../components/ShowFormatterCard';
-import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
-import LoadingControl from 'LoadingControl';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const CheckboxGroup = Checkbox.Group;
@@ -47,8 +50,9 @@ class CpPpPage extends Component {
 
     render() {
         const {lang,params} = this.props;
-        const {reportDurationType,reportStatType,stackedBarDisplayType,timeFrom,timeTo,statisticPeriodType,reportChartData,
-            directionSelected,isLabel,subChartData,spec,reject,isLoading} = this.state;
+        const {reportDurationType, reportStatType, stackedBarDisplayType, timeFrom, timeTo, statisticPeriodType, reportChartData,
+            directionSelected, isLabel, subChartData, spec, reject, isLoading} = this.state;
+
         let showFormatter = 'number';
         if(stackedBarDisplayType == "1"){
             showFormatter = 'percentage';
@@ -67,6 +71,7 @@ class CpPpPage extends Component {
             spec,
             reject,
         };
+
         const {regionId,partId} = params || {};
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
         const cardSwitchHtml = <div className="sixSigmaButton">
@@ -74,6 +79,7 @@ class CpPpPage extends Component {
                 <SixSigmaLimitSettingCard onChange={this.getChangeCpPpLimitValue.bind(this)} sixSigmaSpec={spec} sixSigmaReject={reject} />
         </div>;
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
+
         return (
             <div>
                 <div className='v-left-form'>
@@ -105,7 +111,7 @@ class CpPpPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -139,9 +145,7 @@ class CpPpPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        if(this.state.timeTo){
-            this.requestListCpPpReport();
-        }
+        this.requestListCpPpReport();
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -196,15 +200,19 @@ class CpPpPage extends Component {
     }
 
     handleReportIndexesChanged(e) {
-        this.setState({reportStatType: e.target.value});
+        this.setState({
+            reportStatType: e.target.value
+        });
     }
 
     handleDirectionCheckedChanged(checkedKeys) {
-        this.setState({directionSelected: checkedKeys});
+        this.setState({
+            directionSelected: checkedKeys
+        });
     }
 
     handleQueryClick() {
-        const {timeFrom,timeTo,subTimeFrom,subTimeTo,statisticPeriodType,reportDurationType,stackedBarDisplayType} = this.state;
+        const {timeFrom, timeTo, subTimeFrom, subTimeTo, statisticPeriodType, reportDurationType, stackedBarDisplayType} = this.state;
         let data = {
             reportDurationType: reportDurationType,
             timeFrom: timeFrom,
@@ -224,10 +232,7 @@ class CpPpPage extends Component {
             return;
         }
         const options = this._handleQuery();
-        if(!options.timeFrom || !options.timeTo){
-            return;
-        }
-        this.setState({
+        options && this.setState({
             isLoading : true
         },() => {
             dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
@@ -272,14 +277,18 @@ class CpPpPage extends Component {
     }
 
     _handleQuery(level) {
+        const {lang} = this.props;
         const {partId,regionId} = this.props.params;
         if(!partId){
-            const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom,timeTo,reportStatType,directionSelected,statisticPeriodType,reportDurationType,
-            spec,reject,subTimeFrom,subTimeTo} = this.state;
+        const {timeFrom, timeTo, reportStatType, directionSelected, statisticPeriodType, reportDurationType,
+            spec, reject, subTimeFrom, subTimeTo} = this.state;
+        if(!timeFrom || !timeTo){
+            message.error(lang.noSettingTime);
+            return;
+        }
         const rangeName = reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType;
         const ranges = [{
             name: spec + `>${rangeName}`,

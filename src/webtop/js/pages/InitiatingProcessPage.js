@@ -3,19 +3,17 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import IssueState from '../utilities/ProblemResolveIssueState';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as typeUtility from '../utilities/typeUtility';
-import * as jsonUtility from '../utilities/jsonUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Steps,Form,Input,Modal,Select,message} from 'antd';
-const Step = Steps.Step;
-const FormItem = Form.Item;
-const Option = Select.Option;
-const confirm = Modal.confirm;
 
 import RaiseIssueBox from '../components/RaiseIssueBox';
+import {Steps, Form, Input, Modal, message} from 'antd';
+const Step = Steps.Step;
+const FormItem = Form.Item;
+const confirm = Modal.confirm;
+
 import * as issueApi from '../apis/issueApi';
-import IssueState from '../utilities/ProblemResolveIssueState';
 
 class InitiatingProcessPage extends Component {
 
@@ -31,7 +29,7 @@ class InitiatingProcessPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {issueDetail,issueTitle} = this.state;
+        const {issueDetail, issueTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 20}
@@ -139,28 +137,38 @@ class InitiatingProcessPage extends Component {
         }
         if(issueId){
             issue.id = issueId;
-            issueApi.editIssue({issue,issueId}).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    message.success(lang.addSuccessfully);
-                    this.context.router.push(`/PSProcess/issues/my-participated`);
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                }
-            });
+            this.editIssueRequest(issue,issueId);
         }else{
-            issueApi.createIssue({issue}).then(({request, body}) => {
-                if (this.isMountedFlag) {
-                    message.success(lang.addSuccessfully);
-                    this.context.router.push(`/PSProcess/issues/my-participated`);
-                }
-            }).catch(err => {
-                if (this.isMountedFlag) {
-                    this.props.setError(err);
-                }
-            });
+           this.createIssueRequest(issue);
         }
+    }
+
+    editIssueRequest(issue,issueId){
+        const {lang, setError} = this.props;
+        issueApi.editIssue({issue,issueId}).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.addSuccessfully);
+                this.context.router.push(`/PSProcess/issues/my-participated`);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+
+    createIssueRequest(issue){
+        const {lang, setError} = this.props;
+        issueApi.createIssue({issue}).then(({request, body}) => {
+            if (this.isMountedFlag) {
+                message.success(lang.addSuccessfully);
+                this.context.router.push(`/PSProcess/issues/my-participated`);
+            }
+        }).catch(err => {
+            if (this.isMountedFlag) {
+                setError(err);
+            }
+        });
     }
 }
 

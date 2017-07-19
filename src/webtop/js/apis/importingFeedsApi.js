@@ -10,10 +10,9 @@ export function listImportFeeds(){
     return apiUtility.get(requestOptions);
 }
 
-export function editImportFeeds(importFeedId,options){
-    options.id=importFeedId;
+export function editImportFeeds(options){
     var requestOptions = {
-        endPoint: `/importFeeds/${importFeedId}`,
+        endPoint: `/importFeeds/${options.importFeedId}`,
         body:options
     };
     return apiUtility.post(requestOptions);

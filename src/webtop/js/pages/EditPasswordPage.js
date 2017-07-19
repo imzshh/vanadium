@@ -3,27 +3,29 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Input,message} from 'antd';
+
 import {editPwd} from '../apis/editPasswordApi';
+
+import {Button, Form, Input, message} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-class EditPasswordForm extends Component {
+class EditPasswordPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            oldPassword:'',
-            newPassword:'',
-            confirmPassword:''
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: '',
+            isRequesting: false
         };
     }
 
     render(){
-        let {lang} = this.props;
-        const marginTop = {
-            marginTop:'1em'
-        };
+        const {lang} = this.props;
+        const {oldPassword, newPassword, confirmPassword, isRequesting} = this.state;
+
         const formItemLayout = {
             labelCol: { span: 5 },
             wrapperCol: { span: 18}
@@ -31,21 +33,24 @@ class EditPasswordForm extends Component {
         const formItemLayoutNotLabel = {
             wrapperCol: { span: 18,offset: 5}
         };
+
         return(
-            <Form horizontal>
-                <FormItem {...formItemLayout} label={lang.passwordOld}>
-                    <Input type="password" value={this.state.oldPassword} onChange={this.handlerPasswordOldChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.newPassword}>
-                    <Input type="password" value={this.state.newPassword} onChange={this.handlerNewPasswordChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.confirmPassword}>
-                    <Input type="password" value={this.state.confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayoutNotLabel}>
-                    <Button type="primary" onClick={this.handlerEdit.bind(this)}>{lang.menuItemEdit}</Button>
-                </FormItem>
-            </Form>
+            <div className="v-only-form">
+                <Form horizontal>
+                    <FormItem {...formItemLayout} label={lang.passwordOld}>
+                        <Input type="password" value={oldPassword} onChange={this.handlerPasswordOldChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.newPassword}>
+                        <Input type="password" value={newPassword} onChange={this.handlerNewPasswordChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.confirmPassword}>
+                        <Input type="password" value={confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayoutNotLabel}>
+                        <Button type="primary" loading={isRequesting} disabled={isRequesting} onClick={this.handlerEdit.bind(this)}>{lang.menuItemEdit}</Button>
+                    </FormItem>
+                </Form>
+            </div>
         )
     }
 
@@ -72,28 +77,21 @@ class EditPasswordForm extends Component {
             confirmPassword:e.target.value
         });
     }
+
     handlerEdit(){
         const {lang} = this.props;
-        let oldPassword = this.state.oldPassword;
-        let newPassword = this.state.newPassword;
-        let confirmPassword = this.state.confirmPassword;
+        const {oldPassword, newPassword, confirmPassword} = this.state;
+
         if(oldPassword){
             if(newPassword === confirmPassword){
-                let options = {
+                const options = {
                     oldPassword:oldPassword,
                     newPassword:confirmPassword
                 };
-                editPwd(options).then(({response, body}) => {
-                    message.success(lang.passwordChangedSuccessfully);
-                    if(this.isMountedFlag){
-                        this.setState({
-                            oldPassword:'',
-                            newPassword:'',
-                            confirmPassword:''
-                        });
-                    }
-                }).catch(err => {
-                    this.props.setError(err);
+                this.setState({
+                    isRequesting: true
+                },() => {
+                    this.changePassWordRequest(options);
                 });
             }else{
                 message.error(lang.twoPasswordsDiffer);
@@ -102,19 +100,31 @@ class EditPasswordForm extends Component {
             message.error(lang.oldPasswordNotNull);
         }
     }
-}
 
-EditPasswordForm = createForm()(EditPasswordForm);
-class EditPasswordPage extends Component {
-    render(){
-        let {lang} = this.props;
-        return(
-            <div className="v-only-form">
-                <EditPasswordForm lang={lang}/>
-            </div>
-        )
+    changePassWordRequest(options){
+        editPwd(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    oldPassword: '',
+                    newPassword: '',
+                    confirmPassword: '',
+                    isRequesting: false
+                });
+                const {lang} = this.props;
+                message.success(lang.passwordChangedSuccessfully);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isRequesting: false
+                });
+                this.props.setError(err);
+            }
+        });
     }
 }
+
+EditPasswordPage = createForm()(EditPasswordPage);
 
 export default reduxUtility.connectComponent({
     component: EditPasswordPage,

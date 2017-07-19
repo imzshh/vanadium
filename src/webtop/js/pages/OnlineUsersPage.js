@@ -4,9 +4,12 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import * as onlineUsersApi from '../apis/onlineUsersApi';
-import {Table,Spin,Button,Modal} from 'antd';
+
+import LoadingControl from 'LoadingControl';
+import {Table, Button, Modal} from 'antd';
 const confirm = Modal.confirm;
+
+import * as onlineUsersApi from '../apis/onlineUsersApi';
 
 class OnlineUsersPage extends Component {
 
@@ -14,13 +17,15 @@ class OnlineUsersPage extends Component {
         super(props);
         this.state = {
             selectedUser: null,
-            onlineUsers: []
+            onlineUsers: [],
+            isLoading: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {onlineUsers} = this.state;
+        const {onlineUsers, isLoading} = this.state;
+
         const columns = [{
             title: lang.userName,
             dataIndex: 'account',
@@ -34,6 +39,7 @@ class OnlineUsersPage extends Component {
             dataIndex: 'applicationName',
             width: 200
         }];
+
         const dataSource = [];
         if(onlineUsers && onlineUsers.length){
             onlineUsers.forEach(user => {
@@ -46,6 +52,7 @@ class OnlineUsersPage extends Component {
                 dataSource.push(userObj);
             });
         }
+
         const tableStyle = {
             height: 'calc(100vh - 160px)',
             minHeight: 300
@@ -70,10 +77,13 @@ class OnlineUsersPage extends Component {
                     <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
                 </div>
                 <div className="v-margin-left-top" style={{width: '500px'}}>
-                    <Table {...tableParams} size='middle' pagination={false}
-                           rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
+                    {
+                        isLoading ? <LoadingControl isLoading={isLoading} style={tableStyle}/> :
+                            <Table {...tableParams} size='middle' pagination={false}
+                                   rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
 
-                    </Table>
+                            </Table>
+                    }
                 </div>
             </div>
         )
@@ -128,14 +138,24 @@ class OnlineUsersPage extends Component {
     }
 
     getOnlineUsersList(){
-        onlineUsersApi.listOnlineUsers().then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    onlineUsers: body.onlineUsers
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoading: true
+        },() => {
+            onlineUsersApi.listOnlineUsers().then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        onlineUsers: body.onlineUsers,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }

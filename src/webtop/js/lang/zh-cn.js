@@ -600,6 +600,7 @@ export default {
     noSettingChart: '暂未设置图表',
     noSettingName: '未设置名称',
     noSettingPareto: '未设置排列图',
+    noSettingTime: '未设置时间',
     noSettingUserName: '未设置用户姓名',
     notification: '通知',
     notificationDetails: '通知详情',

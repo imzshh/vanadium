@@ -5,11 +5,13 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import * as fixtureApi from "../apis/fixtureApi";
-import {message,Modal} from "antd";
+
 import ThreeLevelNav from '../components/ThreeLevelNav';
 import MenuTreeEditBox from '../components/MenuTreeEditBox';
 import AddFixtureModal from '../components/AddFixtureModal';
+import {message,Modal} from "antd";
+
+import * as fixtureApi from "../apis/fixtureApi";
 
 function getNavData(url,lang){
     return [{

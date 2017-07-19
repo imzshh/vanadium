@@ -5,13 +5,21 @@ import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Table,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
 import ControlChartSetBox from '../components/ControlChartSetBox';
 import SamplesSettingCard from '../components/SamplesSettingCard';
+import LoadingControl from 'LoadingControl';
 
 import * as controlChartApi from '../apis/controlChartApi';
+
+import {
+    Modal,
+    Table,
+    Button,
+    Card,
+    message
+} from 'antd';
 
 class ControlChartPage extends Component {
 
@@ -35,8 +43,9 @@ class ControlChartPage extends Component {
 
     render() {
 
-        let {lang} = this.props;
-        let {controlCharts,subGroup,visible,sampleSettings,controlChartModes,subGroupCapacity} = this.state;
+        const {lang} = this.props;
+        const {controlCharts, subGroup, visible, sampleSettings, controlChartModes, subGroupCapacity, isLoading} = this.state;
+
         let dataSource = [];
         let sampleCount = '',value = '',subGroupCode = '';
         if(subGroup){
@@ -45,11 +54,12 @@ class ControlChartPage extends Component {
             sampleCount = metrics.length;
             value = subGroup.value;
             metrics.forEach(item => {
-                let obj = {};
-                obj.time = item.time ? DateTime.parse(item.time).toString() : item.time;
-                obj.code = item.cycle.code;
-                obj.key = item.cycleId;
-                obj.value = item.deviation;
+                const obj = {
+                    key: item.cycleId,
+                    time: item.time ? DateTime.parse(item.time).toString() : item.time,
+                    code: item.cycle.code,
+                    value: item.deviation
+                };
                 dataSource.push(obj);
             });
         }
@@ -70,8 +80,8 @@ class ControlChartPage extends Component {
             width:100,
             key: 'code'
         }];
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
+
+        const {partId, pointId} = this.props.params;
         let chartSet = {
             modelId: partId,
             dimensionId: pointId,
@@ -81,21 +91,25 @@ class ControlChartPage extends Component {
         if(sampleSettings){
             chartSet = Object.assign({},chartSet,sampleSettings);
         }
+
         return (
             <div>
                 <div className='v-points-form'>
-                    <SamplesSettingCard data={sampleSettings} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={sampleSettings} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.controlChartSet}>
                         <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getControlChartsData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-points-chart-content'>
-                    <ControlChart chartSet={chartSet} chartData={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                    {
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                            <ControlChart chartSet={chartSet} chartData={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                    }
                 </div>
 
                 <Modal maskClosable={false} title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
@@ -112,7 +126,7 @@ class ControlChartPage extends Component {
                             </li>
                         </ul>
                     </div>
-                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="middle"></Table>
+                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="middle" />
                 </Modal>
             </div>
         )
@@ -130,20 +144,14 @@ class ControlChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestAgrs();
-        if(options){
-            this.getControlChartsData(options);
-        }
+        this.getControlChartsData();
     }
 
     componentDidUpdate(nextProps, nextState) {
         const isUpdate = nextState.controlChartModes != this.state.controlChartModes ||
             nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
-            let options = this.setRequestAgrs();
-            if(options){
-                this.getControlChartsData(options);
-            }
+            this.getControlChartsData();
         }
     }
 
@@ -165,50 +173,6 @@ class ControlChartPage extends Component {
         });
     }
 
-    queryFeaturesList(){
-        let options = this.setRequestAgrs();
-        if(options){
-            this.getControlChartsData(options);
-        }else{
-            const {lang} = this.props;
-            message.error(lang.noPointSelect);
-        }
-    }
-
-    setRequestAgrs(){
-        let {sampleSettings,controlChartModes,subGroupCapacity} = this.state;
-        const {pointId} = this.props.params;
-        if(pointId){
-            let options = {
-                limit: sampleSettings.limit,
-                measuredAtFrom: sampleSettings.timeFrom,
-                measuredAtTo: sampleSettings.timeTo,
-                codes: sampleSettings.codes,
-                controlChartModes: controlChartModes,
-                subGroupCapacity: subGroupCapacity,
-                dimensionId: pointId
-            };
-            return options;
-        }
-        return null;
-    }
-
-    getControlChartsData(options){
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-        controlChartApi.getControlChartsData(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    controlCharts: body.controlCharts,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            this.setState({isLoading : false});
-            this.props.setError(err);
-        });
-    }
-
     getChartPointMessage(value){
         this.setState({
             visible: value.visible,
@@ -220,6 +184,60 @@ class ControlChartPage extends Component {
         this.setState({
             controlChartModes: values.controlChartModes,
             subGroupCapacity: values.subGroupCapacity
+        });
+    }
+
+    setRequestParams(){
+        const {lang} = this.props;
+        const {pointId} = this.props.params;
+        const {sampleSettings, controlChartModes, subGroupCapacity} = this.state;
+        const {limit, timeFrom, timeTo, codes} = sampleSettings || {};
+
+        if(!pointId){
+            message.error(lang.noPointSelect);
+            return null;
+        }
+        return {
+            limit: limit,
+            measuredAtFrom: timeFrom,
+            measuredAtTo: timeTo,
+            codes: codes,
+            controlChartModes: controlChartModes,
+            subGroupCapacity: subGroupCapacity,
+            dimensionId: pointId
+        };
+    }
+
+    getControlChartsData(){
+        if (this.state.isLoading) {
+            return;
+        }
+        const options = this.setRequestParams();
+        if(!options){
+            return;
+        }
+        this.setState({
+            isLoading : true
+        },() => {
+            this.controlChartDataRequest(options);
+        });
+    }
+
+    controlChartDataRequest(options){
+        controlChartApi.getControlChartsData(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    controlCharts: body.controlCharts,
+                    isLoading : false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag) {
+                this.setState({
+                    isLoading: false
+                });
+                this.props.setError(err);
+            }
         });
     }
 }

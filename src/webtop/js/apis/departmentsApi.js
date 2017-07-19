@@ -13,15 +13,15 @@ export function listDepartments() {
 export function addDepartment(options) {
     var requestOptions = {
         endPoint: `/departments`,
-        body: {department: options}
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
 
 export function editDepartment(options) {
     var requestOptions = {
-        endPoint: `/departments/${options.id}`,
-        body: {department: options}
+        endPoint: `/departments/${options.departmentId}`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }

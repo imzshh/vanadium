@@ -3,11 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {message,Table} from 'antd';
 
-import * as cyclesApi from '../apis/cyclesApi';
 import SelectSamplesTableModal from '../components/SelectSamplesTableModal';
 import VTable from '../components/VTable';
+import LoadingControl from 'LoadingControl';
+
+import * as cyclesApi from '../apis/cyclesApi';
 
 class SelectSamplesTable extends Component {
 
@@ -21,19 +22,16 @@ class SelectSamplesTable extends Component {
             secondIndex: null,
             firstVisible: false,
             secondVisible: false,
-            samples: null
+            samples: null,
+            isFirstSamplesLoading: false,
+            isSecondSamplesLoading: false
         };
-        this.firstSamplesRequestFlag = true;
-        this.secondSamplesRequestFlag = true;
     }
 
     render(){
         const {lang,firstPartId,secondPartId} = this.props;
-        const {samples,firstVisible,secondVisible,firstSamples,secondSamples} = this.state;
-        let sampleDataSource = [];
-        if(samples){
-            sampleDataSource = samples;
-        }
+        const {samples,firstVisible,secondVisible,firstSamples,secondSamples, isFirstSamplesLoading, isSecondSamplesLoading} = this.state;
+
         const sampleColumns = [{
             key: 1,
             title: lang.sampleOfPartOne,
@@ -51,17 +49,25 @@ class SelectSamplesTable extends Component {
                 this.handleSwitchSecondSample(data,index);
             }
         }];
+        const sampleDataSource = samples || [];
         const sampleRowSelection = {
             onChange: this.getSampleIdsList.bind(this)
         };
+
         const divStyle = {
             margin:'-10px',
             backgroundColor: "#ffffff",
             border: "1px solid #d9d9d9"
         };
+
+        const isSamplesLoading = isFirstSamplesLoading || isSecondSamplesLoading;
+
         return(
             <div style={divStyle}>
-                <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}/>
+                {
+                    isSamplesLoading ? <LoadingControl isLoading={isSamplesLoading} style={{height: 244}}/> :
+                        <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}/>
+                }
                 <SelectSamplesTableModal visible={firstVisible} showModal={this.handleShowOrCancelFirstModal.bind(this)} partId={firstPartId}
                             data={firstSamples} onSelect={this.handleFirstSelectedSample.bind(this)}/>
                 <SelectSamplesTableModal visible={secondVisible} showModal={this.handleShowOrCancelSecondModal.bind(this)} partId={secondPartId} 
@@ -72,14 +78,8 @@ class SelectSamplesTable extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        if(this.firstSamplesRequestFlag){
-            this.firstSamplesRequestFlag = false;
-            this.getSamplesByFirstPart(this.props);
-        }
-        if(this.secondSamplesRequestFlag){
-            this.secondSamplesRequestFlag = false;
-            this.getSamplesBySecondPart(this.props);
-        }
+        this.getSamplesByFirstPart();
+        this.getSamplesBySecondPart();
     }
 
     shouldComponentUpdate(nextProps,nextState){
@@ -89,22 +89,18 @@ class SelectSamplesTable extends Component {
             nextState.secondIndex != this.state.secondIndex ||
             nextState.firstVisible != this.state.firstVisible ||
             nextState.secondVisible != this.state.secondVisible ||
+            nextState.isFirstSamplesLoading != this.state.isFirstSamplesLoading ||
+            nextState.isSecondSamplesLoading != this.state.isSecondSamplesLoading ||
             nextState.samples != this.state.samples;
     }
 
-    componentWillReceiveProps(nextProps){
+    componentDidUpdate(nextProps){
         const {firstPartId,secondPartId} = nextProps;
         if(firstPartId != this.props.firstPartId){
-            if(this.firstSamplesRequestFlag){
-                this.firstSamplesRequestFlag = false;
-                this.getSamplesByFirstPart(nextProps);
-            }
+            this.getSamplesByFirstPart();
         } 
         if(secondPartId != this.props.secondPartId){
-            if(this.secondSamplesRequestFlag){
-                this.secondSamplesRequestFlag = false;
-                this.getSamplesBySecondPart(nextProps);
-            }
+            this.getSamplesBySecondPart();
         }
     }
 
@@ -226,59 +222,43 @@ class SelectSamplesTable extends Component {
         });
     }
 
-    getSamplesByFirstPart(nowProps){
-        const {firstPartId,firstSampleSetting} = nowProps;
-        if(firstPartId){
+    getSamplesByFirstPart(){
+        const {firstPartId,firstSampleSetting} = this.props;
+        const {isFirstSamplesLoading} = this.state;
+        if(firstPartId && !isFirstSamplesLoading){
+            const {timeFrom, timeTo, codes, limit} = firstSampleSetting || {};
             const options = {
                 modelId: firstPartId,
-                measuredAtFrom: firstSampleSetting.timeFrom,
-                measuredAtTo: firstSampleSetting.timeTo,
-                codes: firstSampleSetting.codes,
-                limit: firstSampleSetting.limit
+                measuredAtFrom: timeFrom,
+                measuredAtTo: timeTo,
+                codes: codes,
+                limit: limit
             };
-            cyclesApi.listCycles(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    const {secondSamples} = this.state;
-                    this.trimSamplesList(body.cycles,secondSamples);
-                    this.setState({
-                        firstSamples: body.cycles
-                    });
-                    this.firstSamplesRequestFlag = true;
-                }
-            }).catch(err => {
-                this.props.setError(err);
-                this.firstSamplesRequestFlag = true;
+            this.setState({
+                isFirstSamplesLoading: true
+            },() => {
+                this.firstSamplesRequest(options);
             });
-        }else{
-            this.firstSamplesRequestFlag = true;
         }
     }
 
-    getSamplesBySecondPart(nowProps){
-        const {secondPartId,secondSampleSetting} = nowProps;
-        if(secondPartId){
+    getSamplesBySecondPart(){
+        const {secondPartId,secondSampleSetting} = this.props;
+        const {isSecondSamplesLoading} = this.state;
+        if(secondPartId && !isSecondSamplesLoading) {
+            const {timeFrom, timeTo, codes, limit} = secondSampleSetting || {};
             const options = {
                 modelId: secondPartId,
-                measuredAtFrom: secondSampleSetting.timeFrom,
-                measuredAtTo: secondSampleSetting.timeTo,
-                codes: secondSampleSetting.codes,
-                limit: secondSampleSetting.limit
+                measuredAtFrom: timeFrom,
+                measuredAtTo: timeTo,
+                codes: codes,
+                limit: limit
             };
-            cyclesApi.listCycles(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    const {firstSamples} = this.state;
-                    this.trimSamplesList(firstSamples,body.cycles);
-                    this.setState({
-                        secondSamples: body.cycles
-                    });
-                    this.secondSamplesRequestFlag = true;
-                }
-            }).catch(err => {
-                this.props.setError(err);
-                this.secondSamplesRequestFlag = true;
+            this.setState({
+                isSecondSamplesLoading: true
+            },() => {
+                this.secondSamplesRequest(options);
             });
-        }else{
-            this.secondSamplesRequestFlag = true;
         }
     }
 
@@ -340,16 +320,63 @@ class SelectSamplesTable extends Component {
         if(keys && keys.length){
             keys.forEach(sample => {
                 let keys = sample.split('_');
+                let sampleIdObj = {};
                 if(keys.length == 4){
-                    let sampleIdObj = {
+                    sampleIdObj = {
                         cycleId1: keys[1],
                         cycleId2: keys[3]
                     };
-                    cycleMappings.push(sampleIdObj);
+                }else if(keys.length == 2){
+                    if(keys[0] == 'firstSample'){
+                        sampleIdObj.cycleId1 = keys[1];
+                    }else if(keys[0] == 'secondSample'){
+                        sampleIdObj.cycleId2 = keys[1];
+                    }
                 }
+                cycleMappings.push(sampleIdObj);
             });
         }
         return cycleMappings;
+    }
+
+    firstSamplesRequest(options){
+        cyclesApi.listCycles(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const {secondSamples} = this.state;
+                this.trimSamplesList(body.cycles,secondSamples);
+                this.setState({
+                    firstSamples: body.cycles,
+                    isFirstSamplesLoading: false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isFirstSamplesLoading: false
+                });
+                this.props.setError(err);
+            }
+        });
+    }
+
+    secondSamplesRequest(options){
+        cyclesApi.listCycles(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const {firstSamples} = this.state;
+                this.trimSamplesList(firstSamples,body.cycles);
+                this.setState({
+                    secondSamples: body.cycles,
+                    isSecondSamplesLoading: false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isSecondSamplesLoading: false
+                });
+                this.props.setError(err);
+            }
+        });
     }
 }
 

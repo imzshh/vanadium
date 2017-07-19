@@ -5,8 +5,10 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
 import IssueProcessTable from '../components/IssueProcessTable';
 import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
+
 import * as issueApi from '../apis/issueApi';
 
 class IssueListSection extends Component {
@@ -22,7 +24,6 @@ class IssueListSection extends Component {
     }
 
     render(){
-        const {lang} = this.props;
         const {
             showType,
             pageNum,
@@ -32,11 +33,11 @@ class IssueListSection extends Component {
             isLoading
         } = this.state;
         const tableStyle = {
-            height: `calc(100vh - 260px)`,
+            height: `calc(100vh - 280px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 390px)`;
+            tableStyle.height = `calc(100vh - 410px)`;
         }
         return (
             <div className="v-ps-table-content">
@@ -141,7 +142,12 @@ class IssueListSection extends Component {
 
         this.setState({
             isLoading: true,
+        },() => {
+            this.listIssuesRequest(listIssuesOption);
         });
+    }
+
+    listIssuesRequest(listIssuesOption){
         issueApi.listIssues(listIssuesOption).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -152,40 +158,56 @@ class IssueListSection extends Component {
                 });
             }
         }).catch(err => {
-            this.setState({
-                isLoading: false,
-            });
             if(this.isMountedFlag){
+                this.setState({
+                    isLoading: false,
+                });
                 this.props.setError(err);
             }
         });
     }
 
     listIssuesByFuzzyQuery(options){
-        issueApi.listIssueByFuzzyQuery(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    issues: body.issues
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading: true
+        },() => {
+            issueApi.listIssueByFuzzyQuery(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false,
+                        issues: body.issues
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false,
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
     listIssuesByAdvancedSearch(options){
-        issueApi.listIssueByAdvancedSearch(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    issues: body.issues
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading: true
+        },() => {
+            issueApi.listIssueByAdvancedSearch(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false,
+                        issues: body.issues
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false,
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }
