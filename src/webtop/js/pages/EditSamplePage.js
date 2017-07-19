@@ -2,16 +2,17 @@
  * Created by benyue.liu on 2017/7/12.
  */
 import React, {Component} from 'react';
+import moment from 'moment';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import * as cyclesApi from '../apis/cyclesApi';
+
 import LoadingControl from 'LoadingControl';
 import {Button, Form, message, Input, DatePicker} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-import moment from 'moment';
+import * as cyclesApi from '../apis/cyclesApi';
 
 class SampleItem extends Component {
 
@@ -73,6 +74,7 @@ class SampleItem extends Component {
                 color = webtopUtility.getRedColor();
             }
         }
+
         return (
             <FormItem {...formItemLayout} label={labelName} key={dimension.id} >
                 <Input type="number" name={fieldName} step="0.01" style={{ width: 100 }} value={actual}

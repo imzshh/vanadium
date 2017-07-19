@@ -603,6 +603,7 @@ export default {
     noSettingChart: 'Chart is not set yet',
     noSettingName: 'No name is set',
     noSettingPareto: 'No permutations are set',
+    noSettingTime: 'No time set',
     noSettingUserName: 'User name not set',
     notification: 'Notifications',
     notificationDetails: 'Notification details',

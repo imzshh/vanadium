@@ -3,10 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {message,Table} from 'antd';
 
 import VTable from '../components/VTable';
 import SelectPointsForm from '../components/SelectPointsForm';
+import LoadingControl from 'LoadingControl';
 
 import * as modelApi from '../apis/modelApi';
 
@@ -22,15 +22,16 @@ class SelectDimensionsTable extends Component {
             secondVisible: false,
             firstDimensions: null,
             secondDimensions: null,
-            dimensions: null
+            dimensions: null,
+            isFirstDimensionsLoading: false,
+            isSecondDimensionsLoading: false
         };
-        this.firstDimensionsFlag = true;
-        this.secondDimensionsFlag = true;
     }
 
     render(){
-        const {lang,firstPartId,secondPartId} = this.props;
-        const {secondVisible,firstVisible,dimensions} = this.state;
+        const {lang, firstPartId, secondPartId} = this.props;
+        const {secondVisible, firstVisible, dimensions, isFirstDimensionsLoading, isSecondDimensionsLoading} = this.state;
+
         const pointColumns = [{
             key: 1,
             title: lang.pointOfPartOne,
@@ -48,21 +49,25 @@ class SelectDimensionsTable extends Component {
                 this.handleSwitchSecondDimension(data,index);
             }
         }];
-        let pointDataSource = [];
-        if(dimensions){
-            pointDataSource = dimensions;
-        }
+        const pointDataSource = dimensions || [];
         const pointRowSelection = {
             onChange: this.getPointIdsList.bind(this)
         };
+
         const divStyle = {
             margin:'-10px',
             backgroundColor: "#ffffff",
             border: "1px solid #d9d9d9"
         };
+
+        const isDimensionsLoading = isFirstDimensionsLoading || isSecondDimensionsLoading;
+
         return(
             <div style={divStyle}>
-                <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}/>
+                {
+                    isDimensionsLoading ? <LoadingControl isLoading={isDimensionsLoading} style={{height: 244}}/> :
+                        <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}/>
+                }
                 <SelectPointsForm visible={firstVisible} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
                                   onSelectRow={this.handleSelectedFirstDimensions.bind(this)}/>
                 <SelectPointsForm visible={secondVisible} onShowModal={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
@@ -73,14 +78,8 @@ class SelectDimensionsTable extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        if(this.firstDimensionsFlag){
-            this.firstDimensionsFlag = false;
-            this.getFirstDimensions(this.props);
-        }
-        if(this.secondDimensionsFlag){
-            this.secondDimensionsFlag = false;
-            this.getSecondDimensions(this.props);
-        }
+        this.getFirstDimensions();
+        this.getSecondDimensions();
     }
 
     shouldComponentUpdate(nextProps,nextState){
@@ -89,23 +88,19 @@ class SelectDimensionsTable extends Component {
             nextState.firstIndex != this.state.firstIndex ||
             nextState.secondIndex != this.state.secondIndex ||
             nextState.firstVisible != this.state.firstVisible ||
+            nextState.isFirstDimensionsLoading != this.state.isFirstDimensionsLoading ||
             nextState.secondVisible != this.state.secondVisible ||
+            nextState.isSecondDimensionsLoading != this.state.isSecondDimensionsLoading ||
             nextState.dimensions != this.state.dimensions;
     }
 
-    componentWillReceiveProps(nextProps){
+    componentDidUpdate(nextProps){
         const {firstPartId,secondPartId} = nextProps;
         if(firstPartId != this.props.firstPartId){
-            if(this.firstDimensionsFlag){
-                this.firstDimensionsFlag = false;
-                this.getFirstDimensions(nextProps);
-            }
+            this.getFirstDimensions();
         }
         if(secondPartId != this.props.secondPartId){
-            if(this.secondDimensionsFlag){
-                this.secondDimensionsFlag = false;
-                this.getSecondDimensions(nextProps);
-            }
+            this.getSecondDimensions();
         }
     }
 
@@ -113,47 +108,59 @@ class SelectDimensionsTable extends Component {
         this.isMountedFlag = false;
     }
 
-    getFirstDimensions(nowProps){
-        const {firstPartId} = nowProps;
-        if(firstPartId){
-            modelApi.getModelDetail({modelId: firstPartId}).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    const {secondDimensions} = this.state;
-                    this.trimDimensionsList(body.model.dimensions,secondDimensions);
-                    this.setState({
-                        firstDimensions: body.model.dimensions
-                    },() => {
-                        this.firstDimensionsFlag = true;
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
-                this.firstDimensionsFlag = true;
+    getFirstDimensions(){
+        const {firstPartId} = this.props;
+        const {isFirstDimensionsLoading} = this.state;
+        if(firstPartId && !isFirstDimensionsLoading){
+            this.setState({
+                isFirstDimensionsLoading: true
+            },() => {
+                modelApi.getModelDetail({modelId: firstPartId}).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        const {secondDimensions} = this.state;
+                        body.model && this.trimDimensionsList(body.model.dimensions,secondDimensions);
+                        this.setState({
+                            firstDimensions: body.model && body.model.dimensions,
+                            isFirstDimensionsLoading: false
+                        });
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isFirstDimensionsLoading: false
+                        });
+                        this.props.setError(err);
+                    }
+                });
             });
-        }else{
-            this.firstDimensionsFlag = true;
         }
     }
 
-    getSecondDimensions(nowProps){
-        const {secondPartId} = nowProps;
-        if(secondPartId){
-            modelApi.getModelDetail({modelId: secondPartId}).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    const {firstDimensions} = this.state;
-                    this.trimDimensionsList(firstDimensions,body.model.dimensions);
-                    this.setState({
-                        secondDimensions: body.model.dimensions
-                    },() => {
-                        this.secondDimensionsFlag = true;
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
-                this.secondDimensionsFlag = true;
+    getSecondDimensions(){
+        const {secondPartId} = this.props;
+        const {isSecondDimensionsLoading} = this.state;
+        if(secondPartId && !isSecondDimensionsLoading){
+            this.setState({
+                isSecondDimensionsLoading: true
+            },() => {
+                modelApi.getModelDetail({modelId: secondPartId}).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        const {firstDimensions} = this.state;
+                        body.model && this.trimDimensionsList(firstDimensions,body.model.dimensions);
+                        this.setState({
+                            secondDimensions: body.model && body.model.dimensions,
+                            isSecondDimensionsLoading: false
+                        });
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isSecondDimensionsLoading: false
+                        });
+                        this.props.setError(err);
+                    }
+                });
             });
-        }else{
-            this.secondDimensionsFlag = true;
         }
     }
 
@@ -325,13 +332,20 @@ class SelectDimensionsTable extends Component {
         if(keys && keys.length){
             keys.forEach(dimension => {
                 let keys = dimension.split('_');
+                let dimensionIdObj3 = {};
                 if(keys.length == 4){
-                    let dimensionIdObj3 = {
+                    dimensionIdObj3 = {
                         dimensionId1: keys[1],
                         dimensionId2: keys[3]
                     };
-                    dimensionMappings.push(dimensionIdObj3);
+                }else if(keys.length == 2){
+                    if(keys[0] == 'firstDimension'){
+                        dimensionIdObj3.dimensionId1 = keys[1];
+                    }else if(keys[0] == 'secondDimension'){
+                        dimensionIdObj3.dimensionId2 = keys[1];
+                    }
                 }
+                dimensionMappings.push(dimensionIdObj3);
             });
         }
         return dimensionMappings;
@@ -341,11 +355,9 @@ class SelectDimensionsTable extends Component {
 export default reduxUtility.connectComponent({
     component: SelectDimensionsTable,
     stateProps: [
-        'lang',
-        'models'
+        'lang'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
     ]
 });

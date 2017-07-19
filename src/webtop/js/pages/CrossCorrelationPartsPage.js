@@ -5,28 +5,27 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,Checkbox} from 'antd';
-
-const RadioGroup = Radio.Group;
-const RadioButton = Radio.Button;
 
 import PartsSwitch from '../components/PartsSwitch';
-import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import CrossCorrelationPartsChart from '../components/CrossCorrelationPartsChart';
 import CrossCorrelationPartsTable from '../components/CrossCorrelationPartsTable';
 import CorrelationDimensionsTable from '../components/CorrelationDimensionsTable';
 import SelectSamplesTable from '../components/SelectSamplesTable';
 import SelectDimensionsTable from '../components/SelectDimensionsTable';
+import LoadingControl from 'LoadingControl';
 
 import * as correlationApi from '../apis/correlationApi';
+
+import {Button, Card, Radio, Checkbox} from 'antd';
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 class CrossCorrelationPartsPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            isLoading : false,
             thisSampleModalVisible: false,
             compareSampleModalVisible: false,
             dimensionId: null,
@@ -51,20 +50,19 @@ class CrossCorrelationPartsPage extends Component {
             secondPartId: null,
             correlations: null,
             metricSet1: null,
-            metricSet2: null
+            metricSet2: null,
+            isLoading: false
         };
     }
 
     render(){
 
         const {lang} = this.props;
-        const {partId,regionId} = this.props.params;
-        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,showType,
-            secondPartId,chartType,checked,metricSet1,metricSet2,correlations,correlationDimensions,cycleMappings,dimensionMappings} = this.state;
-        let chartData = null;
-        if(metricSet1 && metricSet2){
-            chartData = [metricSet1,metricSet2];
-        }
+        const {partId} = this.props.params;
+        const {thisSampleData, thisSampleModalVisible, compareSampleModalVisible, compareSampleData, showType, isLoading,
+            secondPartId, chartType, checked, metricSet1, metricSet2, correlations, correlationDimensions, cycleMappings, dimensionMappings} = this.state;
+
+        const chartData = metricSet1 && metricSet2 ? [metricSet1,metricSet2] : null;
         const inlineStyle = {
             display:'inline-block',
             marginLeft:'10px'
@@ -87,6 +85,7 @@ class CrossCorrelationPartsPage extends Component {
                 </div>
             </div>;
         }
+
         const exportUrl =`/export/CrossCorrelationPartsExport`;
         let crossCorrelationPartsData = JSON.stringify({
             "ModelId1" : partId,
@@ -94,12 +93,14 @@ class CrossCorrelationPartsPage extends Component {
             "CycleMappings" : cycleMappings,
             "DimensionMappings" : dimensionMappings
         });
+
         const firstCycleIds = [];
         const secondCycleIds = [];
         cycleMappings && cycleMappings.forEach(cycle => {
             firstCycleIds.push(cycle.cycleId1);
             secondCycleIds.push(cycle.cycleId2);
         });
+
         return (
             <div>
                 <div className='v-left-form '>
@@ -124,43 +125,47 @@ class CrossCorrelationPartsPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
-
                 </div>
-                <div className='v-right-chart'>
-                    <div className="v-select-dimension-table">
-                        <CorrelationDimensionsTable data={correlations} onChange={this.handleSelectedTableRows.bind(this)}/>
+                {
+                    isLoading ? <div className='v-right-chart'>
+                        <LoadingControl isLoading={isLoading}/>
                     </div>
-                    <div className="v-cross-part-correlation-chart">
-                        <div className="v-chart-switch-radio">
-                            <RadioGroup value={showType} onChange={this.handleDataShowTypeChange.bind(this)}>
-                                <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
-                                <RadioButton key="table" value='table'>{lang.table}</RadioButton>
-                            </RadioGroup>
-                            
+                        :
+                    <div className='v-right-chart'>
+                        <div className="v-select-dimension-table">
+                            <CorrelationDimensionsTable data={correlations} onChange={this.handleSelectedTableRows.bind(this)}/>
                         </div>
-                        <form className="crossCorrelationPartExportForm" action={exportUrl} method="Post">
+                        <div className="v-cross-part-correlation-chart">
+                            <div className="v-chart-switch-radio">
+                                <RadioGroup value={showType} onChange={this.handleDataShowTypeChange.bind(this)}>
+                                    <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
+                                    <RadioButton key="table" value='table'>{lang.table}</RadioButton>
+                                </RadioGroup>
+                            </div>
+                            <form className="crossCorrelationPartExportForm" action={exportUrl} method="Post">
                                 <input type="hidden" name="crossCorrelationPartsPost" value={crossCorrelationPartsData} />
-                                <Button className="crossCorrelationPartExportButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                                <Button className="crossCorrelationPartExportButton" type="ghost" htmlType="submit">{lang.export}</Button>
                             </form>
-                        <div className="v-data-show-div v-card-top-border">
-                            <Card title={cardTitleHtml}>
-                                <div className={chartClassName}>
-                                    <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
-                                                                correlationDimensions={correlationDimensions}/>
-                                </div>
-                                <div className={tableClassName}>
-                                    <label>{lang.part}1</label>
-                                    <CrossCorrelationPartsTable data={metricSet1} cycleIds={firstCycleIds}/>
-                                    <label>{lang.part}2</label>
-                                    <CrossCorrelationPartsTable data={metricSet2} cycleIds={secondCycleIds}/>
-                                </div>
-                            </Card>
+                            <div className="v-data-show-div v-card-top-border">
+                                <Card title={cardTitleHtml}>
+                                    <div className={chartClassName}>
+                                        <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
+                                                                    correlationDimensions={correlationDimensions}/>
+                                    </div>
+                                    <div className={tableClassName}>
+                                        <label>{lang.part}1</label>
+                                        <CrossCorrelationPartsTable data={metricSet1} cycleIds={firstCycleIds}/>
+                                        <label>{lang.part}2</label>
+                                        <CrossCorrelationPartsTable data={metricSet2} cycleIds={secondCycleIds}/>
+                                    </div>
+                                </Card>
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
             </div>
         )
     }
@@ -185,13 +190,17 @@ class CrossCorrelationPartsPage extends Component {
         this.isMountedFlag = true;
     }
 
-    componentWillReceiveProps(nextProps,nextState){
+    componentDidUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextState.secondPartId != this.state.secondPartId;
         if(isUpdate){
             this.setState({
                 cycleMappings: [],
-                dimensionMappings: []
+                dimensionMappings: [],
+                correlations: null,
+                correlationDimensions: null,
+                metricSet1: null,
+                metricSet2: null,
             });
         }
     }
@@ -326,13 +335,9 @@ export default reduxUtility.connectComponent({
     component: CrossCorrelationPartsPage,
     stateProps: [
         'appState',
-        'lang',
-        'regions',
-        'dimensions',
-        'models'
+        'lang'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
     ]
 });

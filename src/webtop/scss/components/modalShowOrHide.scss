@@ -6,6 +6,9 @@
   .ant-select {
     z-index: 1200;
   }
+  .ant-time-picker-panel {
+    z-index: 1200;
+  }
 }
 
 @mixin modalInputZIndex($n:4){
@@ -20,6 +23,9 @@
     z-index: 1025 + ($n - 4)*20;
   }
   div.ant-select-dropdown{
+    z-index: 1025 + ($n - 4)*20;
+  }
+  div.ant-time-picker-panel{
     z-index: 1025 + ($n - 4)*20;
   }
 }

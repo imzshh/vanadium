@@ -2,18 +2,28 @@ import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
-
-const RadioGroup = Radio.Group;
-const RadioButton = Radio.Button;
-const FormItem = Form.Item;
 
 import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 import SamplesSettingCard from  '../components/SamplesSettingCard';
+import LoadingControl from 'LoadingControl';
+
 import ExportAction from '../actions/exportActions';
 import * as activityApi from '../apis/activityApi';
 import * as metricSetApi from '../apis/metricSetApi';
+
+import {
+    Radio,
+    Form,
+    Checkbox,
+    Card,
+    Button,
+    message
+} from 'antd';
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
+const FormItem = Form.Item;
+
 class TendencyPage extends Component {
 
     constructor() {
@@ -38,7 +48,9 @@ class TendencyPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData,tendencyMetrics,chartType,valueType,isShowNullValue,dimensionActivities} = this.state;
+        const {partId, pointId} = this.props.params;
+        const {sampleFormData, tendencyMetrics, chartType, valueType, isShowNullValue, dimensionActivities, isLoading} = this.state;
+
         let statistics = [];
         if(tendencyMetrics.dimensions){
             statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
@@ -48,6 +60,7 @@ class TendencyPage extends Component {
             valueType: valueType,
             isShowNullValue: isShowNullValue
         };
+
         const switchHtml = <Form inline>
             <FormItem>
                 <span style={{fontSize: "12px"}}>{lang.chartType}: </span>
@@ -70,26 +83,33 @@ class TendencyPage extends Component {
                           onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
             </FormItem>
         </Form>;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
-        const exportUrl =`/export/dimensionTendency?modelId=${partId}&dimensionId=${pointId}&Codes=${sampleFormData.codes}&limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}`;
+
+        const {codes, limit, timeFrom, timeTo} = sampleFormData || {};
+        const exportUrl =`/export/dimensionTendency?modelId=${partId}&dimensionId=${pointId}&Codes=${codes}&limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+
         return (
             <div>
                 <div className='v-points-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getMetricsSet.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
-                <div className='v-points-chart-content'>
-                    <Card title={switchHtml} extra={cardButtonHtml}>
-                        <TendencyMetricChart activities={dimensionActivities} chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
-                    </Card>
-                    <TendencyMetricGrid statistics={statistics} valueType={this.state.valueType} lang={lang}/>
-                </div>
+                {
+                    isLoading ? <div className="v-points-chart-content">
+                        <LoadingControl isLoading={isLoading}/>
+                    </div>
+                    :
+                    <div className='v-points-chart-content'>
+                        <Card title={switchHtml} extra={cardButtonHtml}>
+                            <TendencyMetricChart activities={dimensionActivities} chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
+                        </Card>
+                        <TendencyMetricGrid statistics={statistics} valueType={valueType} lang={lang}/>
+                    </div>
+                }
             </div>
         )
     }
@@ -106,26 +126,43 @@ class TendencyPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestArgs();
-        if(options){
-            this.listMetricsRequest(options);
-        }
+        this.getMetricsSet();
     }
 
     componentDidUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextProps.params.pointId != this.props.params.pointId;
+        const isUpdate = nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
-            let options = this.setRequestArgs();
-            if(options){
-                this.listMetricsRequest(options);
-            }
+            this.getMetricsSet();
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
+    handleChartTypeChanged(e) {
+        this.setState({
+            chartType: e.target.value
+        });
+    }
+
+    handleValueTypeChanged(e) {
+        this.setState({
+            valueType: e.target.value
+        });
+    }
+
+    handleShowNullValueChanged(e) {
+        this.setState({
+            isShowNullValue: e.target.checked
+        });
     }
 
     trimStatisticsData(dimensions){
@@ -153,44 +190,23 @@ class TendencyPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this.setRequestArgs();
-        if(options){
-            ExportAction('tendencyReport', options);
-        }else{
-            const {lang} = this.props;
-            message.error(lang.noPointSelect);
-        }
+        const options = this.setRequestParams();
+        options && ExportAction('tendencyReport', options);
     }
 
-    handleQuery() {
-        let options = this.setRequestArgs();
-        this.listMetricsRequest(options);
-    }
-
-    listMetricsRequest(options){
-        const {lang,setError} = this.props;
-        if(!options){
-            message.error(lang.noPointSelect);
+    getMetricsSet(){
+        if (this.state.isLoading) {
+            return;
         }
-        if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-        let metricSet = null;
-        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                metricSet = body.metricSet;
-            }
-        }).then(() => {
-            this.listDimensionActivitiesRequest(metricSet);
-        }).catch(err => {
-            if(this.isMountedFlag){
-                setError(err);
-                this.setState({isLoading : false});
-            }
+        const options = this.setRequestParams();
+        options && this.setState({
+            isLoading : true
+        },() => {
+            this.metricSetDataRequest(options);
         });
     }
 
-    listDimensionActivitiesRequest(metricSet){
-        const {setError} = this.props;
+    getDimensionActivities(metricSet){
         const {pointId} = this.props.params;
         const {dimensions} = metricSet || {};
         let timeFrom = '',timeTo = '';
@@ -213,6 +229,46 @@ class TendencyPage extends Component {
             timeTo: timeTo,
             orderBy: 'occurredAt'
         };
+        this.dimensionActivitiesRequest(metricSet,options);
+    }
+
+    setRequestParams(){
+        const {pointId} = this.props.params;
+        if(!pointId){
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+            return null;
+        }
+        const {timeFrom, timeTo, codes, limit} = this.state.sampleFormData || {};
+        return {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            codes: codes,
+            limit: limit,
+            dimensionIds: [parseInt(pointId,10)],
+            includeDimensionStatistic: true
+        };
+    }
+
+    metricSetDataRequest(options){
+        let metricSet = null;
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                metricSet = body.metricSet;
+            }
+        }).then(() => {
+            this.getDimensionActivities(metricSet);
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false
+                });
+                this.props.setError(err);
+            }
+        });
+    }
+
+    dimensionActivitiesRequest(metricSet,options){
         activityApi.listDimensionActivities(options).then(({response,body}) => {
             if(this.isMountedFlag) {
                 this.setState({
@@ -223,46 +279,12 @@ class TendencyPage extends Component {
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                setError(err);
-                this.setState({isLoading : false});
+                this.setState({
+                    isLoading : false
+                });
+                this.props.setError(err);
             }
         });
-    }
-
-    setRequestArgs(){
-        const {pointId} = this.props.params;
-        let options = null;
-        if(pointId){
-            const {sampleFormData} = this.state;
-            options = {
-                timeFrom: sampleFormData.timeFrom,
-                timeTo: sampleFormData.timeTo,
-                codes: sampleFormData.codes,
-                limit: sampleFormData.limit,
-                dimensionIds: [parseInt(pointId,10)],
-                includeDimensionStatistic: true
-            };
-        }
-        return options;
-    }
-
-    getSamplesSettingFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
-    }
-
-    handleChartTypeChanged(e) {
-        this.setState({chartType: e.target.value});
-    }
-
-    handleValueTypeChanged(e) {
-        this.setState({valueType: e.target.value});
-    }
-
-    handleShowNullValueChanged(e) {
-        this.setState({isShowNullValue: e.target.checked});
     }
 }
 

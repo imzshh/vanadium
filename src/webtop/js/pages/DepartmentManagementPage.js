@@ -3,13 +3,13 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Menu,message,Modal} from 'antd';
-import {addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
-import VForm from '../components/VForm';
 
+import VForm from '../components/VForm';
+import {Button, Menu, message, Modal} from 'antd';
 const MenuItem = Menu.Item;
 const confirm = Modal.confirm;
 
+import {addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
 
 class DepartmentForm extends Component {
 
@@ -34,7 +34,7 @@ class DepartmentForm extends Component {
             wrapperSpan: 15,
         };
         return(
-            <VForm items={items} actions={actions} data={department} layout={layout} onSubmitData={this.props.onSubmitData}></VForm>
+            <VForm items={items} actions={actions} data={department} layout={layout} onSubmitData={this.props.onSubmitData}/>
         )
     }
 }
@@ -44,16 +44,14 @@ class DepartmentManagementPage extends Component{
     constructor(props){
         super(props);
         this.state = {
-            department:{},
+            department: null,
             current:''
         };
     }
 
     render(){
-        let {lang,departments} = this.props;
-        const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.id} id={item.id}>{item.name}</MenuItem>;
-        });
+        const {lang, departments} = this.props;
+        const {department, current} = this.state;
 
         return (
             <div className="v-setting-page">
@@ -64,15 +62,20 @@ class DepartmentManagementPage extends Component{
                 <div className="v-setting-left-nav">
                     {
                         departments && departments.length ?
-                        <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
-                            {loopMenu(departments)}
-                        </Menu> :
+                        <Menu selectedKeys={[current]} onClick={this.handlerSelect.bind(this)}>
+                            {
+                                departments.map((item) => {
+                                    return <MenuItem key={item.id} id={item.id}>{item.name}</MenuItem>;
+                                })
+                            }
+                        </Menu>
+                            :
                         <div className="v-no-data-prompt">{lang.noData}</div>
                     }
                 </div>
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
-                        <DepartmentForm lang={lang} department={this.state.department} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
+                        <DepartmentForm lang={lang} department={department || {}} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -93,51 +96,49 @@ class DepartmentManagementPage extends Component{
 
     addDepartment(){
         this.setState({
-            department: {},
+            department: null,
             current: ''
         });
     }
 
     handlerSelect(e){
-        let {departments} = this.props;
-        departments.forEach((item) => {
-            if(e.key == item.id){
-                this.setState({
-                    department:item,
-                    current:e.key
-                });
-            }
-        });
+        const {departments} = this.props;
+        const department = departments && departments.find(item => e.key == item.id);
+        if(department){
+            this.setState({
+                department: department,
+                current: e.key
+            });
+        }
     }
 
     deleteDepartment(){
-        let self = this;
-        let {lang} = this.props;
+        const {lang} = this.props;
         confirm({
             title: lang.confirmDeleteDepartment,
-            onOk() {
-                self.handlerDelSureClick();
+            onOk: () => {
+                this.handlerDelSureClick();
             },
             onCancel() {}
         });
     }
 
     handlerDelSureClick(){
-        let {lang} = this.props;
-        let departmentId = this.state.department.id;
-        if(departmentId){
-            delDepartment(departmentId).then(({response, body}) => {
-                message.success(lang.deletedSuccessfully);
+        const {lang, departmentsListRequest, setError} = this.props;
+        const {id} = this.state.department || {};
+        if(id){
+            delDepartment(id).then(({response, body}) => {
                 if(this.isMountedFlag){
                     this.setState({
-                        current:'',
-                        department:{}
+                        current: '',
+                        department: null
                     });
+                    message.success(lang.deletedSuccessfully);
                 }
             }).then(() => {
-                this.props.departmentsListRequest();
+                this.isMountedFlag && departmentsListRequest();
             }).catch(err => {
-                this.props.setError(err);
+                this.isMountedFlag && setError(err);
             });
         }else{
             message.error(lang.selectDeleteDepartment);
@@ -145,52 +146,54 @@ class DepartmentManagementPage extends Component{
     }
 
     handlerSaveDepartmentForm(formData){
-        let {lang} = this.props;
-        let departmentId = this.state.department.id;
-        let parentId = this.state.department.parentId;
-        let children = [];
-        let department = {
-            id:departmentId,
-            code:formData.code,
-            name:formData.name,
-            parentId:parentId,
-            children:children
+        const {id, parentId} = this.state.department || {};
+        const department = {
+            code: formData.code,
+            name: formData.name,
+            parentId: parentId,
+            children: []
         };
-        if(departmentId){
-            editDepartment(department).then(({response, body}) => {
-                message.success(lang.editSuccessfully);
-            }).then(() => {
-                this.props.departmentsListRequest();
-            }).then(() => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        current:formData.code
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
-            });
+        const options = {
+            department: department
+        };
+        if(id){
+            options.departmentId = id;
+            this.editDepartmentRequest(department);
         }else{
-            department = {
-                code:formData.code,
-                name:formData.name,
-                parentId:parentId,
-                children:children
-            };
-            addDepartment(department).then(({response, body}) => {
-                message.success(lang.addSuccessfully);
-            }).then(() => {
-                this.props.departmentsListRequest();
-            }).then(() => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        current:formData.code
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
-            });
+            this.addDepartmentRequest(department);
         }
+    }
+
+    editDepartmentRequest(department){
+        const {lang, departmentsListRequest, setError} = this.props;
+        editDepartment(department).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    current: department.code
+                });
+                message.success(lang.editSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && departmentsListRequest();
+        }).catch(err => {
+            this.isMountedFlag && setError(err);
+        });
+    }
+
+    addDepartmentRequest(department){
+        const {lang, departmentsListRequest, setError} = this.props;
+        addDepartment(department).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    current: department.code
+                });
+                message.success(lang.addSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && departmentsListRequest();
+        }).catch(err => {
+            this.isMountedFlag && setError(err);
+        });
     }
 }
 

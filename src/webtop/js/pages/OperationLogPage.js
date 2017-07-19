@@ -2,52 +2,47 @@
  * Created by spicy on 2017/01/27.
  */
 import React, {Component} from 'react';
+import moment from "moment";
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import {Modal,Timeline,Form,DatePicker,Select,Button,message} from 'antd';
-import moment from "moment";
-import * as userApi from '../apis/usersApi';
-import * as OperationLogApi from '../apis/OperationLogApi';
-import OperationLogDetailModal from '../components/OperationLogDetailModal';
 
-const confirm = Modal.confirm;
+import OperationLogDetailModal from '../components/OperationLogDetailModal';
+import LoadingControl from 'LoadingControl';
+import {Timeline, Form, DatePicker, Select, Button} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
+
+import * as userApi from '../apis/usersApi';
+import * as OperationLogApi from '../apis/OperationLogApi';
 
 class OperationLogPage extends Component {
 
     constructor(props){
         super(props);
+        const {currentUser} = props.appState || {};
+        const {id} = currentUser || {};
         this.state = {
-            timeFrom : (new DateTime()).addDays(-7),
-            timeTo : new Date(),
-            users : "",
-            operatorId : "",
-            operationLogs : [],
-            operationLogDetailVisible : false,
-            operationLogDetail : "",
-            operationLogType : "",
-            isLoading :false,
+            timeFrom: (new DateTime()).addDays(-7),
+            timeTo: new Date(),
+            users: null,
+            operatorId: id && id + '',
+            operationLogs: [],
+            operationLogDetailVisible: false,
+            operationLogDetail: "",
+            operationLogType: "",
+            isLoading: false,
            };
     }
     
     render(){
-        const {lang} = this.props;
-        let {timeFrom,timeTo,operatorId, operationLogs, users,operationLogDetailVisible,operationLogDetail,operationLogType} = this.state;
-        const dateFormat = "YYYY-MM-DD";
+        const {lang,appState} = this.props;
+        const {timeFrom, timeTo, operatorId, operationLogs, users, operationLogDetailVisible, operationLogDetail, operationLogType, isLoading} = this.state;
+
         const formItemLayout = {
-                labelCol: { span: 8 },
-                wrapperCol: { span: 12}
-            };
-        let operators = [];
-        if(users){
-            users.forEach(user => {
-                let value = user.id +'';
-                let key = "user" + user.id;
-                let obj = <Option key={key} value={value}>{user.name}</Option>
-                operators.push(obj);
-            });
-        }
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
+        };
+
         let operationLogsOfTimeline = [];
         if(operationLogs){
             operationLogs.forEach(item => {
@@ -75,19 +70,22 @@ class OperationLogPage extends Component {
                 let key = "OperationLog"+item.id;
                 let value = item.id + '';
                 let operation = {
-                    operatorName:item.operator.name,
-                    operatedAt:DateTime.parse(item.operatedAt).toString(),
-                    action:lang[action],
-                    targetType:lang[targetType],
-                    targetName:targetName || '',
-                }
+                    operatorName: item.operator.name,
+                    operatedAt: DateTime.parse(item.operatedAt).toString(),
+                    action: lang[action],
+                    targetType: lang[targetType],
+                    targetName: targetName || '',
+                };
                 let obj = <Timeline.Item key={key} value={value}>
-                            <div>{lang.operationLogAction(operation)}</div>
-                            <a onClick={() => {this.getOperationDetail(value)}}>{lang.seeDetail}</a>
-                          </Timeline.Item>
+                    <div>{lang.operationLogAction(operation)}</div>
+                    <a onClick={() => {this.getOperationDetail(value)}}>{lang.seeDetail}</a>
+                </Timeline.Item>;
                 operationLogsOfTimeline.push(obj);
             });
         }
+
+        const dateFormat = "YYYY-MM-DD";
+
         return (
             <div>
                 <div className='v-operationLog-formItem'>
@@ -104,31 +102,34 @@ class OperationLogPage extends Component {
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.operator}>
                         <Select value={operatorId} onChange={this.handleOperatorIdChange.bind(this)}>
-                            {operators}
+                            {
+                                users ? users.map(user => {
+                                    let value = user.id +'';
+                                    return <Option key={user.id} value={value}>{user.name}</Option>;
+                                }) : []
+                            }
                         </Select>
                     </FormItem>
                 </div>
-                <div className='v-operationLog-Timeline'>
-                    <OperationLogDetailModal visible={operationLogDetailVisible} operationLogDetail={operationLogDetail} operationLogType={operationLogType} onIsShowModal={this.handleIsShowOperationLogDetailModal.bind(this)}/>
-                    <Timeline>
-                        {operationLogsOfTimeline}
-                    </Timeline>
-                </div>    
+                {
+                    isLoading ? <div className='v-operationLog-Timeline'>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div>
+                        :
+                    <div className='v-operationLog-Timeline'>
+                        <OperationLogDetailModal visible={operationLogDetailVisible} operationLogDetail={operationLogDetail} operationLogType={operationLogType} onIsShowModal={this.handleIsShowOperationLogDetailModal.bind(this)}/>
+                        <Timeline>
+                            {operationLogsOfTimeline}
+                        </Timeline>
+                    </div>
+                }
             </div>
         )
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
-        userApi.listUsers().then(({req,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    users: body.users
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        this.listUsersRequest();
         this.getOperationLogList();
     }
 
@@ -138,27 +139,16 @@ class OperationLogPage extends Component {
 
     getOperationLogList(){
         const {timeFrom, timeTo, operatorId} = this.state;
-        this.setState({
-                isLoading :true,
-            });
-        let option = {
+        const option = {
             timeFrom : timeFrom,
             timeTo : timeTo,
             operatorId : operatorId,
             category : "DCAS",
-        }
-        OperationLogApi.listOperationLogs(option).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    operationLogs: body.operationLogs,
-                    isLoading :false,
-                });
-            }
-        }).catch(err => {
-            this.setState({
-                isLoading :false,
-            });
-            message.error(err.message);
+        };
+        this.setState({
+            isLoading :true,
+        },() => {
+            this.listOperationLogsRequest(option);
         });
     }
 
@@ -183,8 +173,8 @@ class OperationLogPage extends Component {
 
     handleIsShowOperationLogDetailModal(visible){
         this.setState({
-                operationLogDetailVisible: visible
-            });
+            operationLogDetailVisible: visible
+        });
     }
 
     handleStartTimeChange(date,dateString){
@@ -198,11 +188,44 @@ class OperationLogPage extends Component {
             timeTo: dateString
         });
     }
+
+    listOperationLogsRequest(option){
+        OperationLogApi.listOperationLogs(option).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    operationLogs: body.operationLogs,
+                    isLoading: false,
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading: false,
+                });
+                this.props.setError(err);
+            }
+        });
+    }
+
+    listUsersRequest(){
+        userApi.listUsers().then(({req,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    users: body.users
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: OperationLogPage,
     stateProps: [
+        'appState',
         'lang',
     ],
     actionProps: [

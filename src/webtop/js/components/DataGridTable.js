@@ -4,8 +4,10 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Spin,Card,Form,message,Table,Dropdown,Icon,Popover} from 'antd';
+
 import AbandonDimensionBox from '../components/AbandonDimensionBox';
+import {Table} from 'antd';
+
 import {abandonDimension} from '../apis/metricSetApi';
 
 class DataGridTable extends Component {
@@ -16,11 +18,13 @@ class DataGridTable extends Component {
     }
 
     render(){
-        const {lang,cycles,dimensions,metrics,dimensionIds} = this.props;
+        const {lang, cycles, dimensions, metrics, dimensionIds} = this.props;
+
         let tableStyle = {
             height: 'calc(100vh - 290px)',
             minHeight: 300
         };
+
         let columns = [];
         if(cycles&&cycles.length){
             columns = [{
@@ -62,6 +66,7 @@ class DataGridTable extends Component {
                 columns.push(obj);
             });
         }
+
         let dataSource = [];
         if(dimensions){
             const metricObj = {};
@@ -90,15 +95,11 @@ class DataGridTable extends Component {
                 dataSource.push(menu);
             });
         }
-        let pagination = {
+
+        const pagination = {
             pageSize: 50,
             total: dataSource.length
         };
-        let dataGridTableHtmlStyle = 'v-table-td v-correlation-table-tr',spinHtmlStyle = 'v-hide-div';
-        if(!dimensions){
-            dataGridTableHtmlStyle = 'v-hide-div';
-            spinHtmlStyle = 'v-init-loading';
-        }
         const xValue = columns.length > 1 ? 120 + 140*(columns.length - 1) : 120;
         let tableParams = {
             columns: columns,
@@ -114,13 +115,8 @@ class DataGridTable extends Component {
             };
         }
         return (
-            <div>
-                <div className={dataGridTableHtmlStyle}>
-                    <Table {...tableParams} size='middle'/>
-                </div>
-                <div className={spinHtmlStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
+            <div className="v-table-td v-correlation-table-tr">
+                <Table {...tableParams} size='middle'/>
             </div>
         )
     }
@@ -162,7 +158,6 @@ export default reduxUtility.connectComponent({
     component: DataGridTable,
     stateProps: [
         'lang',
-        'appState'
     ],
     actionProps: [
         'setError'

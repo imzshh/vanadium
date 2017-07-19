@@ -4,13 +4,15 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Spin,Card,Form,message,Table,Dropdown,Icon,Popover} from 'antd';
-import {getMetricSet} from '../apis/metricSetApi';
+
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import DataGridTable from '../components/DataGridTable';
+import LoadingControl from 'LoadingControl';
 
-const FormItem = Form.Item;
+import {getMetricSet} from '../apis/metricSetApi';
+
+import {Button, Card, message} from 'antd';
 
 class DataGridPage extends Component {
     constructor(props){
@@ -33,32 +35,34 @@ class DataGridPage extends Component {
     }
 
     render(){
-        let {lang,parts} = this.props;
-        const {partId,regionId} = this.props.params;
-        let {cycles,dimensions,metrics,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
+        const {lang} = this.props;
+        const {partId, regionId} = this.props.params;
+        const {cycles, dimensions, metrics, sampleFormData, dimensionIds, selectedDimensionIdKeys, isLoading} = this.state;
+
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let model = parts.getById(partId);
+
         let exportUrl = `/export/metricSet?modelId=${partId}`;
         if (dimensionIds.length) {
             exportUrl += `&dimensionIds=${dimensionIds}`;
         }
         exportUrl += `&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&limit=${sampleFormData.limit}&codes=${sampleFormData.codes}`;
+
         return (
             <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
-                                              model={model} current={selectedDimensionIdKeys} partId={partId}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
+                                              current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading}  onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getGridData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -68,8 +72,11 @@ class DataGridPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    <DataGridTable cycles={cycles} dimensions={dimensions} metrics={metrics} dimensionIds={dimensionIds}
-                                   onChange={this.handleQuery.bind(this)}/>
+                    {
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                            <DataGridTable cycles={cycles} dimensions={dimensions} metrics={metrics} dimensionIds={dimensionIds}
+                                           onChange={this.getGridData.bind(this)}/>
+                    }
                 </div>
             </div>
         )
@@ -87,15 +94,14 @@ class DataGridPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getGridData(this.props);
+        this.getGridData();
     }
 
-    componentWillReceiveProps(nextProps){
-        const {partId} = nextProps.params;
+    componentDidUpdate(nextProps){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
-            this.getGridData(nextProps);
+            this.getGridData();
         }
     }
 
@@ -126,37 +132,38 @@ class DataGridPage extends Component {
         webtop.setLocalStorageItem('dataGridSampleSetting',JSON.stringify(values));
     }
 
-    handleQuery(){
-        this.getGridData(this.props);
+    getGridData(){
+        if (this.state.isLoading) {
+            return;
+        }
+        const options = this.setMetricSetRequestParams();
+        options && this.setState({
+            isLoading : true
+        },() => {
+            this.getMetricSetRequest(options);
+        });
     }
 
-    getGridData(nowProps){
-        if (this.state.isLoading) {return false;}
-        if(this.isMountedFlag){
-            this.setState({isLoading : true});
-        }
-        const {partId} = nowProps.params;
-        if(partId){
-            this.getMetricSetRequest(partId);
-        }else{
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-            }
+    setMetricSetRequestParams(){
+        const {partId} = this.props.params;
+        if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
+            return null;
         }
-    }
-
-    getMetricSetRequest(partId){
         const {sampleFormData} = this.state;
-        let options = {
-            timeFrom: sampleFormData.timeFrom,
-            timeTo: sampleFormData.timeTo,
+        const {timeFrom, timeTo, codes, limit} = sampleFormData || {};
+        return {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
             modelId: partId,
-            codes: sampleFormData.codes,
-            limit: sampleFormData.limit,
+            codes: codes,
+            limit: limit,
             includeDimensionStatistic: false
         };
+    }
+
+    getMetricSetRequest(options){
         getMetricSet(options).then(({response,body}) => {
             let result = body.metricSet;
             if(this.isMountedFlag){
@@ -169,7 +176,9 @@ class DataGridPage extends Component {
             }
         }).catch(err => {
             if(this.isMountedFlag) {
-                this.setState({isLoading: false});
+                this.setState({
+                    isLoading: false
+                });
                 this.props.setError(err);
             }
         });
@@ -180,13 +189,8 @@ export default reduxUtility.connectComponent({
     component: DataGridPage,
     stateProps: [
         'lang',
-        'appState',
-        'parts',
-        'dimensions',
-        'regions'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
     ]
 });

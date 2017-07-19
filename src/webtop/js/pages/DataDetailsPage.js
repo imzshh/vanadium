@@ -18,7 +18,7 @@ class DataDetailsPage extends Component {
 
         return(
             <div className="v-page-content">
-                <ThreeLevelNav data={data} routes={routes} context={this.context} url={url}></ThreeLevelNav>
+                <ThreeLevelNav data={data} routes={routes} context={this.context} url={url}/>
                 <div className="v-chart-page">
                     {this.props.children}
                 </div>

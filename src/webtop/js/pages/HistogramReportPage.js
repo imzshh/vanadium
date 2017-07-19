@@ -3,77 +3,76 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
 import HistogramChart from '../components/HistogramChart';
+
 import * as histogramApi from  '../apis/histogramApi';
 
 import {
     Row,
-    Col,
-    Collapse
+    Col
 } from 'antd';
-const Panel = Collapse.Panel;
 
 class HistogramPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            histogramData: null,
+        };
+    }
+
     render() {
+        const {histogramData} = this.state;
+
         return <div>
             <Row>
                 <Col span="24">
-                    <HistogramChart chartData={this.state.histogramData}></HistogramChart>
+                    <HistogramChart chartData={histogramData}/>
                 </Col>
             </Row>
         </div>
     }
 
-    constructor() {
-        super();
-        this.state = {
-            timeFrom: null,
-            timeTo: null,
-            limit: 50,
-            codes: '',
-            histogramData: null,
-        };
+    componentDidMount(){
+        this.isMountedHistogramChartFlag = true;
+        this.handleQueryHistogramData();
+    }
+
+    componentWillUnmount(){
+        this.isMountedHistogramChartFlag = false;
     }
 
     handleQueryHistogramData() {
-        const {location}=this.props;
+        const {location} = this.props;
+        const {dimensionId, limit, codes, timeFrom, timeTo} = location && location.query || {};
         let options = {
-            dimensionId: location.query.dimensionId,
-            limit: location.query.limit,
-            codes: location.query.codes
+            dimensionId: dimensionId,
+            limit: limit,
+            codes: codes,
+            timeFrom: timeFrom,
+            timeTo: timeTo
         };
-        if (this.state.measuredAtFrom) {
-            options.timeFrom = location.query.timeFrom;
-        }
-
-        if (this.state.timeTo) {
-            options.timeTo = location.query.timeTo;
-        }
-        let histogramData = histogramApi.getHistogramData(options).then(({response, body}) => {
-            this.setState({histogramData: body.histogram});
+        histogramApi.getHistogramData(options).then(({response, body}) => {
+            if(this.isMountedHistogramChartFlag){
+                this.setState({
+                    histogramData: body.histogram
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedHistogramChartFlag){
+                this.props.setError(err);
+            }
         });
-    }
-
-    componentWillMount() {
-        let histogramData = this.handleQueryHistogramData();
-        this.setState({histogramData: histogramData});
     }
 }
 
 export default reduxUtility.connectComponent({
     component: HistogramPage,
     stateProps: [
-        'appState',
-        'currentUser',
-        'error',
-        'lang',
-        'models',
-        'dimensions',
-        'regions',
+
     ],
     actionProps: [
-        'changeAppState',
-        'clearError',
-        'getModelDetailRequest',
+        'setError',
     ]
 });

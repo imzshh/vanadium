@@ -135,8 +135,6 @@ class VTable extends Component {
         }
         newDataSource.forEach((row,rowIndex) => {
             let tdOptions = [];
-            // const boxChecked = this.trimSelectedTdCheckbox(row);
-            // row.checked = boxChecked;
             if(rowSelection){
                 tdOptions[0] = <td key={rowIndex}>
                     <Checkbox checked={row.checked} onChange={this.handleTdCheckboxChange.bind(this,row,rowIndex)}></Checkbox>
@@ -162,17 +160,6 @@ class VTable extends Component {
         return trOptions;
     }
 
-    // trimSelectedTdCheckbox(row){
-    //     const {selectedKeys} = this.state;
-    //     let checked = false;
-    //     selectedKeys.forEach(key => {
-    //         if(key == row.key){
-    //             checked = true;
-    //         }
-    //     });
-    //     return checked;
-    // }
-
     handleTdDbClick(col,data,index){
         if(col.onDbClick){
             col.onDbClick(data,index);
@@ -191,17 +178,19 @@ class VTable extends Component {
         const {dataSource} = this.state;
         const {selectedKeys} = this.state;
         let newKeys = [].concat(selectedKeys);
-        if(newKeys.indexOf(rowData.key) == -1){
+        const keyIndex = newKeys.indexOf(rowData.key);
+        if(keyIndex == -1){
             newKeys.push(rowData.key);
         }else{
-            newKeys.splice(newKeys.indexOf(rowData.key),1);
+            newKeys.splice(keyIndex,1);
         }
-        if(dataSource){
-            dataSource.forEach((row,rowIndex) => {
-                if(row.key == rowData.key){
-                    row.checked = !row.checked;
-                }
-            });
+        let newDataSource = [];
+        if(dataSource && dataSource.length){
+            newDataSource = [].concat(dataSource);
+            const rowIndex = dataSource.findIndex(row => row.key == rowData.key);
+            if(rowIndex != -1){
+                newDataSource[rowIndex].checked = !newDataSource[rowIndex].checked;
+            }
         }
         let isAllSelected = false;
         if(dataSource.length == newKeys.length){
@@ -209,7 +198,8 @@ class VTable extends Component {
         }
         this.setState({
             selectedKeys: newKeys,
-            allChecked: isAllSelected
+            allChecked: isAllSelected,
+            dataSource: newDataSource
         },()=> {
             if(rowSelection && rowSelection.onChange){
                 rowSelection.onChange(newKeys);

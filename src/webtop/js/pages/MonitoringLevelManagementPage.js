@@ -3,11 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Input,Table,message,Modal} from 'antd';
-import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelApi';
 
+import {Button,Form,Input,Table,message,Modal} from 'antd';
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
+
+import * as monitoringLevelApi from '../apis/monitoringLevelApi';
 
 class MonitoringLevelManagementPage extends Component {
 
@@ -79,14 +80,16 @@ class MonitoringLevelManagementPage extends Component {
     }
 
     handleListMonitoringLevels(){
-        listMonitoringLevels().then(({response,body}) => {
+        monitoringLevelApi.listMonitoringLevels().then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     monitoringLevels: body.monitoringLevels
                 });
             }
         }).catch(err => {
-            this.props.setError(err);
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
         });
     }
 
@@ -94,6 +97,12 @@ class MonitoringLevelManagementPage extends Component {
         this.setState({
             monitoringLevelValue: '',
             visible: true
+        });
+    }
+
+    handleCancel(){
+        this.setState({
+            visible: false
         });
     }
 
@@ -108,24 +117,13 @@ class MonitoringLevelManagementPage extends Component {
     }
 
     handleDeleteClick(){
-        let {lang} = this.props;
-        let {monitoringLevel} = this.state;
+        const {lang} = this.props;
+        const {monitoringLevel} = this.state;
         if(monitoringLevel.key){
             confirm({
                 title: lang.confirmDeleteMonitoringLevel,
                 onOk: () => {
-                    deleteMonitoringLevel(monitoringLevel.id).then(({response,body}) => {
-                        if(this.isMountedFlag){
-                            message.success(lang.deletedSuccessfully);
-                            this.setState({
-                                monitoringLevel: ''
-                            });
-                        }
-                    }).then(() => {
-                        this.handleListMonitoringLevels();
-                    }).catch(err => {
-                        this.props.setError(err);
-                    });
+                    this.deleteMonitoringLevelRequest(monitoringLevel.id);
                 },
                 onCancel() {}
             });
@@ -141,8 +139,7 @@ class MonitoringLevelManagementPage extends Component {
     }
 
     handleOk(){
-        let {lang} = this.props;
-        let {monitoringLevel,monitoringLevelValue} = this.state;
+        const {monitoringLevel,monitoringLevelValue} = this.state;
         if(monitoringLevel.key){
             let options = {
                 monitoringLevelId: monitoringLevel.id,
@@ -152,18 +149,7 @@ class MonitoringLevelManagementPage extends Component {
                     name: monitoringLevelValue
                 }
             };
-            editMonitoringLevel(options).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    message.success(lang.editSuccessfully);
-                    this.setState({
-                        visible: false
-                    });
-                }
-            }).then(() => {
-                this.handleListMonitoringLevels();
-            }).catch(err => {
-                this.props.setError(err);
-            });
+            this.editMonitoringLevelRequest(options);
         }else{
             let options = {
                 monitoringLevel: {
@@ -171,25 +157,55 @@ class MonitoringLevelManagementPage extends Component {
                     name: monitoringLevelValue
                 }
             };
-            addMonitoringLevel(options).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    message.success(lang.addSuccessfully);
-                    this.setState({
-                        visible: false
-                    });
-                }
-            }).then(() => {
-                this.handleListMonitoringLevels();
-            }).catch(err => {
-                this.props.setError(err);
-            });
+            this.createMonitoringLevelRequest(options);
         }
-
     }
 
-    handleCancel(){
-        this.setState({
-            visible: false
+    deleteMonitoringLevelRequest(monitoringLevelId){
+        monitoringLevelApi.deleteMonitoringLevel(monitoringLevelId).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const {lang} = this.props;
+                message.success(lang.deletedSuccessfully);
+                this.setState({
+                    monitoringLevel: ''
+                });
+            }
+        }).then(() => {
+            this.isMountedFlag && this.handleListMonitoringLevels();
+        }).catch(err => {
+            this.isMountedFlag && this.props.setError(err);
+        });
+    }
+
+    editMonitoringLevelRequest(options){
+        monitoringLevelApi.editMonitoringLevel(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const {lang} = this.props;
+                message.success(lang.editSuccessfully);
+                this.setState({
+                    visible: false
+                });
+            }
+        }).then(() => {
+            this.isMountedFlag && this.handleListMonitoringLevels();
+        }).catch(err => {
+            this.isMountedFlag && this.props.setError(err);
+        });
+    }
+
+    createMonitoringLevelRequest(options){
+        monitoringLevelApi.addMonitoringLevel(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const {lang} = this.props;
+                message.success(lang.addSuccessfully);
+                this.setState({
+                    visible: false
+                });
+            }
+        }).then(() => {
+            this.isMountedFlag && this.handleListMonitoringLevels();
+        }).catch(err => {
+            this.isMountedFlag && this.props.setError(err);
         });
     }
 }

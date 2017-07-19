@@ -3,16 +3,17 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import uuid from 'node-uuid';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';
-import {Button,Input,message} from 'antd';
-import uuid from 'node-uuid';
 
 import AddImgBox from '../components/AddImgBox';
 import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
 import AddPointsBox from '../components/AddPointsBox';
 import SelectPointsForm from '../components/SelectPointsForm';
+import {Button, Input, message} from 'antd';
+
 import {createReport, updateReport, getReportById} from '../apis/reportApi.js';
 
 class EditStationChartPage extends Component {

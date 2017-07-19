@@ -23,7 +23,7 @@ class SelectPointsForm extends Component {
         let {lang,visible,radio,parts,partId} = this.props;
         let {featureValue,selectedKeys,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = [];
-        let model = parts && parts.getById(partId);
+        let model = parts && partId && parts.getById(partId);
         if(model){
             dimensions = model.get('dimensions');
             regions = model.get('regions');
@@ -227,11 +227,7 @@ export default reduxUtility.connectComponent({
     component: SelectPointsForm,
     stateProps: [
         'lang',
-        'appState',
-        'dimensions',
-        'partGroups',
         'parts',
-        'regions'
     ],
     actionProps: [
         'setError',

@@ -20,20 +20,18 @@ class NotificationListPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
         const notificationItems = this.parseNotificationList();
+
         return (
-            <div>
-                <ul className="v-right-content">
-                    <div className="v-notification-list">
-                        {notificationItems}
-                    </div>
-                    <div className="v-notification-pagination">
-                        <Pagination current={this.pageNum || 1} total={this.totalCount || 0} pageSize={this.pageSize || 50}
-                                    onChange={this.handleChangeNotificationPage.bind(this)}/>
-                    </div>
-                </ul>
-            </div>
+            <ul className="v-right-content">
+                <div className="v-notification-list">
+                    {notificationItems}
+                </div>
+                <div className="v-notification-pagination">
+                    <Pagination current={this.pageNum || 1} total={this.totalCount || 0} pageSize={this.pageSize || 50}
+                                onChange={this.handleChangeNotificationPage.bind(this)}/>
+                </div>
+            </ul>
         )
     }
 
@@ -58,8 +56,8 @@ class NotificationListPage extends Component {
     }
 
     parseNotificationList(){
+        const {notifications, unreadNotifications, routes} = this.props;
         let notificationList = null;
-        const {notifications,unreadNotifications,routes} = this.props;
         if(routes){
             const state = routes[2] && routes[2].path;
             let notificationObj = null;
