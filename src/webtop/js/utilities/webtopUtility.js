@@ -154,6 +154,20 @@ export function getOrganizationManagementNav(data) {
                 id: 'departments'
             });
         }
+        if(isAdmin || permission['PlantManagement']){
+            organizationManagementNavList.push({
+                url: '/admin/plants',
+                name: lang.plantManagement,
+                id: 'plants'
+            });
+        }
+        if(isAdmin || permission['ProjectManagement']){
+            organizationManagementNavList.push({
+                url: '/admin/projects',
+                name: lang.projectManagement,
+                id: 'projects'
+            });
+        }
     }
     return organizationManagementNavList;
 }

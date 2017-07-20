@@ -1,0 +1,300 @@
+/**
+ * Created by benyue.liu on 2017/7/19.
+ */
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
+import * as reduxUtility from '../utilities/reduxUtility';
+
+import LoadingControl from 'LoadingControl';
+import {Button, Menu, message, Modal, Form, Input, Select} from 'antd';
+const FormItem = Form.Item;
+const MenuItem = Menu.Item;
+const confirm = Modal.confirm;
+const Option = Select.Option;
+
+import * as plantApi from '../apis/plantApi';
+
+class PlantManagementPage extends Component{
+
+    constructor(props){
+        super(props);
+        this.state = {
+            plantCode: null,
+            plantName: null,
+            plantCategory: 'MotorFactory',
+            isSubmitting: false,
+            isDeleting: false,
+            isPlantsLoading: false
+        };
+    }
+
+    render(){
+        const {lang, plants} = this.props;
+        const {plantId} = this.props.params;
+        const {plantCode, plantName, plantCategory, isSubmitting, isDeleting, isPlantsLoading} = this.state;
+
+        const formItemLayout = {
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16}
+        };
+        const btnLayout = {
+            wrapperCol: { span: 16,offset: 8}
+        };
+
+        return (
+            <div className="v-setting-page">
+                <div className="v-setting-tools">
+                    <Button type="primary" onClick={this.handleAddPlant.bind(this)}>{lang.add}</Button>
+                    <Button loading={isDeleting} disabled={isDeleting} onClick={this.handleDeletePlant.bind(this)}>{lang.delete}</Button>
+                </div>
+                {
+                    isPlantsLoading ? <div className="v-setting-left-nav">
+                        <LoadingControl isLoading={isPlantsLoading}/>
+                    </div>
+                        :
+                    <div className="v-setting-left-nav">
+                        {
+                            plants && plants.count() ?
+                                <Menu selectedKeys={[plantId]} onClick={this.handleSelectPlant.bind(this)}>
+                                    {
+                                        plants.map(item => {
+                                            const plantId = item.get('id');
+                                            const plantName = item.get('name');
+                                            return <MenuItem key={plantId} id={plantId}>{plantName}</MenuItem>;
+                                        })
+                                    }
+                                </Menu>
+                                :
+                                <div className="v-no-data-prompt">{lang.noData}</div>
+                        }
+                    </div>
+                }
+                <div className="v-setting-right-form">
+                    <div className="v-form-container-sm">
+                        <Form>
+                            <FormItem {...formItemLayout} label={lang.type}>
+                                <Select value={plantCategory} onChange={this.handleListenCategoryChange.bind(this)}>
+                                    <Option value="MotorFactory">{lang.motorFactory}</Option>
+                                    <Option value="Supplier">{lang.supplier}</Option>
+                                </Select>
+                            </FormItem>
+                            <FormItem {...formItemLayout} label={lang.NO}>
+                                <Input value={plantCode} onChange={this.handleListenCodeChange.bind(this)}/>
+                            </FormItem>
+                            <FormItem {...formItemLayout} label={lang.name}>
+                                <Input value={plantName} onChange={this.handleListenNameChange.bind(this)}/>
+                            </FormItem>
+                            <FormItem {...btnLayout}>
+                                <Button type="primary" loading={isSubmitting} disabled={isSubmitting} onClick={this.handlerSavePlantSetting.bind(this)}>{lang.save}</Button>
+                            </FormItem>
+                        </Form>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const {plants} = this.props;
+        if (!plants || !plants.count()) {
+            this.getPlants();
+        }
+    }
+
+    componentDidUpdate(nextProps){
+        const {plantId} = this.props.params;
+        if(plantId != nextProps.params.plantId){
+            if(plantId){
+                const {plants} = this.props;
+                const plant = plants && plants.find(item => plantId == item.get('id'));
+                if(plant){
+                    this.setState({
+                        plantCode: plant.get('code'),
+                        plantName: plant.get('name'),
+                        plantCategory: plant.get('category') || 'MotorFactory',
+                    });
+                }
+            }else{
+                this.setState({
+                    plantCode: null,
+                    plantName: null,
+                    plantCategory: 'MotorFactory',
+                });
+            }
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleAddPlant(){
+        this.context.router.push(`/admin/plants`);
+    }
+
+    handleListenCategoryChange(value){
+        this.setState({
+            plantCategory: value,
+        });
+    }
+
+    handleListenCodeChange(e){
+        this.setState({
+            plantCode: e.target.value,
+        });
+    }
+
+    handleListenNameChange(e){
+        this.setState({
+            plantName: e.target.value,
+        });
+    }
+
+    handleSelectPlant(e){
+        this.context.router.push(`/admin/plants/${e.key}`);
+    }
+
+    handleDeletePlant(){
+        const {lang} = this.props;
+        if(this.state.isDeleting){
+            return;
+        }
+        confirm({
+            title: lang.confirmDeletePlant,
+            onOk: () => {
+                const {plantId} = this.props.params;
+                plantId && this.setState({
+                    isDeleting: true
+                },() => {
+                    this.deletePlantRequest(plantId);
+                });
+            },
+            onCancel() {}
+        });
+    }
+
+    getPlants(){
+        const {listPlantsRequest} = this.props;
+        this.setState({
+            isPlantsLoading: true
+        },() => {
+            listPlantsRequest(() => {
+                this.setState({
+                    isPlantsLoading: false
+                });
+            });
+        });
+    }
+
+    deletePlantRequest(plantId){
+        const {lang, setError} = this.props;
+        if(plantId){
+            plantApi.deletePlant(plantId).then(({response, body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        plantCode: null,
+                        plantName: null,
+                        plantCategory: null,
+                        isDeleting: false
+                    });
+                    this.context.router.push(`/admin/plants`);
+                    message.success(lang.deletedSuccessfully);
+                }
+            }).then(() => {
+                this.isMountedFlag && this.getPlants();
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isDeleting: false
+                    });
+                    setError(err);
+                }
+            });
+        }else{
+            message.error(lang.selectDeletePlant);
+        }
+    }
+
+    handlerSavePlantSetting(){
+        const {plantId} = this.props.params;
+        const {plantCode, plantName, plantCategory, isSubmitting} = this.state;
+        if(!plantCategory){
+            const {lang} = this.props;
+            message.error(lang.noSettingType);
+            return;
+        }
+        const plant = {
+            code: plantCode,
+            name: plantName,
+            category: plantCategory,
+        };
+        const options = {
+            plant: plant
+        };
+        if(plantId){
+            options.plantId = plantId;
+            !isSubmitting && this.setState({
+                isSubmitting: true
+            },() => {
+                this.editPlantRequest(options);
+            });
+        }else{
+            this.createPlantRequest(options);
+        }
+    }
+
+    editPlantRequest(plant){
+        const {lang, setError} = this.props;
+        plantApi.editPlant(plant).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isSubmitting: false
+                });
+                message.success(lang.editSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && this.getPlants();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isSubmitting: false
+                });
+                setError(err);
+            }
+        });
+    }
+
+    createPlantRequest(plant){
+        const {lang, setError} = this.props;
+        plantApi.createPlant(plant).then(({response, body}) => {
+            if(this.isMountedFlag){
+                const plantId = body.plant && body.plant.id;
+                this.context.router.push(`/admin/plants/${plantId}`);
+                message.success(lang.addSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && this.getPlants();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+}
+
+PlantManagementPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
+export default reduxUtility.connectComponent({
+    component: PlantManagementPage,
+    stateProps: [
+        'lang',
+        'plants'
+    ],
+    actionProps: [
+        'setError',
+        'listPlantsRequest'
+    ]
+});

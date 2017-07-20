@@ -3,7 +3,7 @@
  */
 import * as departmentsApi from "../apis/departmentsApi";
 
-export function departmentsListRequest(){
+export function departmentsListRequest(callback){
     return dispatch => {
         departmentsApi.listDepartments().then(({response, body}) => {
                 const err = body.error;
@@ -12,12 +12,14 @@ export function departmentsListRequest(){
                         type: 'setErrorMessage',
                         error: body.error
                     });
+                    callback && callback(err);
                     return;
                 }
                 dispatch({
                     type: 'departmentsListReqSuccess',
                     departmentsList: body.departments
                 });
+                callback && callback(null,body.departments);
             }
         );
     }

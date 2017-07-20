@@ -1,0 +1,34 @@
+/**
+ * Created by benyue.liu on 2017/7/19.
+ */
+import * as apiUtility from '../utilities/apiUtility';
+
+export function listPlants() {
+    var requestOptions = {
+        endPoint: `/plants`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function createPlant(options) {
+    var requestOptions = {
+        endPoint: `/plants`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function editPlant(options) {
+    var requestOptions = {
+        endPoint: `/plants/${options.plantId}`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function deletePlant(plantId) {
+    var requestOptions = {
+        endPoint: `/plants/${plantId}`
+    };
+    return apiUtility.del(requestOptions);
+}
