@@ -103,18 +103,14 @@ class PlantManagementPage extends Component{
     }
 
     componentDidUpdate(nextProps){
+        const {plants} = this.props;
         const {plantId} = this.props.params;
+        if(plants != nextProps.plants){
+            this.setInitPlant();
+        }
         if(plantId != nextProps.params.plantId){
             if(plantId){
-                const {plants} = this.props;
-                const plant = plants && plants.find(item => plantId == item.get('id'));
-                if(plant){
-                    this.setState({
-                        plantCode: plant.get('code'),
-                        plantName: plant.get('name'),
-                        plantCategory: plant.get('category') || 'MotorFactory',
-                    });
-                }
+                this.setInitPlant();
             }else{
                 this.setState({
                     plantCode: null,
@@ -127,6 +123,19 @@ class PlantManagementPage extends Component{
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setInitPlant(){
+        const {plants} = this.props;
+        const {plantId} = this.props.params;
+        const plant = plants && plantId && plants.find(item => plantId == item.get('id'));
+        if(plant){
+            this.setState({
+                plantCode: plant.get('code'),
+                plantName: plant.get('name'),
+                plantCategory: plant.get('category') || 'MotorFactory',
+            });
+        }
     }
 
     handleAddPlant(){
@@ -157,14 +166,18 @@ class PlantManagementPage extends Component{
 
     handleDeletePlant(){
         const {lang} = this.props;
+        const {plantId} = this.props.params;
+        if(!plantId){
+            message.error(lang.selectDeletePlant);
+            return;
+        }
         if(this.state.isDeleting){
             return;
         }
         confirm({
             title: lang.confirmDeletePlant,
             onOk: () => {
-                const {plantId} = this.props.params;
-                plantId && this.setState({
+                this.setState({
                     isDeleting: true
                 },() => {
                     this.deletePlantRequest(plantId);
@@ -189,31 +202,27 @@ class PlantManagementPage extends Component{
 
     deletePlantRequest(plantId){
         const {lang, setError} = this.props;
-        if(plantId){
-            plantApi.deletePlant(plantId).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        plantCode: null,
-                        plantName: null,
-                        plantCategory: null,
-                        isDeleting: false
-                    });
-                    this.context.router.push(`/admin/plants`);
-                    message.success(lang.deletedSuccessfully);
-                }
-            }).then(() => {
-                this.isMountedFlag && this.getPlants();
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        isDeleting: false
-                    });
-                    setError(err);
-                }
-            });
-        }else{
-            message.error(lang.selectDeletePlant);
-        }
+        plantApi.deletePlant(plantId).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    plantCode: null,
+                    plantName: null,
+                    plantCategory: null,
+                    isDeleting: false
+                });
+                this.context.router.push(`/admin/plants`);
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && this.getPlants();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isDeleting: false
+                });
+                setError(err);
+            }
+        });
     }
 
     handlerSavePlantSetting(){

@@ -102,16 +102,14 @@ class DepartmentManagementPage extends Component{
     }
 
     componentDidUpdate(nextProps){
+        const {departments} = this.props;
         const {departmentId} = this.props.params;
+        if(departments != nextProps.departments){
+            this.setInitDepartment();
+        }
         if(departmentId != nextProps.params.departmentId){
             if(departmentId){
-                const {departments} = this.props;
-                const department = departments && departments.find(item => departmentId == item.id);
-                if(department){
-                    this.setState({
-                        department: department
-                    });
-                }
+                this.setInitDepartment();
             }else{
                 this.setState({
                     department: null
@@ -122,6 +120,17 @@ class DepartmentManagementPage extends Component{
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setInitDepartment(){
+        const {departments} = this.props;
+        const {departmentId} = this.props.params;
+        const department = departments && departmentId && departments.find(item => departmentId == item.id);
+        if(department){
+            this.setState({
+                department: department
+            });
+        }
     }
 
     handleAddDepartment(){
@@ -142,14 +151,18 @@ class DepartmentManagementPage extends Component{
 
     deleteDepartment(){
         const {lang} = this.props;
+        const {departmentId} = this.props.params;
+        if(!departmentId){
+            message.error(lang.selectDeleteDepartment);
+            return;
+        }
         if(this.state.isDeleting){
             return;
         }
         confirm({
             title: lang.confirmDeleteDepartment,
             onOk: () => {
-                const {departmentId} = this.props.params;
-                departmentId && this.setState({
+                this.setState({
                     isDeleting: true
                 },() => {
                     this.deleteDepartmentRequest(departmentId);
@@ -174,29 +187,25 @@ class DepartmentManagementPage extends Component{
 
     deleteDepartmentRequest(departmentId){
         const {lang, setError} = this.props;
-        if(departmentId){
-            departmentsApi.delDepartment(departmentId).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        department: null,
-                        isDeleting: false
-                    });
-                    this.context.router.push(`/admin/departments`);
-                    message.success(lang.deletedSuccessfully);
-                }
-            }).then(() => {
-                this.isMountedFlag && this.getDepartments();
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        isDeleting: false
-                    });
-                    setError(err);
-                }
-            });
-        }else{
-            message.error(lang.selectDeleteDepartment);
-        }
+        departmentsApi.delDepartment(departmentId).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    department: null,
+                    isDeleting: false
+                });
+                this.context.router.push(`/admin/departments`);
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && this.getDepartments();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isDeleting: false
+                });
+                setError(err);
+            }
+        });
     }
 
     handleSaveDepartmentForm(formData){

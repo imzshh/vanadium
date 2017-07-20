@@ -33,7 +33,6 @@ class ProjectManagementPage extends Component{
         const {lang, projects} = this.props;
         const {projectId} = this.props.params;
         const {projectCode, projectName, projectCategory, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
-
         const formItemLayout = {
             labelCol: { span: 8 },
             wrapperCol: { span: 16}
@@ -107,19 +106,14 @@ class ProjectManagementPage extends Component{
     }
 
     componentDidUpdate(nextProps){
+        const {projects} = this.props;
         const {projectId} = this.props.params;
+        if(projects != nextProps.projects){
+            this.setInitProject();
+        }
         if(projectId != nextProps.params.projectId){
             if(projectId){
-                const {projects} = this.props;
-                const project = projects && projects.find(item => projectId == item.get('id'));
-                if(project){
-                    this.setState({
-                        projectCode: project.get('code'),
-                        projectName: project.get('name'),
-                        projectCategory: project.get('category') || 'MotorFactory',
-                        projectDescription: project.get('description'),
-                    });
-                }
+                this.setInitProject();
             }else{
                 this.setState({
                     projectCode: null,
@@ -128,6 +122,20 @@ class ProjectManagementPage extends Component{
                     projectDescription: '',
                 });
             }
+        }
+    }
+
+    setInitProject(){
+        const {projects} = this.props;
+        const {projectId} = this.props.params;
+        const project = projects && projectId && projects.find(item => projectId == item.get('id'));
+        if(project){
+            this.setState({
+                projectCode: project.get('code'),
+                projectName: project.get('name'),
+                projectCategory: project.get('category') || 'MotorFactory',
+                projectDescription: project.get('description'),
+            });
         }
     }
 
@@ -169,14 +177,18 @@ class ProjectManagementPage extends Component{
 
     handleDeleteProject(){
         const {lang} = this.props;
+        const {projectId} = this.props.params;
+        if(!projectId){
+            message.error(lang.selectDeleteProject);
+            return;
+        }
         if(this.state.isDeleting){
             return;
         }
         confirm({
             title: lang.confirmDeleteProject,
             onOk: () => {
-                const {projectId} = this.props.params;
-                projectId && this.setState({
+                this.setState({
                     isDeleting: true
                 },() => {
                     this.deleteProjectRequest(projectId);
@@ -201,32 +213,28 @@ class ProjectManagementPage extends Component{
 
     deleteProjectRequest(projectId){
         const {lang, setError} = this.props;
-        if(projectId){
-            projectApi.deleteProject(projectId).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        projectCode: null,
-                        projectName: null,
-                        projectCategory: null,
-                        projectDescription: null,
-                        isDeleting: false
-                    });
-                    this.context.router.push(`/admin/projects`);
-                    message.success(lang.deletedSuccessfully);
-                }
-            }).then(() => {
-                this.isMountedFlag && this.getProjects();
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        isDeleting: false
-                    });
-                    setError(err);
-                }
-            });
-        }else{
-            message.error(lang.selectDeleteProject);
-        }
+        projectApi.deleteProject(projectId).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    projectCode: null,
+                    projectName: null,
+                    projectCategory: null,
+                    projectDescription: null,
+                    isDeleting: false
+                });
+                this.context.router.push(`/admin/projects`);
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.isMountedFlag && this.getProjects();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isDeleting: false
+                });
+                setError(err);
+            }
+        });
     }
 
     handlerSaveProjectSetting(){

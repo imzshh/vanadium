@@ -2,37 +2,38 @@
  * Created by benyue.liu on 2016/4/22.
  */
 import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility'
-import {Button, Card, Row,Col,Form,Input,Menu, Table,Tree,Select,Collapse,message,Modal} from 'antd';
-import {delUser,addOneUser,editUser,editUserPwd} from '../apis/usersApi';
-import {editAppointUserPermissionsSubmit} from '../apis/permissionApi';
+
 import VForm from '../components/VForm';
 import SystemFunctionTree from '../components/SystemFunctionTree';
-
-const createForm = Form.create;
+import LoadingControl from 'LoadingControl';
+import {Button, Row, Col, Input, Menu, Select, message, Modal} from 'antd';
 const MenuItem = Menu.Item;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 
+import * as usersApi from '../apis/usersApi';
+import * as permissionApi from '../apis/permissionApi';
 
-// 用户表单
 class UserForm extends Component {
-    render() {
-        const {lang, data} = this.props;
 
-        let items = [
-            {
-                id: 'account',
-                label: lang.loginName,
-                required: true,
-                rules: [
-                    { required: true, message: lang.loginNameNotNull }
-                ],
-                controlPropsMapper: (controlProps, data) => {
-                    controlProps.disabled = !!objectUtility.getValue(data, 'id');
-                    return controlProps;
-                },
+    render() {
+        const {lang, data, loading} = this.props;
+
+        let items = [{
+            id: 'account',
+            label: lang.loginName,
+            required: true,
+            rules: [
+                {required: true, message: lang.loginNameNotNull}
+            ],
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.disabled = !!objectUtility.getValue(data, 'id');
+                return controlProps;
             },
+        },
             {
                 id: 'password',
                 label: lang.loginPassword,
@@ -47,7 +48,7 @@ class UserForm extends Component {
                 label: lang.fullName,
                 required: true,
                 rules: [
-                    { required: true, message: lang.userNameNotNull }
+                    {required: true, message: lang.userNameNotNull}
                 ],
             },
             {
@@ -93,22 +94,19 @@ class UserForm extends Component {
             wrapperSpan: 15,
         };
 
-        let actions = [
-            <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
-        ];
+        let actions = [<Button type="primary" htmlType="submit" key="save" loading={loading} disabled={loading}> { lang.save } </Button>];
 
-        return (
-            <VForm items={items} actions={actions} data={data} layout={layout} onSubmitData={this.props.onSubmitData}>
-            </VForm>
+        return (<VForm items={ items } actions={ actions } data={ data } layout={ layout }
+                       onSubmitData={ this.props.onSubmitData }/>
         )
     }
 
     getDepartmentsSelectOptions() {
-        const {departments,lang} = this.props;
+        const {departments, lang} = this.props;
         let options = [];
-        options.push(<Option key="" value="">{lang.noDepartment}</Option>);
+        options.push(<Option key="" value=""> { lang.noDepartment } </Option>);
         departments && departments.forEach((item) => {
-            let optHtml = <Option key={item.id} value={item.id + ''}>{item.name}</Option>;
+            let optHtml = <Option key={ item.id } value={ item.id + '' }> { item.name } </Option>;
             options.push(optHtml);
         });
         return options;
@@ -116,244 +114,323 @@ class UserForm extends Component {
 }
 
 class UserManagementPage extends Component {
-    constructor(props){
+
+    constructor(props) {
         super(props);
         this.state = {
-            checkedKeys: [],
-            selectedKeys: [],
-            userId:'',
-            multiple:true,
-            rePassword:'',
-            newPassword:'',
-            permissionsObj:null,
-            delVisible:false,
-            setPwdVisible:false
+            rePassword: '',
+            newPassword: '',
+            setPwdVisible: false,
+            isUsersLoading: false,
+            isDeleting: false,
+            isSubmitting: false
         }
     }
 
-    render(){
+    render() {
         const {lang, users, departments} = this.props;
-        const {userId,setPwdVisible,newPassword,rePassword,delVisible} = this.state;
+        const {userId} = this.props.params;
+        const {setPwdVisible, newPassword, rePassword, isUsersLoading, isDeleting, isSubmitting} = this.state;
+
         let userData = {};
-        if (userId) {
+        if (userId && users) {
             userData = users.getById(userId);
         }
-        const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.get('id')}>{item.get('name')}</MenuItem>;
-        });
 
-        return (
-            <div className="v-setting-page">
+        return ( <div className="v-setting-page">
                 <div className="v-setting-tools">
-                    <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
-                    <Button onClick={this.handlerResetPwdClick.bind(this)}>{lang.changePassword}</Button>
-                    <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
-                    <Modal maskClosable={false} title={lang.setPassword} visible={setPwdVisible}
-                           onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
+                    <Button type="primary" onClick={ this.handlerAddClick.bind(this) }> { lang.add } </Button>
+                    <Button onClick={ this.handlerResetPwdClick.bind(this) }> { lang.changePassword } </Button>
+                    <Button loading={isDeleting} disabled={isDeleting} onClick={ this.handleDeleteUser.bind(this) }> { lang.delete } </Button>
+                    <Modal maskClosable={ false } title={ lang.setPassword } visible={ setPwdVisible }
+                           onOk={ this.handlerResetPwdSureClick.bind(this) }
+                           onCancel={ this.handlerResetPwdCancel.bind(this) }>
                         <div className="v-modal-body-padding">
                             <Row type="flex" justify="center">
-                                <Col span='4'>{lang.newPassword}</Col>
-                                <Col span='12'><Input type="password" value={newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
+                                <Col span='4'> { lang.newPassword }</Col>
+                                <Col span='12'>
+                                    <Input type="password" value={ newPassword } onChange={ this.handlerChangeNewPwd.bind(this) }/>
+                                </Col >
                             </Row>
-                            <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
-                                <Col span='4'>{lang.confirmPassword}</Col>
-                                <Col span='12'><Input type="password" value={rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
+                            <Row type="flex" justify="center" style={{marginTop: '0.5em'}}>
+                                <Col span='4'> { lang.confirmPassword }</Col>
+                                <Col span='12'>
+                                    <Input type="password" value={ rePassword } onChange={ this.handlerChangeRePwd.bind(this) }/>
+                                </Col >
                             </Row>
                         </div>
                     </Modal>
-                    <Modal maskClosable={false} title={lang.confirm} visible={delVisible}
-                           onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
-                        <p>{lang.confirmDelUser}</p>
-                    </Modal>
                 </div>
-                <div className="v-setting-left-nav">
-                    {
-                        users && users.count() ?
-                            <Menu selectedKeys={[userId + '']} onClick={this.handlerSelect.bind(this)}>
-                                {loopMenu(users)}
-                            </Menu> : <div className="v-no-data-prompt">{lang.noData}</div>
-                    }
-                </div>
+                {
+                    isUsersLoading ? < div className="v-setting-left-nav">
+                        <LoadingControl isLoading={ isUsersLoading }/>
+                    </div> :
+                        <div className="v-setting-left-nav">
+                            {
+                                users && users.count() ?
+                                    <Menu selectedKeys={[userId]} onClick={this.handleSelectUser.bind(this)}>
+                                        {
+                                            users.map(item => {
+                                                return <MenuItem key={item.get('id')}>{item.get('name')}</MenuItem>;
+                                            })
+                                        }
+                                    </Menu> :
+                                    <div className="v-no-data-prompt">{lang.noData}</div >
+                            }
+                        </div>
+                }
+
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
-                        <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                        <UserForm lang={ lang } data={ userData } loading={isSubmitting} departments={ departments }
+                                  onSubmitData={ this.handleUserFormSubmitData.bind(this) }/>
                     </div>
                 </div>
             </div>
         )
     }
 
-    componentWillMount() {
-        const {users,userListDataRequest,departmentsListRequest} = this.props;
-        if(!users.count()){
+    componentDidMount() {
+        this.isMountedFlag = true;
+        const {users, userListDataRequest, departmentsListRequest} = this.props;
+        if (!users.count()) {
             userListDataRequest();
         }
         departmentsListRequest();
     }
 
-    componentWillUpdate(nextProps, nextState) {
-        const user = nextProps.users.getById(nextState.userId);
+    componentDidUpdate(nextProps){
+        this.getUserSystemPermissions();
+    }
+
+    getUserSystemPermissions() {
+        const {users, getUserSystemPermissionsRequest} = this.props;
+        const {userId} = this.props.params;
+        const user = users && userId && users.getById(userId);
         if (user && !user.get('systemPermissions')) {
-            this.props.getUserSystemPermissionsRequest(nextState.userId);
+            getUserSystemPermissionsRequest(userId);
         }
     }
 
+
+    componentWillUnmount() {
+        this.isMountedFlag = false;
+    }
+
     handleUserFormSubmitData(formData, originData) {
-        const {lang} = this.props;
-        let userId = this.state.userId;
+        const {userId} = this.props.params;
+        const {isSubmitting} = this.state;
         let user = {
             account: formData.account,
             password: formData.password,
             name: formData.name,
             email: formData.email,
             mobile: formData.mobile,
-            departmentId : formData.departmentId ? parseInt(formData.departmentId,10) : formData.departmentId,
+            departmentId: formData.departmentId && parseInt(formData.departmentId, 10),
         };
-        if(userId){
-            editUser(userId, {user}).then(({response, body}) => {
-                message.success(lang.editSuccessfully);
-            }).then(() => {
-                this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
-            }).then(() => {
-                this.props.userListDataRequest();
-            }).catch(err => {
-                this.props.setError(err);
+        const options = {
+            user: user
+        };
+        if (userId) {
+            options.userId = userId;
+            !isSubmitting && this.setState({
+                isSubmitting: true
+            },() => {
+                this.editUserRequest(options, formData.permittedFunctionCodes);
             });
-        }else{
-            addOneUser({user}).then(({response, body}) => {
-                userId = body.user.id;
-                message.success(lang.addSuccessfully);
-            }).then(() => {
-                this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
-            }).then(() => {
-                this.props.userListDataRequest();
-            }).then(() => {
-                this.setState({
-                    userId:userId,
-                });
-            }).catch(err => {
-                this.props.setError(err);
-            });
+        } else {
+            this.createUserRequest(options, formData.permittedFunctionCodes);
         }
     }
 
-    saveSystemPermissionsOfUser(userId, permittedCodes){
+    saveSystemPermissionsOfUser(userId, permittedCodes) {
         let permissions = [];
-        if(permittedCodes && permittedCodes.length) {
-            permittedCodes.forEach((item) => {
+        if (permittedCodes && permittedCodes.length) {
+            permittedCodes.forEach(item => {
                 let permissionsObj = {
-                    assigneeId:userId,
-                    assigneeType:'user',
-                    functionCode:item,
-                    permission:1,
-                    resourceId:0,
-                    resourceType:'system'
+                    assigneeId: userId,
+                    assigneeType: 'user',
+                    functionCode: item,
+                    permission: 1,
+                    resourceId: 0,
+                    resourceType: 'system'
                 };
                 permissions.push(permissionsObj);
             });
         }
         let options = {
-            userId:userId,
-            permissions:permissions
-        };
-        editAppointUserPermissionsSubmit(options).then(({response, body}) => {
-            //message.success('操作成功');
-        }).catch( err => {
-            this.props.setError(err);
-        });
-    }
-
-    handlerSelect(e){
-        const userId = e.key;
-        this.setState({
             userId: userId,
-        });
-    }
-
-    handlerDelClick(){
-        let userId = this.state.userId;
-        if(userId){
-            this.setState({
-                delVisible:true
-            });
-        }else{
-            const {lang} = this.props;
-            message.error(lang.pleaseSelectWillDeleteUser);
-        }
-    }
-
-    handleDelCancel(){
-        this.setState({
-            delVisible:false
-        });
-    }
-
-    handlerDelSureClick(){
-        let userId = this.state.userId;
-        const {lang} = this.props;
-        delUser(userId).then(({response, body}) => {
-            this.setState({
-                userId:'',
-                delVisible:false
-            });
-            message.success(lang.deletedSuccessfully);
-        }).then(() => {
-            this.props.userListDataRequest();
+            permissions: permissions
+        };
+        permissionApi.editAppointUserPermissionsSubmit(options).then(({response, body}) => {
+            //message.success('操作成功');
         }).catch(err => {
             this.props.setError(err);
-            this.setState({
-                delVisible:false
+        });
+    }
+
+    handleSelectUser(e) {
+        this.context.router.push(`/admin/users/${e.key}`);
+    }
+
+    getUsers(){
+        const {userListDataRequest} = this.props;
+        this.setState({
+            isUsersLoading: true
+        },() => {
+            userListDataRequest(() => {
+                this.setState({
+                    isUsersLoading: false
+                });
             });
         });
     }
 
-    handlerAddClick(){
-        this.setState({
-            userId:'',
-            checkedKeys:[] ,
-            selectedKeys: [],
-        });
-    }
-    handlerChangeNewPwd(e){
-        this.setState({
-            newPassword:e.target.value
-        });
-    }
-    handlerChangeRePwd(e){
-        this.setState({
-            rePassword:e.target.value
-        });
-    }
-    handlerResetPwdSureClick(){
+    handleDeleteUser() {
         const {lang} = this.props;
-        const {userId,newPassword,rePassword} = this.state;
-        if(newPassword !== rePassword){
+        const {userId} = this.props.params;
+        if(!userId){
+            message.error(lang.pleaseSelectWillDeleteUser);
+            return;
+        }
+        if(this.state.isDeleting){
+            return;
+        }
+        confirm({
+            title: lang.confirmDelUser,
+            onOk: () => {
+                this.setState({
+                    isDeleting: true
+                },() => {
+                    this.deleteUserRequest(userId);
+                });
+            },
+            onCancel() {}
+        });
+    }
+
+    deleteUserRequest(userId) {
+        const {lang, setError} = this.props;
+        usersApi.delUser(userId).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isDeleting: false
+                });
+                this.context.router.push(`/admin/users`);
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.getUsers();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isDeleting: false
+                });
+                setError(err);
+            }
+        });
+    }
+
+    handlerAddClick() {
+        this.context.router.push(`/admin/users`);
+    }
+
+    handlerChangeNewPwd(e) {
+        this.setState({
+            newPassword: e.target.value
+        });
+    }
+
+    handlerChangeRePwd(e) {
+        this.setState({
+            rePassword: e.target.value
+        });
+    }
+
+    handlerResetPwdSureClick() {
+        const {lang} = this.props;
+        const {userId} = this.props.params;
+        const {newPassword, rePassword} = this.state;
+        if (newPassword !== rePassword) {
             Modal.error({
                 title: lang.promptMessage,
                 content: lang.twoPasswordsDiffer
             });
             return null;
         }
-        editUserPwd({userId, newPassword}).then(({response, body}) => {
-            this.setState({
-                setPwdVisible:false
-            });
-            message.success(lang.resetPasswordSuccessfully);
+        usersApi.editUserPwd({userId, newPassword}).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    setPwdVisible: false
+                });
+                message.success(lang.resetPasswordSuccessfully);
+            }
         }).catch(err => {
-            this.props.setError(err);
+            if(this.isMountedFlag){
+                this.setState({
+                    setPwdVisible: false
+                });
+                this.props.setError(err);
+            }
         });
     }
-    handlerResetPwdCancel(){
+
+    handlerResetPwdCancel() {
         this.setState({
-            setPwdVisible:false
+            setPwdVisible: false
         });
     }
-    handlerResetPwdClick(){
+
+    handlerResetPwdClick() {
         this.setState({
-            setPwdVisible:true
+            setPwdVisible: true
+        });
+    }
+
+    createUserRequest(options, permittedFunctionCodes) {
+        const {lang, setError} = this.props;
+        let userId = null;
+        usersApi.addOneUser(options).then(({response, body}) => {
+            userId = body.user && body.user.id;
+            this.context.router.push(`/admin/users/${userId}`);
+            message.success(lang.addSuccessfully);
+        }).then(() => {
+            this.saveSystemPermissionsOfUser(userId, permittedFunctionCodes);
+        }).then(() => {
+            this.getUsers();
+        }).catch(err => {
+            setError(err);
+        });
+    }
+
+    editUserRequest(options, permittedFunctionCodes) {
+        const {lang, setError} = this.props;
+        const {userId} = this.props.params;
+        usersApi.editUser(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isSubmitting: false
+                });
+                message.success(lang.editSuccessfully);
+            }
+        }).then(() => {
+            this.saveSystemPermissionsOfUser(userId, permittedFunctionCodes);
+        }).then(() => {
+            this.getUsers();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isSubmitting: false
+                });
+                setError(err);
+            }
         });
     }
 }
+
+UserManagementPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: UserManagementPage,

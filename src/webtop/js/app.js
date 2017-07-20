@@ -251,7 +251,9 @@ class Root extends Component {
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="onlineUsers" component={OnlineUsersPage}/>
                         <Route path="operationLogs" component={OperationLogPage}/>
-                        <Route path="users" component={UserManagementPage}/>
+                        <Route path="users" component={UserManagementPage}>
+                            <Route path=":userId" component={UserManagementPage}/>
+                        </Route>
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>

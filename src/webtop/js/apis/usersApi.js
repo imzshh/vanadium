@@ -10,30 +10,30 @@ export function listUsers() {
     return apiUtility.get(requestOptions);
 }
 
-export function editUser(id,options){
+export function editUser(options) {
     var requestOptions = {
-        endPoint: `/users/${id}`,
-        body:options
+        endPoint: `/users/${options.userId}`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
 
-export function addOneUser(options){
+export function addOneUser(options) {
     var requestOptions = {
         endPoint: `/users`,
-        body:options
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
 
-export function delUser(id){
+export function delUser(id) {
     var requestOptions = {
         endPoint: `/users/${id}`
     };
     return apiUtility.del(requestOptions);
 }
 
-export function editUserPwd(options){
+export function editUserPwd(options) {
     var requestOptions = {
         endPoint: `/users/${options.userId}/resetPassword`,
         body: options
