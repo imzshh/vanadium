@@ -83,7 +83,7 @@ export function listSummaryReportsRequest(options){
     }
 }
 
-export function listReportTemplatesRequest(options){
+export function listReportTemplatesRequest(options,callback){
     return dispatch => {
         reportApi.listReports(options).then(({response, body}) => {
                 const err = body.error;
@@ -92,12 +92,14 @@ export function listReportTemplatesRequest(options){
                         type: 'setErrorMessage',
                         error: body.error
                     });
+                    callback && callback(err);
                     return;
                 }
                 dispatch({
                     type: 'listReportTemplatesRequestSuccess',
                     reportTemplates: body.reports
                 });
+                callback && callback(null,body.reports);
             }
         );
     }

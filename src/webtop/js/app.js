@@ -70,12 +70,14 @@ import PartPermissionsPage from './pages/PartPermissionsPage';
 import PartInfoPage from './pages/PartInfoPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
+import PlantManagementPage from './pages/PlantManagementPage';
 import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
 import PointsIndexPage from './pages/PointsIndexPage';
 import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
+import ProjectManagementPage from './pages/ProjectManagementPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
@@ -231,17 +233,27 @@ class Root extends Component {
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="batchPartPermissions" component={BatchPartPermissionsPage}/>
-                        <Route path="departments" component={DepartmentManagementPage}/>
+                        <Route path="departments" component={DepartmentManagementPage}>
+                            <Route path=":departmentId" component={DepartmentManagementPage}/>
+                        </Route>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="monitoringLevels" component={MonitoringLevelManagementPage}/>
                         <Route path="issueTypes" component={IssueTypeManagementPage}/>
                         <Route path="issueReasons" component={IssueReasonManagementPage}/>
+                        <Route path="plants" component={PlantManagementPage}>
+                            <Route path=":plantId" component={PlantManagementPage}/>
+                        </Route>
+                        <Route path="projects" component={ProjectManagementPage}>
+                            <Route path=":projectId" component={ProjectManagementPage}/>
+                        </Route>
                         <Route path="shiftSettings" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="onlineUsers" component={OnlineUsersPage}/>
                         <Route path="operationLogs" component={OperationLogPage}/>
-                        <Route path="users" component={UserManagementPage}/>
+                        <Route path="users" component={UserManagementPage}>
+                            <Route path=":userId" component={UserManagementPage}/>
+                        </Route>
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>

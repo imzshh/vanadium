@@ -3,8 +3,14 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
+import FontAwesome from 'FontAwesome';
+import LoadingControl from 'LoadingControl';
+import ArchivedReportListModal from './ArchivedReportListModal';
+import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
 import {
     Tooltip,
     message,
@@ -12,10 +18,6 @@ import {
     Button
 } from 'antd';
 const confirm = Modal.confirm;
-import {Link} from 'react-router';
-import FontAwesome from 'FontAwesome';
-import ArchivedReportListModal from './ArchivedReportListModal';
-import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
 
 import * as reportApi from '../apis/reportApi';
 
@@ -27,14 +29,15 @@ class ReportListPage extends Component {
             settingArchiveTypeModal: false,
             archivedReportListModal: false,
             currentArchiveStrategy: null,
-            reportId: null
+            reportId: null,
+            isReportsLoading: false
         }
     }
 
     render(){
-        const {lang,reportTemplates,appState,parts} = this.props;
-        const {partId,regionId} = this.props.params;
-        const {settingArchiveTypeModal,archivedReportListModal,reportId,currentArchiveStrategy} = this.state;
+        const {lang, reportTemplates, appState,parts} = this.props;
+        const {partId, regionId} = this.props.params;
+        const {settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading} = this.state;
 
         let paddingTop = '60px';
         if(partId){
@@ -43,6 +46,27 @@ class ReportListPage extends Component {
 
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
+
+        if(isReportsLoading){
+            return (
+                <div className="v-app-wrap">
+                    <div className="v-main-container"  style={{paddingTop: paddingTop}}>
+                        <div className="v-part-info">
+                            <div className="v-part-info-content">
+                                {
+                                    hasTemplateManagementPermission &&
+                                    <div className="v-toolbar" style={{marginBottom: 10}}>
+                                        <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
+                                    </div>
+                                }
+                                <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
+
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: paddingTop}}>
@@ -126,27 +150,14 @@ class ReportListPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {listReportTemplatesRequest} = this.props;
-        const {partId} = this.props.params;
-        const options = {
-            targetType: 'part',
-            targetId: partId,
-            category: 'PartReport'
-        };
-        listReportTemplatesRequest(options);
+        this.getReportTemplates();
     }
 
     componentDidUpdate(nextProps){
-        const {listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
         const nextParams = nextProps.params;
         if(partId != nextParams.partId){
-            const options = {
-                targetType: 'part',
-                targetId: partId,
-                category: 'PartReport'
-            };
-            listReportTemplatesRequest(options);
+            this.getReportTemplates();
         }
     }
 
@@ -205,10 +216,31 @@ class ReportListPage extends Component {
         });
     }
 
+    getReportTemplates(){
+        const {listReportTemplatesRequest} = this.props;
+        const {partId} = this.props.params;
+        const options = {
+            targetType: 'part',
+            targetId: partId,
+            category: 'PartReport'
+        };
+        partId && this.setState({
+            isReportsLoading: true
+        },() => {
+            listReportTemplatesRequest(options,() => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isReportsLoading: false
+                    });
+                }
+            });
+        });
+    }
+
     handleDeleteCurrentReportTpl(report){
         const reportId = report.get('id');
         const reportName = report.get('name');
-        const {setError,listReportTemplatesRequest,lang} = this.props;
+        const {setError,lang} = this.props;
         confirm({
             title: lang.sureDeleteReportTemplate(reportName),
             onOk: () => {
@@ -217,13 +249,7 @@ class ReportListPage extends Component {
                         message.success(lang.deletedSuccessfully);
                     }
                 }).then(() => {
-                    const {partId} = this.props.params;
-                    const options = {
-                        targetType: 'part',
-                        targetId: partId,
-                        category: 'PartReport'
-                    };
-                    listReportTemplatesRequest(options);
+                    this.getReportTemplates();
                 }).catch(err => {
                     if(this.isMountedFlag){
                         setError(err);

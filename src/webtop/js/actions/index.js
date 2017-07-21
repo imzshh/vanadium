@@ -24,6 +24,8 @@ exportModule(require('./listActions'));
 exportModule(require('./modelActions'));
 exportModule(require('./notificationActions'));
 exportModule(require('./partActions'));
+exportModule(require('./plantActions'));
+exportModule(require('./projectActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./reportActions'));
 exportModule(require('./repositoriesActions'));

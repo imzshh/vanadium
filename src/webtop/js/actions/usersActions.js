@@ -4,18 +4,20 @@
 import * as permissionApi from "../apis/permissionApi";
 import * as usersApi from "../apis/usersApi";
 
-export function userListDataRequest(){
+export function userListDataRequest(callback){
     return dispatch => {
         usersApi.listUsers().then(({response, body}) => {
             dispatch({
                 type: 'listUsersSuccess',
                 users: body.users
             });
+            callback && callback(null,body.users);
         }).catch(error => {
             dispatch({
                 type: 'setError',
                 error: error,
             });
+            callback && callback(error);
         });
     };
 }
