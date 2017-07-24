@@ -135,8 +135,7 @@ class MakeReportPage extends Component {
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
                                                                      isZooming={isZoomingComponent}
-                                                                     onTextChange={this.handleListenTextChange.bind(this)}
-                                                                     onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
+                                                                     onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
                                                                      onMove={this.handleListenMoveComponent.bind(this)}
                                                                      onComponentData={this.handleListenComponentDataRequest.bind(this)}
@@ -949,7 +948,7 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
-    handleListenTextChange(item,key,currentIndex){
+    handleListenComponentAttributeChange(item,key,currentIndex){
         const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
         const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl || {};
@@ -969,40 +968,6 @@ class MakeReportPage extends Component {
                     mastPages[currentPageIndex].components = currentPageComponents;
                     tpl.mastPages = mastPages;
                 }else{
-                    pages[currentPageIndex].components = currentPageComponents;
-                    tpl.pages = pages;
-                }
-                this.setState({
-                    reportTpl: tpl,
-                    isUpdateFormParams: !isUpdateFormParams
-                },() => {
-                    this.setReportTemplateVersionCaches(currentPage);
-                    this.cacheTemplateInNew(tpl);
-                });
-            }
-        }
-    }
-
-    handleListenUpLoadImage(imageAttributes,key,currentIndex){
-        const {reportTpl,currentPageIndex,isUpdateFormParams,pageType} = this.state;
-        const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
-        const {pages,mastPages} = tpl || {};
-        let currentPageComponents = null;
-        let currentPage = null;
-        if(pageType == 'mastPage'){
-            currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            currentPageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
-        }else {
-            currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            currentPageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
-        }
-        if(currentPageComponents && currentPageIndex != null) {
-            if (currentIndex != null) {
-                currentPageComponents[currentIndex] = imageAttributes;
-                if(pageType == 'mastPage'){
-                    mastPages[currentPageIndex].components = currentPageComponents;
-                    tpl.mastPages = mastPages;
-                }else {
                     pages[currentPageIndex].components = currentPageComponents;
                     tpl.pages = pages;
                 }

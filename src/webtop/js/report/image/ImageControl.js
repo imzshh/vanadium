@@ -64,7 +64,7 @@ class ImageControl extends Component {
     }
 
     handleListenUpLoadImage(data){
-        const {onUpLoadImage,component,index} = this.props;
+        const {onChange,component,index} = this.props;
         const {attributes} = component || {};
         const {imgData,width,height} = data || {};
         let attributesJson = attributes && Object.assign({},attributes);
@@ -78,7 +78,7 @@ class ImageControl extends Component {
             attributesJson.height.value = height;
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        onUpLoadImage && onUpLoadImage(currentComponent,index);
+        onChange && onChange(currentComponent,index);
     }
 
     handleMoveImage(e){

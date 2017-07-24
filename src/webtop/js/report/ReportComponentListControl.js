@@ -98,6 +98,13 @@ class ReportComponentListControl extends Component {
                         </li>
                     </ul>
                 </GroupControl>
+                <GroupControl title={lang.threeDimensionalModel}>
+                    <ul className="v-tool-list v-tool-margin v-tools-padding">
+                        <li onDragEnd={() => {this.handleSetReportBox('threeDimensionalDeviationVisualizationChart')}} draggable={true}>
+                            <FontAwesome type="info"/><span>{lang.vehicleModel}</span>
+                        </li>
+                    </ul>
+                </GroupControl>
                 <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}
                                    onCancel={this.handleHideSelectDimensionModal.bind(this)}
                                    onSelect={this.handleSureSelectedDimensionId.bind(this)}/>

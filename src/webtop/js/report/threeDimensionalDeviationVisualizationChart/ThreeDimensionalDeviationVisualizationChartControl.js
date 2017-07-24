@@ -1,0 +1,177 @@
+/**
+ * Created by benyue.liu on 2017/7/21.
+ */
+import React, {Component} from 'react';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import * as objectUtility from '../../utilities/objectUtility';
+
+import FontAwesome from 'FontAwesome';
+import ThreeDimensionalDeviationVisualizationChart from './ThreeDimensionalDeviationVisualizationChart';
+import {getThreeDimensionalDeviationVisualizationChartConfig} from './ThreeDimensionalDeviationVisualizationChartConfig';
+
+class ThreeDimensionalDeviationVisualizationChartControl extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            isEditSetting: true
+        }
+    }
+
+    render(){
+        const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
+        const {isEditSetting} = this.state;
+        const formConfig = getThreeDimensionalDeviationVisualizationChartConfig(lang);
+        const {top, left, width, height, DataSourceName, borderColor, borderType,
+            theta, phi, cameraDistance} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const chartParams = {DataSourceName};
+        const chartConfig = {width, height, theta, phi, cameraDistance};
+        const position = {top, left, width, height};
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width: width + 2,
+            height: height + 2,
+            border: `1px ${borderType} ${borderColor}`
+        };
+        const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-cursor-move';
+        if(selected && !isEditSetting){
+            className = 'v-primary-border';
+        }
+
+        let metricSet = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,name,status} = item;
+            if(DataSourceName == name){
+                const {dimensions} = data || {};
+                metricSet = this.getAdjustedMetrics(dimensions);
+                dataStatus = status;
+            }
+        });
+
+        const editBtnStyle = isEditSetting ? 'v-three-dimensional-edit-btn v-primary-backgroundColor' : 'v-three-dimensional-edit-btn';
+
+        return (
+            <div style={defaultStyle} className={className}>
+                <div className={editBtnStyle} onClick={this.handleTriggerEdit.bind(this)}>
+                    <FontAwesome type="edit"/>
+                </div>
+                <div className="v-report-chart" onMouseDown={this.handleMoveThreeModelDimensionChart.bind(this)}
+                     onClick={this.handleSelectThreeModelDimensionChart.bind(this)}>
+                    <ThreeDimensionalDeviationVisualizationChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
+                                                                 isMoving={isMoving} selected={selected} dataStatus={dataStatus} isListenEvent={isEditSetting}
+                                                                 onCameraPosition={this.handleListenCameraPosition.bind(this)}
+                                                                 onLoaded={this.handleListenThreeModelDimensionChartMounted.bind(this)}/>
+                </div>
+                <div className={zoomClassName}>
+                    <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'nw',position)}></div>
+                    <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'n',position)}></div>
+                    <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'ne',position)}></div>
+                    <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'w',position)}></div>
+                    <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'e',position)}></div>
+                    <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'sw',position)}></div>
+                    <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'s',position)}></div>
+                    <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'se',position)}></div>
+                </div>
+            </div>
+        )
+    }
+
+    handleTriggerEdit(){
+        this.setState({
+            isEditSetting: !this.state.isEditSetting
+        });
+    }
+
+    handleListenCameraPosition(theta,phi,cameraDistance){
+        const {component,onPositionChange,index} = this.props;
+        const {attributes} = component || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.theta){
+            attributesJson.theta.value = theta;
+        }
+        if(attributesJson.phi){
+            attributesJson.phi.value = phi;
+        }
+        if(attributesJson.cameraDistance){
+            attributesJson.cameraDistance.value = cameraDistance;
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onPositionChange && onPositionChange(currentComponent,index);
+    }
+
+    handleListenThreeModelDimensionChartMounted(){
+        const {onComponentLoaded} = this.props;
+        onComponentLoaded && onComponentLoaded();
+    }
+
+    handleMoveThreeModelDimensionChart(e){
+        const {isEditSetting} = this.state;
+        if(isEditSetting){
+            return;
+        }
+        e = e || window.event;
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectThreeModelDimensionChart(e){
+        const {isEditSetting} = this.state;
+        if(isEditSetting){
+            return;
+        }
+        e = e || window.event;
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
+    }
+
+    handleZoomThreeModelDimensionChart(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {isEditSetting} = this.state;
+        if(isEditSetting){
+            return;
+        }
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
+    }
+
+    getAdjustedMetrics(dimensions){
+        const adjustedMetrics = [];
+        if(dimensions){
+            dimensions.forEach(item => {
+                const {metrics,lowerTol,upperTol,code,nominal} = item;
+                const dimension = {
+                    lowerTol,
+                    upperTol,
+                    code,
+                    nominal,
+                };
+                if(metrics){
+                    const metricsLength = metrics.length;
+                    const {actual,deviation} = metrics[metricsLength - 1];
+                    metricsLength > -1 && adjustedMetrics.push({
+                        dimension,
+                        actual,
+                        deviation
+                    });
+                }
+            });
+        }
+        return adjustedMetrics;
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ThreeDimensionalDeviationVisualizationChartControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -452,3 +452,21 @@
     background-color: #eef1f7;
   }
 }
+
+.v-three-dimensional-edit-btn {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  line-height: 30px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.v-primary-backgroundColor {
+  background-color: $primary-color;
+  color: #ffffff;
+}
