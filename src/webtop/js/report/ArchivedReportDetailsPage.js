@@ -213,7 +213,24 @@ class ArchivedReportDetailsPage extends Component {
     }
 
     handleDownloadCurrentArchiveReport(){
-
+        const {reportArchiveId} = this.props.params;
+        const protocol = location.protocol;
+        const host = location.host;
+        let reportUrl = `/app/#/exportReports/reportArchive/${reportArchiveId}`;
+        if(host){
+            reportUrl = `${host}` + reportUrl;
+            if(protocol){
+                reportUrl = `${protocol}//` + reportUrl;
+            }
+        }
+        let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}`;
+        if(host){
+            exportPdfUrl = `${host}` + exportPdfUrl;
+            if(protocol){
+                exportPdfUrl = `${protocol}//` + exportPdfUrl;
+            }
+        }
+        location.href = exportPdfUrl;
     }
 
     handleOpenArchivePage(url){
