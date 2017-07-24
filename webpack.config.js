@@ -51,6 +51,7 @@ var externals = {
     'react-redux': 'react-redux',
     'react-router': 'react-router',
     redux: 'redux',
+    three: 'three',
 };
 
 var plugins = [

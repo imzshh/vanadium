@@ -98,14 +98,14 @@ class TextControl extends Component {
     }
 
     handleTextChange(value){
-        const {component,onTextChange,index} = this.props;
+        const {component,onChange,index} = this.props;
         const {attributes} = component || {};
         let attributesJson = attributes && Object.assign({},attributes);
         if(attributesJson.text){
             attributesJson.text.value = value;
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        onTextChange && onTextChange(currentComponent,index);
+        onChange && onChange(currentComponent,index);
     }
 
     handleMoveTextComponent(e){

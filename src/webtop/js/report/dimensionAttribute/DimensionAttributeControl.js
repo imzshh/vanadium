@@ -60,7 +60,7 @@ class DimensionAttributeControl extends Component {
     }
 
     handleListenImageLoad(data){
-        const {onUpLoadImage,component,index} = this.props;
+        const {onChange,component,index} = this.props;
         const {attributes} = component || {};
         const {imgData} = data || {};
         let attributesJson = attributes && Object.assign({},attributes);
@@ -68,7 +68,7 @@ class DimensionAttributeControl extends Component {
             attributesJson.imageData.value = imgData;
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        onUpLoadImage && onUpLoadImage(currentComponent,index);
+        onChange && onChange(currentComponent,index);
     }
 
     handleMoveDimensionAttribute(e){

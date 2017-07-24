@@ -21,6 +21,7 @@ import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
 import SkeletonChartControl from './skeletonChart/SkeletonChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
+import ThreeDimensionalDeviationVisualizationChartControl from './threeDimensionalDeviationVisualizationChart/ThreeDimensionalDeviationVisualizationChartControl';
 import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartControl';
 
 export default {
@@ -44,5 +45,6 @@ export default {
     'skeletonChart': SkeletonChartControl,
     'tendencyChart': TendencyChartControl,
     'text': TextControl,
+    'threeDimensionalDeviationVisualizationChart': ThreeDimensionalDeviationVisualizationChartControl,
     'tidyDimensionChart': TidyDimensionChartControl,
 };

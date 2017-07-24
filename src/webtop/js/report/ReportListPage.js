@@ -118,7 +118,7 @@ class ReportListPage extends Component {
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.viewReport}>
                                                             <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
-                                                                <FontAwesome type="eye" />
+                                                                <FontAwesome type="history" />
                                                             </span>
                                                         </Tooltip>
                                                     </div>

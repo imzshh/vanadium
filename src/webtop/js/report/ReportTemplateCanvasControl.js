@@ -46,8 +46,7 @@ class ReportTemplateCanvasControl extends Component {
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
                                           isMoving={isMovingComponent} isZoom={isZoomComponent}
-                                          onTextChange={this.handleListenTextChange.bind(this)}
-                                          onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
+                                          onChange={this.handleListenAttributeChange.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}
                                           onSelect={this.handleSureSelectComponent.bind(this)}
                                           onZoom={this.handleListenZoomComponent.bind(this)}
@@ -167,14 +166,9 @@ class ReportTemplateCanvasControl extends Component {
         onSelect && onSelect(e,item,index);
     }
 
-    handleListenTextChange(component,index){
-        const {selectedKey,onTextChange} = this.props;
-        onTextChange && onTextChange(component,selectedKey,index);
-    }
-
-    handleListenUpLoadImage(imageData,index){
-        const {selectedKey,onUpLoadImage} = this.props;
-        onUpLoadImage && onUpLoadImage(imageData,selectedKey,index);
+    handleListenAttributeChange(component,index){
+        const {selectedKey,onAttributeChange} = this.props;
+        onAttributeChange && onAttributeChange(component,selectedKey,index);
     }
 
     handleListenZoomComponent(e,type,style){

@@ -109,6 +109,7 @@ import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
 
 import ArchivedReportDetailsPage from './report/ArchivedReportDetailsPage';
+import ExportReportArchivePage from './report/ExportReportArchivePage';
 import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import MakeReportPage from './report/MakeReportPage';
 import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
@@ -266,6 +267,7 @@ class Root extends Component {
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
                         <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>
+                        <Route path="reportArchive/:reportArchiveId" component={ExportReportArchivePage}/>
                         <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>

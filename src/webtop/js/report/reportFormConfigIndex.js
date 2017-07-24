@@ -21,6 +21,7 @@ import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig
 import {getSkeletonChartConfig} from './skeletonChart/SkeletonChartControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
 import {getTextConfig} from './text/TextControlConfig';
+import {getThreeDimensionalDeviationVisualizationChartConfig} from './threeDimensionalDeviationVisualizationChart/ThreeDimensionalDeviationVisualizationChartConfig';
 import {getTidyDimensionChartConfig} from './tidyDimensionChart/TidyDimensionChartControlConfig';
 
 export function getFormConfig(lang,type) {
@@ -48,6 +49,7 @@ export function getFormConfig(lang,type) {
         'skeletonChart': getSkeletonChartConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),
         'text': getTextConfig(lang),
+        'threeDimensionalDeviationVisualizationChart': getThreeDimensionalDeviationVisualizationChartConfig(lang),
         'tidyDimensionChart': getTidyDimensionChartConfig(lang),
     };
     return config[type];

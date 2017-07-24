@@ -107,6 +107,9 @@ class PageComponentsTree extends Component {
             case 'text':
                 componentName = lang.text;
                 break;
+            case 'threeDimensionalDeviationVisualizationChart':
+                componentName = lang.vehicleModel;
+                break;
             case 'tidyDimensionChart':
                 componentName = `${lang.dimensionInfoBox}(${lang.simplification})`;
                 break;

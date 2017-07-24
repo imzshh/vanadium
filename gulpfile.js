@@ -20,6 +20,7 @@ var versions = {
     reactRouter: require("react-router/package.json").version,
     redux: require("redux/package.json").version,
     systemjs: require("systemjs/package.json").version,
+    three: require("three/package.json").version,
 };
 
 var nodeRoot = "./node_modules";
@@ -136,6 +137,11 @@ gulp.task("vendors-systemjs", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/systemjs-' + versions.systemjs));
 });
 
+gulp.task("vendors-three", function () {
+    return gulp.src(nodeRoot + '/three/build/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/three-' + versions.three));
+});
+
 gulp.task("vendors", [
     "vendors-antd",
     "vendors-babel-polyfill",
@@ -150,6 +156,7 @@ gulp.task("vendors", [
     "vendors-react-router",
     "vendors-redux",
     "vendors-systemjs",
+    "vendors-three",
 ], function () {
 });
 

@@ -12,7 +12,7 @@ import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 
-import { Tooltip } from 'antd';
+import { Tooltip, Button } from 'antd';
 
 class ArchivedReportDetailsPage extends Component {
 
@@ -104,6 +104,12 @@ class ArchivedReportDetailsPage extends Component {
                 <div className="v-report-archives-header">
                     <div className="v-archive-setting-container">
                         <ul className="v-archive-setting-list">
+                            <li className="v-archive-setting-item">
+                                <Button type="primary" icon="download" onClick={this.handleDownloadCurrentArchiveReport.bind(this)}>{lang.download}</Button>
+                            </li>
+                            <li className="v-archive-setting-item">
+                                <div className="v-separate-line-vertical"></div>
+                            </li>
                             <li className="v-archive-setting-item" onClick={this.handleSwitchToScroll.bind(this)}>
                                 <div className={scrollBtnStyle}>
                                     {lang.scroll}
@@ -151,14 +157,18 @@ class ArchivedReportDetailsPage extends Component {
                         </ul>
                     </div>
                     <div className="v-archive-page-button" onClick={this.handleTriggerShowPageList.bind(this)}>
-                        <div className="v-archive-setting-icon">
-                            <FontAwesome type="copy"/>
-                        </div>
+                        <Tooltip placement="top" title={lang.reportPage}>
+                            <div className="v-archive-setting-icon">
+                                <FontAwesome type="copy"/>
+                            </div>
+                        </Tooltip>
                     </div>
                     <div className="v-archive-page-button" onClick={this.handleSwitchArchiveReport.bind(this)}>
-                        <div className="v-archive-setting-icon">
-                            <FontAwesome type="filter"/>
-                        </div>
+                        <Tooltip placement="top" title={lang.historicalReport}>
+                            <div className="v-archive-setting-icon">
+                                <FontAwesome type="history"/>
+                            </div>
+                        </Tooltip>
                         <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
                                                  targetType="_self" onCancel={this.handleCancelArchivedReportListModal.bind(this)}
                                                  onOpen={this.handleOpenArchivePage.bind(this)}/>
@@ -200,6 +210,27 @@ class ArchivedReportDetailsPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
+    }
+
+    handleDownloadCurrentArchiveReport(){
+        const {reportArchiveId} = this.props.params;
+        const protocol = location.protocol;
+        const host = location.host;
+        let reportUrl = `/app/#/exportReports/reportArchive/${reportArchiveId}`;
+        if(host){
+            reportUrl = `${host}` + reportUrl;
+            if(protocol){
+                reportUrl = `${protocol}//` + reportUrl;
+            }
+        }
+        let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}`;
+        if(host){
+            exportPdfUrl = `${host}` + exportPdfUrl;
+            if(protocol){
+                exportPdfUrl = `${protocol}//` + exportPdfUrl;
+            }
+        }
+        location.href = exportPdfUrl;
     }
 
     handleOpenArchivePage(url){
