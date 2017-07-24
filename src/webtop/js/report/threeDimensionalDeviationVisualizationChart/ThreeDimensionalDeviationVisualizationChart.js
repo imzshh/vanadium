@@ -249,15 +249,32 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.scene && this.scene.add(directionalLight);
     }
 
+    hasWebGLRenderingContext(canvas) {
+        try {
+            return !!( window.WebGLRenderingContext && (
+                canvas.getContext( 'webgl' ) ||
+                canvas.getContext( 'experimental-webgl' ) )
+            );
+        } catch ( e ) {
+            return false;
+        }
+    }
+
     initCanvas() {
         const canvas = document.getElementById("cv");
         canvas.onmousedown = this.onDocumentMouseDown.bind(this);
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
         canvas.onmouseup = this.onDocumentMouseUp.bind(this);
         canvas.onmousewheel = this.onDocumentMouseWheel.bind(this);
-        this.renderer = new THREE.WebGLRenderer({
-            canvas: canvas
-        });
+        if ( this.hasWebGLRenderingContext(canvas) ) {
+            this.renderer = new THREE.WebGLRenderer({
+                canvas: canvas
+            });
+        } else {
+            this.renderer = new THREE.CanvasRenderer({
+                canvas: canvas
+            });
+        }
         this.renderer.setClearColor(0xffffff); // white
 
         this.scene = new THREE.Scene();
