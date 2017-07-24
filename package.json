@@ -33,7 +33,7 @@
     "redux": "~3.5.2",
     "redux-thunk": "~2.1.0",
     "systemjs": "^0.20.15",
-    "three": "~2.15.1"
+    "three": "~0.86.0"
   },
   "devDependencies": {
     "babel-core": "~6.7.2",
