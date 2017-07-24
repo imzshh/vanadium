@@ -5,13 +5,15 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import LoadingControl from 'LoadingControl';
+
 class PointsIndexPage extends Component {
 
     render(){
 
         return (
-            <div>
-
+            <div className="v-points-content">
+                <LoadingControl isLoading={true}/>
             </div>
         )
     }
@@ -23,7 +25,16 @@ class PointsIndexPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        this.getDimensionIdAndPushDimensionUrl(nextProps);
+        const {parts} = nextProps;
+        const {partId} = nextProps.params;
+        const model = parts && partId && parts.getById(partId);
+        const dimensions = model && model.get('dimensions');
+        if(partId != this.props.params.partId){
+            this.getDimensionIdAndPushDimensionUrl(nextProps);
+        }
+        if(parts != this.props.parts){
+            this.pushDimensionUrl(nextProps, dimensions);
+        }
     }
 
     getDimensionIdAndPushDimensionUrl(nowProps){
@@ -34,18 +45,18 @@ class PointsIndexPage extends Component {
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions){
-                    this.props.getModelDetailRequest({modelId:partId});
+                    this.props.getModelDetailRequest({modelId: partId});
                 }else{
-                    this.pushDimensionUrl(nowProps,dimensions);
+                    this.pushDimensionUrl(nowProps, dimensions);
                 }
             }
         }
     }
 
-    pushDimensionUrl(nowProps,dimensions){
-        dimensions.forEach((dimension,index) => {
+    pushDimensionUrl(props,dimensions){
+        dimensions && dimensions.forEach((dimension,index) => {
             if(index == 0){
-                const {partId,regionId} = nowProps.params;
+                const {partId,regionId} = props.params;
                 const pointId = dimension.get('id');
                 let path = `/parts/${partId}`;
                 if(regionId){
@@ -66,7 +77,6 @@ export default reduxUtility.connectComponent({
     component: PointsIndexPage,
     stateProps: [
         'parts',
-        'dimensions',
         'lang'
     ],
     actionProps: [

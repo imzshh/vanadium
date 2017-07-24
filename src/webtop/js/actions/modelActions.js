@@ -4,7 +4,7 @@
 
 import * as modelApi from '../apis/modelApi'
 
-export function getModelDetailRequest(option) {
+export function getModelDetailRequest(option,callback) {
     return dispatch => {
         modelApi.getModelDetail(option).then(({response, body}) => {
                 const err = body.error;
@@ -12,12 +12,14 @@ export function getModelDetailRequest(option) {
                     type: 'getModelDetailSuccess',
                     model: body.model
                 });
+                callback && callback(null,body.model);
             }
         ).catch(error => {
             dispatch({
                 type: 'setError',
                 error: error,
             });
+            callback && callback(error);
         });
     };
 }
