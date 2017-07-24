@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/7/20.
  */
 import React, {Component} from 'react';
+import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as THREE from 'three';
 
@@ -19,6 +20,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.colorGreen = 0x00b050;
         this.colorOrange = 0xfac200;
         this.colorRed = 0xff0000;
+        this.colorGray = 0x808080;
 
         this.pointSize = 0.03;
         this.cameraDistance = cameraDistance || 10;
@@ -36,7 +38,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     render(){
         const {width=400,height=300} = this.props.chartConfig || {};
         return (
-            <canvas id="cv" width={width} height={height}>
+            <canvas ref="cv" width={width} height={height}>
 
             </canvas>
         )
@@ -76,26 +78,26 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             }
         }
         if(chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height){
+            // this.initCanvas();
             this.reRenderCanvas();
         }
     }
 
     reRenderCanvas(){
-        const scene = this.scene;
-
         let cameraRate = 4 / 3;
         const {width, height} = this.props.chartConfig || {};
-        if(width != null && !height){
+
+        if(width != null && height){
             cameraRate = width / height;
         }
-        const camera = new THREE.PerspectiveCamera(45, cameraRate, 0.1, 1000);
-        const {x = 0, y = 0, z = 10} = this.setCameraPosition() || {};
-        camera.position.set(x || 0, y || 0, z || 10);
-        camera.lookAt(new THREE.Vector3(0, 0, 0));
-        scene.add(camera);
-        this.camera = camera;
-        this.scene = scene;
+
+        this.camera && (this.camera.aspect = cameraRate);
+
+        this.scene.add(this.camera);
+
         this.renderer && this.renderer.setSize(width,height,true);
+
+        this.renderCanvas();
     }
 
     renderCanvas() {
@@ -261,7 +263,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     initCanvas() {
-        const canvas = document.getElementById("cv");
+        const canvas = ReactDom.findDOMNode(this.refs.cv);
         canvas.onmousedown = this.onDocumentMouseDown.bind(this);
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
         canvas.onmouseup = this.onDocumentMouseUp.bind(this);
@@ -284,7 +286,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
         let cameraRate = 4 / 3;
         const {width, height} = this.props.chartConfig || {};
-        if(width != null && !height){
+        if(width != null && height){
             cameraRate = width / height;
         }
         const camera = new THREE.PerspectiveCamera(45, cameraRate, 0.1, 1000);
@@ -334,26 +336,35 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             if (feature.X && feature.Y && feature.Z) {
                 let color = this.colorGreen;
 
-                let maxDeviation = Math.max(Math.abs(feature.X.deviation, feature.Y.deviation, feature.Z.deviation));
-                if (maxDeviation > 5) {
-                    maxDeviation = 5;
+                let maxDeviation = getValidDeviation(feature.X.deviation, feature.Y.deviation, feature.Z.deviation);
+                if(maxDeviation != null){
+                    if (maxDeviation > 5) {
+                        maxDeviation = 5;
+                    }
+
+                    if (
+                        feature.X.deviation < feature.X.lowerTol ||
+                        feature.X.deviation > feature.X.upperTol ||
+                        feature.Y.deviation < feature.Y.lowerTol ||
+                        feature.Y.deviation > feature.Y.upperTol ||
+                        feature.Z.deviation < feature.Z.lowerTol ||
+                        feature.Z.deviation > feature.Z.upperTol
+                    ) {
+                        color = this.colorRed;
+                    }
+                }else {
+                    color = this.colorGray;
+                    maxDeviation = 1;
                 }
 
-                if (
-                    feature.X.deviation < feature.X.lowerTol ||
-                    feature.X.deviation > feature.X.upperTol ||
-                    feature.Y.deviation < feature.Y.lowerTol ||
-                    feature.Y.deviation > feature.Y.upperTol ||
-                    feature.Z.deviation < feature.Z.lowerTol ||
-                    feature.Z.deviation > feature.Z.upperTol
-                ) {
-                    color = this.colorRed;
-                }
+                const pointX = feature.X.nominal - centerPos.x;
+                const pointY = feature.Y.nominal - centerPos.y;
+                const pointZ = feature.Z.nominal - centerPos.z;
                 this.addPoint(
                     scene, {
-                        x: feature.X.nominal - centerPos.x,
-                        y: feature.Y.nominal - centerPos.y,
-                        z: feature.Z.nominal - centerPos.z
+                        x: pointX,
+                        y: pointY,
+                        z: pointZ
                     },
                     this.pointSize * (1 + maxDeviation),
                     color
@@ -372,6 +383,25 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         scene.add(axisHelper);
 
         this.renderer.render(scene, camera);
+        
+        //获取有效的偏差值
+        function getValidDeviation(deviationX, deviationY, deviationZ) {
+            const deviations = [];
+            if(deviationX != null) {
+                deviations.push(Math.abs(deviationX));
+            }
+            if(deviationY != null){
+                deviations.push(Math.abs(deviationY));
+            }
+            if(deviationZ != null){
+                deviations.push(Math.abs(deviationZ));
+            }
+            let validDeviation;
+            if(deviations.length){
+                validDeviation = Math.max.apply(this,deviations);
+            }
+            return validDeviation;
+        }
 
         // 缩放一个对象
         function scale(obj, rate) {
