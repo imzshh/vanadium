@@ -2,8 +2,9 @@
  * Created by jianglei on 2016/4/27.
  */
 import React, {Component} from 'react';
-import {Table} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import {Table} from 'antd';
 
 class CorrelationArrangementGrid extends Component {
     render() {
@@ -11,9 +12,9 @@ class CorrelationArrangementGrid extends Component {
         let columns = [], data = [];
         if (correlationArrangements) {
             let j = 0;
-            correlationArrangements.forEach(row=> {
+            correlationArrangements.forEach(row => {
                 let i = 0, rowdata = {};
-                row.forEach(clomun=> {
+                row.forEach(clomun => {
                     if (i == 0) {
                         rowdata.name = clomun;
                     } else {

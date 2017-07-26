@@ -250,6 +250,7 @@ class PartGroupInformationPage extends Component {
             modelId: params.partId,
             model: {
                 code: name,
+                name: name,
                 description: description
             }
         };

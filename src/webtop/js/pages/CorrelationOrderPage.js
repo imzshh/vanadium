@@ -147,15 +147,6 @@ class CorrelationOrderPage extends Component {
         }
     }
 
-    componentDidUpdate(nextProps){
-        const {partId, regionId} = this.props.params;
-        const isUpdate = nextProps.params.partId != partId ||
-            nextProps.params.regionId != regionId;
-        if(isUpdate){
-            this.getCorrelationData(options);
-        }
-    }
-
     componentWillUnmount(){
         this.isMountedFlag = false;
     }

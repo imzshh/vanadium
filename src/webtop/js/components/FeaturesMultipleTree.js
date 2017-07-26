@@ -8,17 +8,17 @@ const TreeNode = Tree.TreeNode;
 
 class FeaturesMultipleTree extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             searchValue: null,
-            selectedKeys: []
+            selectedKeys: props.current || []
         };
     }
 
     render() {
-        const {parts,partId,regionId,lang,style} = this.props;
-        const {searchValue,selectedKeys} = this.state;
+        const {parts, partId, regionId, lang, style} = this.props;
+        const {searchValue, selectedKeys} = this.state;
         const model = parts && parts.getById(partId);
         if(!model){
             return null;
@@ -108,15 +108,6 @@ class FeaturesMultipleTree extends Component {
         )
     }
 
-    componentWillMount(){
-        const {current} = this.props;
-        if(current && current.length){
-            this.setState({
-                selectedKeys: current
-            });
-        }
-    }
-
     componentDidMount(){
         const {partId} = this.props;
         partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
@@ -125,7 +116,12 @@ class FeaturesMultipleTree extends Component {
     componentDidUpdate(nextProps) {
         const {partId} = this.props;
         if(nextProps.partId != partId){
-            partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
+            this.setState({
+                searchValue: null,
+                selectedKeys: []
+            },() => {
+                partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
+            });
         }
     }
 
