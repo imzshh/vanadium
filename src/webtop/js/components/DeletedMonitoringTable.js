@@ -4,22 +4,27 @@
 import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Spin,message,Table,Modal} from 'antd';
-import {recoverDimension} from '../apis/dimensionsApi';
 
-const confirm = Modal.confirm;
+import LoadingControl from 'LoadingControl';
+import {message,Table,Modal} from 'antd';
+
+import * as dimensionsApi from '../apis/dimensionsApi';
+import * as modelApi from '../apis/modelApi';
 
 class DeletedMonitoringTable extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            isLoading: false,
+            deletedFeatures: []
+        };
+    }
+
     render(){
-        let {lang,dimensions} = this.props;
-        if(!dimensions){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
+        const {lang, visible} = this.props;
+        const {deletedFeatures, isLoading} = this.state;
+
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
@@ -41,7 +46,7 @@ class DeletedMonitoringTable extends Component {
             height: 300,
             overflow:'auto'
         };
-        let dataSource = this.handleFormatFeatures(dimensions);
+        let dataSource = this.handleFormatFeatures(deletedFeatures);
         let tableParams = {
             dataSource: [],
             columns: columns
@@ -55,32 +60,64 @@ class DeletedMonitoringTable extends Component {
             };
         }
         return(
-            <Modal maskClosable={false} title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
+            <Modal maskClosable={false} title={lang.deletedMonitoring} visible={visible}
                    footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
-                <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
+                {
+                    isLoading ? <div style={{height: 340}}>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div>
+                        :
+                    <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
+                }
             </Modal>
         )
     }
 
-    handleClick(text,data,index){
-        const {lang} = this.props;
-        return  <a onClick={this.recoverDimensions.bind(this,text,data,index)}>{lang.recovery}</a>;
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
-    recoverDimensions(text,data,index){
-        let {lang} = this.props;
+    componentDidUpdate(nextProps){
+        const {visible} = this.props;
+        if(visible != nextProps.visible && visible){
+            this.setState({
+                isLoading: true
+            },() => {
+                this.getDeletedMonitoringList();
+            });
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleClick(text,data,index){
+        const {lang} = this.props;
+        return  <a onClick={(e) => this.recoverDimensions(e,data)}>{lang.recovery}</a>;
+    }
+
+    recoverDimensions(e,data){
+        e.preventDefault();
+        const {lang, partId, getModelDetailRequest} = this.props;
         if(data.key){
-            recoverDimension(data.key).then(({response,body}) => {
+            const options = {
+                dimensionId: data.key
+            };
+            dimensionsApi.recoverDimension(options).then(({response,body}) => {
                 message.success(lang.recoverSuccessfully);
             }).then(() => {
-                if(this.props.onGetFeatures){
-                    this.props.onGetFeatures();
-                }
+                this.isMountedFlag && this.setState({
+                    isLoading: true
+                },() => {
+                    this.getDeletedMonitoringList();
+                });
+            }).then(() => {
+                partId && getModelDetailRequest({modelId: partId});
             }).catch(err => {
                 this.props.setError(err);
             });
         }
-        return false;
     }
 
     handleFormatFeatures(dimensions){
@@ -103,9 +140,28 @@ class DeletedMonitoringTable extends Component {
     }
 
     handleDeletedMonitoringCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
-            onShowModal(false);
+        const {onCancel} = this.props;
+        onCancel && onCancel();
+    }
+
+    getDeletedMonitoringList(){
+        const {partId, setError} = this.props;
+        if(partId){
+            modelApi.listDeletedFeatures(partId).then(({response,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        deletedFeatures: body.dimensions,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                    setError(err);
+                }
+            });
         }
     }
 }
@@ -116,6 +172,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });
