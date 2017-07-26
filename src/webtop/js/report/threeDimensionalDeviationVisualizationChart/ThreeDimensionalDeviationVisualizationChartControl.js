@@ -153,7 +153,7 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
                 };
                 if(metrics){
                     const metricsLength = metrics.length;
-                    const {actual,deviation} = metrics[metricsLength - 1];
+                    const {actual,deviation} = metrics[metricsLength - 1] || {};
                     metricsLength > -1 && adjustedMetrics.push({
                         dimension,
                         actual,

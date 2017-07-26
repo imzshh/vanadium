@@ -180,7 +180,7 @@ class PartGroupInformationPage extends Component {
     }
 
     handleSavePartGroupClick(){
-        this.deleteCurrentPartGroupRequest();
+        this.updateCurrentPartGroup();
     }
 
     updateCurrentPartGroupRequest(options){
@@ -198,12 +198,13 @@ class PartGroupInformationPage extends Component {
         });
     }
 
-    deleteCurrentPartGroupRequest(){
+    updateCurrentPartGroup(){
         const {partGroups,parts,params,setError} = this.props;
-        const {groupId,partName} = this.initFormValue(partGroups,parts,params.partId) || {};
+        const {groupId,partName,description} = this.initFormValue(partGroups,parts,params.partId) || {};
         const {name} = this.state;
         const newGroupId = this.state.groupId;
-        if(partName != name){
+        const newDescription = this.state.description;
+        if(partName != name || description != newDescription){
             this.updatePartName();
         }
         if(newGroupId == groupId){
@@ -255,10 +256,11 @@ class PartGroupInformationPage extends Component {
         };
         modelApi.editModel(options).then(() => {
             if(this.isMountedFlag){
-
+                message.success(lang.editSuccessfully);
             }
         }).catch(err => {
             if(this.isMountedFlag){
+                message.error(lang.editFailed);
                 setError(err);
             }
         });

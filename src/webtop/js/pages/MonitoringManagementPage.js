@@ -16,14 +16,12 @@ import {Button, message, Input, Modal} from 'antd';
 const confirm = Modal.confirm;
 
 import {deleteDimensions,listFixtures} from '../apis/dimensionsApi';
-import {listDeletedFeatures} from '../apis/modelApi';
 
 class MonitoringManagementPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            deletedFeatures:[],
             queryValue: '',
             functionSizeVisible:false,
             leadDimensionsModalVisible: false,
@@ -37,7 +35,7 @@ class MonitoringManagementPage extends Component {
     }
     render(){
         const {lang, params, appState, parts} = this.props;
-        const {feature, regionVisible, deviceVisible, DeletedMonitoringVisible, deletedFeatures, fixtures, functionSizeVisible,
+        const {feature, regionVisible, deviceVisible, DeletedMonitoringVisible, fixtures, functionSizeVisible,
             queryValue, leadDimensionsModalVisible, isCreateDimension} = this.state;
         const {partId='', regionId=''} = this.props.params;
 
@@ -74,9 +72,8 @@ class MonitoringManagementPage extends Component {
                                                onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
                             <RegionManagementModal partId={partId} regionVisible={regionVisible} dimensions={dimensions} regions={regions}
                                                    onShowModal={this.handleDisplayRegionModal.bind(this)}/>
-                            <DeletedMonitoringTable partId={partId} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible}
-                                                    onGetFeatures={this.handleDeletedMonitoringClick.bind(this)}
-                                                    onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                            <DeletedMonitoringTable partId={partId} visible={DeletedMonitoringVisible}
+                                                    onCancel={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                             <DeviceModal deviceVisible={deviceVisible} fixtures={fixtures} feature={feature}
                                          onShowModal={this.handleDisplayDeviceModal.bind(this)}
                                          onListDevices={this.getDevicesList.bind(this)}/>
@@ -201,19 +198,9 @@ class MonitoringManagementPage extends Component {
     }
 
     handleDeletedMonitoringClick(){
-        const {partId} = this.props.params;
-        if(partId){
-            listDeletedFeatures(partId).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        deletedFeatures: body.dimensions,
-                        DeletedMonitoringVisible: true
-                    });
-                }
-            }).catch(err => {
-                this.isMountedFlag && this.props.setError(err);
-            });
-        }
+        this.setState({
+            DeletedMonitoringVisible: true
+        });
     }
 
     handleDisplayDeletedMonitoringModal(visible){

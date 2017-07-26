@@ -49,9 +49,10 @@ export function importDimensions(options) {
     return apiUtility.post(requestOptions);
 }
 
-export function recoverDimension(dimensionId) {
+export function recoverDimension(options) {
     var requestOptions = {
-        endPoint: `/dcas/dimensions/deleted/${dimensionId}`
+        endPoint: `/dcas/dimensions/deleted/${options.dimensionId}`,
+        body: options
     };
     return apiUtility.del(requestOptions);
 }

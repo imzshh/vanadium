@@ -525,7 +525,7 @@ class MakeReportPage extends Component {
     }
 
     cacheTemplateInNew(reportTpl){
-        const {reportId,partId} = this.props.params;
+        const {partId} = this.props.params;
         const {currentPageIndex,pageType} = this.state;
         const {pages,mastPages} = reportTpl || {};
         let isCacheReportTemplate = false;
@@ -541,18 +541,14 @@ class MakeReportPage extends Component {
                 isCacheReportTemplate = true;
             }
         }
-        if(!reportId && isCacheReportTemplate){
+        if(isCacheReportTemplate){
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify({modelId: partId,detail: reportTpl}));
         }
     }
 
     initReportPage(){
         const {lang} = this.props;
-        const {reportId,partId} = this.props.params || {};
-        if(reportId){
-            this.getReportTemplateData(reportId);
-            return false;
-        }
+        const {partId} = this.props.params || {};
         let reportData = webtopUtility.getLocalStorageItem('report_template');
         let reportTemplate;
         let modelId;
@@ -1683,52 +1679,12 @@ class MakeReportPage extends Component {
     /*---------------------------------- move component setting end ---------------------------------*/
 
     /*---------------------------------- report data start ---------------------------------*/
-    getReportTemplateData(reportId){
-        const {setError,lang} = this.props;
-        reportApi.getReportById(reportId).then(({response,body}) => {
-            if(this.isMountedReportFlag){
-                const {detail,name} = body.report || {};
-                const reportTpl = objectUtility.parseReportTemplateData(detail);
-                let reports = detail && detail.pages;
-                if(!reportTpl.mastPages || !reportTpl.mastPages.length){
-                    const mastPageConfig = getMastPageInitConfig(lang);
-                    const mastPageAttributes = {};
-                    mastPageConfig.forEach(config => {
-                        mastPageAttributes[config.name] = config;
-                    });
-                    reportTpl.mastPages = [{
-                        id: uuid.v1(),
-                        attributes: mastPageAttributes,
-                        components: []
-                    }];
-                }
-                this.setState({
-                    reportTpl: reportTpl,
-                    isUpdateFormParams: !this.state.isUpdateFormParams,
-                    currentPageInfo: {total: reports.length || 1,pageNum:1},
-                    currentReportName: name,
-                    currentPageIndex: 0
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedReportFlag){
-                setError && setError(err);
-            }
-        });
-    }
-
     handleSaveReportTemplate(options){
         if(!this.isSaveReportFinishedFlag){
             return;
         }
         this.isSaveReportFinishedFlag = false;
-        const {reportId} = this.props.params;
-        if(reportId && reportId != 'new'){
-            options.id = reportId;
-            this.updateReportTemplate(options);
-        }else{
-            this.createReportTemplate(options);
-        }
+        this.createReportTemplate(options);
     }
 
     handleSortCurrentPageComponents(components,index){
@@ -1775,26 +1731,6 @@ class MakeReportPage extends Component {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
                 message.error(lang.addFailed);
-                setError && setError(err);
-            }
-        });
-    }
-
-    updateReportTemplate(options){
-        const {setError,lang} = this.props;
-        const reportId = options.id;
-        reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
-            if(this.isMountedReportFlag){
-                this.isSaveReportFinishedFlag = true;
-                this.cacheReportTemplateVersions = {};
-                message.success(lang.editSuccessfully);
-            }
-        }).then(() => {
-            this.getReportListOfCurrentPart();
-        }).catch(err => {
-            if(this.isMountedReportFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.error(lang.editFailed);
                 setError && setError(err);
             }
         });
