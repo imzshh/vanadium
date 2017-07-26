@@ -109,6 +109,7 @@ import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
 
 import ArchivedReportDetailsPage from './report/ArchivedReportDetailsPage';
+import EditReportPage from './report/EditReportPage';
 import ExportReportArchivePage from './report/ExportReportArchivePage';
 import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import MakeReportPage from './report/MakeReportPage';
@@ -219,7 +220,7 @@ class Root extends Component {
                             <Route path="reports" component={ReportPage}>
                                 <Route path="new" component={MakeReportPage}/>
                                 <Route path=":reportId" component={ViewReportPage}/>
-                                <Route path=":reportId/edit" component={MakeReportPage}/>
+                                <Route path=":reportId/edit" component={EditReportPage}/>
                             </Route>
                             <Route path="samples" component={SamplesPage}>
                                 <Route path=":sampleId/edit" component={EditSamplePage}/>
