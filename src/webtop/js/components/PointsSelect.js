@@ -21,7 +21,7 @@ class PointsSelect extends Component {
             <div style={{display: 'inline'}}>
                 <TreeSelect allowClear={true} treeData={dataSource} value={value || undefined} treeDefaultExpandAll
                             placeholder={lang.pleaseSelectPoints} style={{ width: width || "60%" }} dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-                            onSelect={this.handleSelectChange.bind(this)}/>
+                            treeNodeFilterProp="label" showSearch={true} onSelect={this.handleSelectChange.bind(this)} />
             </div>
         )
     }
@@ -70,7 +70,7 @@ class PointsSelect extends Component {
                 });
                 regionChildren.length && dataSource.push({
                     label: region.get('code'),
-                    value: region.get('id') + '',
+                    value: "region_" + region.get('id'),
                     key: 'region_'+ region.get('id'),
                     disabled: true,
                     children: regionChildren
