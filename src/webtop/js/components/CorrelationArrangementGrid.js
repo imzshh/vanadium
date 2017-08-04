@@ -7,21 +7,23 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Table} from 'antd';
 
 class CorrelationArrangementGrid extends Component {
+
     render() {
-        const {correlationArrangements,lang} =this.props;
+        const {dataSource,lang} =this.props;
+
         let columns = [], data = [];
-        if (correlationArrangements) {
-            let j = 0;
-            correlationArrangements.forEach(row => {
-                let i = 0, rowdata = {};
-                row.forEach(clomun => {
-                    if (i == 0) {
-                        rowdata.name = clomun;
+        if (dataSource) {
+            dataSource.forEach((row,rowIndex) => {
+                let rowData = {};
+                row.forEach((column,columnIndex) => {
+                    const key = '#' + columnIndex;
+                    if (columnIndex == 0) {
+                        rowData.name = column;
                     } else {
-                        rowdata['#' + i] = clomun;
+                        rowData[key] = column;
                     }
-                    if (j == 0) {
-                        if (i == 0) {
+                    if (rowIndex == 0) {
+                        if (columnIndex == 0) {
                             columns.push({
                                 title: lang.monitoringName,
                                 dataIndex: 'name',
@@ -30,20 +32,19 @@ class CorrelationArrangementGrid extends Component {
                             });
                         } else {
                             columns.push({
-                                title: '#' + i,
-                                dataIndex: '#' + i,
-                                key: '#' + i,
+                                title: key,
+                                dataIndex: key,
+                                key: key,
                                 width: 150
                             });
                         }
                     }
-                    i++;
                 });
-                rowdata.key = j;
-                data.push(rowdata);
-                j++;
+                rowData.key = rowIndex;
+                data.push(rowData);
             });
         }
+
         const pagination = {
             pageSize: 50,
             total: data.length
@@ -66,13 +67,15 @@ class CorrelationArrangementGrid extends Component {
                 scroll: {x:xValue,y:tableStyle.height}
             };
         }
+
         return <Table {...tableParams} size='middle'/>
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return (nextProps.correlationArrangements != this.props.correlationArrangements && nextProps.correlationArrangements != undefined);
+        return nextProps.dataSource != this.props.dataSource;
     }
 }
+
 export default reduxUtility.connectComponent({
     component: CorrelationArrangementGrid,
     stateProps: [

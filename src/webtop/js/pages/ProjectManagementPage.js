@@ -21,7 +21,6 @@ class ProjectManagementPage extends Component{
         this.state = {
             projectCode: null,
             projectName: null,
-            projectCategory: 'MotorFactory',
             projectDescription: '',
             isSubmitting: false,
             isDeleting: false,
@@ -32,7 +31,7 @@ class ProjectManagementPage extends Component{
     render(){
         const {lang, projects} = this.props;
         const {projectId} = this.props.params;
-        const {projectCode, projectName, projectCategory, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
+        const {projectCode, projectName, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
         const formItemLayout = {
             labelCol: { span: 8 },
             wrapperCol: { span: 16}
@@ -72,12 +71,6 @@ class ProjectManagementPage extends Component{
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
                         <Form>
-                            <FormItem {...formItemLayout} label={lang.type}>
-                                <Select value={projectCategory} onChange={this.handleListenCategoryChange.bind(this)}>
-                                    <Option value="MotorFactory">{lang.motorFactory}</Option>
-                                    <Option value="Supplier">{lang.supplier}</Option>
-                                </Select>
-                            </FormItem>
                             <FormItem {...formItemLayout} label={lang.NO}>
                                 <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
                             </FormItem>
@@ -118,7 +111,6 @@ class ProjectManagementPage extends Component{
                 this.setState({
                     projectCode: null,
                     projectName: null,
-                    projectCategory: 'MotorFactory',
                     projectDescription: '',
                 });
             }
@@ -133,7 +125,6 @@ class ProjectManagementPage extends Component{
             this.setState({
                 projectCode: project.get('code'),
                 projectName: project.get('name'),
-                projectCategory: project.get('category') || 'MotorFactory',
                 projectDescription: project.get('description'),
             });
         }
@@ -145,12 +136,6 @@ class ProjectManagementPage extends Component{
 
     handleAddProject(){
         this.context.router.push(`/admin/projects`);
-    }
-
-    handleListenCategoryChange(value){
-        this.setState({
-            projectCategory: value,
-        });
     }
 
     handleListenDescriptionChange(e){
@@ -218,7 +203,6 @@ class ProjectManagementPage extends Component{
                 this.setState({
                     projectCode: null,
                     projectName: null,
-                    projectCategory: null,
                     projectDescription: null,
                     isDeleting: false
                 });
@@ -239,16 +223,11 @@ class ProjectManagementPage extends Component{
 
     handlerSaveProjectSetting(){
         const {projectId} = this.props.params;
-        const {projectCode, projectName, projectCategory, projectDescription, isSubmitting} = this.state;
-        if(!projectCategory){
-            const {lang} = this.props;
-            message.error(lang.noSettingType);
-            return;
-        }
+        const {projectCode, projectName, projectDescription, isSubmitting} = this.state;
         const project = {
             code: projectCode,
             name: projectName,
-            category: projectCategory,
+            category: "Vehicle",
             description: projectDescription
         };
         const options = {

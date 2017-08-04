@@ -40,7 +40,7 @@ class CorrelationOrderPage extends Component {
     render() {
         const {lang} = this.props;
         const {regionId, partId} = this.props.params;
-        const {sampleFormData, topN, greatThan, topNOrGreatThan, dimensionIds, isLoading} = this.state;
+        const {sampleFormData, topN, greatThan, topNOrGreatThan, dimensionIds, isLoading, correlationArrangements} = this.state;
 
         const pointIds = dimensionIds || [];
         const disabled = topNOrGreatThan == 'greatThan';
@@ -100,23 +100,19 @@ class CorrelationOrderPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">
-                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
             </div>
             <div className='v-right-chart-top-tools'>
                 <div className='v-export-btn'>
                     <a href={exportUrl}>{lang.export}</a>
-                    {/*<form className="excelExportForm" action={exportUrl} method="Post">*/}
-                        {/*<input type="hidden" name="exportDataPost" value={exportData} />*/}
-                        {/*<Button className="exportDataButton" type="ghost" htmlType="submit" style={{border: "none",color: "#2db7f5"}}>{lang.export}</Button>*/}
-                    {/*</form>*/}
                 </div>
             </div>
             <div className='v-right-chart-content'>
                 {
                     isLoading ? <LoadingControl isLoading={isLoading}/> :
-                        <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}/>
+                        <CorrelationArrangementGrid dataSource={correlationArrangements}/>
                 }
             </div>
         </div>
@@ -160,11 +156,7 @@ class CorrelationOrderPage extends Component {
 
     handleExportPdf() {
         const options = this.setRequestParams();
-        if(options){
-            ExportAction('correlationReport', options);
-        }else{
-
-        }
+        options && ExportAction('correlationReport', options);
     }
 
     handleAmountChanged(e){
