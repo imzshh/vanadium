@@ -4,6 +4,10 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
+    listPartCatalogSuccess(state, action){
+        return new DataTable(action.partCatalog.plants);
+    },
+
     listPlantsSuccess(state, action){
         return new DataTable(action.plants);
     },
