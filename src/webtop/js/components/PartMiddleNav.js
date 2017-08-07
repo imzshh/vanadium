@@ -12,8 +12,8 @@ import NavMenu from '../components/NavMenu';
 class PartMiddleNav extends Component {
 
     render() {
-        const {lang,appState,routes,parts,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
-        const {partId,regionId} = params;
+        const {lang,appState,routes,parts,params,current,context,showPartsCascader} = this.props;
+        const {partId} = params;
         const url = this.getUrl();
         const data = webtop.getPartsSubNav({appState,parts,partId,url,lang});
         let selectKey = current;
@@ -38,7 +38,7 @@ class PartMiddleNav extends Component {
                         </a>
                     </div>
                     <div className='v-middle-part'>
-                        <PartsSwitch partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
+                        <PartsSwitch partId={partId} isInit={true} onPartChange={this.handleGetPartInfo.bind(this)}/>
                     </div>
                 </div>
                 <div className='v-middle-menu'>
@@ -49,22 +49,22 @@ class PartMiddleNav extends Component {
     }
 
     getUrl(){
-        const {partId,regionId} = this.props.params;
+        const {partId} = this.props.params;
         let url = `/parts/`;
         if(partId){
             url = `/parts/${partId}/`;
-        }
-        if(regionId){
-            url = `/parts/${partId}/regions/${regionId}/`;
         }
         return url;
     }
 
     handleClick(){
         const {onShowPartsTree} = this.props;
-        if(onShowPartsTree){
-            onShowPartsTree();
-        }
+        onShowPartsTree && onShowPartsTree();
+    }
+
+    handleGetPartInfo(part){
+        const { onPartChange } = this.props;
+        onPartChange && onPartChange(part);
     }
 }
 

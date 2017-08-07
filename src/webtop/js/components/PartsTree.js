@@ -10,32 +10,38 @@ const TreeNode = Tree.TreeNode;
 class PartsTree extends Component {
 
     render(){
-        const {partGroups,parts,partId,regionId,noShowLevel,appState,lang} = this.props;
-        const isAdmin = webtopUtility.isAdminUser(appState);
+        const {plants, projects, parts, partId, appState, lang} = this.props;
         let selectedKey = '';
         if(partId){
             selectedKey = 'part_' + partId;
         }
-        if(regionId){
-            selectedKey = 'region_' + regionId;
-        }
         let nodes = [],partsInGroup = [];
-        if(partGroups && parts){
-            partGroups.map(group => {
-                const subItems = group.get('subItems');
-                let key = 'group' + '_' + group.get('id');
-                let option = <TreeNode key={key} title={group.get('name')}/>;
-                if(subItems){
-                    const partTrees = [];
-                    subItems.forEach(item => {
-                        partsInGroup.push(item.get('id'));
-                        const partKey = 'part_' + item.get('id');
-                        const currentPart = parts.getById(item.get('id'));
-                        if(currentPart && webtopUtility.hasPartPermission(appState,currentPart)){
-                            partTrees.push(<TreeNode key={partKey} title={currentPart && currentPart.get('name')}/>);
+        if(plants && parts){
+            plants.map(plant => {
+                let key = 'plant_' + plant.get('id');
+                let option = <TreeNode key={key} title={plant.get('name')}/>;
+                if(projects){
+                    const projectTrees = [];
+                    projects.forEach(project => {
+                        if(project.get('plantId') != plant.get('id')){
+                            return;
                         }
+                        const projectKey = 'project_' + project.get('id');
+                        const partTrees = [];
+                        parts.forEach(item => {
+                            if(item.get('projectId') != project.get('id') || item.get('plantId') != plant.get('id')){
+                                return;
+                            }
+                            partsInGroup.push(item.get('id'));
+                            const partKey = 'part_' + item.get('id');
+                            const currentPart = parts.getById(item.get('id'));
+                            if(currentPart && webtopUtility.hasPartPermission(appState,currentPart)){
+                                partTrees.push(<TreeNode key={partKey} title={currentPart && currentPart.get('name')}/>);
+                            }
+                        });
+                        projectTrees.push(<TreeNode key={projectKey} title={project.get('name')}>{partTrees}</TreeNode>);
                     });
-                    option = <TreeNode key={key} title={group.get('name')}>{partTrees}</TreeNode>;
+                    option = <TreeNode key={key} title={plant.get('name')}>{projectTrees}</TreeNode>;
                 }
                 nodes.push(option);
             });
@@ -46,7 +52,7 @@ class PartsTree extends Component {
             parts.forEach(part => {
                 if(webtopUtility.hasPartPermission(appState,part)){
                     if(partsInGroup.indexOf(part.get('id')) == -1){
-                        const partKey = 'part'+ '_'+ part.get('id');
+                        const partKey = 'part_'+ part.get('id');
                         partsOutGroup.push(<TreeNode key={partKey} title={part.get('name')}/>);
                     }
                 }
@@ -64,24 +70,24 @@ class PartsTree extends Component {
     }
 
     componentDidMount(){
-        const {partGroups,parts,listPartsRequest} = this.props;
-        if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
+        const {parts,listPartsRequest} = this.props;
+        if (!parts || !parts.count()) {
             listPartsRequest();
         }
     }
 
     handleSelectedTreeNode(key){
-        if(this.props.onSelect){
-            this.props.onSelect(key);
-        }
+        const { onSelect } = this.props;
+        onSelect && onSelect(key);
     }
 }
 
 export default reduxUtility.connectComponent({
     component: PartsTree,
     stateProps: [
-        'partGroups',
         'parts',
+        'plants',
+        'projects',
         'lang',
         'appState'
     ],

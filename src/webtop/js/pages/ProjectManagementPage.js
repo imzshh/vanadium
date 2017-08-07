@@ -18,13 +18,11 @@ class ProjectManagementPage extends Component{
 
     constructor(props){
         super(props);
-        const { plants } = props;
-        const initPlantId = plants && plants[0] && (plants[0].get('id') + '');
         this.state = {
             projectCode: null,
             projectName: null,
             projectDescription: '',
-            plantId: initPlantId || '',
+            plantId: '',
             isSubmitting: false,
             isDeleting: false,
             isProjectsLoading: false
@@ -74,7 +72,7 @@ class ProjectManagementPage extends Component{
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
                         <Form>
-                            <FormItem {...formItemLayout} label={lang.plant}>
+                            <FormItem {...formItemLayout} label={lang.plant} required>
                                 <Select value={plantId} onChange={this.handleListenPlantIdChange.bind(this)}>
                                     {
                                         plants && plants.map(plant => {
@@ -109,13 +107,7 @@ class ProjectManagementPage extends Component{
             this.getProjects();
         }
         if(!plants || !plants.count()){
-            listPlantsRequest((err,data) => {
-                if(this.isMountedFlag && data){
-                    this.setState({
-                        plantId: data[0] && data[0].id
-                    });
-                }
-            });
+            listPlantsRequest();
         }
     }
 
@@ -252,8 +244,13 @@ class ProjectManagementPage extends Component{
     }
 
     handlerSaveProjectSetting(){
+        const {lang} = this.props;
         const {projectId} = this.props.params;
         const {plantId, projectCode, projectName, projectDescription, isSubmitting} = this.state;
+        if(!plantId){
+            message.error(lang.noSelectedPlant);
+            return;
+        }
         const project = {
             code: projectCode,
             name: projectName,

@@ -65,6 +65,7 @@ import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartGroupInformationPage from './pages/PartGroupInformationPage';
+import PartHomePage from './pages/PartHomePage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
 import PartInfoPage from './pages/PartInfoPage';
@@ -177,7 +178,7 @@ class Root extends Component {
                             <Route path="issues/:issueId" component={ViewIssueDetailPage}/>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
-                        <Route path="parts" component={PartInfoPage}/>
+                        <Route path="parts" component={PartHomePage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="correlation" component={CorrelationPage}>
                                 <Route path="correlationMatrix" component={CorrelationMatrixPage}/>
