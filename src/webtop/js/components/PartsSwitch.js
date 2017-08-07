@@ -142,7 +142,6 @@ class PartsSwitch extends Component {
 export default reduxUtility.connectComponent({
     component: PartsSwitch,
     stateProps: [
-        'partGroups',
         'parts',
         'plants',
         'projects',

@@ -819,6 +819,7 @@ export default {
     scatter: 'Scatter',
     scroll: 'Scroll',
     search: 'Search',
+    searchPart: 'Search part',
     seeDetail:'View details',
     secondPointSelect: 'Select second dimension',
     sectionalizedCalculate: 'Segment calculation',

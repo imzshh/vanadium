@@ -21,15 +21,14 @@ class PartGroupInformationPage extends Component {
             name: part.get('name'),
             plantId: part.get('plantId') || undefined,
             projectId: part.get('projectId') || undefined,
-            description: part.get('description'),
-            projectsInPlant: null
+            description: part.get('description')
         };
     }
 
     render(){
         const {plants, parts, lang} = this.props;
-        const {name, plantId, projectId, description, projectsInPlant} = this.state;
-        
+        const {name, plantId, projectId, description} = this.state;
+
         const formItemLayout = {
             labelCol: { span: 3 },
             wrapperCol: { span: 15 },
@@ -38,6 +37,8 @@ class PartGroupInformationPage extends Component {
         const formItemLayoutNotLabel = {
             wrapperCol: { span: 15 ,offset: 3},
         };
+
+        const projectsInPlant = this.getProjectsInPlant(plantId);
        
         return (
             <div className="v-part-info-form-page">
@@ -123,20 +124,23 @@ class PartGroupInformationPage extends Component {
     }
 
     handleSelectPlantChange(value){
-        const {projects} = this.props;
+        this.setState({
+            plantId: value,
+        });
+    }
+
+    getProjectsInPlant(plantId){
+        const { projects } = this.props;
         const projectsInPlant = [];
         projects && projects.forEach(project => {
-            if(project.get('plantId') == value){
+            if(project.get('plantId') == plantId){
                 projectsInPlant.push({
                     id: project.get('id'),
                     name: project.get('name')
                 });
             }
         });
-        this.setState({
-            plantId: value,
-            projectsInPlant: projectsInPlant
-        });
+        return projectsInPlant;
     }
 
     handleSelectProjectChange(value){
@@ -178,7 +182,7 @@ class PartGroupInformationPage extends Component {
     }
 
     updatePart(){
-        const {params,setError,lang} = this.props;
+        const {params,setError,lang,listPartsRequest} = this.props;
         const {name, plantId, projectId, description} = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
@@ -206,6 +210,8 @@ class PartGroupInformationPage extends Component {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
             }
+        }).then(() => {
+            listPartsRequest();
         }).catch(err => {
             if(this.isMountedFlag){
                 message.error(lang.editFailed);
