@@ -90,8 +90,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'partId',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.dimension,

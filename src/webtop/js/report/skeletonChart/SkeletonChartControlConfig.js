@@ -83,8 +83,7 @@ export function getSkeletonChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeFrom',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.sample,
@@ -96,8 +95,7 @@ export function getSkeletonChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeTo',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.sample,
@@ -105,8 +103,7 @@ export function getSkeletonChartConfig(lang) {
         label: lang.carBodyCode,
         name: 'codes',
         controlType: 'string',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportCodes',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.sample,
@@ -117,8 +114,7 @@ export function getSkeletonChartConfig(lang) {
         controlProps: {
             min: 0
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportLimit',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.basic,
@@ -126,8 +122,7 @@ export function getSkeletonChartConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'partId',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.basic,

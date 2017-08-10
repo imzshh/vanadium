@@ -76,8 +76,8 @@ class PartsSwitch extends Component {
             });
             if(partsOutGroup.length){
                 noGroupObj.children = partsOutGroup;
+                nodes.push(noGroupObj);
             }
-            nodes.push(noGroupObj);
         }
 
         let defaultValue = this.settingDefaultValue(partId);

@@ -23,7 +23,7 @@ class PartHomePage extends Component {
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
-                            <LoadingControl isLoading={isLoading}/>
+                            <LoadingControl isLoading={isLoading} style={{marginTop: 150}}/>
                         </div>
                     </div>
                 </div>

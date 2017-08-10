@@ -108,8 +108,7 @@ export function getSixSigmaChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeFrom',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.time,
@@ -123,8 +122,7 @@ export function getSixSigmaChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeTo',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.time,
@@ -192,8 +190,7 @@ export function getSixSigmaChartConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'partId',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.basic,

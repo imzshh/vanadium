@@ -13,8 +13,7 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
             label: lang.part,
             name: 'partId',
             controlType: 'part',
-            valueSource: 'reportAttribute',
-            sourceFieldName: 'partId',
+            valueSource: 'specified',
             value: ''
         },{
             label: lang.dimension,
@@ -34,8 +33,7 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
                 showTime: true,
                 format: 'YYYY-MM-DD HH:mm:ss'
             },
-            valueSource: 'reportAttribute',
-            sourceFieldName: 'reportTimeFrom',
+            valueSource: 'specified',
             value: ''
         },{
             label: lang.endTime,
@@ -46,24 +44,21 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
                 showTime: true,
                 format: 'YYYY-MM-DD HH:mm:ss'
             },
-            valueSource: 'reportAttribute',
-            sourceFieldName: 'reportTimeTo',
+            valueSource: 'specified',
             value: ''
         },{
             label: lang.carBodyCode,
             name: 'codes',
             editableInViewMode: true,
             controlType: 'string',
-            valueSource: 'reportAttribute',
-            sourceFieldName: 'reportCodes',
+            valueSource: 'specified',
             value: ''
         },{
             label: lang.samplesCount,
             name: 'limit',
             editableInViewMode: true,
             controlType: 'number',
-            valueSource: 'reportAttribute',
-            sourceFieldName: 'reportLimit',
+            valueSource: 'specified',
             controlProps: {
                 min: 0
             },
@@ -81,7 +76,6 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
         name: 'partId',
         controlType: 'part',
         valueSource: 'specified',
-        sourceFieldName: 'partId',
         value: ''
     },{
         label: lang.dimension,
