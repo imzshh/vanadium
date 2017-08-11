@@ -133,7 +133,7 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleComponentFormParamsChange(attrs,tabKey){
+    handleComponentFormParamsChange(attrs,tabKey){  
         const {currentDataSourceKey,reportTpl,isUpdateFormParams} = this.state;
         const tpl = objectUtility.deepCloneObject(reportTpl);
         const {dataSources} = tpl || {};
@@ -141,10 +141,8 @@ class ViewReportPage extends Component {
             dataSources[currentDataSourceKey].attributes = attrs;
             tpl.dataSources = Object.assign({},dataSources);
         }
-        if(tabKey == 'components' && currentDataSourceKey){
-            if(currentDataSourceKey == 'report_one'){
-                tpl.attributes = attrs;
-            }
+        if(tabKey == 'components' && (!currentDataSourceKey || currentDataSourceKey == "report_one")){
+            tpl.attributes = attrs;
         }
         this.setState({
             reportTpl: tpl,

@@ -496,7 +496,7 @@ class MakeReportPage extends Component {
         pageConfig.forEach(config => {
             pageAttributes[config.name] = config;
         });
-        const dataSourceAttributes = getDimensionChartConfig(lang,true);
+        const dataSourceAttributes = getDimensionChartConfig(lang,true,partId);
         const dataSourceAttributeJson = {};
         dataSourceAttributes && dataSourceAttributes.forEach(attribute => {
             dataSourceAttributeJson[attribute.name] = attribute;

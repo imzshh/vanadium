@@ -33,50 +33,52 @@ export function getReportInitConfig(lang,partId) {
         },
         valueSource: 'specified',
         value: 1
-    },{
-        label: lang.part,
-        name: 'partId',
-        controlType: 'part',
-        valueSource: 'specified',
-        value: partId
-    },{
-        label: lang.startTime,
-        name: 'reportTimeFrom',
-        editableInViewMode: true,
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'specified',
-        value: ''
-    },{
-        label: lang.endTime,
-        name: 'reportTimeTo',
-        editableInViewMode: true,
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'specified',
-        value: ''
-    },{
-        label: lang.carBodyCode,
-        name: 'reportCodes',
-        editableInViewMode: true,
-        controlType: 'string',
-        valueSource: 'specified',
-        value: ''
-    },{
-        label: lang.samplesCount,
-        name: 'reportLimit',
-        editableInViewMode: true,
-        controlType: 'number',
-        controlProps: {
-            min: 0
-        },
-        valueSource: 'specified',
-        value: ''
-    }];
+    }
+    // ,{
+    //     label: lang.part,
+    //     name: 'partId',
+    //     controlType: 'part',
+    //     valueSource: 'specified',
+    //     value: partId
+    // },{
+    //     label: lang.startTime,
+    //     name: 'reportTimeFrom',
+    //     editableInViewMode: true,
+    //     controlType: 'dateTime',
+    //     controlProps: {
+    //         showTime: true,
+    //         format: 'YYYY-MM-DD HH:mm:ss'
+    //     },
+    //     valueSource: 'specified',
+    //     value: ''
+    // },{
+    //     label: lang.endTime,
+    //     name: 'reportTimeTo',
+    //     editableInViewMode: true,
+    //     controlType: 'dateTime',
+    //     controlProps: {
+    //         showTime: true,
+    //         format: 'YYYY-MM-DD HH:mm:ss'
+    //     },
+    //     valueSource: 'specified',
+    //     value: ''
+    // },{
+    //     label: lang.carBodyCode,
+    //     name: 'reportCodes',
+    //     editableInViewMode: true,
+    //     controlType: 'string',
+    //     valueSource: 'specified',
+    //     value: ''
+    // },{
+    //     label: lang.samplesCount,
+    //     name: 'reportLimit',
+    //     editableInViewMode: true,
+    //     controlType: 'number',
+    //     controlProps: {
+    //         min: 0
+    //     },
+    //     valueSource: 'specified',
+    //     value: ''
+    // }
+];
 }
