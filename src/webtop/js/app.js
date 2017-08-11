@@ -117,6 +117,7 @@ import MakeReportPage from './report/MakeReportPage';
 import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
 import ReportListPage from './report/ReportListPage';
 import ReportPage from './report/ReportPage';
+import SingleArchivedReportDetailsPage from './report/SingleArchivedReportDetailsPage';
 import ViewReportPage from './report/ViewReportPage';
 
 import WebtopApp from './containers/WebtopApp';
@@ -262,6 +263,7 @@ class Root extends Component {
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
+                        <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
