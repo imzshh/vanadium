@@ -11,10 +11,15 @@ class CorrelationArrangementGrid extends Component {
     render() {
         const {dataSource,lang} =this.props;
 
-        let columns = [], data = [];
+        let columns = [], 
+            maxRow = null,
+            data = [];
         if (dataSource) {
             dataSource.forEach((row,rowIndex) => {
                 let rowData = {};
+
+                maxRow = !maxRow || row.length > maxRow.length ? row : maxRow;
+                
                 row.forEach((column,columnIndex) => {
                     const key = '#' + columnIndex;
                     if (columnIndex == 0) {
@@ -22,28 +27,30 @@ class CorrelationArrangementGrid extends Component {
                     } else {
                         rowData[key] = column;
                     }
-                    if (rowIndex == 0) {
-                        if (columnIndex == 0) {
-                            columns.push({
-                                title: lang.monitoringName,
-                                dataIndex: 'name',
-                                key: 'name',
-                                width: 150
-                            });
-                        } else {
-                            columns.push({
-                                title: key,
-                                dataIndex: key,
-                                key: key,
-                                width: 150
-                            });
-                        }
-                    }
                 });
                 rowData.key = rowIndex;
                 data.push(rowData);
             });
         }
+
+        maxRow && maxRow.forEach((col,colIndex) => {
+            const key = '#' + colIndex;
+            if (colIndex == 0) {
+                columns.push({
+                    title: lang.monitoringName,
+                    dataIndex: 'name',
+                    key: 'name',
+                    width: 150
+                });
+            } else {
+                columns.push({
+                    title: key,
+                    dataIndex: key,
+                    key: key,
+                    width: 150
+                });
+            }
+        });
 
         const pagination = {
             pageSize: 50,
