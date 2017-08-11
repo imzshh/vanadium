@@ -17,33 +17,45 @@ class PartsSwitch extends Component {
     }
 
     render(){
-        const {partGroups,parts,partId,regionId,appState,lang} = this.props;
+        const {plants, projects, parts, partId, appState, lang} = this.props;
         let nodes = [],partsInGroup = [];
-        if(partGroups){
-            partGroups.map(group => {
-                const subItems = group.get('subItems');
-                let groupObj = {
-                    label: group.get('name'),
-                    value: 'group' + '-' + group.get('id')
+        if(plants){
+            plants.map(plant => {
+                let plantObj = {
+                    label: plant.get('name'),
+                    value: 'plant-' + plant.get('id')
                 };
-                const children = [];
-                subItems.forEach(item => {
-                    partsInGroup.push(item.get('id'));
-                    if(!this.partIdNodes.length){
-                        this.partIdNodes.push(item.get('id'));
+                const plantChildren = [];
+                projects && projects.forEach(project => {
+                    if(project.get('plantId') != plant.get('id')){
+                        return;
                     }
-                    const part = parts.getById(item.get('id'));
-                    if(part && webtopUtility.hasPartPermission(appState,part)){
-                        children.push({
-                            label: part.get('name'),
-                            value: 'part' + '-' + item.get('id')
-                        });
-                    }
+                    const projectChildren = [];
+                    parts && parts.forEach(part => {
+                        if(part.get('plantId') != plant.get('id') || part.get('projectId') != project.get('id')){
+                            return;
+                        }
+                        partsInGroup.push(part.get('id'));
+                        if(!this.partIdNodes.length){
+                            this.partIdNodes.push(part.get('id'));
+                        }
+                        if(webtopUtility.hasPartPermission(appState,part)){
+                            projectChildren.push({
+                                label: part.get('name'),
+                                value: 'part-' + part.get('id'),
+                            });
+                        }
+                    });
+                    plantChildren.push({
+                        label: project.get('name'),
+                        value: 'project-' + project.get('id'),
+                        children: projectChildren
+                    });
                 });
-                if(children.length){
-                    groupObj.children = children;
+                if(plantChildren.length){
+                    plantObj.children = plantChildren;
                 }
-                nodes.push(groupObj);
+                nodes.push(plantObj);
             });
         }
         if(parts){
@@ -57,18 +69,18 @@ class PartsSwitch extends Component {
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         partsOutGroup.push({
                             label: part.get('name'),
-                            value: 'part' + '-' + part.get('id')
+                            value: 'part-' + part.get('id')
                         });
                     }
                 }
             });
             if(partsOutGroup.length){
                 noGroupObj.children = partsOutGroup;
+                nodes.push(noGroupObj);
             }
-            nodes.push(noGroupObj);
         }
 
-        let defaultValue = this.settingDefaultValue(nodes,partId,regionId);
+        let defaultValue = this.settingDefaultValue(partId);
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
@@ -79,70 +91,50 @@ class PartsSwitch extends Component {
         if(!partId && isInit){
             if(this.partIdNodes.length){
                 if(onPartIdChange){
-                    onPartIdChange(this.partIdNodes[0]);
+                    onPartChange({partId: this.partIdNodes[0]});
                 }
             }
         }
     }
 
-    settingDefaultValue(nodes,partId,regionId){
-        let parts = [];
-        if(partId){
-            const groupKey = this.getPartGroupInfo(partId);
-            if(groupKey){
-                parts.push(groupKey);
+    settingDefaultValue(partId){
+        const {parts} = this.props;
+        let partKeys = [];
+        const part = parts && parts.find(item => item.get('id') == partId);
+        if(part){
+            const plantId = part.get('plantId');
+            const projectId = part.get('projectId');
+            if(plantId && projectId){
+                partKeys.push('plant-'+plantId);
+                partKeys.push('project-'+projectId);
             }
-            nodes.forEach(node => {
-                let partNodes = node.children;
-                if(partNodes && partNodes.length){
-                    partNodes.forEach(part => {
-                        if(part.value == ('part-' + partId)){
-                            parts.push(part.value);
-                        }
-                    });
-                }
-            });
+            if(!plantId && !projectId){
+                partKeys.push('no-group');
+            }
+            partKeys.push('part-'+partId);
         }
-        return parts;
-    }
-
-    getPartGroupInfo(partId){
-        const {partGroups} = this.props;
-        let groupKey = 'no-group';
-        if(partGroups){
-            partGroups.forEach(group => {
-                const subItems = group.get('subItems');
-                if(subItems){
-                    subItems.forEach(item => {
-                        if(item.get('id') == partId){
-                            groupKey = 'group' + '-' + group.get('id');
-                        }
-                    });
-                }
-            });
-        }
-        return groupKey;
+        return partKeys;
     }
 
     handleChange(value){
-        let regionId = '',partId = '';
-        const {onPartIdChange,onRegionIdChange} = this.props;
+        let plantId = '',
+            projectId = '',
+            partId = '';
+        const {onPartChange} = this.props;
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
+                if(values[0] == 'plant'){
+                    plantId = values[1];
+                }
+                if(values[0] == 'project'){
+                    projectId = values[1];
+                }
                 if(values[0] == 'part'){
                     partId = values[1];
-                    if(onPartIdChange){
-                        onPartIdChange(values[1]);
-                    }
-                }
-                if(values[0] == 'region'){
-                    regionId = values[1];
-                    if(onRegionIdChange){
-                        onRegionIdChange(partId,regionId);
-                    }
                 }
             });
+            onPartChange && onPartChange({plantId,projectId,partId});
         }
     }
 }
@@ -150,8 +142,9 @@ class PartsSwitch extends Component {
 export default reduxUtility.connectComponent({
     component: PartsSwitch,
     stateProps: [
-        'partGroups',
         'parts',
+        'plants',
+        'projects',
         'lang',
         'appState'
     ],

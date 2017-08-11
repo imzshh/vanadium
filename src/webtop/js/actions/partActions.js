@@ -3,20 +3,20 @@
  */
 import * as partsApi from '../apis/partsApi';
 
-export function listPartsRequest(suc,err) {
+export function listPartsRequest(callback) {
     return dispatch => {
         partsApi.listParts().then(({response, body}) => {
             dispatch({
                 type: 'listPartCatalogSuccess',
                 partCatalog: body
             });
-            suc && suc();
+            callback && callback(null,body);
         }).catch(error => {
             dispatch({
                 type: 'setError',
                 error: error,
             });
-            err && err();
+            callback && callback(error);
         });
     };
 }

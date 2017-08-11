@@ -8,23 +8,27 @@ import {Form,Input,Button,Modal,Select,message} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
-import * as partGroupsApi from '../apis/partGroupsApi';
 import * as modelApi from '../apis/modelApi';
 
 class PartGroupInformationPage extends Component {
 
     constructor(props){
         super(props);
+        const {parts} = props;
+        const {partId} = props.params;
+        const part = parts && parts.find(item => item.get('id') == partId);
         this.state = {
-            name: undefined,
-            groupId: undefined,
-            description: undefined
+            name: part.get('name'),
+            plantId: part.get('plantId') || undefined,
+            projectId: part.get('projectId') || undefined,
+            description: part.get('description')
         };
     }
 
     render(){
-        const {partGroups,lang} = this.props;
-        const {name,groupId,description} = this.state;
+        const {plants, parts, lang} = this.props;
+        const {name, plantId, projectId, description} = this.state;
+
         const formItemLayout = {
             labelCol: { span: 3 },
             wrapperCol: { span: 15 },
@@ -33,30 +37,36 @@ class PartGroupInformationPage extends Component {
         const formItemLayoutNotLabel = {
             wrapperCol: { span: 15 ,offset: 3},
         };
-        const loopOptions = groups => {
-            const options = [];
-            if(!groups){
-                return options;
-            }
-            groups.forEach(group => {
-                options.push(<Option key={group.get('id')} value={""+ group.get('id')}>{group.get('name')}</Option>);
-            });
-            return options;
-        };
+
+        const projectsInPlant = this.getProjectsInPlant(plantId);
+       
         return (
             <div className="v-part-info-form-page">
                 <div className="v-part-group-info">
                     <Form horizontal>
-                        <Form.Item {...formItemLayout} label={lang.name}>
+                        <Form.Item {...formItemLayout} label={lang.plant} required>
+                            <Select onChange={this.handleSelectPlantChange.bind(this)} value={plantId} placeholder={lang.selectPlant}>
+                                {
+                                    plants && plants.map(plant => {
+                                        return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('name')}</Option>;
+                                    })
+                                }
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.project} required>
+                            <Select onChange={this.handleSelectProjectChange.bind(this)} value={projectId} placeholder={lang.selectProject}>
+                                {
+                                    projectsInPlant && projectsInPlant.map(project => {
+                                        return <Option key={project.id} value={project.id}>{project.name}</Option>;
+                                    })
+                                }
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.name} required>
                             <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.description}>
                             <Input value={description} type="textarea" placeholder={lang.description} onChange={this.handlePartDescriptionChange.bind(this)}/>
-                        </Form.Item>
-                        <Form.Item {...formItemLayout} label={lang.group}>
-                            <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
-                                {loopOptions(partGroups)}
-                            </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayoutNotLabel}>
                             <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
@@ -74,67 +84,31 @@ class PartGroupInformationPage extends Component {
         )
     }
 
-
-    componentWillMount(){
-        const {partGroups,parts,params} = this.props;
-        const {partName,groupId,description} = this.initFormValue(partGroups,parts,params.partId) || {};
-        this.setState({
-            name: partName,
-            groupId: groupId,
-            description: description
-        });
-    }
-
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,parts,listPartsRequest} = this.props;
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
+        const {parts,listPartsRequest} = this.props;
+        if(!parts || !parts.count()){
             listPartsRequest();
         }
     }
 
     componentWillReceiveProps(nextProps){
-        const {partGroups,parts,params} = nextProps;
-        const isUpdateForm = partGroups != this.props.partGroups ||
-            parts != this.props.parts ||
+        const {parts,params} = nextProps;
+        const isUpdateForm = parts != this.props.parts ||
             params.partId != this.props.params.partId;
         if(isUpdateForm){
-            const {partName,groupId,description} = this.initFormValue(partGroups,parts,params.partId) || {};
-            this.setState({
-                name: partName,
-                groupId: groupId,
-                description: description
+            const part = parts && parts.find(item => item.get('id') == params.partId);
+            part && this.setState({
+                name: part.get('name'),
+                plantId: part.get('plantId') || undefined,
+                projectId: part.get('projectId') || undefined,
+                description: part.get('description')
             });
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    initFormValue(partGroups,parts,partId){
-        let partName = undefined,groupId = undefined,description = undefined;
-        if(partGroups){
-            partGroups.forEach(group => {
-                const subItems = group.get('subItems');
-                if(subItems){
-                    subItems.forEach(item => {
-                        if(item.get('id') == partId){
-                            groupId = group.get('id') + '';
-                        }
-                    });
-                }
-            });
-        }
-        if(parts){
-            parts.forEach(part => {
-                if(part.get('id') == partId){
-                    partName = part.get('name');
-                    description = part.get('description');
-                }
-            });
-        }
-        return {partName,groupId,description};
     }
 
     handlePartNameChange(e){
@@ -149,9 +123,29 @@ class PartGroupInformationPage extends Component {
         });
     }
 
-    handleSelectGroupChange(value){
+    handleSelectPlantChange(value){
         this.setState({
-            groupId: value
+            plantId: value,
+        });
+    }
+
+    getProjectsInPlant(plantId){
+        const { projects } = this.props;
+        const projectsInPlant = [];
+        projects && projects.forEach(project => {
+            if(project.get('plantId') == plantId){
+                projectsInPlant.push({
+                    id: project.get('id'),
+                    name: project.get('name')
+                });
+            }
+        });
+        return projectsInPlant;
+    }
+
+    handleSelectProjectChange(value){
+        this.setState({
+            projectId: value
         });
     }
 
@@ -166,7 +160,11 @@ class PartGroupInformationPage extends Component {
                         message.success(lang.deletedSuccessfully);
                     }
                 }).then(() => {
-                    listPartsRequest(()=> {
+                    listPartsRequest((err)=> {
+                        if(err){
+                            setError(err);
+                            return;
+                        }
                         this.context.router.push('/parts');
                     });
                 }).catch(err => {
@@ -180,68 +178,20 @@ class PartGroupInformationPage extends Component {
     }
 
     handleSavePartGroupClick(){
-        this.updateCurrentPartGroup();
+        this.updatePart();
     }
 
-    updateCurrentPartGroupRequest(options){
-        const {setError,lang,listPartsRequest} = this.props;
-        partGroupsApi.addPartInPartGroup(options).then(() => {
-            if(this.isMountedFlag){
-                message.success(lang.editSuccessfully);
-            }
-        }).then(() => {
-            listPartsRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                setError(err);
-            }
-        });
-    }
-
-    updateCurrentPartGroup(){
-        const {partGroups,parts,params,setError} = this.props;
-        const {groupId,partName,description} = this.initFormValue(partGroups,parts,params.partId) || {};
-        const {name} = this.state;
-        const newGroupId = this.state.groupId;
-        const newDescription = this.state.description;
-        if(partName != name || description != newDescription){
-            this.updatePartName();
-        }
-        if(newGroupId == groupId){
+    updatePart(){
+        const {params,setError,lang,listPartsRequest} = this.props;
+        const {name, plantId, projectId, description} = this.state;
+        if(!plantId){
+            message.error(lang.noSelectedPlant);
             return;
         }
-        const options = {
-            groupId: groupId,
-            partId: params.partId
-        };
-        if(groupId){
-            partGroupsApi.deletePartInPartGroup(options).then(() => {
-                if(this.isMountedFlag){
-
-                }
-            }).then(() => {
-                const updateData = {
-                    groupId: newGroupId,
-                    partId: params.partId
-                };
-                this.updateCurrentPartGroupRequest(updateData);
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    setError(err);
-                }
-            });
-        }else{
-            const updateData = {
-                groupId: newGroupId,
-                partId: params.partId
-            };
-            this.updateCurrentPartGroupRequest(updateData);
+        if(!projectId){
+            message.error(lang.noSelectedProject);
+            return;
         }
-    }
-
-    updatePartName(){
-        const {params,setError,lang} = this.props;
-        const {name,description} = this.state;
         if(!name){
             message.error(lang.nameNotNull);
             return;
@@ -251,6 +201,8 @@ class PartGroupInformationPage extends Component {
             model: {
                 code: name,
                 name: name,
+                plantId: plantId,
+                projectId: projectId,
                 description: description
             }
         };
@@ -258,6 +210,8 @@ class PartGroupInformationPage extends Component {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
             }
+        }).then(() => {
+            listPartsRequest();
         }).catch(err => {
             if(this.isMountedFlag){
                 message.error(lang.editFailed);
@@ -275,9 +229,8 @@ export default reduxUtility.connectComponent({
     component: PartGroupInformationPage,
     stateProps: [
         'lang',
-        'error',
-        'appState',
-        'partGroups',
+        'plants',
+        'projects',
         'parts',
     ],
     actionProps: [

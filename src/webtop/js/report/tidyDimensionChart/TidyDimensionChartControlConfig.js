@@ -79,8 +79,7 @@ export function getTidyDimensionChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeFrom',
+        valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",
         value: ''
@@ -94,8 +93,7 @@ export function getTidyDimensionChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeTo',
+        valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",
         value: ''
@@ -105,8 +103,7 @@ export function getTidyDimensionChartConfig(lang) {
         label: lang.carBodyCode,
         name: 'codes',
         controlType: 'string',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportCodes',
+        valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",
         value: ''
@@ -119,8 +116,7 @@ export function getTidyDimensionChartConfig(lang) {
         controlProps: {
             min: 0
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportLimit',
+        valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",
         value: ''

@@ -65,6 +65,7 @@ import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartGroupInformationPage from './pages/PartGroupInformationPage';
+import PartHomePage from './pages/PartHomePage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
 import PartInfoPage from './pages/PartInfoPage';
@@ -116,6 +117,7 @@ import MakeReportPage from './report/MakeReportPage';
 import PreviewReportTemplatePage from './report/PreviewReportTemplatePage';
 import ReportListPage from './report/ReportListPage';
 import ReportPage from './report/ReportPage';
+import SingleArchivedReportDetailsPage from './report/SingleArchivedReportDetailsPage';
 import ViewReportPage from './report/ViewReportPage';
 
 import WebtopApp from './containers/WebtopApp';
@@ -177,7 +179,7 @@ class Root extends Component {
                             <Route path="issues/:issueId" component={ViewIssueDetailPage}/>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
-                        <Route path="parts" component={PartInfoPage}/>
+                        <Route path="parts" component={PartHomePage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="correlation" component={CorrelationPage}>
                                 <Route path="correlationMatrix" component={CorrelationMatrixPage}/>
@@ -261,6 +263,7 @@ class Root extends Component {
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
+                        <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>

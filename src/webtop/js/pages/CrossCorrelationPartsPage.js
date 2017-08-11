@@ -113,7 +113,7 @@ class CrossCorrelationPartsPage extends Component {
                                              onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}/>
                         <div className='v-part-select-form'>
                             <PartsSwitch width partId={secondPartId} showItem='part' isInit={false}
-                                         onPartIdChange={this.handleGetPartId.bind(this)}/>
+                                         onPartChange={this.handleGetPartId.bind(this)}/>
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
@@ -245,9 +245,9 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 
-    handleGetPartId(partId){
+    handleGetPartId(part){
         this.setState({
-            secondPartId: partId
+            secondPartId: part.partId
         });
     }
 

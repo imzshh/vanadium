@@ -142,7 +142,7 @@ class QualificationRatePage extends Component {
         }
         this.cacheQueryFormData(data);
         if(partId != this.props.params.partId || regionId != this.props.params.regionId){
-            this.props.listRegionFeaturesRequest(type, id);
+            regionId && this.props.listRegionFeaturesRequest(type, id);
         }
     }
 

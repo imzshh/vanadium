@@ -83,8 +83,7 @@ export function getQualificationRateChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeFrom',
+        valueSource: 'specified',
         relevanceSource: 'reportGroupType',
         relevanceFields: 'cycle',
         value: ''
@@ -98,8 +97,7 @@ export function getQualificationRateChartConfig(lang) {
             showTime: true,
             format: 'YYYY-MM-DD HH:mm:ss'
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportTimeTo',
+        valueSource: 'specified',
         relevanceSource: 'reportGroupType',
         relevanceFields: 'cycle',
         value: ''
@@ -109,8 +107,7 @@ export function getQualificationRateChartConfig(lang) {
         label: lang.carBodyCode,
         name: 'codes',
         controlType: 'string',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportCodes',
+        valueSource: 'specified',
         relevanceSource: 'reportGroupType',
         relevanceFields: 'cycle',
         value: ''
@@ -123,8 +120,7 @@ export function getQualificationRateChartConfig(lang) {
         controlProps: {
             min: 0
         },
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'reportLimit',
+        valueSource: 'specified',
         relevanceSource: 'reportGroupType',
         relevanceFields: 'cycle',
         value: ''
@@ -201,8 +197,7 @@ export function getQualificationRateChartConfig(lang) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        valueSource: 'reportAttribute',
-        sourceFieldName: 'partId',
+        valueSource: 'specified',
         value: ''
     },{
         groupName: lang.basic,

@@ -22,6 +22,7 @@ class ProjectManagementPage extends Component{
             projectCode: null,
             projectName: null,
             projectDescription: '',
+            plantId: '',
             isSubmitting: false,
             isDeleting: false,
             isProjectsLoading: false
@@ -29,9 +30,9 @@ class ProjectManagementPage extends Component{
     }
 
     render(){
-        const {lang, projects} = this.props;
+        const {lang, projects, plants} = this.props;
         const {projectId} = this.props.params;
-        const {projectCode, projectName, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
+        const {plantId, projectCode, projectName, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
         const formItemLayout = {
             labelCol: { span: 8 },
             wrapperCol: { span: 16}
@@ -71,6 +72,15 @@ class ProjectManagementPage extends Component{
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
                         <Form>
+                            <FormItem {...formItemLayout} label={lang.plant} required>
+                                <Select value={plantId} onChange={this.handleListenPlantIdChange.bind(this)}>
+                                    {
+                                        plants && plants.map(plant => {
+                                            return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('code')}</Option>
+                                        })
+                                    }
+                                </Select>
+                            </FormItem>
                             <FormItem {...formItemLayout} label={lang.NO}>
                                 <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
                             </FormItem>
@@ -92,9 +102,12 @@ class ProjectManagementPage extends Component{
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {projects} = this.props;
+        const {projects, plants, listPlantsRequest} = this.props;
         if (!projects || !projects.count()) {
             this.getProjects();
+        }
+        if(!plants || !plants.count()){
+            listPlantsRequest();
         }
     }
 
@@ -112,6 +125,7 @@ class ProjectManagementPage extends Component{
                     projectCode: null,
                     projectName: null,
                     projectDescription: '',
+                    plantId: ''
                 });
             }
         }
@@ -126,6 +140,7 @@ class ProjectManagementPage extends Component{
                 projectCode: project.get('code'),
                 projectName: project.get('name'),
                 projectDescription: project.get('description'),
+                plantId: project.get('plantId') || '',
             });
         }
     }
@@ -136,6 +151,12 @@ class ProjectManagementPage extends Component{
 
     handleAddProject(){
         this.context.router.push(`/admin/projects`);
+    }
+
+    handleListenPlantIdChange(value){
+        this.setState({
+            plantId: value
+        });
     }
 
     handleListenDescriptionChange(e){
@@ -204,6 +225,7 @@ class ProjectManagementPage extends Component{
                     projectCode: null,
                     projectName: null,
                     projectDescription: null,
+                    plantId: '',
                     isDeleting: false
                 });
                 this.context.router.push(`/admin/projects`);
@@ -222,12 +244,18 @@ class ProjectManagementPage extends Component{
     }
 
     handlerSaveProjectSetting(){
+        const {lang} = this.props;
         const {projectId} = this.props.params;
-        const {projectCode, projectName, projectDescription, isSubmitting} = this.state;
+        const {plantId, projectCode, projectName, projectDescription, isSubmitting} = this.state;
+        if(!plantId){
+            message.error(lang.noSelectedPlant);
+            return;
+        }
         const project = {
             code: projectCode,
             name: projectName,
             category: "Vehicle",
+            plantId: plantId,
             description: projectDescription
         };
         const options = {
@@ -292,10 +320,12 @@ export default reduxUtility.connectComponent({
     component: ProjectManagementPage,
     stateProps: [
         'lang',
+        'plants',
         'projects'
     ],
     actionProps: [
         'setError',
-        'listProjectsRequest'
+        'listProjectsRequest',
+        'listPlantsRequest'
     ]
 });
