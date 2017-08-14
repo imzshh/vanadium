@@ -2,8 +2,9 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import { Icon, Tooltip } from 'antd';
+import { Icon, Tooltip, Form } from 'antd';
 
+import AddPartSetModal from '../components/AddPartSetModal';
 import ProjectsNavControl from '../components/ProjectsNavControl';
 import PartsTree from '../components/PartsTree';
 
@@ -12,14 +13,15 @@ class ProjectsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isTree: false
+            isTree: false,
+            AddPartSetModal: Form.create()(AddPartSetModal)
         }
     }
 
     render(){
         const { lang, routes, params, projects } = this.props;
         const { projectId } = this.props.params;
-        const { isTree } = this.state;
+        const { isTree, addPartModalVisible, AddPartSetModal } = this.state;
         let current = '';
         if(routes[2] || projectId){
             current = routes[2] ? routes[2].path : projectId;
@@ -30,11 +32,15 @@ class ProjectsPage extends Component {
             pageStyle = 'v-tree-page-container';
             projectsTreeHtml = <div className='v-page-left-tree'>
                     <div className="v-page-left-tree-btn">
+                        <Tooltip placement="top" title={lang.addPart}>
+                            <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
+                        </Tooltip>
                         <Tooltip placement="top" title={lang.closeNavigation}>
                             <Icon type='cross' onClick={this.handleTriggerShowProjectTree.bind(this)}></Icon>
                         </Tooltip>
                     </div>
                     <PartsTree projectId={projectId} onSelect={this.getProjectsTreeNode.bind(this)} />
+                    <AddPartSetModal visible={addPartModalVisible} onCancel={this.handleCancelPartModal.bind(this)}/>
                 </div>;
         }
 
@@ -65,6 +71,19 @@ class ProjectsPage extends Component {
         }
         this.setState({
             isTree: isShow
+        });
+    }
+
+    handleAddPartClick(){
+        this.setState({
+            addPartModalVisible: true,
+            AddPartSetModal: Form.create()(AddPartSetModal)
+        });
+    }
+
+    handleCancelPartModal(){
+        this.setState({
+            addPartModalVisible: false
         });
     }
 

@@ -159,7 +159,7 @@ class ReportParamsSetBox extends Component {
             return(
                 <div className="v-report-set-content v-report-tool-wrapper">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
-                        <TabPane key="components" tab={lang.component}>
+                        <TabPane key="components" tab={lang.attribute}>
 
                         </TabPane>
                         <TabPane key="dataSources" tab={lang.dataSource}>
@@ -177,7 +177,7 @@ class ReportParamsSetBox extends Component {
             <div className="v-report-set-content v-report-tool-wrapper">
                 <div className="v-attribute-component-tree">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
-                        <TabPane key="components" tab={lang.component}>
+                        <TabPane key="components" tab={lang.attribute}>
                             <PageComponentsTree options={pageType == 'mastPage' ? currentMastPage : currentPage} reportAttributes={attributes} selectedKey={selectedKey}
                                                         onSelect={this.handleSelectTreeNode.bind(this)}/>
                         </TabPane>
