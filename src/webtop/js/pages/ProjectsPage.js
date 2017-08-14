@@ -57,7 +57,7 @@ class ProjectsPage extends Component {
     }
 
     componentWillMount(){
-        let isShow = webtop.getLocalStorageItem('projectPage_tree');
+        let isShow = webtop.getLocalStorageItem('partPage_tree');
         if(!isShow || isShow == 'false'){
             isShow = false;
         }else if(isShow == 'true'){
@@ -70,7 +70,7 @@ class ProjectsPage extends Component {
 
     handleTriggerShowProjectTree(){
         const {isTree} = this.state;
-        webtop.setLocalStorageItem('projectPage_tree','' + !isTree);
+        webtop.setLocalStorageItem('partPage_tree','' + !isTree);
         this.setState({
             isTree: !isTree
         });
@@ -78,7 +78,7 @@ class ProjectsPage extends Component {
 
     showProjectsTreeCard(){
         const {isTree} = this.state;
-        webtop.setLocalStorageItem('projectPage_tree',''+ !isTree);
+        webtop.setLocalStorageItem('partPage_tree',''+ !isTree);
         this.setState({
             isTree: !isTree
         });
