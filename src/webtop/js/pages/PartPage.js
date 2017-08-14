@@ -86,6 +86,8 @@ class PartPage extends Component {
             let nodes = key[0].split('_');
             if(nodes[0] == 'part'){
                 this.changePartIdInLocationUrl(nodes[1]);
+            }else if(nodes[0] == 'project'){
+                this.context.router.push(`/projects/${nodes[1]}`);
             }
         }
     }

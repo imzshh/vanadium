@@ -121,6 +121,11 @@ export function getFirstNav(data){
             name: lang.psProcess
         });
     }
+    if(isAdmin || sysPermission['DeviceMonitoring']){
+        firstNav.push({
+            id: 'projects'
+        });
+    }
     // if(isAdmin || sysPermission['TemplateManagement']){
     //     firstNav.push({
     //         id: 'reports',
@@ -491,6 +496,26 @@ export function getPartsSubNav(data) {
         }];
     }
     return partsNavList;
+}
+
+export function getProjectsSubNav(data) {
+    if(!data){
+        return [];
+    }
+    const {appState,projects,projectId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
+    const isLite = isLiteApp(appState);
+    const permission = getSystemPermissions(appState);
+    const project = projectId && projects && projects.getById(projectId);
+    let projectsNavList = [];
+    if(isAdmin || permission){
+        projectsNavList = [{
+            id: 'reports',
+            url: isLite ? "" : url + 'reports',
+            name: lang.reportNav
+        }];
+    }
+    return projectsNavList;
 }
 
 export function getPSProcessSubNav(data) {

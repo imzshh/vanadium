@@ -1,0 +1,29 @@
+@import "../components/_variables.scss";
+
+.v-project-reportCatalog-nav {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 200px;
+    height: 100%;
+    box-sizing: border-box;
+    border-right: 1px solid $border-color; 
+    overflow: auto;
+}
+
+.v-project-reportCatalog-content {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 200px;
+    right: 0;
+    overflow: auto;
+}
+
+.v-reportCatalog-container {
+    padding: 20px;
+}
+
+.v-report-group-container {
+    padding: 20px 50px;
+}

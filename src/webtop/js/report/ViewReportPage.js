@@ -63,46 +63,41 @@ class ViewReportPage extends Component {
             });
         }
         const {partId} = params || {};
-        let viewReportLayout = 'v-app-wrap';
-        if(partId){
-            viewReportLayout = 'v-make-report-in-part';
-        }
+   
         return (
-            <div className={viewReportLayout}>
-                <div className="v-main-container">
-                    <div className="v-view-report">
-                        <div className="v-report-header">
-                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
-                                                     router={this.context.router} name={reportName} state='view'
-                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
-                        </div>
-                        <div className="v-make-report-content">
-                            <div className="v-report-canvas">
-                                <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
-                                    <div className="v-canvas-page-title">{pageName}</div>
-                                    <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
-                                </div>
-                                <div className="v-report-canvas-content">
-                                    <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <LoadingControl isLoading={isLoading}/>
-                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
-                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
-                                    </div>
+            <div className="v-main-container">
+                <div className="v-view-report">
+                    <div className="v-report-header">
+                        <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
+                                                    router={this.context.router} name={reportName} state='view'
+                                                    onPage={this.handleChangeCurrentReport.bind(this)}/>
+                    </div>
+                    <div className="v-make-report-content">
+                        <div className="v-report-canvas">
+                            <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
+                                <div className="v-canvas-page-title">{pageName}</div>
+                                <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
+                            </div>
+                            <div className="v-report-canvas-content">
+                                <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
+                                    <LoadingControl isLoading={isLoading}/>
+                                    <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
+                                                                    mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
+                                                                    onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
                                 </div>
                             </div>
                         </div>
-                        <div className="v-make-report-set">
-                            <ReportParamsSetBox state="view" isUpdate={isUpdateFormParams} dataSource={reportDataSources} reportTpl={reportTpl}
-                                                params={params} selectedKey={currentDataSourceKey} onChange={this.handleComponentFormParamsChange.bind(this)}
-                                                onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
-                                                onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
-                        </div>
                     </div>
-                    <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} state="view"
-                                                     urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                    <div className="v-make-report-set">
+                        <ReportParamsSetBox state="view" isUpdate={isUpdateFormParams} dataSource={reportDataSources} reportTpl={reportTpl}
+                                            params={params} selectedKey={currentDataSourceKey} onChange={this.handleComponentFormParamsChange.bind(this)}
+                                            onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                            onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
+                </div>
+                <div className="v-hide-div">
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} state="view"
+                                                    urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
         )
