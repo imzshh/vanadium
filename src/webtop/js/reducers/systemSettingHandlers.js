@@ -4,7 +4,7 @@ const handlers = {
     },
 
     signoutSuccess() {
-        return new DataTable();
+        return null;
     }
 };
 export default handlers;

@@ -153,6 +153,7 @@ export default {
     chooseLeadFile:'选择导入文件',
     ciiChartSet:'CII设置',
     ciiReport:'CII报表',
+    closeNavigation: '关闭导航',
     collection: '集合',
     collectionItem: '集合项',
     color: '颜色',

@@ -68,7 +68,6 @@ import PartGroupInformationPage from './pages/PartGroupInformationPage';
 import PartHomePage from './pages/PartHomePage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PartInfoPage from './pages/PartInfoPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PlantManagementPage from './pages/PlantManagementPage';

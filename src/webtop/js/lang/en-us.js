@@ -156,6 +156,7 @@ export default {
     chooseLeadFile:'Choose import file',
     ciiChartSet:'CII set',
     ciiReport:'CII report',
+    closeNavigation: 'Close navigation',
     collection: 'Collection',
     collectionItem: 'Collection item',
     color: 'Color',

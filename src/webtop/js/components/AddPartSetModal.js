@@ -3,11 +3,11 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Radio,Select,Input,message} from 'antd';
-const confirm = Modal.confirm;
+
+import {Modal,Button,Form,Select,Input,message} from 'antd';
 const Option = Select.Option;
-import AddPartGroupModal from "./AddPartGroupModal";
-import * as partGroupsApi from "../apis/partGroupsApi";
+
+import * as modelApi from "../apis/modelApi";
 
 class AddPartSetModal extends Component {
 
@@ -15,48 +15,70 @@ class AddPartSetModal extends Component {
         super(props);
         this.state = {
             name: null,
-            groupId: null,
-            partGroupModalVisible: false
+            plantId: null,
+            projectId: null,
+            isLoading: false
         };
     }
 
     render(){
-        const {lang,visible,partGroups} = this.props;
-        const {name,groupId,partGroupModalVisible} = this.state;
+        const { lang, visible, projects, plants } = this.props;
+        const { name, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
+
         const formItemLayout = {
             labelCol: { span: 5 },
             wrapperCol: { span: 14 },
         };
 
-        const formItemLayoutSelect = {
-            labelCol: { span: 5 },
-            wrapperCol: { span: 19 },
+        const formBtnLayout = {
+            wrapperCol: { span: 14, offset: 5 },
         };
 
-        const options = [];
-        partGroups && partGroups.forEach(group => {
-            const id = group.get('id');
-            options.push(<Option key={id} value={""+ id}>{group.get('name')}</Option>);
+        const projectOptions = [];
+        projects && projects.forEach(project => {
+            if(project.get('plantId') == plantId){
+                projectOptions.push({
+                    id: project.get('id'),
+                    name: project.get('name')
+                });
+            }
         });
 
         return (
-            <Modal maskClosable={false} title={lang.partMessage} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
-                <div className="v-modal-body-padding" style={{height: 90}}>
-                    <Form horizontal>
-                        <Form.Item {...formItemLayout} label={lang.name}>
-                            <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
-                        </Form.Item>
-                        <Form.Item {...formItemLayoutSelect} label={lang.group}>
-                            <Select value={groupId} placeholder={lang.selectGroup} style={{width: 295}}
-                                    onChange={this.handleSelectGroupChange.bind(this)}>
-                                {options}
-                            </Select>
-                            <Button onClick={this.handleAddPartGroupClick.bind(this)} style={{float: 'right'}}>{lang.addGroup}</Button>
-                        </Form.Item>
-                    </Form>
-                    <AddPartGroupModal visible={partGroupModalVisible}
-                                       onChange={this.handleSetPartGroupChange.bind(this)} onShowModal={this.handleHideSetPartGroupModal.bind(this)}/>
-                </div>
+            <Modal maskClosable={false} title={lang.partMessage} visible={visible} footer={null} 
+                                    onCancel={this.handleCancelPartModal.bind(this)}>
+                <Form horizontal style={{padding: '10px 0'}}>
+                    <Form.Item {...formItemLayout} label={lang.name} required>
+                        <Input value={name} onChange={this.handlePartNameChange.bind(this)}/>
+                    </Form.Item>
+                    <Form.Item {...formItemLayout} label={lang.plant} required>
+                        <Select value={plantId} style={{width: '100%'}}
+                                onChange={this.handleSelectPlantChange.bind(this)}>
+                            {
+                                plants && plants.map(plant => {
+                                    const id = plant.get('id');
+                                    return <Option key={id} value={id}>{plant.get('name')}</Option>;
+                                })
+                            }
+                        </Select>
+                    </Form.Item>
+                    <Form.Item {...formItemLayout} label={lang.project} required>
+                        <Select value={projectId} style={{width: '100%'}}
+                                onChange={this.handleSelectProjectChange.bind(this)}>
+                            {
+                                projectOptions && projectOptions.map(project => {
+                                    return <Option key={project.id} value={project.id}>{project.name}</Option>;
+                                })
+                            }
+                        </Select>
+                    </Form.Item>
+                    <Form.Item {...formBtnLayout}>
+                        <div className="v-toolbar">
+                            <Button type="primary" onClick={this.handleSurePartSetting.bind(this)} loading={isLoading} disabled={isLoading}>{lang.ok}</Button>
+                            <Button onClick={this.handleCancelPartModal.bind(this)}>{lang.cancel}</Button>
+                        </div>
+                    </Form.Item>
+                </Form>
             </Modal>
         )
     }
@@ -65,24 +87,28 @@ class AddPartSetModal extends Component {
         this.isMountedFlag = true;
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.visible != this.props.visible ||
+            nextProps.lang != this.props.lang || 
+            nextState.name != this.state.name || 
+            nextState.projectId != this.state.projectId ||
+            nextState.plantId != this.state.plantId;
+    }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
 
-    componentWillReceiveProps(nextProps){
-        const {visible,part} = nextProps;
-        const {name,id,groupId} = part || {};
-        if(visible != this.props.visible && visible){
-            this.setState({
-                name: name,
-                groupId: groupId
-            });
-        }
+    handleSelectPlantChange(value){
+        this.setState({
+            plantId: value,
+            projectId: null
+        });
     }
 
-    handleAddPartGroupClick(){
+    handleSelectProjectChange(value){
         this.setState({
-            partGroupModalVisible: true
+            projectId: value
         });
     }
 
@@ -92,63 +118,62 @@ class AddPartSetModal extends Component {
         });
     }
 
-    handleSelectGroupChange(value){
-        this.setState({
-            groupId: value
-        });
+    handleCancelPartModal(){
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 
-    handleSetPartOk(){
-        const {onChange,onShowModal} = this.props;
-        const {name,groupId} = this.state;
-        if(onChange){
-            let obj = {
-                code: name,
-                name,
-                groupId
-            };
-            onChange(obj);
+    handleSurePartSetting(){
+        const { onCancel, setError, lang, listPartsRequest } = this.props;
+        const { name, plantId, projectId } = this.state;
+        if(!name){
+            message.error(lang.nameNotNull);
+            return;
         }
-        if(onShowModal){
-            onShowModal(false);
+        if(!plantId){
+            message.error(lang.noSelectedPlant);
+            return;
         }
-    }
-
-    handleSettingCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
-            onShowModal(false);
-        }
-    }
-
-    handleSetPartGroupChange(value){
-        const {setError,lang,listPartsRequest} = this.props;
-        if(!value){
+        if(!projectId){
+            message.error(lang.noSelectedProject);
             return;
         }
         const options = {
-            group: {
+            model: {
                 category: 'Part',
-                code: value,
-                name: value
+                code: name,
+                name: name,
+                plantId: plantId,
+                projectId: projectId
             }
         };
-        partGroupsApi.createPartGroup(options).then(({response,body}) => {
+        this.setState({
+            isLoading: true
+        },() => {
+            this.createPartRequest(options);
+        });
+    }
+
+    createPartRequest(options){
+        const { lang, onCancel, setError, listPartsRequest } = this.props;
+        modelApi.createModel(options).then(({response,body}) => {
             if(this.isMountedFlag){
+                this.setState({
+                    isLoading: false
+                });
+
+                onCancel && onCancel();
                 message.success(lang.addSuccessfully);
             }
         }).then(() => {
             listPartsRequest();
         }).catch(err => {
             if(this.isMountedFlag){
+                this.setState({
+                    isLoading: false
+                });
                 setError(err);
             }
-        });
-    }
-
-    handleHideSetPartGroupModal(){
-        this.setState({
-            partGroupModalVisible: false
         });
     }
 }
@@ -157,8 +182,8 @@ export default reduxUtility.connectComponent({
     component: AddPartSetModal,
     stateProps: [
         'lang',
-        'partGroups',
-        'parts',
+        'projects',
+        'plants',
     ],
     actionProps: [
         'setError',

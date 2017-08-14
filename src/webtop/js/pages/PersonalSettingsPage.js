@@ -66,8 +66,13 @@ class PersonalSettingsPage extends Component {
             this.context.router.push('/personalSettings/basicInfo');
         }
 
-        const {currentUser} = appState;
+        const {currentUser,signinUrl} = appState;
         if (!currentUser) {
+            if(signinUrl){
+                let url = signinUrl.replace("${returnUrl}",window.location.href);
+                window.location.href = url;
+                return;
+            }
             this.context.router.push('/signin');
             return;
         }

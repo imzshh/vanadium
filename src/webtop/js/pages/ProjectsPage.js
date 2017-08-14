@@ -2,7 +2,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Icon} from 'antd';
+import { Icon, Tooltip } from 'antd';
 
 import ProjectsNavControl from '../components/ProjectsNavControl';
 import PartsTree from '../components/PartsTree';
@@ -29,7 +29,11 @@ class ProjectsPage extends Component {
         if(isTree){
             pageStyle = 'v-tree-page-container';
             projectsTreeHtml = <div className='v-page-left-tree'>
-                    <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
+                    <div className="v-page-left-tree-btn">
+                        <Tooltip placement="top" title={lang.closeNavigation}>
+                            <Icon type='cross' onClick={this.handleTriggerShowProjectTree.bind(this)}></Icon>
+                        </Tooltip>
+                    </div>
                     <PartsTree projectId={projectId} onSelect={this.getProjectsTreeNode.bind(this)} />
                 </div>;
         }
@@ -64,7 +68,7 @@ class ProjectsPage extends Component {
         });
     }
 
-    handleIconClick(){
+    handleTriggerShowProjectTree(){
         const {isTree} = this.state;
         webtop.setLocalStorageItem('projectPage_tree','' + !isTree);
         this.setState({

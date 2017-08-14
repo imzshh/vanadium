@@ -5,8 +5,9 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Icon} from 'antd';
+import { Icon, Tooltip, Form } from 'antd';
 
+import AddPartSetModal from '../components/AddPartSetModal';
 import PartMiddleNav from '../components/PartMiddleNav';
 import PartsTree from '../components/PartsTree';
 
@@ -15,14 +16,16 @@ class PartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isShowPartsTree: false
+            isShowPartsTree: false,
+            addPartModalVisible: false,
+            AddPartSetModal: Form.create()(AddPartSetModal)
         }
     }
 
     render(){
         const {lang,routes,params,parts} = this.props;
         const {partId} = this.props.params;
-        const {isShowPartsTree} = this.state;
+        const { isShowPartsTree, addPartModalVisible, AddPartSetModal } = this.state;
         let current = '';
         if(routes[2] || partId){
             current = routes[2] ? routes[2].path : partId;
@@ -32,8 +35,16 @@ class PartPage extends Component {
             contentStyle = 'v-parts-right-content';
             pageStyle = 'v-parts-page v-parts-page-catalog-panel-expanded';
             partsTreeHtml = <div className='v-page-left-tree'>
-                    <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
+                    <div className="v-page-left-tree-btn">
+                        <Tooltip placement="top" title={lang.addPart}>
+                            <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
+                        </Tooltip>
+                        <Tooltip placement="top" title={lang.closeNavigation}>
+                            <Icon type='cross' onClick={this.handleTriggerShowPartTree.bind(this)}></Icon>
+                        </Tooltip>
+                    </div>
                     <PartsTree partId={partId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
+                    <AddPartSetModal visible={addPartModalVisible} onCancel={this.handleCancelPartModal.bind(this)}/>
                 </div>;
         }
         if(!parts || !parts.count()){
@@ -65,7 +76,20 @@ class PartPage extends Component {
         });
     }
 
-    handleIconClick(){
+    handleAddPartClick(){
+        this.setState({
+            addPartModalVisible: true,
+            AddPartSetModal: Form.create()(AddPartSetModal)
+        });
+    }
+
+    handleCancelPartModal(){
+        this.setState({
+            addPartModalVisible: false
+        });
+    }
+
+    handleTriggerShowPartTree(){
         const {isShowPartsTree} = this.state;
         webtop.setLocalStorageItem('partPage_tree','' + !isShowPartsTree);
         this.setState({
@@ -141,6 +165,8 @@ class PartPage extends Component {
         }
         return newPath;
     }
+
+    
 }
 
 PartPage.contextTypes = {
