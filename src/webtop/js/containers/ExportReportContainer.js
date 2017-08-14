@@ -49,8 +49,13 @@ class ExportReportContainer extends Component {
         }
 
         const {router} = this.context;
-        const {currentUser} = appState;
+        const {currentUser,signinUrl} = appState;
         if (!currentUser) {
+            if(signinUrl){
+                let url = signinUrl.replace("${returnUrl}",window.location.href);
+                window.location.href = url;
+                return;
+            }
             router.push('/signin');
             return;
         }

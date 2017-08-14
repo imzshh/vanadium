@@ -9,8 +9,13 @@ import * as webtopUtility from '../utilities/webtopUtility';
 class ReportPage extends Component {
 
     render(){
+        const { partId } = this.props.params || {};
+        let pageLayout = 'v-app-wrap';
+        if(partId){
+            pageLayout = 'v-make-report-in-part';
+        }
         return (
-            <div className="v-app-wrap">
+            <div className={pageLayout}>
                 {this.props.children}
             </div>
         )

@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import {
@@ -120,7 +121,11 @@ class SigninPage extends Component {
                     message.error(err.message);
                     return;
                 }
-                this.props.clearError();
+                const { returnUrl } = apiUtility.getParams() || {};
+                if(returnUrl){
+                    window.location.href = returnUrl;
+                    return;
+                }
                 this.context.router.push("/parts");
             });
         });

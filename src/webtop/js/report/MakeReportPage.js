@@ -88,75 +88,70 @@ class MakeReportPage extends Component {
             canvasZoomValue = parseFloat(zoom).toFixed(1) * 100;
         }
         const {partId} = params || {};
-        let makeReportLayout = 'v-app-wrap';
-        if(partId){
-            makeReportLayout = 'v-make-report-in-part';
-        }
+
         return (
-            <div className={makeReportLayout} id="make_report_in_part">
-                <div className="v-main-container">
-                    <div className='v-make-report-page'>
-                        <div className="v-make-report-tool">
-                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
-                                               onSelectComponent={this.handleDragAndCreateReportComponent.bind(this)}
-                                               onCreateMultiple={this.handleCreateMultipleReportComponents.bind(this)}
-                                               onOpenPage={this.handleOpenSelectedPage.bind(this)}
-                                               onSortPage={this.handleSortPages.bind(this)}
-                                               onViewPages={this.handleViewPages.bind(this)}
-                                               onOpenMastPage={this.handleSelectedMastPage.bind(this)}
-                                               onViewMastPages={this.handleViewMastPages.bind(this)}/>
-                        </div>
-                        <div className="v-report-header">
-                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={currentPageIndex} pageType={pageType}
-                                                     params={params} name={currentReportName} selectedComponentKey={currentComponentKey}
-                                                     onSave={this.handleSaveReportTemplate.bind(this)}
-                                                     onSort={this.handleSortCurrentPageComponents.bind(this)}
-                                                     onDeletePage={this.handleDeleteCurrentPage.bind(this)}
-                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
-                        </div>
-                        <div id="make_report" className="v-make-report-content" tabIndex="0"
-                             onFocus={this.handleListenMakeReportFocus.bind(this)}
-                             onBlur={this.handleListenMakeReportBlur.bind(this)}>
-                            <div className="v-report-canvas">
-                                <div className="v-canvas-info-container">
-                                    <div className="v-canvas-page-title">{pageName}</div>
-                                    <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
-                                </div>
-                                <div className="v-report-canvas-content">
-                                    <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
-                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
-                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
-                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
-                                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                                        <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                            <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
-                                        </ul>
-                                        <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
-                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
-                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
-                                                                     isZooming={isZoomingComponent}
-                                                                     onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
-                                                                     onZoom={this.handleListenZoomComponent.bind(this)}
-                                                                     onMove={this.handleListenMoveComponent.bind(this)}
-                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}
-                                                                     onSelect={this.handleSelectComponent.bind(this)}/>
-                                    </div>
+            <div className="v-main-container" id="make_report_in_part">
+                <div className='v-make-report-page'>
+                    <div className="v-make-report-tool">
+                        <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
+                                            onSelectComponent={this.handleDragAndCreateReportComponent.bind(this)}
+                                            onCreateMultiple={this.handleCreateMultipleReportComponents.bind(this)}
+                                            onOpenPage={this.handleOpenSelectedPage.bind(this)}
+                                            onSortPage={this.handleSortPages.bind(this)}
+                                            onViewPages={this.handleViewPages.bind(this)}
+                                            onOpenMastPage={this.handleSelectedMastPage.bind(this)}
+                                            onViewMastPages={this.handleViewMastPages.bind(this)}/>
+                    </div>
+                    <div className="v-report-header">
+                        <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={currentPageIndex} pageType={pageType}
+                                                    params={params} name={currentReportName} selectedComponentKey={currentComponentKey}
+                                                    onSave={this.handleSaveReportTemplate.bind(this)}
+                                                    onSort={this.handleSortCurrentPageComponents.bind(this)}
+                                                    onDeletePage={this.handleDeleteCurrentPage.bind(this)}
+                                                    onPage={this.handleChangeCurrentReport.bind(this)}/>
+                    </div>
+                    <div id="make_report" className="v-make-report-content" tabIndex="0"
+                            onFocus={this.handleListenMakeReportFocus.bind(this)}
+                            onBlur={this.handleListenMakeReportBlur.bind(this)}>
+                        <div className="v-report-canvas">
+                            <div className="v-canvas-info-container">
+                                <div className="v-canvas-page-title">{pageName}</div>
+                                <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
+                            </div>
+                            <div className="v-report-canvas-content">
+                                <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                        onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
+                                        onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                                        onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
+                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                    <ul className="v-report-canvas-content-tools" style={rightClickSet}>
+                                        <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                    </ul>
+                                    <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
+                                                                    reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
+                                                                    isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
+                                                                    isZooming={isZoomingComponent}
+                                                                    onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
+                                                                    onZoom={this.handleListenZoomComponent.bind(this)}
+                                                                    onMove={this.handleListenMoveComponent.bind(this)}
+                                                                    onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                                                    onSelect={this.handleSelectComponent.bind(this)}/>
                                 </div>
                             </div>
                         </div>
-                        <div className="v-make-report-set">
-                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
-                                                isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
-                                                onChange={this.handleComponentFormParamsChange.bind(this)}
-                                                onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
-                                                onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
-                                                onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
-                        </div>
                     </div>
-                    <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={attributes}
-                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                    <div className="v-make-report-set">
+                        <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
+                                            isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
+                                            onChange={this.handleComponentFormParamsChange.bind(this)}
+                                            onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                            onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
+                                            onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
+                </div>
+                <div className="v-hide-div">
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={attributes}
+                                                    onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
         )
@@ -496,7 +491,7 @@ class MakeReportPage extends Component {
         pageConfig.forEach(config => {
             pageAttributes[config.name] = config;
         });
-        const dataSourceAttributes = getDimensionChartConfig(lang,true);
+        const dataSourceAttributes = getDimensionChartConfig(lang,true,partId);
         const dataSourceAttributeJson = {};
         dataSourceAttributes && dataSourceAttributes.forEach(attribute => {
             dataSourceAttributeJson[attribute.name] = attribute;

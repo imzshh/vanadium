@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/22.
  */
-export function getDimensionChartConfig(lang,isDefaultDataSource) {
+export function getDimensionChartConfig(lang,isDefaultDataSource,partId) {
     if(isDefaultDataSource){
         return [{
             label: lang.dataSourceName,
@@ -14,7 +14,7 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
             name: 'partId',
             controlType: 'part',
             valueSource: 'specified',
-            value: ''
+            value: partId || ''
         },{
             label: lang.dimension,
             name: 'dimensionIds',
@@ -62,7 +62,7 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
             controlProps: {
                 min: 0
             },
-            value: ''
+            value: 50
         }];
     }
     return [{
@@ -124,6 +124,6 @@ export function getDimensionChartConfig(lang,isDefaultDataSource) {
         controlProps: {
             min: 0
         },
-        value: ''
+        value: 50
     }];
 }

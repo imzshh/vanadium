@@ -5,6 +5,8 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal,Menu,Input,Button,message} from 'antd';
 
+import LoadingControl from "LoadingControl";
+
 class MenuTreeEditBox extends Component {
 
     constructor(props){
@@ -15,7 +17,7 @@ class MenuTreeEditBox extends Component {
     }
 
     render(){
-        const {lang,reports,disabled,reportId,title} = this.props;
+        const {lang,reports,disabled,reportId,title,loading} = this.props;
         const {searchValue} = this.state;
         let showList = [],reportObj = null;
         if(reports){
@@ -59,17 +61,23 @@ class MenuTreeEditBox extends Component {
                             {title}
                         </div> : ''
                 }
-                <div className="v-tree-list">
-                    {
-                        showList && showList.length ? <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                            {
-                                showList.map((item) => {
-                                    return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
-                                })
-                            }
-                        </Menu> : <div className='v-no-data-prompt'>{lang.noData}</div>
-                    }
-                </div>
+                {
+                    loading ? <div className="v-tree-list">
+                        <LoadingControl isLoading={loading}/>
+                    </div>
+                    :
+                    <div className="v-tree-list">
+                        {
+                            showList && showList.length ? <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                                {
+                                    showList.map((item) => {
+                                        return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                                    })
+                                }
+                            </Menu> : <div className='v-no-data-prompt'>{lang.noData}</div>
+                        }
+                    </div>
+                }
             </div>
         )
     }

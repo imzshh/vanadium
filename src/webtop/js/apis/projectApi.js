@@ -32,3 +32,18 @@ export function deleteProject(projectId) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function listDirectories(projectId) {
+    var requestOptions = {
+        endPoint: `/projects/${projectId}/directories`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+
+export function listReportCatalog(projectId) {
+    var requestOptions = {
+        endPoint: `/projects/${projectId}/reportCatalog`
+    };
+    return apiUtility.get(requestOptions);
+}

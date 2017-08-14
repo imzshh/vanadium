@@ -9,7 +9,7 @@ const handlers = {
     },
 
     signoutSuccess() {
-        return new DataTable();
+        return {};
     }
 };
 

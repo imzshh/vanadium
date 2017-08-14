@@ -2,7 +2,7 @@
 
 .v-report-header {
   position: absolute;
-  top: 50px;
+  top: 0;
   left: 200px;
   right: 300px;
 }
@@ -70,7 +70,7 @@
 .v-view-report {
   .v-report-header {
     position: absolute;
-    top: 50px;
+    top: 0;
     left: 0;
     right: 300px;
   }

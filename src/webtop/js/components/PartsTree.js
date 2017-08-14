@@ -17,12 +17,15 @@ class PartsTree extends Component {
     }
 
     render(){
-        const {plants, projects, parts, partId, appState, lang} = this.props;
+        const {plants, projects, parts, partId, projectId, appState, lang} = this.props;
         const { searchValue } = this.state;
         const lowerSearchValue = searchValue && searchValue.toLowerCase();
         let selectedKey = '';
         if(partId){
             selectedKey = 'part_' + partId;
+        }
+        if(projectId){
+            selectedKey = 'project_' + projectId;
         }
         let nodes = [],partsInGroup = [];
         if(plants && parts){
@@ -106,6 +109,7 @@ class PartsTree extends Component {
             nextProps.parts != this.props.parts ||
             nextProps.appState != this.props.appState ||
             nextProps.partId != this.props.partId ||
+            nextProps.projectId != this.props.projectId ||
             nextStates.searchValue != this.state.searchValue;
     }
 

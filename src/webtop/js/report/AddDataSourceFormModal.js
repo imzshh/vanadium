@@ -80,7 +80,7 @@ class AddDataSourceFormModal extends Component {
 
     handleCancelModal(){
         const {onCancel} = this.props;
-        onCancel();
+        onCancel && onCancel();
     }
 
     handleDataSourceNameChange(e){

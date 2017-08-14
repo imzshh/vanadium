@@ -30,6 +30,9 @@ export function loadAppInitialBootData(option, callback) {
                 appState.license = appBootData.license;
             }
 
+            appState.webApplicationBaseUrl = appBootData.webApplicationBaseUrl;
+            appState.signinUrl = appBootData.signinUrl;
+
             // 表示是否企业版。如果为true，表示是私有部署的企业版，否则表示云服务版本。
             appState.isEnterpriseVersion = appBootData.isEnterpriseVersion;
 

@@ -100,6 +100,24 @@
     overflow: auto;
 }
 
+.v-normal-page-container {
+    position: relative;
+    padding: 0;
+    margin: 0;
+    height: 100%;
+}
+
+.v-tree-page-container {
+    position: relative;
+    padding: 0;
+    margin-left: 220px;
+    height: 100%;
+
+    .v-three-level-menu {
+        left: 220px;
+    }
+}
+
 .v-nav-no-border-right {
     .ant-menu-vertical {
         border-right: none;

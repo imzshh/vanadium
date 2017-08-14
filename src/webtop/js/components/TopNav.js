@@ -57,6 +57,9 @@ class TopNav extends Component {
             data.forEach(item => {
                 if(current && current.indexOf(item.id) != -1){
                     selectKey = item.id;
+                    if(item.id == "projects"){
+                        selectKey = "parts";
+                    }
                 }
             });
         }

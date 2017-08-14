@@ -68,7 +68,6 @@ import PartGroupInformationPage from './pages/PartGroupInformationPage';
 import PartHomePage from './pages/PartHomePage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PartInfoPage from './pages/PartInfoPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PlantManagementPage from './pages/PlantManagementPage';
@@ -79,6 +78,8 @@ import PointsIndexPage from './pages/PointsIndexPage';
 import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import ProjectManagementPage from './pages/ProjectManagementPage';
+import ProjectReportsPage from './pages/ProjectReportsPage';
+import ProjectsPage from './pages/ProjectsPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
@@ -139,12 +140,10 @@ class Root extends Component {
                             <Route path=":notificationId" component={NotificationDetailsPage}/>
                         </Route>
                         {/*<Route path="reports" component={ReportListPage}/>*/}
-                        {/*<Route path="reports" component={ReportPage}>*/}
-                            {/*<Route path="new" component={MakeReportPage}/>*/}
-                            {/*<Route path="edit" component={MakeReportPage}/>*/}
-                            {/*<Route path=":reportId" component={ViewReportPage}/>*/}
-                            {/*<Route path=":reportId/edit" component={MakeReportPage}/>*/}
-                        {/*</Route>*/}
+                        {/* <Route path="reports" component={ReportPage}>
+                            <Route path=":reportId" component={ViewReportPage}/>
+                            <Route path=":reportId/edit" component={MakeReportPage}/>
+                        </Route> */}
                         {/*<Route path="summary" component={SummaryChartsPage}>*/}
                             {/*<Route path="new" component={EditSummaryChartPage}/>*/}
                             {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
@@ -234,6 +233,9 @@ class Root extends Component {
                             {/*<Route path="skeleton" component={SkeletonChartPage}/>*/}
                             {/*<Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>*/}
                         </Route>
+                        <Route path="projects(/:projectId)" component={ProjectsPage}>
+                            <Route path="reports" component={ProjectReportsPage}/>
+                        </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="batchPartPermissions" component={BatchPartPermissionsPage}/>
@@ -261,6 +263,7 @@ class Root extends Component {
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
+                        <Route path="reports/:reportId/edit" component={EditReportPage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
                         <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage}/>
