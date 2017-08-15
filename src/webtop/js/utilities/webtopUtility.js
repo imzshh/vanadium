@@ -166,6 +166,13 @@ export function getOrganizationManagementNav(data) {
                 id: 'plants'
             });
         }
+        if(isAdmin || permission['PlantManagement']){
+            organizationManagementNavList.push({
+                url: '/admin/plantUsers',
+                name: lang.plantUsers,
+                id: 'plantUsers'
+            });
+        }
         if(isAdmin || permission['ProjectManagement']){
             organizationManagementNavList.push({
                 url: '/admin/projects',

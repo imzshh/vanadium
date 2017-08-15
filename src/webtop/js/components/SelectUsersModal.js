@@ -2,10 +2,12 @@
  * Created by Administrator on 2016-7-15.
  */
 import React, {Component} from 'react';
-import {Modal,Table} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as userApi from '../apis/usersApi';
 
+import LoadingControl from 'LoadingControl';
+import { Modal, Table } from 'antd';
+
+import * as userApi from '../apis/usersApi';
 
 class SelectUsersModal extends Component {
 
@@ -14,31 +16,33 @@ class SelectUsersModal extends Component {
         this.state = {
             users: null,
             keys: [],
-            userList: []
+            userList: [],
+            isLoading: false
         };
     }
 
     render(){
-        const {visible,lang} = this.props;
-        const {users,keys} = this.state;
+        const { visible, lang } = this.props;
+        const { users, keys, isLoading } = this.state;
+
         const columns = [{
             title: lang.userName,
             dataIndex: 'name'
         }];
+
         let dataSource = [];
-        if(users){
-            users.forEach(user => {
-                let obj = {
-                    key: user.id,
-                    name: user.name
-                };
-                dataSource.push(obj);
+        users && users.forEach(user => {
+            dataSource.push({
+                key: user.id,
+                name: user.name
             });
-        }
+        });
+
         const pagination = {
             pageSize: 50,
             total:dataSource.length
         };
+
         const rowSelection = {
             selectedRowKeys: keys,
             onChange:(selectedRowKeys, selectedRows) => {
@@ -63,23 +67,17 @@ class SelectUsersModal extends Component {
         }
         return (
             <Modal maskClosable={false} onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
-                <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}>
-                </Table>
+                {
+                    isLoading ? <LoadingControl isLoading={isLoading}/> :
+                                <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}/>
+                }
             </Modal>
         )
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
-        userApi.listUsers().then(({req,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    users: body.users
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        this.getUsers();
     }
 
     componentWillReceiveProps(nextProps){
@@ -95,10 +93,32 @@ class SelectUsersModal extends Component {
         this.isMountedFlag = false;
     }
 
+    getUsers(){
+        this.setState({
+            isLoading: false
+        },() => {
+            userApi.listUsers().then(({req,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        users: body.users,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                    this.props.setError(err);
+                }
+            });
+        });
+    }
+
     handleSelectUsersOk(){
-        const {onChange} = this.props;
-        const {userList} = this.state;
-        onChange && onChange(userList);
+        const { onChange } = this.props;
+        const { userList, keys } = this.state;
+        onChange && onChange(userList,keys);
     }
 
     handleCancelModal(){

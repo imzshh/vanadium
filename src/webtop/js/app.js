@@ -71,6 +71,7 @@ import PartPermissionsPage from './pages/PartPermissionsPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PlantManagementPage from './pages/PlantManagementPage';
+import PlantUsersManagementPage from './pages/PlantUsersManagementPage';
 import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
@@ -248,6 +249,9 @@ class Root extends Component {
                         <Route path="issueReasons" component={IssueReasonManagementPage}/>
                         <Route path="plants" component={PlantManagementPage}>
                             <Route path=":plantId" component={PlantManagementPage}/>
+                        </Route>
+                        <Route path="plantUsers" component={PlantUsersManagementPage}>
+                            <Route path=":plantId" component={PlantUsersManagementPage}/>
                         </Route>
                         <Route path="projects" component={ProjectManagementPage}>
                             <Route path=":projectId" component={ProjectManagementPage}/>

@@ -22,7 +22,7 @@ class AdministrationContainer extends Component {
         return (
             <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
                 <div className="v-app-wrap">
-                    <TopNav noNav={true}/>
+                    <TopNav noNav={true} context={this.context}/>
                     <div className="v-main-container">
                         <div className="v-setting-content-position">
                             <div className="v-left-nav-container">
