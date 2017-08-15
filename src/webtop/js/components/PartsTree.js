@@ -21,11 +21,14 @@ class PartsTree extends Component {
         const { searchValue } = this.state;
         const lowerSearchValue = searchValue && searchValue.toLowerCase();
         let selectedKey = '';
+        let placeholder = "";
         if(partId){
             selectedKey = 'part_' + partId;
+            placeholder = lang.searchPart;
         }
         if(projectId){
             selectedKey = 'project_' + projectId;
+            placeholder = lang.searchProject;
         }
         let nodes = [],partsInGroup = [];
         if(plants && parts){
@@ -38,6 +41,13 @@ class PartsTree extends Component {
                         if(project.get('plantId') != plant.get('id')){
                             return;
                         }
+
+                        const projectName = project.get('name');
+                        const lowerProjecttName = projectName && projectName.toLowerCase();
+                        if(projectId && searchValue && lowerProjecttName.indexOf(lowerSearchValue) == -1){
+                            return;
+                        }
+
                         const projectKey = 'project_' + project.get('id');
                         const partTrees = [];
                         parts.forEach(item => {
@@ -48,7 +58,7 @@ class PartsTree extends Component {
                             const partKey = 'part_' + item.get('id');
                             const partName = item.get('name');
                             const lowerPartName = partName && partName.toLowerCase();
-                            if(searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
+                            if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
                                 return;
                             }
                             if(webtopUtility.hasPartPermission(appState,item)){
@@ -71,7 +81,7 @@ class PartsTree extends Component {
                         const partKey = 'part_'+ part.get('id');
                         const partName = part.get('name');
                         const lowerPartName = partName && partName.toLowerCase();
-                        if(searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
+                        if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
                             return;
                         }
                         partsOutGroup.push(<TreeNode key={partKey} title={partName}/>);
@@ -86,7 +96,7 @@ class PartsTree extends Component {
         return (
             <div>
                 <div style={{padding: '5px'}}>
-                    <Input placeholder={lang.searchPart} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
+                    <Input placeholder={placeholder} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
                 </div>
                 <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
                     {nodes}

@@ -822,6 +822,7 @@ export default {
     scroll: '滚动',
     search: '搜索',
     searchPart: '查找零件',
+    searchProject: '查找车型',
     seeDetail:'查看详情',
     secondPointSelect: '选择测点2',
     sectionalizedCalculate: '分段计算',

@@ -824,6 +824,7 @@ export default {
     scroll: 'Scroll',
     search: 'Search',
     searchPart: 'Search part',
+    searchProject: 'Search project',
     seeDetail:'View details',
     secondPointSelect: 'Select second dimension',
     sectionalizedCalculate: 'Segment calculation',

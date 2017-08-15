@@ -63,7 +63,7 @@ class DimensionChart extends Component {
         }
         let dimensionNameHtml = dimensionName;
         if(componentState == 'view' || componentState == 'export'){
-            dimensionNameHtml = dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>;
+            dimensionNameHtml = dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
         }
         return (
             <ul className={controlTwoClassName} style={borderStyle}>
