@@ -11,3 +11,4 @@ export const textBackGroundColor = "#ffffff";
 
 //线段样式
 export const lineColor = '#000000';
+export const lineRedColor = '#FF0000';

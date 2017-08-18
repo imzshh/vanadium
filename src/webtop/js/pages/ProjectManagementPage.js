@@ -76,7 +76,7 @@ class ProjectManagementPage extends Component{
                                 <Select value={plantId} onChange={this.handleListenPlantIdChange.bind(this)}>
                                     {
                                         plants && plants.map(plant => {
-                                            return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('code')}</Option>
+                                            return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('name')}</Option>
                                         })
                                     }
                                 </Select>

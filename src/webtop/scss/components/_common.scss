@@ -157,3 +157,26 @@
 .ant-table-pagination {
     margin: 10px 0;
 }
+
+.v-line-pointer {
+    position: absolute;
+    z-index: 1;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    border: 1px solid #FAC200;
+    background-color: #ffffff;
+}
+
+.clearfix:before,.clearfix:after {
+    display: table;
+    content: " ";
+}
+
+.clearfix:after {
+    clear: both;
+}
+
+.clearfix {
+    *zoom: 1;
+}

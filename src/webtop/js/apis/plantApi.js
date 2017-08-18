@@ -32,3 +32,25 @@ export function deletePlant(plantId) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function listPlantUsers(plantId) {
+    var requestOptions = {
+        endPoint: `/plants/${plantId}/users`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function createPlantUser(options) {
+    var requestOptions = {
+        endPoint: `/plants/${options.plantId}/users`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function deletePlantUser(options) {
+    var requestOptions = {
+        endPoint: `/plants/${options.plantId}/users/${options.userId}`
+    };
+    return apiUtility.post(requestOptions);
+}
