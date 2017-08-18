@@ -2,9 +2,11 @@
  * Created by benyue.liu on 2017/5/18.
  */
 import React, {Component} from 'react';
+import reactDOM from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
@@ -18,6 +20,8 @@ class PartSizeQualificationRateChart extends Component {
         this.state = {
             isLoading: false
         };
+        this.averageLineValue = "";
+        this.averageLineValue = "";
     }
 
     render() {
@@ -48,6 +52,8 @@ class PartSizeQualificationRateChart extends Component {
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
+                    <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
+                    <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
                 </div>
                 <div className="v-PartSizeQualificationRate-table">
                     <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
@@ -61,6 +67,8 @@ class PartSizeQualificationRateChart extends Component {
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
+                        <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
+                        <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
                     </div>
                     <div className="v-PartSizeQualificationRate-table">
                         <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
@@ -76,6 +84,7 @@ class PartSizeQualificationRateChart extends Component {
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null && dataStatus != 100){
             this.setQualificationRateChart();
+            this.setChartLineLabel();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
@@ -113,6 +122,7 @@ class PartSizeQualificationRateChart extends Component {
         if(isUpdateChart){
             this.setQualificationRateChart();
         }
+        this.setChartLineLabel();
         myChart && myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
@@ -125,11 +135,39 @@ class PartSizeQualificationRateChart extends Component {
 
     setQualificationRateChart() {
         const {lang,params,chartConfig,dataSource,isMoving} = this.props;
-        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const option = chartUtility.setQualificationRateChart(dataSource,chartSet);
+        const chartSet = Object.assign({},params,chartConfig,{lang, isShowTooltip: !isMoving});
+        const option = chartUtility.setQualificationRateChart(dataSource,chartSet,(average,alarm) => {
+            this.averageLineValue = average && parseFloat(average);
+            this.alarmLineValue = alarm;
+        });
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
         if (myChart) {
             myChart.setOption(option);
+        }
+    }
+
+    setChartLineLabel(){
+        const { showFormatter } = this.props.chartConfig || {};
+        const $chart = reactDOM.findDOMNode(this.refs.partSizeQRChart);
+        const $averageLineDOM = reactDOM.findDOMNode(this.refs.averageLineDOM);
+        const $alarmLineDOM = reactDOM.findDOMNode(this.refs.alarmLineDOM);
+        const parentHeight = $chart && $chart.offsetHeight;
+        const average = this.averageLineValue;
+        const alarm = this.alarmLineValue;
+        if(!$averageLineDOM || !$alarmLineDOM){
+            return;
+        }
+        if(average != null){
+            const top = parentHeight * (100 - average)/100;
+            $averageLineDOM.style.top = `${top}px`;
+            $averageLineDOM.style.color = webtopUtility.getBlueColor();
+            $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
+        }
+        if(alarm != null){
+            const top = parentHeight * (100 - alarm)/100;
+            $alarmLineDOM.style.top = `${top}px`;
+            $alarmLineDOM.style.color = webtopUtility.getRedColor();
+            $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;
         }
     }
 

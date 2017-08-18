@@ -5,6 +5,14 @@
   top: 0;
   bottom: 140px;
   width: 100%;
+
+  &-label {
+    position: absolute;
+    right: -50px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $black-color;
+  }
 }
 
 .v-PartSizeQualificationRate-table {
