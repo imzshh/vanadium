@@ -336,6 +336,7 @@ class ArchivedReportDetailsPage extends Component {
                     if(this.isMountedReportTplFlag){
                         const {detail,name,reportId} = body.reportArchive || {};
                         const reportTpl = objectUtility.parseReportTemplateData(detail);
+                        document.title = name;
                         this.setState({
                             reportTpl: reportTpl,
                             reportId: reportId,
