@@ -1569,6 +1569,18 @@ class MakeReportPage extends Component {
                     item.value = x ? x - left : 0;
                 }
             }
+            if(item.name == "DataSourceName"){
+                const reportDataSources = this.reportDataSources;
+                const { type } = item.controlProps || {};
+                let dataName = "";
+                reportDataSources && reportDataSources.forEach(source => {
+                    if(type == source.type){
+                        dataName = source.name;
+                    }
+                });
+                newAttributes[item.name] = {name: item.name,value: item.value || dataName,valueSource: item.valueSource};
+                return;
+            }
             newAttributes[item.name] = {name: item.name,value: item.value,valueSource: item.valueSource};
         });
         pageComponents[componentsLength] = {id: component.id,type: component.type,attributes: newAttributes};
