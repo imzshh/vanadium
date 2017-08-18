@@ -7,68 +7,12 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import FontAwesome from "FontAwesome";
 import LoadingControl from "LoadingControl";
 import MenuTreeEditBox from "../components/MenuTreeEditBox";
-import { Menu, Tooltip, message, Modal, Input, Table, Button } from "antd";
+import ReportsInGroupModal from '../components/ReportsInGroupModal';
+import { Menu, Tooltip, message, Form, Modal, Input, InputNumber, Table, Button } from "antd";
 const confirm = Modal.confirm;
 
 import * as projectApi from "../apis/projectApi";
 import * as reportGroupsApi from "../apis/reportGroupsApi";
-
-class ReportsInGroupModal extends Component {
-
-    constructor(props){
-        super(props);
-        this.state = {
-            selectedKeys: []
-        }
-    }
-
-    render(){
-        const { options, title, visible, lang } = this.props;
-        const { selectedKeys } = this.state;
-
-        const columns = [{
-            title: lang.report,
-            dataIndex: 'name'
-        }];
-
-        const rowSelection = {
-            type: 'radio',
-            selectedRowKeys: selectedKeys,
-            onChange: this.handleSelectReports.bind(this)
-        };
-
-        return (
-            <Modal visible={visible} title={lang.selectReport} onOk={this.handleSureSelectReport.bind(this)}
-                    onCancel={this.handleCancelModal.bind(this)}>
-                <Table rowSelection={rowSelection} columns={columns} dataSource={options} size="small" bodyStyle={{height: 350}}/>
-            </Modal>
-        )
-    }
-
-    shouldComponentUpdate(nextProps,nextState){
-        return this.props.options != nextProps.options ||
-            this.props.visible != nextProps.visible ||
-            this.props.lang != nextProps.lang ||
-            this.state.selectedKeys != nextState.selectedKeys;
-    }
-
-    handleSelectReports(selectedRowKeys, selectedRows){
-        this.setState({
-            selectedKeys: selectedRowKeys
-        });
-    }
-
-    handleSureSelectReport(){
-        const { onSure } = this.props;
-        const { selectedKeys } = this.state;
-        onSure && onSure(selectedKeys);
-    }
-
-    handleCancelModal(){
-        const { onCancel } = this.props;
-        onCancel && onCancel();
-    }
-}
 
 class ProjectReportsPage extends Component {
 
@@ -80,15 +24,16 @@ class ProjectReportsPage extends Component {
             groupModalVisible: false,
             groupModalStatus: 'add',
             groupName: '',
+            groupOrder: null,
             groupId: '',
             reportModalVisible: false
         }
     }
 
     render() {
-        const { lang } = this.props;
+        const { lang, parts } = this.props;
         const { projectId } = this.props.params;
-        const { isLoading, reportCatalog, groupId, groupName, groupModalVisible, reportModalVisible } = this.state;
+        const { isLoading, reportCatalog, groupId, groupName, groupOrder, groupModalVisible, reportModalVisible } = this.state;
         const { groups, reports } = reportCatalog || {};
 
         const groupMenu = [];
@@ -103,7 +48,6 @@ class ProjectReportsPage extends Component {
             });
         });
         
-        const reportDataSoure = [];
         const reportsJson = {};
         reports && reports.forEach(report => {
             const lastArchivedAt = report.lastArchivedAt && DateTime.parse(report.lastArchivedAt).toString();
@@ -113,11 +57,16 @@ class ProjectReportsPage extends Component {
                 name: report.name,
                 lastArchivedAt: lastArchivedAt
             };
-            reportDataSoure.push({
-                key: report.id,
-                name: report.name
-            });
         });
+
+        const formItemLayout = {
+            labelCol: {
+                span: 6
+            },
+            wrapperCol: {
+                span: 14
+            }
+        };
 
         return (
             <div className="v-normal-page-container">
@@ -129,15 +78,19 @@ class ProjectReportsPage extends Component {
                                                      onSelect={this.handleGroupIdChange.bind(this)}/>
                     <Modal visible={groupModalVisible} title={lang.name} onOk={this.handleSureGroupSetting.bind(this)} 
                             onCancel={this.handleCancelGroupModal.bind(this)}>
-                        <div className="v-report-group-container">
-                            {lang.name} ：<Input value={groupName} style={{width: 'auto'}} 
-                                                onChange={this.handleGroupNameChange.bind(this)}/>
-                        </div>
+                        <Form className="v-report-group-container">
+                            <Form.Item label={lang.name} {...formItemLayout} required>
+                                <Input value={groupName} onChange={this.handleGroupNameChange.bind(this)}/>
+                            </Form.Item>
+                            <Form.Item label={lang.order} {...formItemLayout}>
+                                <InputNumber value={groupOrder} onChange={this.handleGroupOrderChange.bind(this)}/>
+                            </Form.Item>
+                        </Form>
                     </Modal>
                 </div>
                 <div className="v-project-reportCatalog-content v-reportCatalog-container">
                     <Button type="primary" disabled={!groupId} onClick={this.handleShowReportModal.bind(this)}>{lang.add}</Button>
-                    <ReportsInGroupModal options={reportDataSoure} visible={reportModalVisible} lang={lang}
+                    <ReportsInGroupModal visible={reportModalVisible} projectId={projectId}
                                         onSure={this.handleSureSelectedReport.bind(this)} 
                                         onCancel={this.handleCancelReportModal.bind(this)}/>
                     <div className="v-report-template-menu">
@@ -145,7 +98,6 @@ class ProjectReportsPage extends Component {
                            reportsInGroup && reportsInGroup.map(report => {
                                 const { id, name, lastArchiveId, lastArchivedAt } = reportsJson["report_"+report.id] || {};
                                 const editReportUrl = `/widgets/reports/${id}/edit`;
-                                console.log(editReportUrl);
                                 return (
                                     <div className="v-report-template-item" key={id}>
                                         <div className="v-template-btn-menu">
@@ -223,6 +175,12 @@ class ProjectReportsPage extends Component {
         });
     }
 
+    handleGroupOrderChange(value){
+         this.setState({
+            groupOrder: value
+        });
+    }
+
     handleGroupNameChange(e){
         this.setState({
             groupName: e.target.value
@@ -231,7 +189,7 @@ class ProjectReportsPage extends Component {
 
     handleSureGroupSetting(){
         const { projectId } = this.props.params;
-        const { groupModalStatus, groupName, groupId } = this.state;
+        const { groupModalStatus, groupName, groupOrder, groupId } = this.state;
         if(!groupName){
             const { lang } = this.props;
             message.error(lang.nameNotNull);
@@ -241,7 +199,8 @@ class ProjectReportsPage extends Component {
             projectId: projectId,
             group: {
                 code: groupName,
-                name: groupName
+                name: groupName,
+                order: groupOrder
             }
         };
         if(groupModalStatus == "add"){
@@ -262,7 +221,8 @@ class ProjectReportsPage extends Component {
         this.setState({
             groupModalStatus: 'add',
             groupModalVisible: true,
-            groupName: ''
+            groupName: '',
+            groupOrder: null
         });
     }
 
@@ -278,7 +238,8 @@ class ProjectReportsPage extends Component {
         this.setState({
             groupModalStatus: 'update',
             groupModalVisible: true,
-            groupName: currentGroup && currentGroup.name
+            groupName: currentGroup && currentGroup.name,
+            groupOrder: currentGroup && currentGroup.order
         });
     }
 
@@ -311,7 +272,8 @@ class ProjectReportsPage extends Component {
         const currentGroup = groups && groups.find(group => group.id == item.key);
         this.setState({
             groupId: item.key,
-            groupName: currentGroup && currentGroup.name
+            groupName: currentGroup && currentGroup.name,
+            groupOrder: currentGroup && currentGroup.order
         });
     }
 
@@ -474,6 +436,7 @@ export default reduxUtility.connectComponent({
     component: ProjectReportsPage,
     stateProps: [
         'lang',
+        'parts',
         'projects',
         'plants',
         'appState'

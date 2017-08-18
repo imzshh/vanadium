@@ -426,10 +426,15 @@ class FunctionSizeModal extends Component {
         let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId,onShowModal,isCreateDimension} = this.props;
         let {FunctionSizeForm} = this.state;
         let model = this.getModel(this.props);
+
         let title = lang.newFunctionSize;
+        if(isCreateDimension){
+            title = lang.createDimension;
+        }
         if(feature&&feature.key){
             title = lang.editMonitoringPointMessage;
         }
+        
         return (
             <Modal maskClosable={false} title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">
