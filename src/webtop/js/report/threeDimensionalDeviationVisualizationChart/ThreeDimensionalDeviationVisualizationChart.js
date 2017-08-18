@@ -339,7 +339,13 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                 let maxDeviation = getValidDeviation(feature.X.deviation, feature.Y.deviation, feature.Z.deviation);
                 if(maxDeviation != null){
                     if (maxDeviation > 5) {
-                        maxDeviation = 5;
+                        maxDeviation = 3;
+                    }else if(3 < maxDeviation && maxDeviation <= 5){
+                        maxDeviation = 2;
+                    }else if(1 < maxDeviation && maxDeviation <= 3){
+                        maxDeviation = 1;
+                    }else if(maxDeviation <= 1){
+                        maxDeviation = 0.5;
                     }
 
                     if (
@@ -351,6 +357,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                         feature.Z.deviation > feature.Z.upperTol
                     ) {
                         color = this.colorRed;
+                    }else {
+                        maxDeviation = 0.05;
                     }
                 }else {
                     color = this.colorGray;

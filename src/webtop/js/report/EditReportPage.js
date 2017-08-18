@@ -13,6 +13,7 @@ import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import {getFormConfig} from './reportFormConfigIndex';
 import {getMastPageInitConfig} from './mastPageFormInitConfig';
+import {getPageInitConfig} from './pageFormInitConfig';
 import {Form,Modal,message} from 'antd';
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
@@ -1406,10 +1407,10 @@ class EditReportPage extends Component {
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = mastPages[currentPageIndex].components;
+            pageComponents = mastPages[currentPageIndex].components || [];
         }else {
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = pages[currentPageIndex].components;
+            pageComponents = pages[currentPageIndex].components || [];
         }
         let componentsLength = pageComponents && pageComponents.length || 0;
         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
@@ -1541,8 +1542,21 @@ class EditReportPage extends Component {
         const {setError,lang} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
+
+                const mastPageConfig = getMastPageInitConfig(lang);
+                const mastPageAttributes = {};
+                mastPageConfig.forEach(config => {
+                    mastPageAttributes[config.name] = config;
+                });
+
+                const pageConfig = getPageInitConfig(lang);
+                const pageAttributes = {};
+                pageConfig.forEach(config => {
+                    pageAttributes[config.name] = config;
+                });
+
                 const {detail,name} = body.report || {};
-                const reportTpl = objectUtility.parseReportTemplateData(detail);
+                const reportTpl = objectUtility.parseReportTemplateData(detail,mastPageAttributes,pageAttributes);
                 let reports = detail && detail.pages || [];
                 if(!reportTpl.mastPages || !reportTpl.mastPages.length){
                     const mastPageConfig = getMastPageInitConfig(lang);

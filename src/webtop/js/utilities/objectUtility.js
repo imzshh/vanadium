@@ -1,4 +1,5 @@
 import * as typeUtility from './typeUtility';
+import uuid from "node-uuid";
 import VColor from './VColor';
 import {borderColor,textFontColor,textBackGroundColor,lineColor} from '../report/_reportVariables';
 
@@ -272,37 +273,49 @@ export function isExistRelativeAttribute(component,valueSource) {
 }
 
 /*---------------------------------- report data end ---------------------------------*/
-export function parseReportTemplateData(detail){
+export function parseReportTemplateData(detail,mastInitAttributes,pageInitAttributes){
     const reportTpl = {};
     if(detail){
         const {pages,attributes,dataSources,mastPages,dataSet} = detail;
         reportTpl.dataSet = dataSet;
         reportTpl.attributes = parseAttributesToJson(attributes);
         reportTpl.dataSources = parseDataSourcesToJson(dataSources);
-        if(pages){
-            const pageArray = [];
-            pages.forEach((page,index) => {
-                const {id} = page;
-                pageArray[index] = {
-                    id: id,
-                    attributes: parseAttributesToJson(page.attributes),
-                    components: parseComponentsToJson(page.components),
-                };
-            });
-            reportTpl.pages = pageArray;
+
+        const pageArray = [];
+        if(pageInitAttributes){
+            pageArray[0] = {
+                id: uuid.v1(),
+                attributes: pageInitAttributes,
+                components: []
+            };
         }
-        if(mastPages){
-            const mastPageArray = [];
-            mastPages.forEach((mastPage,index) => {
-                const {id} = mastPage;
-                mastPageArray[index] = {
-                    id: id,
-                    attributes: parseAttributesToJson(mastPage.attributes),
-                    components: parseComponentsToJson(mastPage.components),
-                };
-            });
-            reportTpl.mastPages = mastPageArray;
+        pages && pages.forEach((page,index) => {
+            const {id} = page;
+            pageArray[index] = {
+                id: id,
+                attributes: parseAttributesToJson(page.attributes),
+                components: parseComponentsToJson(page.components),
+            };
+        });
+        reportTpl.pages = pageArray;
+
+        const mastPageArray = [];
+        if(mastInitAttributes){
+            mastPageArray[0] = {
+                id: uuid.v1(),
+                attributes: mastInitAttributes,
+                components: []
+            }
         }
+        mastPages && mastPages.forEach((mastPage,index) => {
+            const {id} = mastPage;
+            mastPageArray[index] = {
+                id: id,
+                attributes: parseAttributesToJson(mastPage.attributes),
+                components: parseComponentsToJson(mastPage.components),
+            };
+        });
+        reportTpl.mastPages = mastPageArray;
     }
     return reportTpl;
 }

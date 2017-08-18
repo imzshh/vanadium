@@ -20,7 +20,7 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
 
     render(){
         const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
-        const {isEditSetting} = this.state;
+        let {isEditSetting} = this.state;
         const formConfig = getThreeDimensionalDeviationVisualizationChartConfig(lang);
         const {top, left, width, height, DataSourceName, borderColor, borderType,
             theta, phi, cameraDistance} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -36,6 +36,9 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
             height: height + 2,
             border: `1px ${borderType} ${borderColor}`
         };
+        if(componentState && componentState != 'edit'){
+            isEditSetting = true;
+        }
         const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected && !isEditSetting){
