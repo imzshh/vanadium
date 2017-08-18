@@ -22,6 +22,52 @@ class ReportComponentListControl extends Component {
     render(){
         const {lang,partId} = this.props;
         const {dimensionSelectModalVisible} = this.state;
+
+        if(!partId){
+            return (
+                <div>
+                    <GroupControl title={lang.basic}>
+                        <ul className="v-tool-list v-tool-margin v-tools-padding">
+                            <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                                <FontAwesome type="file-text-o"/><span>{lang.text}</span>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
+                                <FontAwesome type="picture-o"/><span>{lang.image}</span>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
+                                <FontAwesome type="minus"/><span>{lang.straightLine}</span>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('pagination')}} draggable={true}>
+                                <FontAwesome type="paperclip"/><span>{lang.pagination}</span>
+                            </li>
+                        </ul>
+                    </GroupControl>
+                    <GroupControl title={lang.quality}>
+                        <ul className="v-tool-list v-tool-margin v-tools-padding">
+                            <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
+                                <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
+                                <div className="v-add-multiple-btn" onClick={this.handleAddMultipleTidyDimensions.bind(this)}>
+                                    <FontAwesome type="plus"/>
+                                </div>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
+                                <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
+                                <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
+                            </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('FMOutOfToleranceDistributionChart')}} draggable={true}>
+                                <FontAwesome type="info"/><span>{lang.FMOutOfToleranceDistributionChart}</span>
+                            </li>
+                        </ul>
+                    </GroupControl>
+                    <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}
+                                    onCancel={this.handleHideSelectDimensionModal.bind(this)}
+                                    onSelect={this.handleSureSelectedDimensionId.bind(this)}/>
+                </div>
+            )
+        }
+
         return (
             <div>
                 <GroupControl title={lang.basic}>

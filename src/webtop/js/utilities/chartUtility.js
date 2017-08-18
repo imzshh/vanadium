@@ -582,8 +582,11 @@ export function setDimensionChart(chartData,chartSet){
                                     minValue = value;
                                 }
                             }
-                            if(isSpecToleranceSet(tolerance) && (tolerance.SpecLower > value || value > tolerance.SpecUpper)){
+                            if(isSpecToleranceSet(tolerance) && value > tolerance.SpecUpper){
                                 barColor = webtopUtility.getRedColor();
+                            }
+                            if(isSpecToleranceSet(tolerance) && tolerance.SpecLower > value){
+                                barColor = webtopUtility.getBlueColor();
                             }
                             if(metric.flag == 4 || metric.flag == 8){
                                 barColor = webtopUtility.getGrayColor();
@@ -616,10 +619,11 @@ export function setDimensionChart(chartData,chartSet){
             text: `Tol: ${specUpper}\\${specLower}`,
             show: !noTitle,
             right: 0,
-            top: 0,
+            top: -3,
             textStyle: {
                 fontWeight: 'normal',
-                fontSize: 9
+                fontSize: 6,
+                color: webtopUtility.getBlackColor()
             }
         },
         tooltip: {
@@ -627,25 +631,34 @@ export function setDimensionChart(chartData,chartSet){
             show: isShowTooltip !== false
         },
         grid: {
-            top: !noTitle ? 16 : 5,
-            left: 30,
+            show: true,
+            borderColor: webtopUtility.getBlackColor(),
+            borderWidth: 1,
+            top: !noTitle ? 11 : 5,
+            left: 20,
             right: 5,
-            bottom: isShowXLabel ? 30 : 5,
+            bottom: isShowXLabel ? 22 : 5,
             containLabel: false
         },
         xAxis: {
             type: 'category',
             show: isShowXLabel,
-            axisLabel:{
+             axisLabel:{
                 rotate: 90,
-                interval: 0,
+                interval: yAxis.length < 15 ? 0 : 'auto',
                 margin: 3,
                 textStyle: {
-                    fontSize: 8,
+                    fontSize: 6,
+                    color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal'
                 }
             },
             axisTick: {
+                show: false,
+                length: 3,
+                alignWithLabel: true
+            },
+            splitLine: {
                 show: false
             },
             data: xAxis
@@ -653,10 +666,19 @@ export function setDimensionChart(chartData,chartSet){
         yAxis: {
             type: 'value',
             axisLabel:{
+                margin: 3,
+                interval: 2,
                 textStyle: {
-                    fontSize: 8,
+                    fontSize: 6,
+                    color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal'
                 }
+            },
+            axisTick: {
+                length: 3,
+            },
+            splitLine: {
+                show: false
             },
             min: minValue,
             max: maxValue
@@ -676,14 +698,14 @@ export function setDimensionChart(chartData,chartSet){
                 type: 'line',
                 data: usAxis,
                 symbolSize: 0,
-                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1}}
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dotted'}}
             },
             {
                 name: 'ls',
                 type: 'line',
                 data: lsAxis,
                 symbolSize: 0,
-                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1}}
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dotted'}}
             }
         ]
     };
@@ -1251,7 +1273,7 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting end ---------------------------------------------*/
 
 /*--------------------------------------------- Qualification rate chart setting start ---------------------------------------------*/
-export function setQualificationRateChart(chartData,chartSet) {
+export function setQualificationRateChart(chartData,chartSet,callback) {
     const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,
         isUndeterminedSelected,lang,isShowLegend,isShow,isShowTooltip} = chartSet || {};
     let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
@@ -1405,9 +1427,34 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: averagePassRateYAxis,
                 lineStyle: {
                     normal: {
-                        color: '#28489e',
+                        color: webtopUtility.getBlueColor(),
                         width: 2
                     }
+                },
+                markLine: {
+                    animation: false,
+                    silent: true,
+                    lineStyle: {
+                        normal: {
+                            color: webtopUtility.getBlueColor(),
+                            width: 2,
+                            type: 'solid'
+                        }
+                    },
+                    data: [[{
+                        type: 'average',
+                        x: 50,
+                        symbol: 'none',
+                    },{
+                        type: 'average',
+                        x: "100%",
+                        symbol: 'none',
+                        label: {
+                            normal: {
+                                formatter: ''
+                            }
+                        },
+                    }]]
                 }
             });
         }
@@ -1420,9 +1467,34 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: alarmYAxis,
                 lineStyle: {
                     normal: {
-                        color: '#e72820',
+                        color: webtopUtility.getRedColor(),
                         width: 2
                     }
+                },
+                markLine: {
+                    animation: false,
+                    silent: true,
+                    lineStyle: {
+                        normal: {
+                            color: webtopUtility.getRedColor(),
+                            width: 2,
+                            type: 'solid'
+                        }
+                    },
+                    data: [[{
+                        type: 'average',
+                        x: 50,
+                        symbol: 'none',
+                    },{
+                        type: 'average',
+                        x: "100%",
+                        symbol: 'none',
+                        label: {
+                            normal: {
+                                formatter: ''
+                            }
+                        },
+                    }]]
                 }
             });
         }
@@ -1522,7 +1594,24 @@ export function setQualificationRateChart(chartData,chartSet) {
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: isShowTooltip !== false
+            show: isShowTooltip !== false,
+            formatter: (params) => {
+                let tooltipHtml = "";
+                params && params.forEach((param,index) => {
+                    let { seriesType, seriesName, value, color, name } = param || {};
+                    const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color}`
+                    if(seriesType != "line"){
+                        value = value == "NaN" ? "0.00" : value;
+                        value = showFormatter == 'percentage' ?  `${value}%` : value;
+                        if(!tooltipHtml){
+                            tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+                        }else{
+                            tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+                        }
+                    }
+                });
+                return tooltipHtml;
+            }
         },
         legend: {
             data: legend,
@@ -1554,6 +1643,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         },
         series: series
     };
+    callback && callback(averagePassRateYAxis && averagePassRateYAxis[0],alarmYAxis && alarmYAxis[0]);
     return option;
 }
 

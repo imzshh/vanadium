@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/20.
  */
-import {borderColor} from '../_reportVariables';
+import {borderBlackColor} from '../_reportVariables';
 
 export function getTidyDimensionChartConfig(lang) {
     return [{
@@ -39,7 +39,7 @@ export function getTidyDimensionChartConfig(lang) {
         name: 'borderColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: borderColor,
+        value: borderBlackColor,
     },{
         groupName: lang.border,
         groupId: 5,

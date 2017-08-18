@@ -44,6 +44,10 @@ export function getBlackColor() {
     return 'black';
 }
 
+export function getBlueColor() {
+    return 'blue';
+}
+
 export function getPurpleColor() {
     return 'purple';
 }

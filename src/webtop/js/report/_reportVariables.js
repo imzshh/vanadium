@@ -4,6 +4,7 @@
 
 //边框样式
 export const borderColor = "#d9d9d9";
+export const borderBlackColor = "#000000";
 
 //文本样式
 export const textFontColor = "#000000";
