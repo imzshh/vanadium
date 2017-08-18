@@ -15,7 +15,8 @@ import {
     Tooltip,
     message,
     Modal,
-    Button
+    Button,
+    Form
 } from 'antd';
 const confirm = Modal.confirm;
 
@@ -30,14 +31,15 @@ class ReportListPage extends Component {
             archivedReportListModal: false,
             currentArchiveStrategy: null,
             reportId: null,
-            isReportsLoading: false
+            isReportsLoading: false,
+            ArchiveStrategySettingModal: Form.create()(ArchiveStrategySettingModal)
         }
     }
 
     render(){
         const {lang, reportTemplates, appState,parts} = this.props;
         const {partId, regionId} = this.props.params;
-        const {settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading} = this.state;
+        const {settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, ArchiveStrategySettingModal} = this.state;
 
         let paddingTop = '60px';
         if(partId){
@@ -209,9 +211,23 @@ class ReportListPage extends Component {
     }
 
     handleSettingCurrentReportTplArchiveType(item){
+        const archiveStrategy = item.get('archiveStrategy');
+        let currentArchiveStrategy = null;
+        if(archiveStrategy){
+            currentArchiveStrategy = {
+                triggerMode: archiveStrategy.get('triggerMode'),
+                period: archiveStrategy.get('period'),
+                time: archiveStrategy.get('time'),
+                monthDay: archiveStrategy.get('monthDay'),
+                weekDay: archiveStrategy.get('weekDay'),
+                enabled: archiveStrategy.get('enabled'),
+                enablePublishingApproval: archiveStrategy.get('enablePublishingApproval')
+            };
+        } 
         this.setState({
             reportId: item.get('id'),
-            currentArchiveStrategy: item.get('archiveStrategy'),
+            currentArchiveStrategy: currentArchiveStrategy,
+            ArchiveStrategySettingModal: Form.create()(ArchiveStrategySettingModal),
             settingArchiveTypeModal: true
         });
     }
@@ -278,6 +294,8 @@ class ReportListPage extends Component {
                 });
                 message.success(lang.setUpSuccessfully);
             }
+        }).then(() => {
+            this.getReportTemplates();
         }).catch(err => {
             if(this.isMountedFlag){
                 message.success(lang.setUpFailed);

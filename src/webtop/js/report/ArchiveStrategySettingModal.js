@@ -26,7 +26,7 @@ class ArchiveStrategySettingModal extends Component {
     }
 
     render(){
-        const {lang, visible} = this.props;
+        const {lang, visible, data} = this.props;
         const {triggerMode, period, time, monthDay, weekDay, enabled, enablePublishingApproval} = this.state;
         const weekOptions = lang.week;
         const monthDayValue = monthDay && '' + monthDay;
@@ -46,6 +46,9 @@ class ArchiveStrategySettingModal extends Component {
                    onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-archives-strategy-setting">
                     <Form>
+                        <FormItem {...formItemLayout} label={lang.enableArchive}>
+                            <Switch checked={enabled} onChange={this.handleListenEnableChange.bind(this)}/>
+                        </FormItem>
                         <FormItem {...formItemLayout} label={lang.triggerMode}>
                             <RadioGroup value={triggerMode} onChange={this.handleListenTriggerModeChange.bind(this)}>
                                 <Radio value="timing">{lang.timedArchivedReport}</Radio>
@@ -96,9 +99,6 @@ class ArchiveStrategySettingModal extends Component {
                                 <TimePicker value={time && moment(time, timeFormat)} format={timeFormat} onChange={this.handleListenTimeChange.bind(this)}/>
                             </FormItem>
                         }
-                        <FormItem {...formItemLayout} label={lang.enableArchive}>
-                            <Switch checked={enabled} onChange={this.handleListenEnableChange.bind(this)}/>
-                        </FormItem>
                         <FormItem {...formItemLayout} label={lang.enableReleaseReview}>
                             <Switch checked={enablePublishingApproval} onChange={this.handleListenEnablePublishingApprovalChange.bind(this)}/>
                         </FormItem>
@@ -109,8 +109,8 @@ class ArchiveStrategySettingModal extends Component {
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {data,visible} = this.props;
-        if(nextProps.data != data && visible){
+        const {data} = this.props;
+        if(nextProps.data != data && nextProps.visible){
             const {enabled, enablePublishingApproval, triggerMode, period, time, monthDay, weekDay} = nextProps.data || {};
             this.setState({
                 enabled: enabled || false,
