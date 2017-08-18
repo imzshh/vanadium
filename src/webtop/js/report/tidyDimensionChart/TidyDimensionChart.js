@@ -25,7 +25,7 @@ class DimensionChart extends Component {
         const {isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const {borderColor,borderWidth,borderType} = chartConfig || {};
-        let borderStyle = null;
+        let borderStyle = {};
         if(borderWidth && borderColor){
             borderStyle = {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
@@ -36,8 +36,15 @@ class DimensionChart extends Component {
         let rangeValue = '-';
         let meanValue = '-';
         let partId = '';
+        let titleStyle = null;
         if(dimensions){
-            const {statistic,code,name,modelId} = dimensions[0] || {};
+            const {statistic,code,name,modelId,formula} = dimensions[0] || {};
+            if(formula){
+                borderStyle.backgroundColor = "#e0e0e0";
+                titleStyle = {
+                    backgroundColor: "#80ffff"
+                };
+            }
             partId = modelId;
             const {range,average} = statistic || {};
             dimensionName = code || name;
@@ -67,7 +74,7 @@ class DimensionChart extends Component {
         }
         return (
             <ul className={controlTwoClassName} style={borderStyle}>
-                <li>{dimensionNameHtml}</li>
+                <li style={titleStyle}>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>Range:{rangeValue}</li>

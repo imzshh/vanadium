@@ -354,6 +354,7 @@ export default {
     formItem: '表单项',
     formula:'公式',
     formulaAs:'公式 如:',
+    formulaNotNull: '公式不能为空',
     freeze: '冻结',
     frequency: '次',
     from:'从',

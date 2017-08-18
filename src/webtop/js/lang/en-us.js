@@ -357,6 +357,7 @@ export default {
     formItem: 'Form item',
     formula:'Formula',
     formulaAs:'Formula as:',
+    formulaNotNull: 'Formula not null',
     freeze: 'freeze',
     frequency: 'frequency',
     from:'from',
