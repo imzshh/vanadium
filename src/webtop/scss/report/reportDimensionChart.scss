@@ -4,14 +4,14 @@
   position: relative;
   width: 180px;
   cursor: move;
-  border: 1px solid $border-color;
+  border: 1px solid $black-color;
   background-color: #FFFFFF;
   >li{
     display: block;
     height: 15px;
     font-size: 9px;
     box-sizing: border-box;
-    border-bottom: 1px solid $border-color;
+    border-bottom: 1px solid $black-color;
     &:nth-child(1) {
       line-height: 15px;
       text-align: center;
@@ -25,6 +25,10 @@
     }
   }
 
+  &-title {
+    color: $black-color;
+  }
+
   .v-dimension-control-header {
     height: 100%;
     >li {
@@ -35,7 +39,7 @@
       font-size: 9px;
       width: 50px;
       &:not(:last-child) {
-        border-right: 1px solid $border-color;
+        border-right: 1px solid $black-color;
       }
       &:nth-child(2) {
         width: 78px;
@@ -46,14 +50,13 @@
   .v-dimension-control-footer {
     height: 100%;
     >li {
-      display: inline;
       float: left;
       line-height: 15px;
       text-align: center;
       box-sizing: border-box;
       width: 25%;
       &:not(:last-child) {
-        border-right: 1px solid $border-color;
+        border-right: 1px solid $black-color;
       }
     }
   }
@@ -64,7 +67,7 @@
   width: 140px;
   height: 110px;
   cursor: move;
-  border: 1px solid $border-color;
+  border: 1px solid $black-color;
   background-color: #FFFFFF;
   >li{
     display: block;
@@ -72,7 +75,7 @@
     font-size: 9px;
     &:not(:last-child) {
       box-sizing: border-box;
-      border-bottom: 1px solid $border-color;
+      border-bottom: 1px solid $black-color;
     }
     &:nth-child(1) {
       line-height: 15px;
@@ -87,14 +90,14 @@
   .v-dimension-control-header {
     height: 100%;
     >li {
-      display: inline;
       float: left;
       line-height: 15px;
       padding-left: 2px;
       box-sizing: border-box;
       width: 50%;
+      color: $black-color;
       &:not(:last-child) {
-        border-right: 1px solid $border-color;
+        border-right: 1px solid $black-color;
       }
     }
   }

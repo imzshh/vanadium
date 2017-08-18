@@ -619,10 +619,11 @@ export function setDimensionChart(chartData,chartSet){
             text: `Tol: ${specUpper}\\${specLower}`,
             show: !noTitle,
             right: 0,
-            top: 0,
+            top: -3,
             textStyle: {
                 fontWeight: 'normal',
-                fontSize: 9
+                fontSize: 6,
+                color: webtopUtility.getBlackColor()
             }
         },
         tooltip: {
@@ -633,10 +634,10 @@ export function setDimensionChart(chartData,chartSet){
             show: true,
             borderColor: webtopUtility.getBlackColor(),
             borderWidth: 1,
-            top: !noTitle ? 16 : 5,
-            left: 25,
+            top: !noTitle ? 11 : 5,
+            left: 20,
             right: 5,
-            bottom: isShowXLabel ? 30 : 5,
+            bottom: isShowXLabel ? 22 : 5,
             containLabel: false
         },
         xAxis: {
