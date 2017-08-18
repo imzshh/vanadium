@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/20.
  */
-import {lineColor} from '../_reportVariables';
+import {lineRedColor} from '../_reportVariables';
 
 export function getLineConfig(lang) {
     return [{
@@ -43,7 +43,7 @@ export function getLineConfig(lang) {
         name: 'lineColor',
         controlType: 'color',
         valueSource: 'specified',
-        value: lineColor
+        value: lineRedColor
     },{
         groupName: lang.straightLine,
         groupId: 2,
@@ -55,7 +55,7 @@ export function getLineConfig(lang) {
             max: 10
         },
         valueSource: 'specified',
-        value: 2
+        value: 1
     },{
         groupName: lang.straightLine,
         groupId: 2,
