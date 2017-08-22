@@ -19,11 +19,11 @@ class PartsTree extends Component {
     }
 
     render(){
-        const {plants, projects, parts, partId, projectId, appState, lang} = this.props;
+        const {plants, projects, parts, prompt, partId, projectId, appState, lang} = this.props;
         const { searchValue } = this.state;
         const lowerSearchValue = searchValue && searchValue.toLowerCase();
         let selectedKey = '';
-        let placeholder = "";
+        let placeholder = prompt;
         if(partId){
             selectedKey = 'part_' + partId;
             placeholder = lang.searchPart;
@@ -101,13 +101,15 @@ class PartsTree extends Component {
         }
 
         return (
-            <div>
-                <div style={{padding: '5px'}}>
+            <div className="v-parts-tree-container">
+                <div style={{padding: '5px', maxWidth: 250}}>
                     <Input placeholder={placeholder} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
                 </div>
-                <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
-                    {nodes}
-                </Tree>
+                <div className="v-parts-tree-nodes">
+                    <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
+                        {nodes}
+                    </Tree>
+                </div>
             </div>
         )
     }

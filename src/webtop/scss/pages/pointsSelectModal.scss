@@ -1,29 +1,41 @@
+@import "../components/_variables.scss";
+
 .v-top-tools {
-  width: 100%;
-  height: 50px;
+  height: 40px;
+  list-style: none;
 
   >li {
-    display: inline-block;
+    float: left;
     width: 30%;
     padding-left: 10px;
-    line-height: 50px;
+    line-height: 40px;
   }
 }
 
 .v-select-point-content-div {
-  display: block;
-  width: 488px;
+  width: 100%;
   height: 500px;
+
   .v-left-part-tree {
-    display: inline-block;
-    height: 500px;
+    position: relative;
     float: left;
-    width: 150px;
-    overflow: auto;
+    height: 500px;
+    width: 230px;
+    box-sizing: border-box;
+    border-right: 1px solid $border-color;
   }
 
   .v-right-point-table {
-    display: inline-block;
-    width: 338px;
+    margin-left: 230px;
+    width: 290px;
+
+    .ant-table-thead > tr > th {
+      padding: 8px;
+    }
+
+    .ant-table {
+      border: none;
+      border-radius: 0;
+    }
   }
 }

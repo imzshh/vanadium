@@ -76,7 +76,8 @@ class SelectPointsModal extends Component {
                 dataSource: dataSource,
                 scroll: { y: 420 },
                 bodyStyle: {height: 420},
-                pagination: { pageSize: pageSize ,total:dataSource.length}
+                pagination: { pageSize: pageSize ,total:dataSource.length},
+                locale: {emptyText: ''}
             };
         }
         return(
@@ -95,7 +96,7 @@ class SelectPointsModal extends Component {
                     </li>
                 </ul>
 
-                <div className='v-select-point-content-div'>
+                <div className='v-select-point-content-div clearfix'>
                     <div className='v-left-part-tree'>
                         <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
@@ -127,7 +128,8 @@ class SelectPointsModal extends Component {
         const {visible} = nextProps;
         if(visible != this.props.visible && visible){
             this.setState({
-                selectedRows: []
+                selectedRows: [],
+                selectedKeys: []
             });
         }
     }

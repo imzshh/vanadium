@@ -43,7 +43,9 @@ class PartPage extends Component {
                             <Icon type='cross' onClick={this.handleTriggerShowPartTree.bind(this)}></Icon>
                         </Tooltip>
                     </div>
-                    <PartsTree partId={partId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
+                    <div className="v-page-left-tree-nodes">
+                        <PartsTree partId={partId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
+                    </div>
                     <AddPartSetModal visible={addPartModalVisible} onCancel={this.handleCancelPartModal.bind(this)}/>
                 </div>;
         }

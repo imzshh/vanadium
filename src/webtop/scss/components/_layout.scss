@@ -217,7 +217,7 @@
   padding: 10px;
   border-right: 1px solid $border-color;
   background-color: white;
-  overflow: auto;
+
   &-btn {
     position: relative;
     width: 100%;
@@ -232,6 +232,14 @@
     i:not(:last-child) {
       margin-right: 8px;
     }
+  }
+
+  &-nodes {
+    position: absolute;
+    top: 32px;
+    bottom: 0;
+    width: 200px;
+    overflow: auto;
   }
 }
 
