@@ -71,9 +71,9 @@ class PointsDetailsPage extends Component {
         let isUpdate = params.partId != this.props.params.partId ||
             params.regionId != this.props.params.regionId;
         if(isUpdate){
-             this.setState({
-                 isUrlChange: true
-             });
+            this.setState({
+                isUrlChange: true
+            });
         }
         if(params.partId != this.props.params.partId){
             this.getModelRequestFlag = true;

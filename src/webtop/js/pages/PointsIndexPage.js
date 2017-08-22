@@ -10,6 +10,19 @@ import LoadingControl from 'LoadingControl';
 class PointsIndexPage extends Component {
 
     render(){
+        const { lang } = this.props;
+        
+        if(!this.isExistDimensions){
+            return (
+                <div className="v-points-content">
+                    <div className="v-report-loading">
+                        <div className="v-report-loading-content">
+                            {lang.noMeasurementInfo}
+                        </div>
+                    </div>
+                </div>
+            )
+        }
 
         return (
             <div className="v-points-content">
@@ -21,7 +34,11 @@ class PointsIndexPage extends Component {
     componentWillMount(){
         const {getModelDetailRequest,params} = this.props;
         const {partId} = params;
-        getModelDetailRequest({modelId:partId});
+        this.isExistDimensions = false;
+        getModelDetailRequest({modelId:partId},(err,data) => {
+            const { dimensions } = data || {};
+            this.isExistDimensions = dimensions && dimensions.length;
+        });
     }
 
     componentWillReceiveProps(nextProps){
@@ -45,7 +62,11 @@ class PointsIndexPage extends Component {
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions){
-                    this.props.getModelDetailRequest({modelId: partId});
+                    this.isExistDimensions = false;
+                    this.props.getModelDetailRequest({modelId: partId},(err,data) => {
+                        const { dimensions } = data || {};
+                        this.isExistDimensions = dimensions && dimensions.length;
+                    });
                 }else{
                     this.pushDimensionUrl(nowProps, dimensions);
                 }
