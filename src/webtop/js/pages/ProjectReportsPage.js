@@ -371,7 +371,6 @@ class ProjectReportsPage extends Component {
     createReportInGroupRequest(options){
         reportGroupsApi.createReportInGroup(options).then(({response,body}) => {
             if(this.isMountedPage){
-                console.log(2222);
                 this.setState({
                     reportModalVisible: false,
                 });

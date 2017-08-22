@@ -163,6 +163,13 @@ export function getOrganizationManagementNav(data) {
                 id: 'departments'
             });
         }
+        if(isAdmin || permission['UserManagement']){
+            organizationManagementNavList.push({
+                url: '/admin/roles',
+                name: lang.roleManagement,
+                id: 'roles'
+            });
+        }
         if(isAdmin || permission['PlantManagement']){
             organizationManagementNavList.push({
                 url: '/admin/plants',
