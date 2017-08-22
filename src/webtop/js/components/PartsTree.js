@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
+import FontAwesome from "FontAwesome";
 import {Row, Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 
@@ -34,7 +36,8 @@ class PartsTree extends Component {
         if(plants && parts){
             plants.map(plant => {
                 let key = 'plant_' + plant.get('id');
-                let option = <TreeNode key={key} title={plant.get('name')}/>;
+                const plantTitle = <span><FontAwesome type="industry"/>  {plant.get('name')}</span>;
+                let option = <TreeNode key={key} title={plantTitle}/>;
                 if(projects){
                     const projectTrees = [];
                     projects.forEach(project => {
@@ -62,12 +65,15 @@ class PartsTree extends Component {
                                 return;
                             }
                             if(webtopUtility.hasPartPermission(appState,item)){
-                                partTrees.push(<TreeNode key={partKey} title={partName}/>);
+                                const partTitle = <span><FontAwesome type="cube"/>  {partName}</span>;
+                                partTrees.push(<TreeNode key={partKey} title={partTitle}/>);
                             }
                         });
-                        projectTrees.push(<TreeNode key={projectKey} title={project.get('name')}>{partTrees}</TreeNode>);
+                         const projectTitle = <span><FontAwesome type="cubes"/>  {project.get('name')}</span>;
+                        projectTrees.push(<TreeNode key={projectKey} title={projectTitle}>{partTrees}</TreeNode>);
                     });
-                    option = <TreeNode key={key} title={plant.get('name')}>{projectTrees}</TreeNode>;
+                    
+                    option = <TreeNode key={key} title={plantTitle}>{projectTrees}</TreeNode>;
                 }
                 nodes.push(option);
             });
@@ -84,7 +90,8 @@ class PartsTree extends Component {
                         if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
                             return;
                         }
-                        partsOutGroup.push(<TreeNode key={partKey} title={partName}/>);
+                        const partTitle = <span><FontAwesome type="cube"/>  {partName}</span>;
+                        partsOutGroup.push(<TreeNode key={partKey} title={partTitle}/>);
                     }
                 }
             });
