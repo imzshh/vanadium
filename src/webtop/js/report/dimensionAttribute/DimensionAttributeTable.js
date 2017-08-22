@@ -52,7 +52,8 @@ class DimensionAttributeTable extends Component {
             }
             if(metrics){
                 metrics.forEach((metric,index) => {
-                    const {time,code} = metric;
+                    const {time} = metric;
+                    const code = metric.cycle && metric.cycle.code;
                     const dateTime = time ? DateTime.parse(time).toString() : time;
                     if(index == 0){
                         timeFrom = dateTime;
@@ -113,9 +114,7 @@ class DimensionAttributeTable extends Component {
         }
         return (
             <div className="v-relative-wrapper">
-                {
-                    componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
-                }
+                <LoadingControl title=" " isLoading={isLoading}/>
                 <div className={tableClassName}>
                     <ul className={tableContentClassName} style={borderStyle}>
                         <li className="v-column-first v-table-ul-column">
@@ -166,24 +165,24 @@ class DimensionAttributeTable extends Component {
                         </li>
                         <li className="v-column-fifth v-table-ul-column">
                             <ul className="v-dimension-info-list">
-                                <li>No.1:{sampleOne}</li>
-                                <li>No.2:{sampleTwo}</li>
-                                <li>No.3:{sampleThree}</li>
-                                <li>No.4:{sampleFour}</li>
-                                <li>No.5:{sampleFive}</li>
-                                <li>No.6:{sampleSix}</li>
-                                <li>No.7:{sampleSeven}</li>
+                                <li>No.1: {sampleOne}</li>
+                                <li>No.2: {sampleTwo}</li>
+                                <li>No.3: {sampleThree}</li>
+                                <li>No.4: {sampleFour}</li>
+                                <li>No.5: {sampleFive}</li>
+                                <li>No.6: {sampleSix}</li>
+                                <li>No.7: {sampleSeven}</li>
                             </ul>
                         </li>
                         <li className="v-column-sixth v-table-ul-column">
                             <ul className="v-dimension-info-list">
-                                <li>No.8:{sampleEight}</li>
-                                <li>No.9:{sampleNine}</li>
-                                <li>No.10:{sampleTen}</li>
-                                <li>No.11:{sampleEleven}</li>
-                                <li>No.12:{sampleTwelve}</li>
-                                <li>No.13:{sampleThirteen}</li>
-                                <li>No.14:{sampleFourteen}</li>
+                                <li>No.8: {sampleEight}</li>
+                                <li>No.9: {sampleNine}</li>
+                                <li>No.10: {sampleTen}</li>
+                                <li>No.11: {sampleEleven}</li>
+                                <li>No.12: {sampleTwelve}</li>
+                                <li>No.13: {sampleThirteen}</li>
+                                <li>No.14: {sampleFourteen}</li>
                             </ul>
                         </li>
                     </ul>
