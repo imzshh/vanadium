@@ -27,7 +27,8 @@ class MakeReportToolBox extends Component {
                 <div className="v-report-tool-content v-report-tool-wrapper">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                         <TabPane key="components" tab={lang.component}>
-                            <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)}/>
+                            <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)}
+                                            onCreateMultiple={this.handleCreateMultipleComponents.bind(this)}/>
                         </TabPane>
                         <TabPane key="mastPages" tab={lang.master}>
                             <ReportMastPagesControl pageIndex={pageIndex} mastPages={mastPages} onOpen={this.handleOpenMastPage.bind(this)}
