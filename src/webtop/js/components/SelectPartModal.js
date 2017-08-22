@@ -17,12 +17,15 @@ class SelectPartModal extends Component {
     }
 
     render(){
-        const {title,visible} = this.props;
+        const {lang,title,visible} = this.props;
         const {partId} = this.state;
 
         return (
             <Modal maskClosable={false} title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
-                <PartsTree onlyPart={true} partId={partId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}/>
+                <div style={{height: 360,width: '100%'}}>
+                    <PartsTree onlyPart={true} partId={partId} noShowLevel='region' prompt={lang.searchPart}
+                                onSelect={this.handleSelectedPartId.bind(this)}/>
+                </div>
             </Modal>
         )
     }
@@ -54,4 +57,12 @@ class SelectPartModal extends Component {
     }
 }
 
-module.exports = SelectPartModal;
+export default reduxUtility.connectComponent({
+    component: SelectPartModal,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+
+    ]
+});

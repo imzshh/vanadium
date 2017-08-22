@@ -19,7 +19,7 @@ class DimensionAttributeTable extends Component {
     }
 
     render() {
-        const {dataSource,params,config,selected,componentState} = this.props;
+        const {lang,dataSource,params,config,selected,componentState} = this.props;
         const {isLoading} = this.state;
         const {imageData,modelName,plantName,total,pageNum} = params || {};
         const {borderColor,borderWidth,borderType} = config || {};
@@ -52,7 +52,8 @@ class DimensionAttributeTable extends Component {
             }
             if(metrics){
                 metrics.forEach((metric,index) => {
-                    const {time,code} = metric;
+                    const {time} = metric;
+                    const code = metric.cycle && metric.cycle.code;
                     const dateTime = time ? DateTime.parse(time).toString() : time;
                     if(index == 0){
                         timeFrom = dateTime;
@@ -107,83 +108,81 @@ class DimensionAttributeTable extends Component {
             }
         }
         const tableClassName = isLoading ? 'v-hide-div' : '';
-        let tableContentClassName = 'v-dimension-attribute-table';
+        let tableContentClassName = 'v-dimension-attribute-table clearfix';
         if(selected && (!componentState || componentState == 'edit')){
-            tableContentClassName = 'v-dimension-attribute-table v-cursor-move';
+            tableContentClassName = 'v-dimension-attribute-table v-cursor-move clearfix';
         }
         return (
             <div className="v-relative-wrapper">
-                {
-                    componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
-                }
+                <LoadingControl title=" " isLoading={isLoading}/>
                 <div className={tableClassName}>
                     <ul className={tableContentClassName} style={borderStyle}>
                         <li className="v-column-first v-table-ul-column">
                             {
                                 imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
                                                  height={58}/> :
-                                    <div style={{width: "100%",height: 58}}>No image selected</div>
+                                    <div style={{width: "100%",height: 58}}>{lang.noSelectedImage}</div>
                             }
                         </li>
                         <li className="v-column-second v-table-ul-column">
                             <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
-                                    <span>Model: {modelName}</span>
+                                    Model: {modelName}
                                 </li>
                                 <li className="v-table-ul-row">
-                                    <span>Plant: {plantName}</span>
+                                    Plant: {plantName}
                                 </li>
                                 <li className="v-table-ul-row">
-                                    <span>Client: {'\<n/a\>'}</span>
+                                    Client: {'\<n/a\>'}
                                 </li>
                             </ul>
                         </li>
                         <li className="v-column-third v-table-ul-column">
                             <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
-                                    <span>Part No: {partNo}</span>
+                                    Part No: {partNo}
                                 </li>
                                 <li className="v-table-ul-row">
-                                    <span>Part name: {partName}</span>
+                                    Part name: {partName}
                                 </li>
                                 <li className="v-table-ul-row">
-                                    <span>Operator: {'\<n/a\>'}</span>
+                                    Operator: {'\<n/a\>'}
                                 </li>
                             </ul>
                         </li>
                         <li className="v-column-fourth v-table-ul-column">
                             <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
-                                    <span>From: {timeFrom}</span>
+                                    From: {timeFrom}
                                 </li>
                                 <li className="v-table-ul-row">
-                                    <span>To: {timeTo}</span>
+                                    To: {timeTo}
                                 </li>
                                 <li className="v-table-ul-row v-table-td-center">
-                                    <span>Page: {pageNum} of {total}</span>
+                                    Page: {pageNum} of {total}
                                 </li>
                             </ul>
                         </li>
                         <li className="v-column-fifth v-table-ul-column">
                             <ul className="v-dimension-info-list">
-                                <li>No.1:{sampleOne}</li>
-                                <li>No.2:{sampleTwo}</li>
-                                <li>No.3:{sampleThree}</li>
-                                <li>No.4:{sampleFour}</li>
-                                <li>No.5:{sampleFive}</li>
-                                <li>No.6:{sampleSix}</li>
-                                <li>No.7:{sampleSeven}</li>
+                                <li>No.1: {sampleOne}</li>
+                                <li>No.2: {sampleTwo}</li>
+                                <li>No.3: {sampleThree}</li>
+                                <li>No.4: {sampleFour}</li>
+                                <li>No.5: {sampleFive}</li>
+                                <li>No.6: {sampleSix}</li>
+                                <li>No.7: {sampleSeven}</li>
                             </ul>
                         </li>
                         <li className="v-column-sixth v-table-ul-column">
                             <ul className="v-dimension-info-list">
-                                <li>No.8:{sampleEight}</li>
-                                <li>No.9:{sampleNine}</li>
-                                <li>No.10:{sampleTen}</li>
-                                <li>No.11:{sampleEleven}</li>
-                                <li>No.12:{sampleTwelve}</li>
-                                <li>No.13:{sampleThirteen}</li>
-                                <li>No.14:{sampleFourteen}</li>
+                                <li>No.8: {sampleEight}</li>
+                                <li>No.9: {sampleNine}</li>
+                                <li>No.10: {sampleTen}</li>
+                                <li>No.11: {sampleEleven}</li>
+                                <li>No.12: {sampleTwelve}</li>
+                                <li>No.13: {sampleThirteen}</li>
+                                <li>No.14: {sampleFourteen}</li>
                             </ul>
                         </li>
                     </ul>

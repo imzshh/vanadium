@@ -164,11 +164,11 @@ class ReportComponentListControl extends Component {
             const componentAttributes = getFormConfig(lang,type);
             let attributes = [];
             componentAttributes && componentAttributes.forEach(item => {
-                const {value,name,valueSource,sourceFieldName} = item;
+                const {value,name,valueSource,sourceFieldName,controlProps} = item;
                 if(sourceFieldName){
-                    attributes.push({name,valueSource,sourceFieldName});
+                    attributes.push({name,valueSource,sourceFieldName,controlProps});
                 }else{
-                    attributes.push({value,name,valueSource});
+                    attributes.push({value,name,valueSource,controlProps});
                 }
             });
             onSelect && onSelect({
@@ -231,18 +231,18 @@ class ReportComponentListControl extends Component {
             let attributes = {};
             const componentAttributes = getFormConfig(lang,componentType);
             componentAttributes && componentAttributes.forEach(item => {
-                const {value,name,valueSource,sourceFieldName} = item;
+                const {value,name,valueSource,sourceFieldName,controlProps} = item;
                 if(sourceFieldName){
-                    attributes[name] = {name,valueSource,sourceFieldName};
+                    attributes[name] = {name,valueSource,sourceFieldName,controlProps};
                 }else{
                     if(name == 'top'){
-                        attributes[name] = {value: top || value,name,valueSource};
+                        attributes[name] = {value: top || value,name,valueSource,controlProps};
                     }else if(name == 'left'){
-                        attributes[name] = {value: left || value,name,valueSource};
+                        attributes[name] = {value: left || value,name,valueSource,controlProps};
                     }else if(name == 'dimensionId'){
-                        attributes[name] = {value: dimensionId,name,valueSource};
+                        attributes[name] = {value: dimensionId,name,valueSource,controlProps};
                     }else {
-                        attributes[name] = {value,name,valueSource};
+                        attributes[name] = {value,name,valueSource,controlProps};
                     }
                 }
             });

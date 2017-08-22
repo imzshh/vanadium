@@ -60,7 +60,7 @@ class FunctionSizeForm extends Component {
                             <Input type="text" />
                         )}
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.formula}>
+                    <FormItem {...formItemLayout} label={lang.formula} required>
                         <Col span='21'>
                             {getFieldDecorator("equation",{initialValue: equation})(
                                 <Input type="textarea" disabled={true} />
@@ -278,8 +278,12 @@ class FunctionSizeForm extends Component {
     }
 
     handleSubmit(obj){
-        let {partId,lang,data,onShowModal} = this.props;
+        let {partId,lang,data,onShowModal,isCreateDimension} = this.props;
         let {formula,monitoringLevelId} = this.state;
+        if(!isCreateDimension && (!formula || !formula.length)){
+            message.error(lang.formulaNotNull);
+            return;
+        }
         let dimension = {
             modelId: partId,
             code:obj.name,
@@ -422,10 +426,15 @@ class FunctionSizeModal extends Component {
         let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId,onShowModal,isCreateDimension} = this.props;
         let {FunctionSizeForm} = this.state;
         let model = this.getModel(this.props);
+
         let title = lang.newFunctionSize;
+        if(isCreateDimension){
+            title = lang.createDimension;
+        }
         if(feature&&feature.key){
             title = lang.editMonitoringPointMessage;
         }
+        
         return (
             <Modal maskClosable={false} title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">

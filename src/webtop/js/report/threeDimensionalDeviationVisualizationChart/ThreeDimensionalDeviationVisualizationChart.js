@@ -263,6 +263,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     initCanvas() {
+        const that = this;
         const canvas = ReactDom.findDOMNode(this.refs.cv);
         canvas.onmousedown = this.onDocumentMouseDown.bind(this);
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
@@ -336,18 +337,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             if (feature.X && feature.Y && feature.Z) {
                 let color = this.colorGreen;
 
-                let maxDeviation = getValidDeviation(feature.X.deviation, feature.Y.deviation, feature.Z.deviation);
+                let maxDeviation = getValidDeviation(feature.X, feature.Y, feature.Z);
                 if(maxDeviation != null){
-                    if (maxDeviation > 5) {
-                        maxDeviation = 3;
-                    }else if(3 < maxDeviation && maxDeviation <= 5){
-                        maxDeviation = 2;
-                    }else if(1 < maxDeviation && maxDeviation <= 3){
-                        maxDeviation = 1;
-                    }else if(maxDeviation <= 1){
-                        maxDeviation = 0.5;
-                    }
-
                     if (
                         feature.X.deviation < feature.X.lowerTol ||
                         feature.X.deviation > feature.X.upperTol ||
@@ -358,11 +349,11 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                     ) {
                         color = this.colorRed;
                     }else {
-                        maxDeviation = 0.05;
+                        maxDeviation = 0.001;
                     }
                 }else {
                     color = this.colorGray;
-                    maxDeviation = 1;
+                    maxDeviation = 0.001;
                 }
 
                 const pointX = feature.X.nominal - centerPos.x;
@@ -393,15 +384,18 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.renderer.render(scene, camera);
         
         //获取有效的偏差值
-        function getValidDeviation(deviationX, deviationY, deviationZ) {
+        function getValidDeviation(featureX, featureY, featureZ) {
             const deviations = [];
-            if(deviationX != null) {
+            if(featureX && featureX.deviation) {
+                const deviationX = that.setDeviationLevel(featureX.deviation,featureX.upperTol,featureX.lowerTol);
                 deviations.push(Math.abs(deviationX));
             }
-            if(deviationY != null){
+            if(featureY && featureY.deviation){
+                const deviationY = that.setDeviationLevel(featureY.deviation,featureY.upperTol,featureY.lowerTol);
                 deviations.push(Math.abs(deviationY));
             }
-            if(deviationZ != null){
+            if(featureZ && featureZ.deviation){
+                const deviationZ = that.setDeviationLevel(featureZ.deviation,featureZ.upperTol,featureZ.lowerTol);
                 deviations.push(Math.abs(deviationZ));
             }
             let validDeviation;
@@ -504,6 +498,40 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         function onError() {
             console.log("onError", arguments);
         }
+    }
+
+    setDeviationLevel(deviation,specUpper,specLower){
+        let deviationLevelValue = null;
+        if(specUpper != null && specUpper < deviation){
+            const diffValue = deviation - specUpper;
+            if(0 < diffValue && diffValue <= 0.5){
+                deviationLevelValue = 0.001;
+            }else if(0.5 < diffValue && diffValue <= 1){
+               deviationLevelValue = 0.0015;
+            }else if(1 < diffValue && diffValue <= 1.5){
+                deviationLevelValue = 0.002;
+            }else if(1.5 < diffValue && diffValue <= 2){
+                deviationLevelValue = 0.0025;
+            }else if(2 < diffValue){
+                deviationLevelValue = 0.003;
+            }
+        }else{
+            if(specLower != null && specLower > deviation){
+                const diffValue = specLower - deviation;
+                if(0 < diffValue && diffValue <= 0.5){
+                    deviationLevelValue = 0.001;
+                }else if(0.5 < diffValue && diffValue <= 1){
+                    deviationLevelValue = 0.0015;
+                }else if(1 < diffValue && diffValue <= 1.5){
+                    deviationLevelValue = 0.002;
+                }else if(1.5 < diffValue && diffValue <= 2){
+                    deviationLevelValue = 0.0025;
+                }else if(2 < diffValue){
+                    deviationLevelValue = 0.003;
+                }
+            }
+        }
+        return deviationLevelValue;
     }
 }
 

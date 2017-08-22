@@ -86,6 +86,7 @@ import QualificationRateReportPage from './pages/QualificationRateReportPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import RolesManagementPgae from './pages/RolesManagementPgae';
 import SampleDetailPage from './pages/SampleDetailPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
@@ -255,6 +256,9 @@ class Root extends Component {
                         </Route>
                         <Route path="projects" component={ProjectManagementPage}>
                             <Route path=":projectId" component={ProjectManagementPage}/>
+                        </Route>
+                        <Route path="roles" component={RolesManagementPgae}>
+                            <Route path=":roleId" component={RolesManagementPgae}/>
                         </Route>
                         <Route path="shiftSettings" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>

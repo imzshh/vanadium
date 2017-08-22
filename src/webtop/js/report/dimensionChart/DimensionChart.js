@@ -35,8 +35,15 @@ class DimensionChart extends Component {
         let specLowerValue = '-';
         let specUpperValue = '-';
         let partId = '';
+        let titleStyle = null;
         if(dimensions){
-            const {statistic,code,name,modelId,tolerances} = dimensions[0] || {};
+            const {statistic,code,name,modelId,tolerances,formula} = dimensions[0] || {};
+            if(formula){
+                borderStyle.backgroundColor = "#e0e0e0";
+                titleStyle = {
+                    backgroundColor: "#80ffff"
+                };
+            }
             partId = modelId;
             const {average} = statistic || {};
             dimensionName = code || name;
@@ -74,7 +81,7 @@ class DimensionChart extends Component {
         }
         return (
             <ul className={controlClassName} style={borderStyle}>
-                <li>{dimensionNameHtml}</li>
+                <li style={titleStyle}>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>{specLowerValue}</li>

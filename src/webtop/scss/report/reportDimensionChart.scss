@@ -103,6 +103,13 @@
   }
 }
 
+.v-dimension-chart-formula {
+  background-color: #e0e0e0;
+   &-title {
+     background-color: #80ffff;
+   }
+}
+
 .v-dimension-chart-font {
   font-size: 10px;
   transform: scale(0.8);

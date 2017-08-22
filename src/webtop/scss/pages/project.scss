@@ -27,3 +27,40 @@
 .v-report-group-container {
     padding: 20px 50px;
 }
+
+.v-reportsInGroup-modal {
+    height: 400px;
+    overflow: hidden;
+
+    &-title {
+        height: 40px;
+        line-height: 40px;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        box-sizing: border-box;
+        border-bottom: 1px solid $border-color;
+    }
+
+    &-nav {
+        float: left;
+        width: 150px;
+        height: 100%;
+
+        &-items {
+            overflow: auto;
+        }
+    }
+
+    &-table {
+        margin-left: 150px;
+        height: 100%;
+        overflow: auto;
+        box-sizing: border-box;
+        border-left: 1px solid $border-color;
+
+        .ant-table {
+            border: none;
+        }
+    }
+}
