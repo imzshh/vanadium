@@ -163,8 +163,9 @@ class EditReportPage extends Component {
         const $canvas = document.getElementById('make_report_canvas');
         let partWrapperOffsetTop = 0;
         if(partId){
-            const $partWrapper = document.getElementById('make_report_in_part');
-            $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+            // const $partWrapper = document.getElementById('make_report_in_part');
+            // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+            partWrapperOffsetTop = 90;
         }
         this.boxCoordinate = {
             top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
@@ -330,8 +331,9 @@ class EditReportPage extends Component {
                 const $canvas = document.getElementById('make_report_canvas');
                 let partWrapperOffsetTop = 0;
                 if(partId){
-                    const $partWrapper = document.getElementById('make_report_in_part');
-                    $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                    // const $partWrapper = document.getElementById('make_report_in_part');
+                    // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                    partWrapperOffsetTop = 90;
                 }
                 this.boxCoordinate = {
                     top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
@@ -347,8 +349,9 @@ class EditReportPage extends Component {
                 const $canvas = document.getElementById('make_report_canvas');
                 let partWrapperOffsetTop = 0;
                 if(partId){
-                    const $partWrapper = document.getElementById('make_report_in_part');
-                    $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                    // const $partWrapper = document.getElementById('make_report_in_part');
+                    // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                    partWrapperOffsetTop = 90;
                 }
                 this.boxCoordinate = {
                     top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop - $div.scrollTop,

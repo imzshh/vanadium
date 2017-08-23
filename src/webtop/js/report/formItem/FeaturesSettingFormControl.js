@@ -104,9 +104,10 @@ class FeaturesSettingFormControl extends Component {
 
     shouldComponentUpdate(nextProps,nextState){
         const {value,disabled} = this.props;
-        const {modalVisible,dimensionsModalVisible} = this.state;
+        const {modalVisible,dimensionsModalVisible,selectedDimensionIndex} = this.state;
         return nextProps.value != value || nextProps.disabled != disabled ||
-            nextState.modalVisible != modalVisible || nextState.dimensionsModalVisible != dimensionsModalVisible;
+            nextState.modalVisible != modalVisible || nextState.dimensionsModalVisible != dimensionsModalVisible ||
+            nextState.selectedDimensionIndex != selectedDimensionIndex;
     }
 
     componentDidMount(){

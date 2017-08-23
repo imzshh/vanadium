@@ -71,6 +71,7 @@ import PartPermissionsPage from './pages/PartPermissionsPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PlantManagementPage from './pages/PlantManagementPage';
+import PlantQualificationReportPage from './pages/PlantQualificationReportPage';
 import PlantUsersManagementPage from './pages/PlantUsersManagementPage';
 import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
@@ -270,6 +271,7 @@ class Root extends Component {
                         </Route>
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
+                        <Route path="plants/:plantId/report" component={PlantQualificationReportPage}/>
                         <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
                         <Route path="reports/:reportId/edit" component={EditReportPage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>

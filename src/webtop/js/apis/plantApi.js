@@ -54,3 +54,10 @@ export function deletePlantUser(options) {
     };
     return apiUtility.post(requestOptions);
 }
+
+export function listPlantQualificationReport() {
+    var requestOptions = {
+        endPoint: `/dcas/plantQualificationReport`
+    };
+    return apiUtility.get(requestOptions);
+}
