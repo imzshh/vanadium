@@ -2,23 +2,29 @@
  * Created by jianglei on 2016/4/20.
  */
 import React, {Component} from 'react';
-import {Tree, Input,Popover} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
+
+import LoadingControl from "LoadingControl";
+import { Tree, Input, Popover } from 'antd';
 const TreeNode = Tree.TreeNode;
+
 class FeatureTree extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        const { pointId } = props;
         this.state = {
             searchValue: null,
-            selectedKey: ''
+            selectedKey: pointId ? 'dimension_' + pointId : ''
         };
     }
 
     render() {
-        const {model,regionId,lang} = this.props;
-        const {searchValue,selectedKey} = this.state;
+        const { parts, partId, regionId, lang, loading } = this.props;
+        const { searchValue, selectedKey } = this.state;
         let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
+        const model = parts && partId && parts.getById(partId);
         if(model){
             regions = model.get('regions');
             dimensions = model.get('dimensions');
@@ -108,104 +114,45 @@ class FeatureTree extends Component {
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>
-                    <Tree defaultExpandAll autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}>
-                        {treeNodes}
-                    </Tree>
+                    {
+                        loading ? <LoadingControl isLoading={loading}/> :
+                        <Tree defaultExpandAll autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}>
+                            {treeNodes}
+                        </Tree>
+                    }
                 </div>
             </div>
         )
     }
 
-    componentWillMount(){
-        const {pointId} = this.props;
-        if(pointId){
-            this.setState({
-                selectedKey: 'dimension_'+pointId
-            });
-        }
-    }
-
-    componentDidMount(){
-       this.getDimensionIdPushUrl(this.props);
-    }
-
     componentWillReceiveProps(nextProps){
-        const {model,regionId,isUrlChange,pointId} = nextProps;
-        let isUpdate = model != this.props.model ||
-                    regionId != this.props.regionId;
-        if(isUpdate){
-            this.getDimensionIdPushUrl(nextProps);
-        }
-        if(pointId != this.props.pointId && pointId){
+        const { pointId } = nextProps;
+        if(pointId != this.props.pointId){
             this.setState({
-                selectedKey: 'dimension_'+pointId
-            });
-        }
-    }
-
-    getDimensionIdPushUrl(nowProps){
-        const {model,regionId,isUrlChange,pointId,onCurrentNodeChanged} = nowProps;
-        let regions = [],dimensions = [];
-        if(model){
-            regions = model.get('regions');
-            dimensions = model.get('dimensions');
-        }
-        if(isUrlChange){
-            const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
-            if(onCurrentNodeChanged && pointIdKeys && pointIdKeys.length){
-                onCurrentNodeChanged(pointIdKeys);
-            }
-        }else{
-            if(pointId && onCurrentNodeChanged){
-                let key = 'dimension_' + pointId;
-                onCurrentNodeChanged([key]);
-            }
+                selectedKey: pointId && 'dimension_' + pointId
+            }); 
         }
     }
 
     handleSearchChanged(e) {
-        this.setState({searchValue: e.target.value});
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     handleFeatureSelect(key) {
         const {onCurrentNodeChanged} = this.props;
-        if(onCurrentNodeChanged){
-            onCurrentNodeChanged(key);
-        }
-    }
-
-    getFirstPointId(regions,dimensions,regionId){
-        const pointIdKeys = [];
-        const dimensionObjInRegion = this.getDimensionDataInRegion(regions);
-        dimensions && dimensions.forEach(item => {
-            if(pointIdKeys.length){
-                return;
-            }
-            const currentDimension = dimensionObjInRegion['dimension_'+item.get('id')];
-            let key = null;
-            if(regionId && currentDimension && currentDimension.regionId == regionId){
-                key = 'dimension_' + currentDimension.dimensionId + '_region_' + currentDimension.regionId;
-            }else if(!regionId && currentDimension){
-                key = 'dimension_' + currentDimension.dimensionId + '_no-region';
-            }
-            !pointIdKeys.length && key && pointIdKeys.push(key);
-        });
-        return pointIdKeys;
-    }
-
-    getDimensionDataInRegion(regions){
-        const dimensionObjInRegion = {};
-        regions && regions.forEach(region => {
-            let dimensionIdsOfRegion = region.get('dimensionIds');
-            dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(item => {
-                dimensionIdsOfRegion['dimension_'+item] = {
-                    regionId: region.get('id'),
-                    dimensionId: item
-                };
-            });
-        });
-        return dimensionObjInRegion;
+        onCurrentNodeChanged && onCurrentNodeChanged(key);
     }
 }
 
-module.exports = FeatureTree;
+export default reduxUtility.connectComponent({
+    component: FeatureTree,
+    stateProps: [
+        'parts',
+        'lang'
+    ],
+    actionProps: [
+
+    ]
+});

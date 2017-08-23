@@ -9,10 +9,18 @@ import LoadingControl from 'LoadingControl';
 
 class PointsIndexPage extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            isLoading: false
+        }
+    }
+
     render(){
         const { lang } = this.props;
+        const { isLoading } = this.state;
         
-        if(!this.isExistDimensions){
+        if(!this.isExistDimensions && !isLoading){
             return (
                 <div className="v-points-content">
                     <div className="v-report-loading">
@@ -26,67 +34,85 @@ class PointsIndexPage extends Component {
 
         return (
             <div className="v-points-content">
-                <LoadingControl isLoading={true}/>
+                <LoadingControl isLoading={isLoading}/>
             </div>
         )
     }
 
-    componentWillMount(){
-        const {getModelDetailRequest,params} = this.props;
-        const {partId} = params;
-        this.isExistDimensions = false;
-        getModelDetailRequest({modelId:partId},(err,data) => {
-            const { dimensions } = data || {};
-            this.isExistDimensions = dimensions && dimensions.length;
-        });
+    componentDidMount(){
+        this.isMountedFlag = true;
+        this.getDimensionIdAndPushDimensionUrl();
     }
 
-    componentWillReceiveProps(nextProps){
-        const {parts} = nextProps;
-        const {partId} = nextProps.params;
+    componentDidUpdate(nextProps,nextState){
+        if(this.props.params.partId != nextProps.params.partId){
+            this.getDimensionIdAndPushDimensionUrl();
+        }
+        const { isLoading } = this.state;
+        if(nextState.isLoading != isLoading && !isLoading){
+            this.pushDimensionUrl();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    getDimensionIdAndPushDimensionUrl(){
+        const { parts, setError, getModelDetailRequest } = this.props;
+        const { partId } = this.props.params;
         const model = parts && partId && parts.getById(partId);
-        const dimensions = model && model.get('dimensions');
-        if(partId != this.props.params.partId){
-            this.getDimensionIdAndPushDimensionUrl(nextProps);
-        }
-        if(parts != this.props.parts){
-            this.pushDimensionUrl(nextProps, dimensions);
-        }
-    }
-
-    getDimensionIdAndPushDimensionUrl(nowProps){
-        const {params,parts} = nowProps;
-        const {partId} = params;
-        if(partId){
-            const model = parts.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if(!dimensions){
+        if(model){
+            const dimensions = model.get('dimensions');
+            const regions = model.get('regions');
+            if(!dimensions){
+                this.setState({
+                    isLoading: true
+                },() => {
                     this.isExistDimensions = false;
-                    this.props.getModelDetailRequest({modelId: partId},(err,data) => {
-                        const { dimensions } = data || {};
-                        this.isExistDimensions = dimensions && dimensions.length;
+                    getModelDetailRequest({modelId: partId},(err,data) => {
+                        this.isExistDimensions = data && data.dimensions && data.dimensions.length;
+                        if(this.isMountedFlag){
+                            this.setState({
+                                isLoading: false
+                            });
+                        }
+                        setError(err);
                     });
-                }else{
-                    this.pushDimensionUrl(nowProps, dimensions);
-                }
+                });
+            }else{
+                this.pushDimensionUrl();
             }
         }
     }
 
-    pushDimensionUrl(props,dimensions){
-        dimensions && dimensions.forEach((dimension,index) => {
-            if(index == 0){
-                const {partId,regionId} = props.params;
-                const pointId = dimension.get('id');
-                let path = `/parts/${partId}`;
-                if(regionId){
-                    path = path + `/regions/${regionId}`;
-                }
-                const url = path + `/points/${pointId}`;
-                this.context.router.push(url);
+    pushDimensionUrl(){
+        const { parts } = this.props;
+        const { partId } = this.props.params;
+        const model = parts && partId && parts.getById(partId);
+        if(!model){
+            return;
+        }
+        const dimensions = model.get('dimensions');
+        const regions = model.get('regions');
+        let dimensionId = '';
+        regions && regions.forEach(region => {
+            const dimensionIds = region.get('dimensionIds');
+            if(!dimensionId && dimensionIds){
+                dimensionId = dimensionIds.find((id,index) => index == 0);
             }
         });
+        
+        if(!dimensionId){
+            const dimension = dimensions && dimensions.find((item,index) => index == 0);
+            dimensionId = dimension && dimension.get('id');
+        }
+        
+        let url = `/parts/${partId}/points`;
+        if(dimensionId){
+            url = `/parts/${partId}/points/${dimensionId}`;
+        }
+        this.context.router.push(url);
     }
 }
 
@@ -101,6 +127,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
+        'setError',
         'getModelDetailRequest'
     ]
 });
