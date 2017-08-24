@@ -15,34 +15,32 @@ class PointsDetailsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isUrlChange: false
+            isLoading: false
         };
-        this.getModelRequestFlag = true;
+        this.navMenu = webtop.getPointsSubNav(props) || [];
     }
 
 
     render(){
-        const {lang,routes,parts,appState} = this.props;
-        const {isUrlChange} = this.state;
-        const {regionId,pointId,partId} = this.props.params;
-        let selectedKey = 'tendency';
-        let url = this.getPartsUrl() + 'points/';
+        const { lang, routes, parts, appState } = this.props;
+        const { pointId, partId } = this.props.params;
+        const { isLoading } = this.state;
+        let selectedKey = '';
+        let url = `/parts/${partId}/points/`;
         if(pointId){
             url = url + `${pointId}/`;
         }
-        if(routes.length == 3){
-            selectedKey = '';
-        }else if(routes.length == 4){
+        if(routes.length == 4){
             selectedKey = routes[3].path;
         }
-        let model = this.getModel();
+        
         const navList = webtop.getPointsSubNav({appState,parts,partId,url,lang}),menuItem = [];
         if(navList && navList.length){
             navList.forEach(item => {
                 menuItem.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
             });
         }
-        const dimensionPageUrl = this.getPartsUrl() + `partSetting/monitoringManagement`;
+        const dimensionPageUrl = `/parts/${partId}/partSetting/monitoringManagement`;
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
@@ -50,9 +48,7 @@ class PointsDetailsPage extends Component {
                         <span className="v-dimension-title">{lang.pointMessage}</span>
                         <span className="v-link-dimension"><Link to={dimensionPageUrl}>{lang.managements}</Link></span>
                     </div>
-                    <FeatureTree lang={lang} isUrlChange={isUrlChange}
-                                 regionId={regionId} pointId={pointId}
-                                 model={model} partId={partId}
+                    <FeatureTree pointId={pointId} partId={partId} loading={isLoading}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
                     </FeatureTree>
                 </div>
@@ -66,38 +62,86 @@ class PointsDetailsPage extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {params,parts} = nextProps;
-        let isUpdate = params.partId != this.props.params.partId ||
-            params.regionId != this.props.params.regionId;
-        if(isUpdate){
-            this.setState({
-                isUrlChange: true
-            });
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const { pointId } = this.props.params;
+        const navNode = this.navMenu.find(item => item.id == pointId);
+        pointId && !navNode && this.handleFeatureSelect(["dimension_" + pointId]);
+        this.getDimensions(false);
+    }
+
+    componentDidUpdate(nextProps,nextState) {
+        if(this.props.params.partId != nextProps.params.partId){
+            this.getDimensions(true);
         }
-        if(params.partId != this.props.params.partId){
-            this.getModelRequestFlag = true;
+        const { isLoading } = this.state;
+        if(isLoading != nextState.isLoading && !isLoading){
+            this.pushDimensionUrl();
         }
-        const {partId} = params;
-        if(partId){
-            const model = parts.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if(!dimensions && this.getModelRequestFlag){
-                    this.props.getModelDetailRequest({modelId:partId});
-                    this.getModelRequestFlag = false;
-                }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    getDimensions(isPush){
+        const { parts, getModelDetailRequest } = this.props;
+        const { partId } = this.props.params;
+        const model = parts && partId && parts.getById(partId);
+        if(model){
+            const dimensions = model.get('dimensions');
+            if(!dimensions){
+                this.setState({
+                    isLoading: true
+                },() => {
+                    getModelDetailRequest({modelId:partId},() => {
+                        if(this.isMountedFlag){
+                            this.setState({
+                                isLoading: false
+                            });
+                        }
+                    });
+                });
+            }else{
+                isPush && this.pushDimensionUrl();
             }
         }
     }
 
-    getModel(){
-        const {partId} = this.props.params;
-        if(partId){
-            const {parts} = this.props;
-            return parts.getById(partId);
+    pushDimensionUrl(){
+        const { parts } = this.props;
+        const { partId, pointId } = this.props.params;
+        const model = parts && partId && parts.getById(partId);
+        if(!model){
+            return;
         }
-        return null;
+        const dimensions = model.get('dimensions');
+        const regions = model.get('regions');
+        let dimensionId = '';
+        regions && regions.forEach(region => {
+            const dimensionIds = region.get('dimensionIds');
+            if(!dimensionId && dimensionIds){
+                dimensionId = dimensionIds.find((id,index) => index == 0);
+            }
+        });
+        
+        if(!dimensionId){
+            const dimension = dimensions && dimensions.find((item,index) => index == 0);
+            dimensionId = dimension && dimension.get('id');
+        }
+
+        if(!dimensionId){
+            this.context.router.push(`/parts/${partId}/points`);
+            return;
+        }
+
+        const navNode = this.navMenu.find(item => item.id == pointId);
+        if(navNode){
+            let url = `/parts/${partId}/points/${dimensionId}/${navNode.id}`;
+            this.context.router.push(url);
+            return;
+        }
+        this.handleFeatureSelect(["dimension_" + dimensionId]);
     }
 
     handleFeatureSelect(key){
@@ -108,9 +152,10 @@ class PointsDetailsPage extends Component {
         if(array[0] != "dimension"){
             return;
         }
-        const {appState,routes,parts,params,lang} = this.props;
-        let url = this.getPartsUrl() + `points/${array[1]}/`;
-        const navList = webtop.getPointsSubNav({appState,parts,partId:params.partId,url,lang})
+        const { appState, routes, parts, lang } = this.props;
+        const { partId } = this.props.params;
+        let url = `/parts/${partId}/points/${array[1]}/`;
+        const navList = webtop.getPointsSubNav({appState,parts,partId,url,lang});
         if(routes.length == 3){
             if(navList && navList.length){
                 url = navList[0].url;
@@ -119,18 +164,6 @@ class PointsDetailsPage extends Component {
             url = url + `${routes[3].path}`;
         }
         this.context.router.push(url);
-    }
-
-    getPartsUrl(){
-        const {partId,regionId} = this.props.params;
-        let url = `/parts/`;
-        if(partId){
-            url = url + `${partId}/`;
-        }
-        if(regionId){
-            url = url + `regions/${regionId}/`;
-        }
-        return url;
     }
 }
 
@@ -143,7 +176,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'parts',
         'appState',
-        'dimensions',
         'lang'
     ],
     actionProps: [

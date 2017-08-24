@@ -124,7 +124,7 @@ class SelectPointsForm extends Component {
         const {parts,partId} = nowProps;
         const {listPartsRequest} = this.props;
         if(parts){
-            reduxUtility.getModelDetailsByModelId(partId,this.props)
+            reduxUtility.getModelDetailsByModelId(partId,nowProps)
         }else{
             listPartsRequest();
         }
