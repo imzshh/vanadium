@@ -28,23 +28,28 @@ class ProjectManagementPage extends Component{
     }
 
     render(){
-        const {lang, projects, plants} = this.props;
+        const { lang, projects, plants } = this.props;
         const { isSubmitting, isDeleting, isProjectsLoading, projectModalVisible, projectId, AddProjectModal, modalStatus } = this.state;
 
         const projectColumns = [{
-            title: lang.name,
-            dataIndex: 'name'
+            title: lang.plant,
+            dataIndex: 'plant'
         },{
             title: lang.NO,
             dataIndex: 'code'
+        },{
+            title: lang.name,
+            dataIndex: 'name'
         }];
 
         const projectDataSource = [];
         projects && projects.forEach(item => {
+            const plant = plants && plants.find(el => el.get('id') == item.get('plantId'));
             projectDataSource.push({
                 key: item.get('id'),
                 name: item.get('name'),
                 code: item.get('code'),
+                plant: plant && plant.get('name')
             });
         });
 
