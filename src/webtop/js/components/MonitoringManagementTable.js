@@ -236,7 +236,8 @@ class MonitoringManagementTable extends Component {
             key: dimension.get('id'),
             formula:formula,
             parentCode:dimension.get('name'),
-            childrenCode:dimension.get('code')
+            childrenCode:dimension.get('code'),
+            isFunctional: dimension.get('isFunctional')
         };
         let tolerances = dimension.get('tolerances');
         tolerances.forEach(tolerance => {

@@ -49,8 +49,9 @@ class FunctionSizeForm extends Component {
             });
             return options;
         };
+
         const basicInfo = (data,formula) => {
-            if((!data.key && !isCreateDimension) || formula){
+            if(!isCreateDimension){
                 return <div>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.basicInfo}</div>
@@ -280,18 +281,19 @@ class FunctionSizeForm extends Component {
     handleSubmit(obj){
         let {partId,lang,data,onShowModal,isCreateDimension} = this.props;
         let {formula,monitoringLevelId} = this.state;
-        if(!isCreateDimension && (!formula || !formula.length)){
+        if(!isCreateDimension && !formula){
             message.error(lang.formulaNotNull);
             return;
         }
         let dimension = {
             modelId: partId,
-            code:obj.name,
-            name:obj.name,
-            description:obj.description,
-            formula:formula || [],
-            monitoringLevelId:monitoringLevelId,
-            tolerances:[{
+            code: obj.name,
+            name: obj.name,
+            description: obj.description,
+            formula: formula,
+            isFunctional: !isCreateDimension,
+            monitoringLevelId: monitoringLevelId,
+            tolerances: [{
                 dimensionId:0,
                 code:'Nominal',
                 name:'Nominal',
@@ -434,7 +436,7 @@ class FunctionSizeModal extends Component {
         if(feature&&feature.key){
             title = lang.editMonitoringPointMessage;
         }
-        
+
         return (
             <Modal maskClosable={false} title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">

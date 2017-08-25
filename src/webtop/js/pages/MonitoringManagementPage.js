@@ -24,6 +24,7 @@ class MonitoringManagementPage extends Component {
         this.state = {
             queryValue: '',
             functionSizeVisible:false,
+            isUpdateDimension: false,
             leadDimensionsModalVisible: false,
             regionVisible:false,
             deviceVisible:false,
@@ -36,7 +37,7 @@ class MonitoringManagementPage extends Component {
     render(){
         const {lang, params, appState, parts} = this.props;
         const {feature, regionVisible, deviceVisible, DeletedMonitoringVisible, fixtures, functionSizeVisible,
-            queryValue, leadDimensionsModalVisible, isCreateDimension} = this.state;
+            queryValue, leadDimensionsModalVisible, isCreateDimension, isUpdateDimension} = this.state;
         const {partId='', regionId=''} = this.props.params;
 
         const part = parts && partId && parts.getById(partId);
@@ -68,7 +69,8 @@ class MonitoringManagementPage extends Component {
                             </div>
                             <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible}
                                                         onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
-                            <FunctionSizeModal partId={partId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} feature={feature}
+                            <FunctionSizeModal partId={partId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} 
+                                               feature={isUpdateDimension ? feature : {}}
                                                onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
                             <RegionManagementModal partId={partId} regionVisible={regionVisible} dimensions={dimensions} regions={regions}
                                                    onShowModal={this.handleDisplayRegionModal.bind(this)}/>
@@ -157,7 +159,7 @@ class MonitoringManagementPage extends Component {
     handlerNewFunctionSizeClick(){
         this.setState({
             functionSizeVisible: true,
-            feature: {},
+            isUpdateDimension: false,
             isCreateDimension: false,
         });
     }
@@ -165,7 +167,7 @@ class MonitoringManagementPage extends Component {
     handlerNewDimensionClick(){
         this.setState({
             functionSizeVisible: true,
-            feature: {},
+            isUpdateDimension: false,
             isCreateDimension: true,
         });
     }
@@ -174,7 +176,9 @@ class MonitoringManagementPage extends Component {
         const {feature} = this.state;
         if(feature.key){
             this.setState({
-                functionSizeVisible: true
+                functionSizeVisible: true,
+                isUpdateDimension: true,
+                isCreateDimension: !feature.isFunctional
             });
         }
     }
