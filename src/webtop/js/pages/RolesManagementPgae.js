@@ -133,7 +133,7 @@ class RolesManagementPage extends Component {
     handleDeleteUserInRole(userId,userName){
         const { lang } = this.props;
         confirm({
-            title: lang.confirmDeleteItem.replace("${name}",userName),
+            title: lang.confirmRemoveItem.replace("${name}",userName),
             onOk: () => {
                 const { roleId } = this.props.params;
                 const options = {

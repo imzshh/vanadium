@@ -280,7 +280,7 @@ class ProjectReportsPage extends Component {
     handleDeleteReport(reportId,reportName){
         const { lang } = this.props;
         confirm({
-            title: lang.confirmDeleteItem.replace("${name}",reportName),
+            title: lang.confirmRemoveItem.replace("${name}",reportName),
             onOk: () => {
                 const { projectId } = this.props.params;
                 const { groupId } = this.state;

@@ -191,6 +191,7 @@ export default {
     confirmDeleteMonitoringLevel:'Are you sure to delete level of monitoring?',
     confirmDeleteRegion:'Are you sure to delete region?',
     confirmDeleteSample:'Are you sure to delete cycle?',
+    confirmRemoveItem: 'Are you sure to remove "${name}"?',
     confirmSaveAnalyzeIssueForm:`Are you sure to save issue analysis?`,
     confirmSaveDistributeIssueForm:`Are you sure to save issue distribution?`,
     confirmSaveRaiseIssueForm:`Are you sure to save issue raising?`,

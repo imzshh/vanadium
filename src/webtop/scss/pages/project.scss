@@ -43,11 +43,16 @@
     }
 
     &-nav {
+        position: relative;
         float: left;
         width: 150px;
         height: 100%;
 
         &-items {
+            position: absolute;
+            top: 40px;
+            bottom: 0;
+            width: 100%;
             overflow: auto;
         }
     }
