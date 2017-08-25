@@ -4,9 +4,10 @@ import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 
-
 import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
+import { Tabs } from "antd";
+const TabPane = Tabs.TabPane;
 
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 
@@ -16,13 +17,14 @@ class SingleArchivedReportDetailsPage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            isLoading: false
+            isLoading: false,
+            tabSelectedKey: ''
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {reportTpl, isLoading } = this.state;
+        const {reportTpl, isLoading, tabSelectedKey } = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSet,mastPages} = reportTpl || {};
@@ -37,33 +39,51 @@ class SingleArchivedReportDetailsPage extends Component {
             });
         }
 
-        const page = pages && pages[0] || {};
-        const pageAttributes = page.attributes && Object.assign({},page.attributes);
-
-        const pageInfo = {pageNum: 1,total: pages && pages.length};
-        if(paramsLength){
-            pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
-                const pageItem = pageAttributes[pageItemKey];
-                const sourceFieldValue = urlParams[pageItem.sourceFieldName];
-                if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
-                    pageItem.value = sourceFieldValue;
-                }
-            });
-        }
-
         if(isLoading){
-            return (<div className="v-single-canvas-component-container">
+            return (<div className="v-single-archive-page">
                 <LoadingControl isLoading={isLoading}/>
             </div>)
         }
 
         return (
-            <div className="v-view-report v-overflow-hidden">
-                <div className="v-single-archive-page-content" style={{zoom: 862/1188}}>
-                    <ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
-                                                          index={0} state="export" pageSetting={pageInfo} mastPages={mastPages}/>
+            <div className="v-single-archive-page">
+                <div className="v-tabs">
+                    <Tabs activeKey={tabSelectedKey + ''}>
+                        {
+                            pages && pages.map((page,index) => {
+                                const pageAttributes = page.attributes && Object.assign({},page.attributes);
+                                const pageInfo = {pageNum: index+1,total: pages.length};
+                                if(paramsLength){
+                                    pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
+                                        const pageItem = pageAttributes[pageItemKey];
+                                        const sourceFieldValue = urlParams[pageItem.sourceFieldName];
+                                        if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
+                                            pageItem.value = sourceFieldValue;
+                                        }
+                                    });
+                                }
+                                return <TabPane tab={page.name} key={page.id}>
+                                    <div className="v-canvas-normal" style={{zoom: 862/1188}}>
+                                        <ReportTemplateCanvasControl pageComponents={page.components} pageAttributes={pageAttributes}
+                                                        reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
+                                                        index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/> 
+                                    </div> 
+                                </TabPane>
+                            })
+                        }
+                    </Tabs>
                 </div>
+                <ul className="v-tabs-footer">
+                    {
+                        pages && pages.map(tab => {
+                            let liClassName = "v-tabs-item";
+                            if(tab.id == tabSelectedKey){
+                                liClassName = "v-tabs-item v-tabs-item-selected";
+                            }
+                            return <li key={tab.id} className={liClassName} onClick={(e) => this.handleSwitchTab(e,tab || {})}></li>
+                        })
+                    }
+                </ul>
             </div>
         )
     }
@@ -87,6 +107,30 @@ class SingleArchivedReportDetailsPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
+        this.tabsSwitchInterval && clearInterval(this.tabsSwitchInterval);
+    }
+
+    handleSwitchTab(e,item){
+        this.setState({
+            tabSelectedKey: item.id
+        });
+    }
+
+    listenSetInterval(reportTpl){
+        const { pages=[] } = reportTpl || {};
+        const total = pages.length;
+        if(total){
+            this.tabsSwitchInterval && clearInterval(this.tabsSwitchInterval);
+            this.tabsSwitchInterval = setInterval(() => {
+                const { tabSelectedKey } = this.state;
+                let currentIndex = pages.findIndex(item => item.id == tabSelectedKey);
+                currentIndex = currentIndex > -1 && currentIndex < total - 1 ? currentIndex + 1 : 0;
+                const { id } = pages[currentIndex] || {};
+                this.setState({
+                    tabSelectedKey: id
+                });
+            },5000);
+        }
     }
 
     getReportsTemplate(){
@@ -96,15 +140,21 @@ class SingleArchivedReportDetailsPage extends Component {
             this.setState({
                 isLoading: true
             },() => {
+                let reportTemplate = null;
                 reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                     if(this.isMountedReportTplFlag){
                         const {detail,name} = body.reportArchive || {};
                         const reportTpl = objectUtility.parseReportTemplateData(detail);
+                        const { pages=[] } = reportTpl || {};
+                        reportTemplate = reportTpl;
                         this.setState({
                             reportTpl: reportTpl,
+                            tabSelectedKey: pages[0] && pages[0].id || '',
                             isLoading: false
                         });
                     }
+                }).then(() => {
+                    this.listenSetInterval(reportTemplate);
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);
