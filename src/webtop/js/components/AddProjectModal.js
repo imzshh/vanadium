@@ -1,0 +1,135 @@
+import React, {Component} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+
+import {Button, Menu, message, Modal, Form, Input, Select, Table} from 'antd';
+const FormItem = Form.Item;
+const MenuItem = Menu.Item;
+const confirm = Modal.confirm;
+const Option = Select.Option;
+
+class AddProjectModal extends Component {
+
+    constructor(props){
+        super(props);
+        const { projects, projectId } = props;
+        const project = projects && projects.find(item => item.get('id') == projectId);
+        this.state = {
+            plantId: project && project.get('plantId') || '', 
+            projectName: project && project.get('name') || '', 
+            projectCode: project && project.get('code') || '', 
+            projectDescription: project && project.get('description') || ''
+        }
+    }
+
+    render(){
+        const { lang, visible, loading=false, plants } = this.props;
+        const { plantId, projectName, projectCode, projectDescription } = this.state;
+
+        const formItemLayout = {
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16}
+        };
+        const btnLayout = {
+            wrapperCol: { span: 16,offset: 8}
+        };
+
+        return (
+            <Modal title={lang.project} visible={visible} footer={null} onCancel={this.handleCancelProjectModal.bind(this)}>
+                 <div className="v-form-container-sm" style={{padding: '10px 0'}}>
+                    <Form>
+                        <FormItem {...formItemLayout} label={lang.plant} required>
+                            <Select value={plantId} onChange={this.handleListenPlantIdChange.bind(this)}>
+                                {
+                                    plants && plants.map(plant => {
+                                        return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('name')}</Option>
+                                    })
+                                }
+                            </Select>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.name} required>
+                            <Input value={projectName} onChange={this.handleListenNameChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.NO}>
+                            <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.description}>
+                            <Input type="textarea" value={projectDescription} onChange={this.handleListenDescriptionChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...btnLayout}>
+                            <Button type="primary" loading={loading} disabled={loading} 
+                                    onClick={this.handleOkProjectSetting.bind(this)}>{lang.save}</Button>
+                        </FormItem>
+                    </Form>
+                </div>
+            </Modal>
+        )
+    }
+
+    componentWillReceiveProps(nextProps){
+        const { projects, projectId } = nextProps;
+        if(this.props.projectId != projectId){
+            const project = projects && projects.find(item => item.get('id') == projectId);
+            this.setState({
+                projectCode: project && project.get('code') || '',
+                projectName: project && project.get('name') || '',
+                projectDescription: project && project.get('description') || '',
+                plantId: project.get('plantId') || '',
+            });
+        }
+    }
+
+    handleListenPlantIdChange(value){
+        this.setState({
+            plantId: value
+        });
+    }
+
+    handleListenNameChange(e){
+        this.setState({
+            projectName: e.target.value
+        });
+    }
+
+    handleListenCodeChange(e){
+        this.setState({
+            projectCode: e.target.value
+        });
+    }
+
+    handleListenDescriptionChange(e){
+         this.setState({
+            projectDescription: e.target.value
+        });
+    }
+
+    handleOkProjectSetting(){
+        const { onSure } = this.props;
+        const { plantId, projectCode, projectName, projectDescription } = this.state;
+        if(!plantId){
+            message.error(lang.noSelectedPlant);
+            return;
+        }
+        if(!projectName){
+            message.error(lang.nameNotNull);
+            return;
+        }
+        onSure && onSure({ plantId, projectCode, projectName, projectDescription });
+    }
+
+    handleCancelProjectModal(){
+        const { onCancel } = this.props;
+        onCancel && onCancel();
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: AddProjectModal,
+    stateProps: [
+        'lang',
+        'plants',
+        'projects'
+    ],
+    actionProps: [
+
+    ]
+});

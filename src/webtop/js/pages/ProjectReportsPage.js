@@ -103,7 +103,7 @@ class ProjectReportsPage extends Component {
                                         <div className="v-template-btn-menu">
                                             <div className="v-template-btn-menu-item">
                                                 <Tooltip placement="top" title={lang.remove}>
-                                                    <span onClick={() => this.handleDeleteReport(id,name)}>
+                                                    <span onClick={() => this.handleDeleteReport(report.id,name)}>
                                                         <FontAwesome type="trash-o" />
                                                     </span>
                                                 </Tooltip>
@@ -247,7 +247,7 @@ class ProjectReportsPage extends Component {
         const { lang } = this.props;
         const { projectId } = this.props.params;
         const { groupId, groupName } = this.state;
-        if(projectId){
+        if(!projectId){
             return;
         }
         if(!groupId){

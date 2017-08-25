@@ -5,12 +5,10 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import AddProjectModal from '../components/AddProjectModal';
 import LoadingControl from 'LoadingControl';
-import {Button, Menu, message, Modal, Form, Input, Select} from 'antd';
-const FormItem = Form.Item;
-const MenuItem = Menu.Item;
+import {Button, message, Modal, Form, Table} from 'antd';
 const confirm = Modal.confirm;
-const Option = Select.Option;
 
 import * as projectApi from '../apis/projectApi';
 
@@ -19,90 +17,68 @@ class ProjectManagementPage extends Component{
     constructor(props){
         super(props);
         this.state = {
-            projectCode: null,
-            projectName: null,
-            projectDescription: '',
-            plantId: '',
+            projectId: '',
+            modalStatus: 'create',
             isSubmitting: false,
             isDeleting: false,
-            isProjectsLoading: false
+            isProjectsLoading: false,
+            projectModalVisible: false,
+            AddProjectModal: Form.create()(AddProjectModal)
         };
     }
 
     render(){
-        const {lang, projects, plants} = this.props;
-        const {projectId} = this.props.params;
-        const {plantId, projectCode, projectName, projectDescription, isSubmitting, isDeleting, isProjectsLoading} = this.state;
-        const formItemLayout = {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 16}
-        };
-        const btnLayout = {
-            wrapperCol: { span: 16,offset: 8}
-        };
+        const { lang, projects, plants } = this.props;
+        const { isSubmitting, isDeleting, isProjectsLoading, projectModalVisible, projectId, AddProjectModal, modalStatus } = this.state;
+
+        const projectColumns = [{
+            title: lang.plant,
+            dataIndex: 'plant'
+        },{
+            title: lang.NO,
+            dataIndex: 'code'
+        },{
+            title: lang.name,
+            dataIndex: 'name'
+        }];
+
+        const projectDataSource = [];
+        projects && projects.forEach(item => {
+            const plant = plants && plants.find(el => el.get('id') == item.get('plantId'));
+            projectDataSource.push({
+                key: item.get('id'),
+                name: item.get('name'),
+                code: item.get('code'),
+                plant: plant && plant.get('name')
+            });
+        });
 
         return (
-            <div className="v-setting-page">
-                <div className="v-setting-tools">
+            <div>
+                <div className="v-management-tools">
                     <Button type="primary" onClick={this.handleAddProject.bind(this)}>{lang.add}</Button>
+                    <Button onClick={this.handleUpdateProject.bind(this)}>{lang.edit}</Button>
                     <Button loading={isDeleting} disabled={isDeleting} onClick={this.handleDeleteProject.bind(this)}>{lang.delete}</Button>
+                    <AddProjectModal visible={projectModalVisible} loading={isSubmitting} projectId={modalStatus == "update" ? projectId: ''}
+                                        onSure={this.handleSureSaveProject.bind(this)} 
+                                        onCancel={this.handleCancelProjectModal.bind(this)}/>
                 </div>
-                {
-                    isProjectsLoading ? <div className="v-setting-left-nav">
-                        <LoadingControl isLoading={isProjectsLoading}/>
-                    </div>
-                        :
-                        <div className="v-setting-left-nav">
-                            {
-                                projects && projects.count() ?
-                                    <Menu selectedKeys={[projectId]} onClick={this.handleSelectProject.bind(this)}>
-                                        {
-                                            projects.map(item => {
-                                                const projectId = item.get('id');
-                                                const projectName = item.get('name');
-                                                return <MenuItem key={projectId} id={projectId}>{projectName}</MenuItem>;
-                                            })
-                                        }
-                                    </Menu>
-                                    :
-                                    <div className="v-no-data-prompt">{lang.noData}</div>
-                            }
-                        </div>
-                }
-                <div className="v-setting-right-form">
-                    <div className="v-form-container-sm">
-                        <Form>
-                            <FormItem {...formItemLayout} label={lang.plant} required>
-                                <Select value={plantId} onChange={this.handleListenPlantIdChange.bind(this)}>
-                                    {
-                                        plants && plants.map(plant => {
-                                            return <Option key={plant.get('id')} value={plant.get('id')}>{plant.get('name')}</Option>
-                                        })
-                                    }
-                                </Select>
-                            </FormItem>
-                            <FormItem {...formItemLayout} label={lang.NO}>
-                                <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
-                            </FormItem>
-                            <FormItem {...formItemLayout} label={lang.name}>
-                                <Input value={projectName} onChange={this.handleListenNameChange.bind(this)}/>
-                            </FormItem>
-                            <FormItem {...formItemLayout} label={lang.description}>
-                                <Input type="textarea" value={projectDescription} onChange={this.handleListenDescriptionChange.bind(this)}/>
-                            </FormItem>
-                            <FormItem {...btnLayout}>
-                                <Button type="primary" loading={isSubmitting} disabled={isSubmitting} onClick={this.handlerSaveProjectSetting.bind(this)}>{lang.save}</Button>
-                            </FormItem>
-                        </Form>
-                    </div>
-                </div>
+                 <div className="v-management-table">
+                     {
+                         isProjectsLoading ? <LoadingControl isLoading={isProjectsLoading} style={{height: 300}}/> : 
+                             !projectDataSource.length ? <div className="v-no-data-prompt">{lang.noData}</div> : 
+                                    <Table size="middle" columns={projectColumns} dataSource={projectDataSource} 
+                                            rowClassName={this.setProjectRowClassName.bind(this)}
+                                            onRowClick={this.handleSelectProject.bind(this)}/>
+                     }
+                </div> 
             </div>
         )
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {projects, plants, listPlantsRequest} = this.props;
+        const { projects, plants, listPlantsRequest } = this.props;
         if (!projects || !projects.count()) {
             this.getProjects();
         }
@@ -111,79 +87,54 @@ class ProjectManagementPage extends Component{
         }
     }
 
-    componentDidUpdate(nextProps){
-        const {projects} = this.props;
-        const {projectId} = this.props.params;
-        if(projects != nextProps.projects){
-            this.setInitProject();
-        }
-        if(projectId != nextProps.params.projectId){
-            if(projectId){
-                this.setInitProject();
-            }else{
-                this.setState({
-                    projectCode: null,
-                    projectName: null,
-                    projectDescription: '',
-                    plantId: ''
-                });
-            }
-        }
-    }
-
-    setInitProject(){
-        const {projects} = this.props;
-        const {projectId} = this.props.params;
-        const project = projects && projectId && projects.find(item => projectId == item.get('id'));
-        if(project){
-            this.setState({
-                projectCode: project.get('code'),
-                projectName: project.get('name'),
-                projectDescription: project.get('description'),
-                plantId: project.get('plantId') || '',
-            });
-        }
-    }
-
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
 
     handleAddProject(){
-        this.context.router.push(`/admin/projects`);
-    }
-
-    handleListenPlantIdChange(value){
         this.setState({
-            plantId: value
+            AddProjectModal: Form.create()(AddProjectModal),
+            projectModalVisible: true,
+            modalStatus: 'create'
         });
     }
 
-    handleListenDescriptionChange(e){
+    handleUpdateProject(){
+        const { projectId } = this.state;
+        if(!projectId){
+            const { lang } = this.props;
+            message.error(lang.selectDeleteProject);
+            return;
+        }
         this.setState({
-            projectDescription: e.target.value,
+            AddProjectModal: Form.create()(AddProjectModal),
+            projectModalVisible: true,
+            modalStatus: 'update'
         });
     }
 
-    handleListenCodeChange(e){
+    handleSelectProject(item){
         this.setState({
-            projectCode: e.target.value,
+            projectId: item.key
         });
     }
 
-    handleListenNameChange(e){
-        this.setState({
-            projectName: e.target.value,
-        });
+    setProjectRowClassName(item){
+        const { projectId } = this.state;
+        if(item.key == projectId){
+            return "v-management-table-row-selected";
+        }
     }
 
-    handleSelectProject(e){
-        this.context.router.push(`/admin/projects/${e.key}`);
+    handleCancelProjectModal(){
+        this.setState({
+            projectModalVisible: false
+        });
     }
 
     handleDeleteProject(){
         const {lang} = this.props;
-        const {projectId} = this.props.params;
+        const { projectId } = this.state;
         if(!projectId){
             message.error(lang.selectDeleteProject);
             return;
@@ -222,13 +173,8 @@ class ProjectManagementPage extends Component{
         projectApi.deleteProject(projectId).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    projectCode: null,
-                    projectName: null,
-                    projectDescription: null,
-                    plantId: '',
                     isDeleting: false
                 });
-                this.context.router.push(`/admin/projects`);
                 message.success(lang.deletedSuccessfully);
             }
         }).then(() => {
@@ -243,34 +189,33 @@ class ProjectManagementPage extends Component{
         });
     }
 
-    handlerSaveProjectSetting(){
+    handleSureSaveProject(data){
         const {lang} = this.props;
-        const {projectId} = this.props.params;
-        const {plantId, projectCode, projectName, projectDescription, isSubmitting} = this.state;
-        if(!plantId){
-            message.error(lang.noSelectedPlant);
+        const { projectId, isSubmitting, modalStatus } = this.state;
+        const { plantId, projectCode, projectName, projectDescription } = data || {};
+        if(isSubmitting){
             return;
         }
-        const project = {
-            code: projectCode,
-            name: projectName,
-            category: "Vehicle",
-            plantId: plantId,
-            description: projectDescription
-        };
-        const options = {
-            project: project
-        };
-        if(projectId){
-            options.projectId = projectId;
-            !isSubmitting && this.setState({
-                isSubmitting: true
-            },() => {
-                this.editProjectRequest(options);
-            });
-        }else{
-            this.createProjectRequest(options);
-        }
+        this.setState({
+            isSubmitting: true
+        },() => {
+            const options = {
+                project: {
+                    code: projectCode,
+                    name: projectName,
+                    category: "Vehicle",
+                    plantId: plantId,
+                    description: projectDescription
+                }
+            };
+            if(modalStatus == "update"){
+                options.projectId = projectId;
+                projectId && this.editProjectRequest(options);
+            }else if(modalStatus == "create"){
+                this.createProjectRequest(options);
+            }
+        });
+        
     }
 
     editProjectRequest(project){
@@ -278,7 +223,8 @@ class ProjectManagementPage extends Component{
         projectApi.editProject(project).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    isSubmitting: false
+                    isSubmitting: false,
+                    projectModalVisible: false
                 });
                 message.success(lang.editSuccessfully);
             }
@@ -298,14 +244,19 @@ class ProjectManagementPage extends Component{
         const {lang, setError} = this.props;
         projectApi.createProject(project).then(({response, body}) => {
             if(this.isMountedFlag){
-                const projectId = body.project && body.project.id;
-                this.context.router.push(`/admin/projects/${projectId}`);
+                this.setState({
+                    isSubmitting: false,
+                    projectModalVisible: false
+                });
                 message.success(lang.addSuccessfully);
             }
         }).then(() => {
             this.isMountedFlag && this.getProjects();
         }).catch(err => {
             if(this.isMountedFlag){
+                this.setState({
+                    isSubmitting: false
+                });
                 setError(err);
             }
         });
