@@ -188,6 +188,7 @@ export default {
     confirmDeleteMonitoringLevel:'确定要删除此测点级别吗？',
     confirmDeleteRegion:'确认要删除此区域吗？',
     confirmDeleteSample:'确认要删除此样本吗？',
+    confirmRemoveItem: '确认要移除 “${name}” 吗？',
     confirmSaveAnalyzeIssueForm:`确定保存“问题分析”表单吗？`,
     confirmSaveDistributeIssueForm:`确定保存“问题分配”表单吗？`,
     confirmSaveRaiseIssueForm:`确定保存“问题提出”表单吗？`,

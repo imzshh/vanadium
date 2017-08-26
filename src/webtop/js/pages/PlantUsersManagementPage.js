@@ -162,7 +162,7 @@ class PlantUsersManagementPage extends Component{
         if(item.id){
             const { lang } = this.props;
             confirm({
-                title: lang.confirmDeleteItem.replace("${name}",item.account),
+                title: lang.confirmRemoveItem.replace("${name}",item.account),
                 onOk: () => {
                     const { plantId } = this.props.params;
                     const options = {

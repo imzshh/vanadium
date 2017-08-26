@@ -126,7 +126,6 @@ class AddDescriptionMessageBox extends Component {
         uploadUtility.uploadFile(repositories,file,(err,body) => {
             if(this.isMountedFlag){
                 if(err){
-                    message.success(lang.uploadFail);
                     setError(err);
                     return false;
                 }

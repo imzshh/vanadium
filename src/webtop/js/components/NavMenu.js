@@ -88,6 +88,6 @@ export default reduxUtility.connectComponent({
         'pendingIssuesCount'
     ],
     actionProps: [
-        'setError',
+        
     ]
 });

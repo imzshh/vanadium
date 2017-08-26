@@ -279,7 +279,6 @@ export default reduxUtility.connectComponent({
         'regions'
     ],
     actionProps: [
-        'setError',
         'getModelDetailRequest'
     ]
 });

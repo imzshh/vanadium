@@ -267,6 +267,6 @@ export default reduxUtility.connectComponent({
         'parts',
     ],
     actionProps: [
-        'setError'
+        
     ]
 });

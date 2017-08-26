@@ -298,7 +298,6 @@ class ReportListPage extends Component {
             this.getReportTemplates();
         }).catch(err => {
             if(this.isMountedFlag){
-                message.success(lang.setUpFailed);
                 setError(err);
             }
         });

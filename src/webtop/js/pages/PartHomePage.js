@@ -62,23 +62,24 @@ class PartHomePage extends Component {
     parseFirstPart(){
         const {plants, projects, parts, appState, lang} = this.props;
         let partObj = null;
-        plants && projects && plants.forEach(plant => {
+        parts && plants && projects && plants.forEach(plant => {
             if(partObj){
                 return;
             }
             const plantId = plant.get('id');
-            const firstProject = projects.find(project => project.get('plantId') == plantId);
-            if(firstProject && parts){
-                const projectId = firstProject.get('id');
-                const firstPart = parts.find(part => part.get('projectId') == projectId && part.get('plantId') == plantId);
-                if(firstPart && webtop.hasPartPermission(appState,firstPart)){
-                    partObj = {
-                        plantId: plantId,
-                        projectId: projectId,
-                        partId: firstPart.get('id')
-                    };
+            projects.forEach(project => {
+                if(project.get('plantId') == plantId && !partObj){
+                    const projectId = project.get('id');
+                    const firstPart = parts.find(part => part.get('projectId') == projectId && part.get('plantId') == plantId);
+                    if(firstPart && webtop.hasPartPermission(appState,firstPart)){
+                        partObj = {
+                            plantId: plantId,
+                            projectId: projectId,
+                            partId: firstPart.get('id')
+                        };
+                    }
                 }
-            }
+            });
         });
         if(!partObj){
             parts && parts.forEach(part => {
@@ -109,7 +110,6 @@ export default reduxUtility.connectComponent({
         'parts',
     ],
     actionProps: [
-        'setError',
         'listPartsRequest',
     ]
 })

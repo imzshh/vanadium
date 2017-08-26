@@ -156,7 +156,6 @@ export default reduxUtility.connectComponent({
         'appState'
     ],
     actionProps: [
-        'setError',
         'listPartsRequest'
     ]
 });

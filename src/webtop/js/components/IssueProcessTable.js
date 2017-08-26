@@ -301,6 +301,6 @@ export default reduxUtility.connectComponent({
         'groups'
     ],
     actionProps: [
-        'setError'
+        
     ]
 });

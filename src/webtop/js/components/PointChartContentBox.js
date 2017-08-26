@@ -121,7 +121,6 @@ export default reduxUtility.connectComponent({
         'reports'
     ],
     actionProps: [
-        'setError',
         'reportsListRequest'
     ]
 });
