@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/6/19.
  */
 import React, {Component} from 'react';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import GroupControl from './GroupControl';
@@ -23,7 +24,9 @@ class ReportComponentListControl extends Component {
         const {lang,partId} = this.props;
         const {dimensionSelectModalVisible} = this.state;
 
-        if(!partId){
+        const { from } = apiUtility.getParams() || {};
+
+        if(from == "protal"){
             return (
                 <div>
                     <GroupControl title={lang.basic}>

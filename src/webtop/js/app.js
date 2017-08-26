@@ -270,7 +270,8 @@ class Root extends Component {
                         </Route>
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
-                        <Route path="reports/:reportId" component={PreviewReportTemplatePage}/>
+                        <Route path="reports/:reportId" component={ViewReportPage}/>
+                        <Route path="reports/:reportId/view" component={PreviewReportTemplatePage}/>
                         <Route path="reports/:reportId/edit" component={EditReportPage}/>
                         <Route path="reports/:reportId/isArchive/:isArchive" component={PreviewReportTemplatePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>

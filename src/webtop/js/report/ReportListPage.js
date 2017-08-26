@@ -83,16 +83,8 @@ class ReportListPage extends Component {
                             <div className="v-report-template-menu">
                                 {
                                     reportTemplates && reportTemplates.map(item => {
-                                        let editReportUrl = `reports/${item.get('id')}/edit`;
-                                        let viewReportUrl = `reports/${item.get('id')}`;
-                                        if(partId){
-                                            editReportUrl = `parts/${partId}/reports/${item.get('id')}/edit`;
-                                            viewReportUrl = `parts/${partId}/reports/${item.get('id')}`;
-                                            if(regionId){
-                                                editReportUrl = `parts/${partId}/regions/${regionId}/reports/${item.get('id')}/edit`;
-                                                viewReportUrl = `parts/${partId}/regions/${regionId}/reports/${item.get('id')}`;
-                                            }
-                                        }
+                                        const editReportUrl = `widgets/reports/${item.get('id')}/edit`;
+                                        const viewReportUrl = `widgets/reports/${item.get('id')}`;
                                         return (
                                             <div className="v-report-template-item" key={item.get('id')}>
                                                 <div className="v-template-btn-menu">
@@ -105,7 +97,7 @@ class ReportListPage extends Component {
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.editReport}>
-                                                            <Link to={editReportUrl}>
+                                                            <Link to={editReportUrl} target="_blank">
                                                                 <FontAwesome type="edit" />
                                                             </Link>
                                                         </Tooltip>
@@ -125,7 +117,7 @@ class ReportListPage extends Component {
                                                         </Tooltip>
                                                     </div>
                                                 </div>
-                                                <Link to={viewReportUrl} className="v-template-menu-link">{item.get('name')}</Link>
+                                                <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
                                             </div>
                                         );
                                     })
@@ -168,13 +160,10 @@ class ReportListPage extends Component {
     }
 
     handleAddReportTemplateClick(){
-        const {partId,regionId} = this.props.params;
+        const {partId} = this.props.params;
         let newReportUrl = `reports/new`;
         if(partId){
             newReportUrl = `parts/${partId}/reports/new`;
-            if(regionId){
-                newReportUrl = `parts/${partId}/regions/${regionId}/reports/new`;
-            }
         }
         this.context.router.push(newReportUrl);
     }
