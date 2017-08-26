@@ -206,6 +206,6 @@ export default reduxUtility.connectComponent({
         'users',
     ],
     actionProps: [
-        'setError',
+        
     ]
 });

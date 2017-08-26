@@ -156,7 +156,6 @@ export default reduxUtility.connectComponent({
         'fixtures'
     ],
     actionProps: [
-        'setError',
         'listStationsRequest',
         'listFixturesRequest'
     ]

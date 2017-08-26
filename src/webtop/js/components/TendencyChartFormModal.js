@@ -110,6 +110,6 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        
     ]
 });

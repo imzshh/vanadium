@@ -1645,7 +1645,6 @@ class EditReportPage extends Component {
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
-                message.error(lang.editFailed);
                 setError && setError(err);
             }
         });

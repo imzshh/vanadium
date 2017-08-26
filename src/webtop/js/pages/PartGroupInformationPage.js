@@ -214,7 +214,6 @@ class PartGroupInformationPage extends Component {
             listPartsRequest();
         }).catch(err => {
             if(this.isMountedFlag){
-                message.error(lang.editFailed);
                 setError(err);
             }
         });

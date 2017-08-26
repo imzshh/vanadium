@@ -121,7 +121,6 @@ export default reduxUtility.connectComponent({
         'dimension'
     ],
     actionProps: [
-        'setError',
         'detailsDimensionRequest'
     ]
 });

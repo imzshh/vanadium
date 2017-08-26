@@ -1740,7 +1740,6 @@ class MakeReportPage extends Component {
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
-                message.error(lang.addFailed);
                 setError && setError(err);
             }
         });

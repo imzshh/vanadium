@@ -137,7 +137,6 @@ export default reduxUtility.connectComponent({
         'unreadNotifications'
     ],
     actionProps: [
-        'setError',
         'listNotificationsRequest'
     ]
 });

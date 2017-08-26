@@ -201,7 +201,6 @@ class LeadDimensionsMessage extends Component {
             }).then(() => {
                 getModelDetailRequest && getModelDetailRequest({modelId: partId});
             }).catch(err => {
-                message.error(lang.importFailed);
                 this.props.setError(err);
             });
         }

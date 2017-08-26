@@ -591,7 +591,6 @@ export default reduxUtility.connectComponent({
         'issueTypesOrReasons'
     ],
     actionProps: [
-        'setError',
         'getModelDetailRequest',
         'listIssueTypesOrReasonsRequest',
         'listPartsRequest'

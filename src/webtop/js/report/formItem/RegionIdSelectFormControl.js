@@ -146,7 +146,6 @@ export default reduxUtility.connectComponent({
         'partGroups'
     ],
     actionProps: [
-        'setError',
         'listPartsRequest'
     ]
 });

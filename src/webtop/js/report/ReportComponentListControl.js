@@ -121,9 +121,9 @@ class ReportComponentListControl extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
                             <FontAwesome type="line-chart"/><span>{lang.paretoChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
+                        {/* <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
                             <FontAwesome type="line-chart"/><span>{lang.skeletonChart}</span>
-                        </li>
+                        </li> */}
                         <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
                             <FontAwesome type="line-chart"/><span>{lang.qualificationRateChart}</span>
                         </li>
@@ -258,6 +258,6 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        
     ]
 });
