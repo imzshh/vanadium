@@ -5,7 +5,8 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import LoadingControl from 'LoadingControl';
-import { Modal, Table } from 'antd';
+import { Modal, Table, Input, Icon } from 'antd';
+const Search = Input.Search;
 
 import * as userApi from '../apis/usersApi';
 
@@ -17,24 +18,39 @@ class SelectUsersModal extends Component {
             users: null,
             keys: [],
             userList: [],
-            isLoading: false
+            isLoading: false,
+            searchValue: ''
         };
     }
 
     render(){
         const { visible, lang } = this.props;
-        const { users, keys, isLoading } = this.state;
+        const { users, keys, isLoading, searchValue } = this.state;
 
         const columns = [{
+            title: lang.name,
+            dataIndex: 'name',
+            width: '50%'
+        },{
             title: lang.userName,
-            dataIndex: 'name'
+            dataIndex: 'account',
+            width: '50%'
         }];
 
         let dataSource = [];
+        const lowerSearchValue = searchValue && searchValue.toLowerCase();
         users && users.forEach(user => {
+            const userName = user.name;
+            const userAccount = user.account;
+            const lowerUserName = userName && userName.toLowerCase();
+            const lowerUserAccount = userAccount && userAccount.toLowerCase();
+            if(searchValue && lowerUserName.indexOf(lowerSearchValue) == -1 && lowerUserName.indexOf(lowerUserAccount) == -1){
+                return;
+            }
             dataSource.push({
                 key: user.id,
-                name: user.name
+                name: userName,
+                account: userAccount
             });
         });
 
@@ -67,10 +83,16 @@ class SelectUsersModal extends Component {
         }
         return (
             <Modal maskClosable={false} onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
-                {
-                    isLoading ? <LoadingControl isLoading={isLoading}/> :
-                                <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}/>
-                }
+                <div className="" style={{padding: '5px 10px'}}>
+                    <Input placeholder={lang.search} style={{width: 200}} addonAfter={<Icon type="search"/>} 
+                        onChange={this.handleSearchValueChange.bind(this)}/>
+                </div>
+                <div>
+                     {
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                                    <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}/>
+                    }
+                </div>
             </Modal>
         )
     }
@@ -91,6 +113,12 @@ class SelectUsersModal extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSearchValueChange(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     getUsers(){
