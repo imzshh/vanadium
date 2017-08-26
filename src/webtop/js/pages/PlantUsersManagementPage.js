@@ -8,7 +8,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import FontAwesome from 'FontAwesome';
 import LoadingControl from 'LoadingControl';
 import SelectUsersModal from '../components/SelectUsersModal';
-import { Button, Tooltip, Menu, message, Modal } from 'antd';
+import { Button, Tooltip, Menu, message, Table, Modal } from 'antd';
 const confirm = Modal.confirm;
 
 import * as plantApi from '../apis/plantApi';
@@ -29,6 +29,29 @@ class PlantUsersManagementPage extends Component{
         const { lang, plants } = this.props;
         const { plantId } = this.props.params;
         const { isUsersLoading, isPlantsLoading, usersModalVisible, userList } = this.state;
+
+        const userColumns = [{
+            title: lang.fullName,
+            dataIndex: 'name'
+        },{
+            title: lang.userName,
+            dataIndex: 'account',
+        },{
+            title: lang.operation,
+            render: (text,data,index) => {
+                return <span className="v-operation-btn" onClick={() => this.handleRemoveUser(data)}>{lang.remove}</span>
+            },
+            width: 100
+        }];
+
+        const userDataSource = [];
+        userList && userList.forEach(user => {
+            userDataSource.push({
+                key: user.id,
+                name: user.name,
+                account: user.account
+            });
+        });
 
         return (
             <div className="v-normal-page-container clearfix">
@@ -62,24 +85,7 @@ class PlantUsersManagementPage extends Component{
                         isUsersLoading ? <LoadingControl isLoading={isUsersLoading} style={{height: 300}}/>
                         :
                         <div className="v-plant-users v-report-template-menu">
-                            {
-                                userList && userList.map(item => {
-                                    return (
-                                        <div className="v-report-template-item" key={item.id}>
-                                            <div className="v-template-btn-menu">
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.removeUser}>
-                                                        <span onClick={() => this.handleDeleteUser(item)}>
-                                                            <FontAwesome type="trash-o" />
-                                                        </span>
-                                                    </Tooltip>
-                                                </div>
-                                            </div>
-                                            <span className="v-template-menu-item">{item.account}</span>
-                                        </div>
-                                    );
-                                })
-                            }
+                            <Table size="middle" columns={userColumns} dataSource={userDataSource} />
                         </div>
                     }
                 </div>
@@ -158,16 +164,16 @@ class PlantUsersManagementPage extends Component{
         });
     }
 
-    handleDeleteUser(item){
-        if(item.id){
+    handleRemoveUser(item){
+        if(item.key){
             const { lang } = this.props;
             confirm({
-                title: lang.confirmRemoveItem.replace("${name}",item.account),
+                title: lang.confirmRemoveItem.replace("${name}",item.name),
                 onOk: () => {
                     const { plantId } = this.props.params;
                     const options = {
                         plantId: plantId,
-                        userId: item.id
+                        userId: item.key
                     };
                     this.deletePlantUserRequest(options);
                 },
