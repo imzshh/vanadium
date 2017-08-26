@@ -28,7 +28,7 @@ class SelectUsersModal extends Component {
         const { users, keys, isLoading, searchValue } = this.state;
 
         const columns = [{
-            title: lang.name,
+            title: lang.fullName,
             dataIndex: 'name',
             width: '50%'
         },{
@@ -44,7 +44,7 @@ class SelectUsersModal extends Component {
             const userAccount = user.account;
             const lowerUserName = userName && userName.toLowerCase();
             const lowerUserAccount = userAccount && userAccount.toLowerCase();
-            if(searchValue && lowerUserName.indexOf(lowerSearchValue) == -1 && lowerUserName.indexOf(lowerUserAccount) == -1){
+            if(searchValue && lowerUserName.indexOf(lowerSearchValue) == -1 && lowerUserAccount.indexOf(lowerSearchValue) == -1){
                 return;
             }
             dataSource.push({
@@ -90,7 +90,7 @@ class SelectUsersModal extends Component {
                 <div>
                      {
                         isLoading ? <LoadingControl isLoading={isLoading}/> :
-                                    <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}/>
+                                    <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}} onRowClick={this.handleSelectRow.bind(this)}/>
                     }
                 </div>
             </Modal>
@@ -106,13 +106,28 @@ class SelectUsersModal extends Component {
         const {visible} = nextProps;
         if(visible != this.props.visible && visible){
             this.setState({
-                keys: []
+                keys: [],
+                userList: []
             });
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSelectRow(row){
+        const { keys } = this.state;
+        const selectedKeys = [].concat(keys);
+        const rowIndex = selectedKeys.indexOf(row.key);
+        if(rowIndex == -1){
+            selectedKeys.push(row.key);
+        }else{
+            selectedKeys.splice(rowIndex,1);
+        }
+        this.setState({
+            keys: selectedKeys
+        });
     }
 
     handleSearchValueChange(e){
