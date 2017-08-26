@@ -22,7 +22,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.colorRed = 0xff0000;
         this.colorGray = 0x808080;
 
-        this.pointSize = 0.03;
+        this.pointSize = 0.01;
         this.cameraDistance = cameraDistance || 10;
         this.ratio = 0.002;
         this.mouseMoveSpeed = 1;
@@ -349,13 +349,12 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                     ) {
                         color = this.colorRed;
                     }else {
-                        maxDeviation = 0.001;
+                        maxDeviation = this.pointSize;
                     }
                 }else {
                     color = this.colorGray;
-                    maxDeviation = 0.001;
+                    maxDeviation = this.pointSize;
                 }
-
                 const pointX = feature.X.nominal - centerPos.x;
                 const pointY = feature.Y.nominal - centerPos.y;
                 const pointZ = feature.Z.nominal - centerPos.z;
@@ -365,7 +364,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                         y: pointY,
                         z: pointZ
                     },
-                    this.pointSize * (1 + maxDeviation),
+                    maxDeviation,
                     color
                 );
             }
@@ -502,32 +501,33 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
     setDeviationLevel(deviation,specUpper,specLower){
         let deviationLevelValue = null;
+        const pointSize = this.pointSize;
         if(specUpper != null && specUpper < deviation){
             const diffValue = deviation - specUpper;
             if(0 < diffValue && diffValue <= 0.5){
-                deviationLevelValue = 0.001;
+                deviationLevelValue = 2 * pointSize;
             }else if(0.5 < diffValue && diffValue <= 1){
-               deviationLevelValue = 0.0015;
+               deviationLevelValue = 3 * pointSize;
             }else if(1 < diffValue && diffValue <= 1.5){
-                deviationLevelValue = 0.002;
+                deviationLevelValue = 4 * pointSize;
             }else if(1.5 < diffValue && diffValue <= 2){
-                deviationLevelValue = 0.0025;
+                deviationLevelValue = 5 * pointSize;
             }else if(2 < diffValue){
-                deviationLevelValue = 0.003;
+                deviationLevelValue = 6 * pointSize;
             }
         }else{
             if(specLower != null && specLower > deviation){
                 const diffValue = specLower - deviation;
                 if(0 < diffValue && diffValue <= 0.5){
-                    deviationLevelValue = 0.001;
+                    deviationLevelValue = 2 * pointSize;
                 }else if(0.5 < diffValue && diffValue <= 1){
-                    deviationLevelValue = 0.0015;
+                    deviationLevelValue = 3 * pointSize;
                 }else if(1 < diffValue && diffValue <= 1.5){
-                    deviationLevelValue = 0.002;
+                    deviationLevelValue = 4 * pointSize;
                 }else if(1.5 < diffValue && diffValue <= 2){
-                    deviationLevelValue = 0.0025;
+                    deviationLevelValue = 5 * pointSize;
                 }else if(2 < diffValue){
-                    deviationLevelValue = 0.003;
+                    deviationLevelValue = 6 * pointSize;
                 }
             }
         }
