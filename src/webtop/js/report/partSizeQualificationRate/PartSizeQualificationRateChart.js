@@ -81,14 +81,17 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
-        const {onLoaded,componentState,dataStatus} = this.props;
+        const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
+        const {DataSourceName} = chartConfig || {};
         if(dataStatus != null && dataStatus != 100){
             this.setQualificationRateChart();
             this.setChartLineLabel();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
-        this.getQualificationRateChartData();
+        if(!DataSourceName){
+            this.getQualificationRateChartData();
+        }
     }
 
     componentWillReceiveProps(nextProps,nextState){
@@ -109,7 +112,7 @@ class PartSizeQualificationRateChart extends Component {
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
-        const {DataSourceName} = params || {};
+        const {DataSourceName} = chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);

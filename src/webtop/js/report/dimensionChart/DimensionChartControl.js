@@ -14,8 +14,8 @@ class DimensionChartControl extends Component {
         const formConfig = getDimensionChartConfig(lang);
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
             isShowXLabel,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName};
-        const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType,statisticParams};
+        const chartParams = {dimensionId,timeFrom,timeTo,codes,limit};
+        const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType,statisticParams,DataSourceName};
 
         const defaultStyle = {position: 'absolute',top,left};
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';

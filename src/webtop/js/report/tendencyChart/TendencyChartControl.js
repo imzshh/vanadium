@@ -14,8 +14,8 @@ class TendencyChartControl extends Component {
         const formConfig = getTendencyChartConfig(lang);
         const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor,borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
-        const config = {chartType,valueType,isShowNullValue,borderColor,borderWidth,borderType};
+        const params = {dimensionId,timeFrom,timeTo,limit,codes};
+        const config = {chartType,valueType,isShowNullValue,borderColor,borderWidth,borderType,DataSourceName};
 
         const defaultStyle = {
             position: 'absolute',

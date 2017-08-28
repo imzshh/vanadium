@@ -15,7 +15,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
             borderType} =objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {partId,regionId,DataSourceName};
+        const params = {partId,regionId};
         const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
 
         const defaultStyle = {

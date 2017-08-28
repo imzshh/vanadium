@@ -15,8 +15,8 @@ class PartSizeQualificationRateControl extends Component {
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName};
-        const config = {showFormatter,borderColor,borderWidth,borderType};
+            isUndeterminedSelected,timeFrom,timeTo,codes,limit};
+        const config = {showFormatter,borderColor,borderWidth,borderType,DataSourceName};
 
         const defaultStyle = {
             position: 'absolute',
