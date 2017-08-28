@@ -56,13 +56,14 @@ class TendencyChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.tendencyChart);
-        const {onLoaded,componentState,dataStatus} = this.props;
+        const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
+        const {DataSourceName} = chartConfig || {};
         if(dataStatus != null && dataStatus != 100){
             this.setTendencyChart();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
-        this.listMetricsRequest();
+        !DataSourceName && this.listMetricsRequest();
     }
 
     componentWillReceiveProps(nextProps,nextState){
@@ -82,7 +83,7 @@ class TendencyChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
-        const {DataSourceName} = params || {};
+        const {DataSourceName} = chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);

@@ -123,7 +123,8 @@ class DimensionChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
-        const {onLoaded,componentState,dataStatus,dataSource} = this.props;
+        const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
+        const {DataSourceName} = chartConfig || {};
         if(dataStatus != null && dataStatus != 100){
             const {dimensions} = dataSource || {};
             if(!dimensions || !dimensions[0]){
@@ -133,8 +134,10 @@ class DimensionChart extends Component {
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
-        this.getDimensionData();
-        this.listMetricsRequest();
+        if(!DataSourceName){
+            this.getDimensionData();
+            this.listMetricsRequest();
+        }
     }
 
     componentWillReceiveProps(nextProps,nextState){
@@ -155,7 +158,7 @@ class DimensionChart extends Component {
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
-        const {DataSourceName} = params || {};
+        const {DataSourceName} = chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
