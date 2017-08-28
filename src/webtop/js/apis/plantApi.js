@@ -52,7 +52,7 @@ export function deletePlantUser(options) {
     var requestOptions = {
         endPoint: `/plants/${options.plantId}/users/${options.userId}`
     };
-    return apiUtility.post(requestOptions);
+    return apiUtility.del(requestOptions);
 }
 
 export function listPlantQualificationReport() {

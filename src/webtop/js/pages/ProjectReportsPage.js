@@ -37,10 +37,10 @@ class ProjectReportsPage extends Component {
         const { groups, reports } = reportCatalog || {};
 
         const groupMenu = [];
-        let reportsInGroup = null;
+        let groupSubItems = null;
         groups && groups.forEach(group => {
             if(group.id == groupId){
-                reportsInGroup = group.subItems;
+                groupSubItems = group.subItems;
             }
             groupMenu.push({
                 id: group.id,
@@ -95,9 +95,13 @@ class ProjectReportsPage extends Component {
                                         onCancel={this.handleCancelReportModal.bind(this)}/>
                     <div className="v-report-template-menu">
                         {
-                           reportsInGroup && reportsInGroup.map(report => {
-                                const { id, name, lastArchiveId, lastArchivedAt } = reportsJson["report_"+report.id] || {};
-                                const editReportUrl = `/widgets/reports/${id}/edit`;
+                           groupSubItems && groupSubItems.map(groupSubItem => {
+                               let report = reportsJson["report_"+groupSubItem.id];
+                               if (!report) {
+                                   return null;
+                               }
+                                const { id, name, lastArchiveId, lastArchivedAt } = report;
+                                const editReportUrl = `/widgets/reports/${id}`;
                                 return (
                                     <div className="v-report-template-item" key={id}>
                                         <div className="v-template-btn-menu">

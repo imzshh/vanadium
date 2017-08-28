@@ -391,15 +391,9 @@ class ReportHeaderToolControl extends Component {
 
     handleEditReport(){
         const {router,params} = this.props;
-        const {reportId,partId,regionId} = params || {};
+        const {reportId,partId} = params || {};
         if(reportId && reportId != 'new'){
-            let editReportUrl = `/reports/${reportId}/edit`;
-            if(partId){
-                editReportUrl = `parts/${partId}/reports/${reportId}/edit`;
-                if(regionId){
-                    editReportUrl = `parts/${partId}/regions/${regionId}/reports/${reportId}/edit`;
-                }
-            }
+            let editReportUrl = `/widgets/reports/${reportId}/edit`;
             router && router.push(editReportUrl);
         }
     }
@@ -408,7 +402,7 @@ class ReportHeaderToolControl extends Component {
         const {router,params} = this.props;
         if(params && params.reportId){
             const href = this.parseExportReportUrlParams();
-            let exportUrl = `/widgets/reports/${params.reportId}`;
+            let exportUrl = `/widgets/reports/${params.reportId}/view`;
             if(href){
                 exportUrl = exportUrl + '?' + href;
             }

@@ -56,6 +56,7 @@ class MakeReportPage extends Component {
         this.keyBoardType = null;
         this.cacheReportTemplateVersions = {};
         this.cacheReportTemplateInitInfo = null;
+        this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
     }
 
     render(){
@@ -159,21 +160,8 @@ class MakeReportPage extends Component {
 
     componentDidMount() {
         this.isMountedReportFlag = true;
-        const {repositories,listRepositories,params} = this.props;
-        const {partId} = params || {};
-        const $div = this.initMakeReportDom = document.getElementById('make_report');
-        const $canvas = document.getElementById('make_report_canvas');
-        let partWrapperOffsetTop = 0;
-        if(partId){
-            // const $partWrapper = document.getElementById('make_report_in_part');
-            // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
-            partWrapperOffsetTop = 90;
-        }
-        this.boxCoordinate = {
-            top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
-            left: $div.offsetLeft + $canvas.offsetLeft,
-        };
-
+        const {repositories,listRepositories} = this.props;
+        this.setInitCoordinateOfComponent();
         if(!repositories){
             listRepositories();
         }
@@ -193,6 +181,33 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    setInitCoordinateOfComponent(isScroll){
+        const { partId } = this.props.params;
+        const $div = this.initMakeReportDom = document.getElementById('make_report');
+        const $canvas = document.getElementById('make_report_canvas');
+        let isShowLeftTree = this.isShowLeftPartTree;
+        let partWrapperOffsetTop = 0;
+        let partWrapperOffsetLeft = 0;
+        let scrollTop = 0;
+        let scrollLeft = 0;
+        if(partId){
+            partWrapperOffsetTop = 90;
+            if(isShowLeftTree && isShowLeftTree == "true"){
+                partWrapperOffsetLeft = 220;
+            }
+        }
+        
+        if(isScroll){
+            scrollTop = $div.scrollTop;
+            scrollLeft = $div.scrollLeft;
+        }
+
+        this.boxCoordinate = {
+            top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop - scrollTop,
+            left: $div.offsetLeft + $canvas.offsetLeft + partWrapperOffsetLeft - scrollLeft,
+        };
     }
 
     handleListenComponentDataRequest(componentData){
@@ -327,39 +342,16 @@ class MakeReportPage extends Component {
 
     addResizeCanvasListener(){
         const $dom = this.initMakeReportDom;
-        const {partId} = this.props.params;
         this.listenCanvasResizeEvent = () => {
             if(this.isMountedReportFlag){
-                const $div = document.getElementById('make_report');
-                const $canvas = document.getElementById('make_report_canvas');
-                let partWrapperOffsetTop = 0;
-                if(partId){
-                    // const $partWrapper = document.getElementById('make_report_in_part');
-                    // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
-                    partWrapperOffsetTop = 90;
-                }
-                this.boxCoordinate = {
-                    top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
-                    left: $div.offsetLeft + $canvas.offsetLeft,
-                };
+                this.setInitCoordinateOfComponent();
             }
         };
         webtopUtility.addEventHandler('resize',this.listenCanvasResizeEvent);
 
         this.listenCanvasScrollEvent = () => {
             if(this.isMountedReportFlag){
-                const $div = document.getElementById('make_report');
-                const $canvas = document.getElementById('make_report_canvas');
-                let partWrapperOffsetTop = 0;
-                if(partId){
-                    // const $partWrapper = document.getElementById('make_report_in_part');
-                    // $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
-                    partWrapperOffsetTop = 90;
-                }
-                this.boxCoordinate = {
-                    top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop - $div.scrollTop,
-                    left: $div.offsetLeft + $canvas.offsetLeft - $div.scrollLeft,
-                };
+                this.setInitCoordinateOfComponent(true);
             }
         };
         webtopUtility.addEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
@@ -1533,6 +1525,13 @@ class MakeReportPage extends Component {
         if(!component || !this.dragOrDropInitXY){
             return null;
         }
+
+        const nextIsShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
+        if(nextIsShowLeftPartTree != this.isShowLeftPartTree){
+            this.isShowLeftPartTree = nextIsShowLeftPartTree;
+            this.setInitCoordinateOfComponent();
+        }
+
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;

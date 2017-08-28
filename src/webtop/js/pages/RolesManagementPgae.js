@@ -8,7 +8,7 @@ import FontAwesome from "FontAwesome";
 import LoadingControl from "LoadingControl";
 import MenuTreeEditBox from "../components/MenuTreeEditBox";
 import SelectUsersModal from '../components/SelectUsersModal';
-import { Menu, Tooltip, message, Form, Input, Modal, Button } from "antd";
+import { Menu, Tooltip, message, Form, Input, Modal, Table, Button } from "antd";
 const confirm = Modal.confirm;
 
 import * as rolesApi from "../apis/rolesApi";
@@ -30,6 +30,29 @@ class RolesManagementPage extends Component {
         const { lang } = this.props;
         const { roleId } = this.props.params;
         const { isRolesLoading, userModalVisible, isUsersInRoleLoading, roles, usersInRole } = this.state;
+
+        const userColumns = [{
+            title: lang.fullName,
+            dataIndex: 'name'
+        },{
+            title: lang.userName,
+            dataIndex: 'account',
+        },{
+            title: lang.operation,
+            render: (text,data,index) => {
+                return <span className="v-operation-btn" onClick={() => this.handleDeleteUserInRole(data.key,data.name)}>{lang.remove}</span>
+            },
+            width: 100
+        }];
+
+        const userDataSource = [];
+        usersInRole && usersInRole.forEach(user => {
+            userDataSource.push({
+                key: user.id,
+                name: user.name,
+                account: user.account
+            });
+        });
         
         return (
             <div className="v-normal-page-container">
@@ -47,25 +70,8 @@ class RolesManagementPage extends Component {
                     <SelectUsersModal visible={userModalVisible}
                                         onChange={this.handleSureSelectedUsers.bind(this)} 
                                         onCancel={this.handleCancelUsersModal.bind(this)}/>
-                    <div className="v-report-template-menu">
-                        {
-                           usersInRole && usersInRole.map(user => {
-                                return (
-                                    <div className="v-report-template-item" key={user.id}>
-                                        <div className="v-template-btn-menu">
-                                            <div className="v-template-btn-menu-item">
-                                                <Tooltip placement="top" title={lang.remove}>
-                                                    <span onClick={() => this.handleDeleteUserInRole(user.id,user.account)}>
-                                                        <FontAwesome type="trash-o" />
-                                                    </span>
-                                                </Tooltip>
-                                            </div>
-                                        </div>
-                                        <div className="v-template-menu-link">{user.account}</div>
-                                    </div>
-                                );
-                            })
-                        }
+                    <div className="v-report-template-menu" style={{paddingTop: 20}}>
+                        <Table size="middle" columns={userColumns} dataSource={userDataSource} />
                     </div>
                 </div>
             </div>
