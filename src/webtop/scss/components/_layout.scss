@@ -1,14 +1,4 @@
 @import "variables";
-@import "../_position";
-
-.v-position-icon {
-  position: relative;
-  z-index: 100;
-  float: left;
-  display: inline-block;
-  padding: 0 10px;
-  line-height: 50px;
-}
 
 .v-one-level-menu {
   position: fixed;
@@ -37,11 +27,6 @@
   .ant-menu-horizontal > .ant-menu-item-selected,
   .ant-menu-horizontal > .ant-menu-submenu-selected {
     border-bottom: 3px solid $primary-color !important;
-  }
-
-  .v-launch-shop {
-    @extend .v-position-icon;
-    font-size: 12px;
   }
 
   .v-menu {
@@ -93,7 +78,7 @@
 
 .v-invitation-link {
   float: left;
-  display: inline-block;
+  padding-right: 20px;
   height: 50px;
   line-height: 50px;
 }
@@ -274,14 +259,6 @@
 
 .ant-table-placeholder {
   border-bottom: none !important;
-}
-
-.v-query-btn {
-  padding: 0 18px;
-  button {
-    width: 100%;
-    margin: 0 auto;
-  }
 }
 
 .v-hide-div {
@@ -469,7 +446,7 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
   }
   .ant-menu-submenu-horizontal {
     .ant-menu{
-      margin-top: 0;
+      margin-top: 1px;
     }
     .ant-menu-submenu-title{
       text-align: center;

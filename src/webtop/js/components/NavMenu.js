@@ -8,7 +8,7 @@ import {Menu,Badge,Modal,Tooltip} from 'antd';
 class NavMenu extends Component {
 
     render(){
-        let {data,current,pendingIssuesCount,lang} = this.props;
+        let { data, current, pendingIssuesCount, lang, showBorder=true } = this.props;
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
@@ -23,25 +23,24 @@ class NavMenu extends Component {
                                 <span className="v-no-company-show">{title}</span>
                         </Tooltip>;
                 }
-                let menuHtml = <Menu.Item key={item.id}>{title}</Menu.Item>;
-                menus.push(menuHtml);
+                menus.push(<Menu.Item key={item.id}>{title}</Menu.Item>);
             });
         }
         return (
-            <div className="v-div-horizontal">
-                <Menu selectedKeys={[current]} mode="horizontal" className='v-navMenu-li-border' onClick={this.handleMenuClick.bind(this)}>
+            <div className="v-nav-horizontal-center">
+                <Menu selectedKeys={[current]} mode="horizontal" className={showBorder ? '' : 'v-navMenu-li-border'} onClick={this.handleMenuClick.bind(this)}>
                     {menus}
                 </Menu>
             </div>
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
         this.pushPageUrl();
     }
 
     pushPageUrl(){
-        const {data,routes,context,routeLevel} = this.props;
+        const { data, routes, context, routeLevel } = this.props;
         if(data && data.length){
             if(routes && (routes.length == 1 || routes.length == 2)){
                 let path = data[0].url,defaultPath = data[0].url;
@@ -63,10 +62,7 @@ class NavMenu extends Component {
     }
 
     handleMenuClick(e){
-        const {data,context,current} = this.props;
-        // if(current == e.key){
-        //     return;
-        // }
+        const { data, context, current } = this.props;
         if(data){
             let url = data[0].url;
             data.forEach(item => {
@@ -74,9 +70,7 @@ class NavMenu extends Component {
                     url = item.url;
                 }
             });
-            if(url){
-                context.router.push(url);
-            }
+            url && context && context.router.push(url);
         }
     }
 }

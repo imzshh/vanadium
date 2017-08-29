@@ -22,7 +22,7 @@ class PointsIndexPage extends Component {
         
         if(!this.isExistDimensions && !isLoading){
             return (
-                <div className="v-points-content">
+                <div className="v-relative-container">
                     <div className="v-report-loading">
                         <div className="v-report-loading-content">
                             {lang.noMeasurementInfo}
@@ -33,7 +33,7 @@ class PointsIndexPage extends Component {
         }
 
         return (
-            <div className="v-points-content">
+            <div className="v-relative-container">
                 <LoadingControl isLoading={isLoading}/>
             </div>
         )

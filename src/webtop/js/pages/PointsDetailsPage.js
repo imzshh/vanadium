@@ -42,7 +42,7 @@ class PointsDetailsPage extends Component {
         }
         const dimensionPageUrl = `/parts/${partId}/partSetting/monitoringManagement`;
         return (
-            <div className='v-points-content'>
+            <div className='v-relative-container'>
                 <div className='v-points-left-nav'>
                     <div className='v-position-title'>
                         <span className="v-dimension-title">{lang.pointMessage}</span>

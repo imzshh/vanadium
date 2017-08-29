@@ -20,9 +20,11 @@ class WebtopApp extends Component {
         }
         return (
             <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
-                <div className="v-app-wrap">
+                <div className="v-app-wrap v-position-relative">
                     <TopNav current={current} routes={routes} context={this.context}/>
-                    {this.props.children}
+                    <div className="v-primary-nav-page">
+                        {this.props.children}
+                    </div>
                 </div>
             </LocaleProvider>
         )

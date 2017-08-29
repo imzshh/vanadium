@@ -2,17 +2,18 @@
  * Created by Administrator on 2016/6/6 0006.
  */
 import React, {Component} from 'react';
-import {Radio,Form,message} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
 
+import { Radio } from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
 class ReportTimeTypeForm extends Component {
 
     render(){
-        let {lang,data} = this.props;
+        const { lang, value } = this.props;
         return(
-            <RadioGroup value={data} onChange={this.handleChanged.bind(this)}>
+            <RadioGroup value={value} onChange={this.handleChanged.bind(this)}>
                 <RadioButton key="daily" value={2}>{lang.daily}</RadioButton>
                 <RadioButton key="weekly" value={4}>{lang.weekly}</RadioButton>
                 <RadioButton key="monthly" value={8}>{lang.monthly}</RadioButton>
@@ -21,11 +22,22 @@ class ReportTimeTypeForm extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        return this.props.value != nextProps.value;
+    }
+
     handleChanged(e){
-        if(this.props.onChange){
-            this.props.onChange(e.target.value);
-        }
+        const {onChange} = this.props;
+        onChange && onChange(e.target.value);
     }
 }
 
-module.exports = ReportTimeTypeForm;
+export default reduxUtility.connectComponent({
+    component: ReportTimeTypeForm,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+
+    ]
+});

@@ -28,10 +28,14 @@ class ActivityManagementPage extends Component {
     }
 
     render(){
-        const {lang, appState, parts} = this.props;
-        const {activities, activity, activityFormVisible, comparisonVisible, isLoadingFlag} = this.state;
+        const { lang, appState, parts } = this.props;
+        const { activities, activity, activityFormVisible, comparisonVisible, isLoadingFlag } = this.state;
         if(isLoadingFlag){
-            return (<LoadingControl isLoading={isLoadingFlag}/>)
+            return (
+                <div className="v-normal-container">
+                    <LoadingControl isLoading={isLoadingFlag}/>
+                </div>
+            )
         }
         const {partId,regionId} = this.props.params;
         const part = partId && parts.getById(partId);
@@ -88,7 +92,7 @@ class ActivityManagementPage extends Component {
         }
 
         return (
-            <div>
+            <div className="v-normal-container">
                 <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)} disabled={!hasEventManagementPermission}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)} disabled={!hasEventManagementPermission}>{lang.edit}</Button>

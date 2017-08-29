@@ -17,8 +17,8 @@ import ExportAction from '../actions/exportActions';
 import * as qualificationApi from '../apis/qualificationRateApi';
 
 class QualificationRatePage extends Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             isLoading : false,
             reportGroupType: 'cycle',
@@ -28,7 +28,7 @@ class QualificationRatePage extends Component {
                 isRejectSelected: true,
                 isOutofRejectSelected: false,
                 isUndeterminedSelected: false,
-                periodDate: new Date('2013/3/1'),
+                periodDate: new Date(),
                 period: '2'
             },
             regionDisabled: true,
@@ -44,47 +44,41 @@ class QualificationRatePage extends Component {
     }
 
     render() {
-        const {lang, regionFeatures} = this.props;
-        const {sampleFormData,reportGroupType,data,showType,regionDisabled, qualityStatistics} = this.state;
+        const { lang } = this.props;
+        const { partId, regionId } = this.props.params;
+        const { sampleFormData, reportGroupType, data, showType, regionDisabled, qualityStatistics } = this.state;
         let queryTypeData = {
             reportGroupType: reportGroupType,
             regionDisabled: regionDisabled
         };
-        let children = [];
-        if (regionFeatures) {
-            regionFeatures[1].forEach(code=> {
-                children.push(<Option key={code}>{code}</Option>);
-            });
-        }
+    
         let chartSet = {reportGroupType,showType};
         if(data){
             chartSet = Object.assign({},data,{reportGroupType,showType});
         }
-        let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>;
-        if(reportGroupType == 'period'){
-            cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}/>;
-        }
+
         const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}/>;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
+
         const exportUrl =`/export/QualificationRateExport?ModelId=${partId}&RegionId=${regionId}&TimeFrom=${sampleFormData.timeFrom}
         &TimeTo=${sampleFormData.timeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&beginTime=${data.periodDate}
         &reportGroupType=${reportGroupType}&reportDurationType=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
         &IsRejectSelected=${data.isRejectSelected}&IsOutofRejectSelected=${data.isOutofRejectSelected}&IsUndeterminedSelected=${data.isUndeterminedSelected}`;
+
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
-            <div>
-                <div className='v-left-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}/>
-                    {cardHtml}
+                    {
+                        reportGroupType == 'period' ? <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}/> :
+                                                      <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
+                    }
                     <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}/>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
+                <div className='v-part-chart-container'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <QualificationRateReportChart animation={false}  chartData={qualityStatistics} chartSet={chartSet}/>
                     </Card>
@@ -95,23 +89,20 @@ class QualificationRatePage extends Component {
 
     componentWillMount(){
         let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
-        let data =  webtop.getLocalStorageItem('qualificationRatePage');
+        let queryCondition = webtop.getLocalStorageItem('qualificationRatePage');
         if(sampleFormData){
-            sampleFormData = webtop.jsonParse(sampleFormData);
-            data = webtop.jsonParse(data);
-            if(sampleFormData){
-                this.setState({
-                    sampleFormData: sampleFormData
-                });
-            }
-            if(data){
-                this.setState({
-                    reportGroupType: data.reportGroupType,
-                    data: data.data,
-                    regionDisabled: data.regionDisabled,
-                    showType:data.showType
-                });
-            }
+            this.setState({
+                sampleFormData: webtop.jsonParse(sampleFormData)
+            });
+        }
+        if(queryCondition){
+            const { showType, regionDisabled, reportGroupType, data={} } = webtop.jsonParse(queryCondition) || {};
+            this.setState({
+                reportGroupType: reportGroupType,
+                data: data,
+                regionDisabled: regionDisabled,
+                showType: showType
+            });
         }
     }
 
@@ -121,28 +112,24 @@ class QualificationRatePage extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {partId,regionId} = this.props.params;
+        const { listRegionFeaturesRequest } = this.props;
+        const { partId, regionId } = this.props.params;
+        const { data } = this.state;
         const nextParams = nextProps.params || {};
         const isUpdate = nextParams.partId != partId || nextParams.regionId != regionId;
+        
         if(isUpdate){
             this.requestQualificationRate();
-        }
-    }
-
-    componentWillReceiveProps(newProps) {
-        const {partId,regionId} = newProps.params;
-        const data = this.state.data;
-        let type = 'part',id = partId;
-        if (regionId) {
-            type = 'region';
-            id = regionId;
-            data.regionDisabled = true;
-        }else{
-            data.regionDisabled = false;
-        }
-        this.cacheQueryFormData(data);
-        if(partId != this.props.params.partId || regionId != this.props.params.regionId){
-            regionId && this.props.listRegionFeaturesRequest(type, id);
+            let type = 'part',id = partId;
+            if (regionId) {
+                type = 'region';
+                id = regionId;
+                data.regionDisabled = true;
+            }else{
+                data.regionDisabled = false;
+            }
+            this.cacheQueryFormData(data);
+            regionId && listRegionFeaturesRequest(type, id);
         }
     }
 
@@ -286,7 +273,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'currentUser',
-        'regionFeatures',
         'error',
         'lang',
     ],

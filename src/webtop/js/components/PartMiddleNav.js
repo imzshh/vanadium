@@ -12,9 +12,9 @@ import NavMenu from '../components/NavMenu';
 class PartMiddleNav extends Component {
 
     render() {
-        const {lang,appState,routes,parts,params,current,context,showPartsCascader} = this.props;
-        const {partId} = params;
-        const url = this.getUrl();
+        const { lang, appState, routes, parts, current, context, showPartsCascader } = this.props;
+        const { partId } = this.props.params;
+        const url = `/parts/${partId}/`;
         const data = webtop.getPartsSubNav({appState,parts,partId,url,lang});
         let selectKey = current;
         if(data && data.length){
@@ -25,36 +25,25 @@ class PartMiddleNav extends Component {
                 }
             });
         }
-        let partsSwitchStyle = 'v-hide-div';
-        if(!showPartsCascader){
-            partsSwitchStyle =  '';
-        }
+
         return (
-            <div className='v-two-level-menu'>
-                <div className={partsSwitchStyle}>
-                    <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
-                        <a>
+            <div className='v-second-nav'>
+                {
+                    !showPartsCascader &&
+                    <div>
+                        <div className='v-second-logo' onClick={this.handleClick.bind(this)}>
                             <Icon type='bars'></Icon>
-                        </a>
+                        </div>
+                        <div className='v-parts-switch'>
+                            <PartsSwitch partId={partId} isInit={true} onPartChange={this.handleGetPartInfo.bind(this)}/>
+                        </div>
                     </div>
-                    <div className='v-middle-part'>
-                        <PartsSwitch partId={partId} isInit={true} onPartChange={this.handleGetPartInfo.bind(this)}/>
-                    </div>
-                </div>
-                <div className='v-middle-menu'>
+                }
+                <div className='v-part-menu'>
                     <NavMenu data={data} current={selectKey} routes={routes} routeLevel={2} context={context}></NavMenu>
                 </div>
             </div>
         )
-    }
-
-    getUrl(){
-        const {partId} = this.props.params;
-        let url = `/parts/`;
-        if(partId){
-            url = `/parts/${partId}/`;
-        }
-        return url;
     }
 
     handleClick(){

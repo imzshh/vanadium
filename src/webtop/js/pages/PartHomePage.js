@@ -19,14 +19,8 @@ class PartHomePage extends Component {
         const { isLoading } = this.state;
 
         return (
-            <div className="v-app-wrap">
-                <div className="v-main-container"  style={{paddingTop: '60px'}}>
-                    <div className="v-part-info">
-                        <div className="v-part-info-content">
-                            <LoadingControl isLoading={isLoading} style={{marginTop: 150}}/>
-                        </div>
-                    </div>
-                </div>
+            <div className="v-normal-container">
+                <LoadingControl isLoading={isLoading}/>
             </div>
         )
     }
@@ -45,13 +39,13 @@ class PartHomePage extends Component {
                 });
             });
         } else {
-            this.parseFirstPart();
+            this.pushFirstPart();
         }
     }
 
     componentDidUpdate(nextProps,nextStates){
         if(nextProps.parts != this.props.parts){
-            this.parseFirstPart();
+            this.pushFirstPart();
         }
     }
 
@@ -59,39 +53,31 @@ class PartHomePage extends Component {
         this.isMountedFlag = false;
     }
 
-    parseFirstPart(){
+    pushFirstPart(){
         const {plants, projects, parts, appState, lang} = this.props;
-        let partObj = null;
+        let partId = null;
         parts && plants && projects && plants.forEach(plant => {
-            if(partObj){
+            if(partId){
                 return;
             }
             const plantId = plant.get('id');
             projects.forEach(project => {
-                if(project.get('plantId') == plantId && !partObj){
+                if(project.get('plantId') == plantId && !partId){
                     const projectId = project.get('id');
                     const firstPart = parts.find(part => part.get('projectId') == projectId && part.get('plantId') == plantId);
                     if(firstPart && webtop.hasPartPermission(appState,firstPart)){
-                        partObj = {
-                            plantId: plantId,
-                            projectId: projectId,
-                            partId: firstPart.get('id')
-                        };
+                        partId = firstPart.get('id');
                     }
                 }
             });
         });
-        if(!partObj){
-            parts && parts.forEach(part => {
-                if(partObj){
-                    return;
-                }
-                partObj = {
-                    partId: part.get('id')
-                };
-            });
+        if(!partId){
+            const part = parts && parts.find((item,index) => index == 0);
+            if(part){
+                partId = part.get('id');
+            }
         }
-        partObj && this.context.router.push(`/parts/${partObj.partId}`);
+        partId && this.context.router.push(`/parts/${partId}`);
     }
 }
 
@@ -106,7 +92,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'plants',
         'projects',
-        'partGroups',
         'parts',
     ],
     actionProps: [

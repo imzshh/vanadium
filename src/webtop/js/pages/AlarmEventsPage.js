@@ -4,12 +4,12 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,message} from 'antd';
 
 import AlarmEventTable from '../components/AlarmEventTable';
-import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import LoadingControl from 'LoadingControl';
+import SamplesSettingCard from '../components/SamplesSettingCard';
+import {Button,Card,message} from 'antd';
 
 import * as alarmEventsApi from '../apis/alarmEventsApi';
 
@@ -17,14 +17,16 @@ class AlarmEventsPage extends Component {
 
     constructor(props){
         super(props);
+        let sampleCacheParams = webtop.getLocalStorageItem('alarmEventsSampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCacheParams && webtop.jsonParse(sampleCacheParams) || {};
         this.state = {
             sampleVisible: false,
             dimensionIds: [],
-            data: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+            sampleParams: {
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             pagedAlarmEvents: {},
             selectedDimensionIdKeys: [],
@@ -33,9 +35,10 @@ class AlarmEventsPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
-        const {partId,regionId} = this.props.params;
-        const {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
+        const { lang } = this.props;
+        const { partId, regionId } = this.props.params;
+        const { sampleParams, pagedAlarmEvents, selectedDimensionIdKeys, isLoading} = this.state;
+
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
             maxHeight: 'calc(100vh - 400px)',
@@ -43,21 +46,19 @@ class AlarmEventsPage extends Component {
         };
 
         return (
-            <div>
-                <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
+            <div className="v-normal-container">
+                <div className='v-part-form-container' >
+                    <SamplesSettingCard data={sampleParams} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
                                               current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
+                <div className='v-part-chart-container'>
                    {
                        isLoading ? <LoadingControl isLoading={isLoading}/> :
                            <AlarmEventTable tableData={pagedAlarmEvents} onSelect={this.handleSelectPage.bind(this)}/>
@@ -65,16 +66,6 @@ class AlarmEventsPage extends Component {
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('alarmEventsSampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                data: data
-            });
-        }
     }
 
     componentDidMount(){
@@ -106,7 +97,7 @@ class AlarmEventsPage extends Component {
 
     getSamplesSettingFormData(values){
         this.setState({
-            data: values
+            sampleParams: values
         });
         webtop.setLocalStorageItem('alarmEventsSampleSetting',JSON.stringify(values));
     }
@@ -132,7 +123,7 @@ class AlarmEventsPage extends Component {
     }
 
     getAlarmEventsRequest(pageNum){
-        let {dimensionIds,data,isLoading} = this.state;
+        let { dimensionIds, isLoading } = this.state;
         if(isLoading){
             return;
         }
@@ -142,13 +133,14 @@ class AlarmEventsPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
+        const { timeFrom, timeTo, limit, codes } = this.state.sampleParams || {};
         let option = {
             modelId: modelId,
             dimensionIds: dimensionIds,
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            limit: data.limit,
-            codes: data.codes,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            limit: limit,
+            codes: codes,
             pageNum: pageNum,
             pageSize: 10,
         };

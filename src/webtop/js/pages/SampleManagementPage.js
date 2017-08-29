@@ -42,7 +42,7 @@ class SampleManagementPage extends Component {
         };
         const tableHeight = 'calc(100vh - 230px)';
         return (
-            <div>
+            <div className="v-relative-container">
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <div className="v-btn">

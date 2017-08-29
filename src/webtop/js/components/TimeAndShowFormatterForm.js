@@ -3,27 +3,33 @@
  */
 import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
-import {Select,Form,DatePicker} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as typeUtility from '../utilities/typeUtility';
+
 import moment from "moment";
+import { Select, Form, DatePicker } from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
 
 class TimeAndShowFormatterForm extends Component {
 
     render(){
-        let {lang,type,data} = this.props;
-        let {timeFrom,timeTo,showType} = data || {};
-        showType = showType ? showType + '' : showType;
+        let { lang, type } = this.props;
+        let { timeFrom, timeTo, showType } = this.props.data || {};
+        showType = showType && showType + '';
+
         const formItemLayout = {
             labelCol: { span: 8 },
             wrapperCol: { span: 16}
         };
+
         let dateFormat = "YYYY-MM-DD";
         let isShowTime = false;
         if((type == 16 || type == 'any') && showType == '1'){
             dateFormat = "YYYY-MM-DD HH:mm:ss";
             isShowTime = true;
         }
+
         let optionHtml = type => {
             if(type == 16 || type == 'any'){
                 return <div>
@@ -63,6 +69,11 @@ class TimeAndShowFormatterForm extends Component {
         if(data){
             this.getFormValue(data);
         }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return this.props.type != nextProps.type || 
+               !typeUtility.isEqualObject(this.props.data,nextProps.data);
     }
 
     componentDidUpdate(nextProps){
@@ -243,4 +254,12 @@ class TimeAndShowFormatterForm extends Component {
     }
 }
 
-module.exports = TimeAndShowFormatterForm;
+export default reduxUtility.connectComponent({
+    component: TimeAndShowFormatterForm,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+
+    ]
+});

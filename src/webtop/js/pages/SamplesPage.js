@@ -16,11 +16,9 @@ class SamplesPage extends Component {
         const data = webtop.getSamplesSubNav({appState,parts,partId:params.partId,url,lang});
 
         return(
-            <div>
-                <div className="v-chart-page">
-                    <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
-                    {this.props.children}
-                </div>
+            <div className="v-relative-container">
+                <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
+                {this.props.children}
             </div>
         )
     }

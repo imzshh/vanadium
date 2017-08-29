@@ -54,5 +54,11 @@
 @import "report/reportTools";
 @import "report/reportZoomComponent";
 
+
+/** 整理后的公共样式 **/
+@import "./_variables";
+@import "./_position";
+@import "./_common";
+
 /** 整理后的页面样式 **/
 @import "./page/part";

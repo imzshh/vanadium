@@ -3,26 +3,19 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
-import CiiChart from '../components/CiiChart';
-import * as ciiApi from  '../apis/ciiApi';
 import * as typeUtility from '../utilities/typeUtility';
-import ParetoChart from '../components/ParetoChart';
-import LoadingControl from 'LoadingControl';
-import moment from "moment";
+import * as webtop from '../utilities/webtopUtility';
 
-import {
-    Form,
-    Card,
-    DatePicker,
-    Button,
-    InputNumber,
-    Radio,
-    message
-} from 'antd';
+import CiiChart from '../components/CiiChart';
+import LoadingControl from 'LoadingControl';
+import ParetoChart from '../components/ParetoChart';
+import moment from "moment";
+import { Form, Card, DatePicker, Button, InputNumber, Radio, message } from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
+
+import * as ciiApi from  '../apis/ciiApi';
 
 function getUserSettingValue(userSettings, settingName, defaultValue) {
     if(!userSettings){
@@ -42,26 +35,28 @@ function getUserSettingValue(userSettings, settingName, defaultValue) {
 
 class CIIPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        let ciiCacheParams = webtop.getLocalStorageItem('ciiPage');
+        const { period, measuredAtTo, measuredAtFrom, targetLineValue } = ciiCacheParams && webtop.jsonParse(ciiCacheParams) || {};
         this.state = {
-            measuredAtFrom: undefined,
-            measuredAtTo: undefined,
-            period: 1,
+            measuredAtFrom: measuredAtFrom,
+            measuredAtTo: measuredAtTo,
+            period: period || 1,
             ciiStatistics: null,
             paretoItems: null,
             displayLine: null,
-            targetLineValue: 3,
+            targetLineValue: targetLineValue || 3,
             isLoading : false,
             paretoItemsIsLoading: false
         };
     }
 
     render() {
-        const {lang, appState, displayLine, params} = this.props;
-        const {partId} = params || {};
+        const { lang, appState, displayLine } = this.props;
+        const { partId } = this.props.params;
         const userSettings = appState.userSettings;
-        const {measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading} = this.state;
+        const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading } = this.state;
 
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
@@ -93,81 +88,68 @@ class CIIPage extends Component {
         };
 
         const ciiCardTitleHtml = <div>
-            {lang.targetLine}:
-            <InputNumber min={0} max={100} value={targetLineValue}
+            {lang.targetLine} : <InputNumber min={0} max={100} value={targetLineValue}
                          onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
-        const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${period}&TargetLine=${targetLineValue}&MeasuredAtFrom=${measuredAtFrom}&MeasuredAtTo=${measuredAtTo}`;
+        const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${period}&TargetLine=${targetLineValue}
+                         &MeasuredAtFrom=${measuredAtFrom}&MeasuredAtTo=${measuredAtTo}`;
         const ciiCardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
 
         const dateFormat = 'YYYY/MM/DD HH:mm:ss';
 
-        return <div>
-            <div className='v-left-form'>
-                <Card title={lang.reportType}>
-                    <div className='v-form-center'>
-                        <RadioGroup value={period} onChange={this.handleRadioChanged.bind(this)}>
-                            <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
-                            <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
-                            <RadioButton key="c" value={4}>{lang.weekly}</RadioButton>
-                            <RadioButton key="d" value={8}>{lang.monthly}</RadioButton>
-                        </RadioGroup>
-                    </div>
-                </Card>
-                <Card title={lang.timeScope}>
-                    <Form horizontal>
-                        <FormItem label={lang.startTime} {...formItemLayout}>
-                            <DatePicker showTime format={dateFormat}
-                                        onChange={this.handleTimeFromChanged.bind(this)}
-                                        value={measuredAtFrom ? moment(measuredAtFrom,dateFormat) : null}/>
-                        </FormItem>
-                        <FormItem label={lang.endTime} {...formItemLayout}>
-                            <DatePicker showTime format={dateFormat}
-                                        onChange={this.handleTimeToChanged.bind(this)}
-                                        value={measuredAtTo ? moment(measuredAtTo,dateFormat) : null}/>
-                        </FormItem>
-                    </Form>
-                </Card>
-                <div className='v-btn'>
+        return (
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
+                    <Card title={lang.reportType}>
+                        <div className='v-text-center'>
+                            <RadioGroup value={period} onChange={this.handleRadioChanged.bind(this)}>
+                                <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
+                                <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
+                                <RadioButton key="c" value={4}>{lang.weekly}</RadioButton>
+                                <RadioButton key="d" value={8}>{lang.monthly}</RadioButton>
+                            </RadioGroup>
+                        </div>
+                    </Card>
+                    <Card title={lang.timeScope}>
+                        <Form horizontal>
+                            <FormItem label={lang.startTime} {...formItemLayout}>
+                                <DatePicker showTime format={dateFormat}
+                                            onChange={this.handleTimeFromChanged.bind(this)}
+                                            value={measuredAtFrom ? moment(measuredAtFrom,dateFormat) : null}/>
+                            </FormItem>
+                            <FormItem label={lang.endTime} {...formItemLayout}>
+                                <DatePicker showTime format={dateFormat}
+                                            onChange={this.handleTimeToChanged.bind(this)}
+                                            value={measuredAtTo ? moment(measuredAtTo,dateFormat) : null}/>
+                            </FormItem>
+                        </Form>
+                    </Card>
                     <div className="v-query-btn">
                         <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
+                {
+                    isLoading ? <div className='v-part-chart-container'>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div> :
+                    <div className='v-part-chart-container'>
+                        <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
+                            <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
+                                    chartSet={{targetLineValue: targetLineValue}}
+                                    getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
+                        </Card>
+                        <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
+                            {
+                                paretoItemsIsLoading ? <div style={chartStyle}>
+                                    <LoadingControl isLoading={paretoItemsIsLoading}/>
+                                </div> :
+                                    <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
+                            }
+                        </Card>
+                    </div>
+                }
             </div>
-            {
-                isLoading ? <div className='v-right-chart'>
-                    <LoadingControl isLoading={isLoading}/>
-                </div> :
-                <div className='v-right-chart'>
-                    <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                        <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
-                                  chartSet={{targetLineValue: targetLineValue}}
-                                  getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
-                    </Card>
-                    <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                        {
-                            paretoItemsIsLoading ? <div style={chartStyle}>
-                                <LoadingControl isLoading={paretoItemsIsLoading}/>
-                            </div> :
-                                <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
-                        }
-                    </Card>
-                </div>
-            }
-        </div>
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('ciiPage');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                period: data.period || 1,
-                measuredAtFrom: data.measuredAtFrom || undefined,
-                measuredAtTo: data.measuredAtTo || undefined,
-                targetLineValue: data.targetLineValue || 3
-            });
-        }
+        )
     }
 
     componentDidMount(){
