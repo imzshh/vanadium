@@ -98,10 +98,8 @@ class CorrelationOrderPage extends Component {
                                               current={pointIds} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                 </Card>
-                <div className='v-btn'>
-                    <div className="v-query-btn">
-                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                    </div>
+                <div className="v-query-btn">
+                    <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                 </div>
             </div>
             <div className='v-right-chart-top-tools'>

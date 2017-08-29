@@ -15,9 +15,9 @@ class PartHomePage extends Component {
     }
 
     render(){
-        const { lang } = this.props;
+        const { lang, parts } = this.props;
         const { isLoading } = this.state;
-
+        
         return (
             <div className="v-normal-container">
                 <LoadingControl isLoading={isLoading}/>

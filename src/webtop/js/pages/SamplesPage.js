@@ -18,28 +18,17 @@ class SamplesPage extends Component {
         return(
             <div className="v-relative-container">
                 <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
-                {this.props.children}
+                <div className="v-three-nav-page">
+                    {this.props.children}
+                </div>
             </div>
         )
     }
 
     getUrl(){
-        const {partId,regionId} = this.props.params;
+        const {partId} = this.props.params;
         const {routes} = this.props;
-        let part_id = '',region_id = '';
-        if(partId){
-            part_id = partId;
-        }
-        if(regionId){
-            region_id = regionId;
-        }
-        let url = `/parts/`;
-        if(part_id){
-            url = `/parts/${part_id}/`;
-        }
-        if(region_id){
-            url = `/parts/${part_id}/regions/${region_id}/`;
-        }
+        let url =  `/parts/${partId}/`;
         if(routes[2]){
             url = url + routes[2].path + '/';
         }

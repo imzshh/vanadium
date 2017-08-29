@@ -108,12 +108,12 @@ class FeatureTree extends Component {
         });
 
         return (
-            <div>
-                <div className='v-points-input'>
-                    <Input id="largeInput" size="large" placeholder={lang.search} className="v-input-no-left-right-border"
+            <div className="v-relative-container">
+                <div className='v-feature-input'>
+                    <Input id="largeInput" size="large" placeholder={lang.search}
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
-                <div className='v-featurn-list'>
+                <div className='v-feature-list'>
                     {
                         loading ? <LoadingControl isLoading={loading}/> :
                         <Tree defaultExpandAll autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}>
@@ -153,6 +153,6 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-
+    
     ]
 });

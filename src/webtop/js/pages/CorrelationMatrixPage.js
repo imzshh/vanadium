@@ -102,10 +102,8 @@ class CorrelationMatrixPage extends Component {
                                               onPointIdChange={this.getTrendDimensionIds.bind(this)}>
                         </FeaturesMultipleTree>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {

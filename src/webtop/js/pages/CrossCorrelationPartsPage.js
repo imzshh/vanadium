@@ -123,10 +123,8 @@ class CrossCorrelationPartsPage extends Component {
                     <Card title={lang.pointSelect}>
                         <SelectDimensionsTable key="88" firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {

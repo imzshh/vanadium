@@ -55,10 +55,8 @@ class CorrelationScatterPage extends Component {
                     <Card title={lang.secondPointSelect}>
                         <PointsSelect partId={partId} width='100%' regionId={regionId} value={secondDimensionIds} onSelected={this.getSecondDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationScatterData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationScatterData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {

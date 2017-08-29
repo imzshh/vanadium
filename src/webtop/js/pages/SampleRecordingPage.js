@@ -3,18 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import SampleRecordingList from '../components/SampleRecordingList';
-import {
-    Button,
-    Col,
-    Form,
-    message,
-    Input,
-    Row,
-    DatePicker,
-    Spin
-} from 'antd';
 
+import SampleRecordingList from '../components/SampleRecordingList';
+import { Button, Col, Form, message, Input, Row, DatePicker, Spin } from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 

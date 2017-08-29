@@ -19,7 +19,6 @@
 
 @import "pages/signinPage";
 @import "pages/alarmSetting";
-@import "pages/points";
 @import "pages/chartPage";
 @import "pages/correlation";
 @import "pages/fixture";
@@ -62,3 +61,4 @@
 
 /** 整理后的页面样式 **/
 @import "./page/part";
+@import "./page/point";

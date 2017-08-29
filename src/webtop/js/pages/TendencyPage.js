@@ -3,31 +3,25 @@ import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
+import LoadingControl from 'LoadingControl';
+import SamplesSettingCard from  '../components/SamplesSettingCard';
 import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
-import SamplesSettingCard from  '../components/SamplesSettingCard';
-import LoadingControl from 'LoadingControl';
+import { Radio, Form, Checkbox, Card, Button, message } from 'antd';
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
+const FormItem = Form.Item;
 
 import ExportAction from '../actions/exportActions';
 import * as activityApi from '../apis/activityApi';
 import * as metricSetApi from '../apis/metricSetApi';
 
-import {
-    Radio,
-    Form,
-    Checkbox,
-    Card,
-    Button,
-    message
-} from 'antd';
-const RadioGroup = Radio.Group;
-const RadioButton = Radio.Button;
-const FormItem = Form.Item;
-
 class TendencyPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             chartType: 'line',
             isShowNullValue: false,
@@ -35,10 +29,10 @@ class TendencyPage extends Component {
             isShowCodeModal: false,
             sampleVisible: false,
             sampleFormData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             tendencyMetrics: {},
             dimensionActivities: null,
@@ -47,9 +41,9 @@ class TendencyPage extends Component {
     }
 
     render() {
-        const {lang} = this.props;
-        const {partId, pointId} = this.props.params;
-        const {sampleFormData, tendencyMetrics, chartType, valueType, isShowNullValue, dimensionActivities, isLoading} = this.state;
+        const { lang } = this.props;
+        const { partId, pointId } = this.props.params;
+        const { sampleFormData, tendencyMetrics, chartType, valueType, isShowNullValue, dimensionActivities, isLoading } = this.state;
 
         let statistics = [];
         if(tendencyMetrics.dimensions){
@@ -63,7 +57,7 @@ class TendencyPage extends Component {
 
         const switchHtml = <Form inline>
             <FormItem>
-                <span style={{fontSize: "12px"}}>{lang.chartType}: </span>
+                <span style={{fontSize: "12px"}}>{lang.chartType} : </span>
                 <RadioGroup value={this.state.chartType} size="default"
                             onChange={this.handleChartTypeChanged.bind(this)}>
                     <RadioButton key="line" value='line'>{lang.line}</RadioButton>
@@ -71,7 +65,7 @@ class TendencyPage extends Component {
                 </RadioGroup>
             </FormItem>
             <FormItem>
-                <span style={{fontSize: "12px"}}>{lang.showValue}: </span>
+                <span style={{fontSize: "12px"}}>{lang.showValue} : </span>
                 <RadioGroup value={this.state.valueType} size="default"
                             onChange={this.handleValueTypeChanged.bind(this)}>
                     <RadioButton key="a" value='deviation'>{lang.deviation}</RadioButton>
@@ -84,27 +78,24 @@ class TendencyPage extends Component {
             </FormItem>
         </Form>;
 
-        const {codes, limit, timeFrom, timeTo} = sampleFormData || {};
+        const { codes, limit, timeFrom, timeTo } = sampleFormData || {};
         const exportUrl =`/export/dimensionTendency?modelId=${partId}&dimensionId=${pointId}&Codes=${codes}&limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
 
         return (
-            <div>
-                <div className='v-points-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getMetricsSet.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getMetricsSet.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {
-                    isLoading ? <div className="v-points-chart-content">
+                    isLoading ? <div className="v-part-chart-container">
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                     :
-                    <div className='v-points-chart-content'>
-                        <Card title={switchHtml} extra={cardButtonHtml}>
+                    <div className='v-part-chart-container'>
+                        <Card title={switchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <TendencyMetricChart activities={dimensionActivities} chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
                         </Card>
                         <TendencyMetricGrid statistics={statistics} valueType={valueType} lang={lang}/>
@@ -112,16 +103,6 @@ class TendencyPage extends Component {
                 }
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleFormData: data
-            });
-        }
     }
 
     componentDidMount(){

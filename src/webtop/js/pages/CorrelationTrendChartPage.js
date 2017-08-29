@@ -58,10 +58,8 @@ class CorrelationTrendChartPage extends Component {
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId} current={pointIds}
                                               partId={partId} onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {

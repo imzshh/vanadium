@@ -5,23 +5,26 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,message,Modal} from 'antd';
-import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
+
+import LoadingControl from 'LoadingControl';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesTable from '../components/SamplesTable';
-import LoadingControl from 'LoadingControl';
-
+import {Button,message,Modal} from 'antd';
 const confirm = Modal.confirm;
+
+import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
 
 class SampleManagementPage extends Component {
     constructor(props){
         super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             sampleFormData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             sampleId:'',
             pageNum:1,
@@ -41,20 +44,19 @@ class SampleManagementPage extends Component {
             total: totalCount
         };
         const tableHeight = 'calc(100vh - 230px)';
+
         return (
-            <div className="v-relative-container">
-                <div className='v-left-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
-                    <div className="v-btn">
-                        <div className="v-query-btn">
-                            <Button type="primary"  loading={isLoading} onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary"  loading={isLoading} onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
-                    <LoadingControl isLoading={isLoading}/>
+                <div className='v-part-chart-container'>
                     {
-                        !isLoading && <SamplesTable sampleList={sampleList} params={params} pagination={pagination}  height={tableHeight}
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                         <SamplesTable sampleList={sampleList} params={params} pagination={pagination}  height={tableHeight}
                                                     onSelectRowKey={this.handleSelectSample.bind(this)} onEdit={this.handleEditSample.bind(this)}
                                                     onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
                     }
@@ -65,15 +67,7 @@ class SampleManagementPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
-        if(sampleFormData){
-            sampleFormData = webtop.jsonParse(sampleFormData);
-            this.setState({
-                sampleFormData: sampleFormData
-            },() => {
-                this.getQueryData(1);
-            });
-        }
+        this.getQueryData(1);
     }
 
     componentDidUpdate(nextProps) {
