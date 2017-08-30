@@ -10,12 +10,9 @@ class ReportPage extends Component {
 
     render(){
         const { partId } = this.props.params || {};
-        let pageLayout = 'v-app-wrap';
-        if(partId){
-            pageLayout = 'v-make-report-in-part';
-        }
+
         return (
-            <div className={pageLayout}>
+            <div className="v-normal-container">
                 {this.props.children}
             </div>
         )
@@ -24,9 +21,7 @@ class ReportPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtopUtility.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 }
 

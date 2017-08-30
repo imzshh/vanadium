@@ -41,7 +41,7 @@ class PartGroupInformationPage extends Component {
         const projectsInPlant = this.getProjectsInPlant(plantId);
        
         return (
-            <div className="v-part-info-form-page">
+            <div className="v-scroll-container">
                 <div className="v-part-group-info">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.plant} required>

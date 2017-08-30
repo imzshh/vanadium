@@ -15,18 +15,18 @@ class NotificationPage extends Component {
             state = routes[2].path;
         }
         return (
-            <div className="v-app-wrap">
-                <div className="v-main-container">
-                    <div className="v-notification-left-nav">
-                        <Menu selectedKeys={[state]} onClick={this.handleSelectNotificationState.bind(this)}>
-                            <Menu.Item key='all'>
-                                <Icon type="notification" />{lang.allNotifications}
-                            </Menu.Item>
-                            <Menu.Item key='unread'>
-                                <Icon type="mail" />{lang.unreadNotifications}
-                            </Menu.Item>
-                        </Menu>
-                    </div>
+            <div className="v-normal-container">
+                <div className="v-admin-nav-container">
+                    <Menu selectedKeys={[state]} onClick={this.handleSelectNotificationState.bind(this)}>
+                        <Menu.Item key='all'>
+                            <Icon type="notification" />{lang.allNotifications}
+                        </Menu.Item>
+                        <Menu.Item key='unread'>
+                            <Icon type="mail" />{lang.unreadNotifications}
+                        </Menu.Item>
+                    </Menu>
+                </div>
+                <div className="v-admin-children-page">
                     {this.props.children}
                 </div>
             </div>

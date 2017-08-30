@@ -18,7 +18,7 @@ class ViewReportContainer extends Component {
         }
 
         return (
-            <div className="v-report-chart">
+            <div className="v-report-container">
                 {this.props.children}
             </div>
         )

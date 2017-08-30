@@ -1,0 +1,73 @@
+@import "../_variables";
+
+.v-station-tree-container {
+    position: relative;
+    z-index: 100;
+    float: left;
+    width: 220px;
+    height: 100%;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    border-right: 1px solid $border-color;
+}
+
+.v-station-page {
+    position: absolute;
+    left: 220px;
+    right: 0;
+    height: 100%;
+}
+
+.v-station-report-tools {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 10px;
+
+    li {
+        float: left;
+        &:nth-child(2){
+            margin-left: 5px;
+            width: 200px;
+        }
+        &:nth-child(3){
+            margin-left: 8px;
+        }
+    }
+}
+
+.v-station-report-canvas {
+    position: absolute;
+    top: 40px;
+    bottom: 0;
+    width: 100%;
+    overflow: auto;
+}
+
+.v-fixture-list-container {
+    float: left;
+    width: 200px;
+    height: 100%;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    border-right: 1px solid $border-color;
+}
+
+.v-fixture-children-page {
+    position: absolute;
+    left: 200px;
+    right: 0;
+    height: 100%;
+}
+
+.v-fixture-tools {
+    padding: 10px;
+    height: 50px;
+}
+
+.v-fixture-content {
+    position: absolute;
+    top: 50px;
+    bottom: 0;
+    width: 100%;
+    overflow: auto;
+}

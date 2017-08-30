@@ -6,12 +6,13 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button, Table, Modal, Form, message} from 'antd';
-const confirm = Modal.confirm;
-const create = Form.create;
 
 import CalibrationFormModal from '../components/CalibrationFormModal';
 import LoadingControl from 'LoadingControl';
+import { Button, Table, Modal, Form, message } from 'antd';
+const confirm = Modal.confirm;
+const create = Form.create;
+
 import * as calibrationApi from '../apis/calibrationApi';
 
 class CalibrationPage extends Component {
@@ -36,7 +37,7 @@ class CalibrationPage extends Component {
             height: 'calc(100vh - 250px)'
         };
         if(isLoading){
-            return <div className="v-init-loading">
+            return <div className="v-relative-container">
                 <LoadingControl isLoading={isLoading}/>
             </div>;
         }
@@ -77,8 +78,7 @@ class CalibrationPage extends Component {
             };
         }
         return (
-            <div className='v-hide-left-nav'>
-                <div className='v-fixture-content-left'></div>
+            <div className='v-relative-container'>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
                         <Button onClick={this.handleShowAddCalibrationModal.bind(this)} disabled={btnDisabled}>{lang.addCalibration}</Button>
@@ -86,7 +86,7 @@ class CalibrationPage extends Component {
                         <Button onClick={this.handleDeleteSelectedCalibration.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
                     </div>
                 </div>
-                <div className='v-fixture-content-right' ref="tableContent">
+                <div className='v-fixture-content' ref="tableContent">
                     <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
                            size='middle' rowClassName={this.settingRowStyle.bind(this)}/>
                     <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData}

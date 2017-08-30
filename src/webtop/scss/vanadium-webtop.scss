@@ -22,7 +22,6 @@
 @import "pages/chartPage";
 @import "pages/correlation";
 @import "pages/fixture";
-@import "pages/grid";
 @import "pages/management";
 @import "pages/notification";
 @import 'pages/operationLogPage';
@@ -60,5 +59,7 @@
 @import "./_common";
 
 /** 整理后的页面样式 **/
+@import "./page/admin";
 @import "./page/part";
 @import "./page/point";
+@import "./page/station";

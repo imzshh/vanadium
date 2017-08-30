@@ -177,7 +177,7 @@ class ArchivedReportDetailsPage extends Component {
                         {reportName}
                     </div>
                 </div>
-                <div className={pageListVisible ? "v-archive-page-menu" : "v-hide-div"}>
+                <div className={pageListVisible ? "v-archive-page-menu" : "v-hide-container"}>
                     {reportNameItems}
                 </div>
                 <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report">

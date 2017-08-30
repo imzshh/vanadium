@@ -24,21 +24,17 @@ class PersonalSettingsPage extends Component {
             selectedKey = routes[1].path;
         }
         return (
-            <div className="v-app-wrap">
+            <div className="v-relative-container">
                 <TopNav noNav={true}/>
-                <div className="v-main-container">
-                    <div className="v-setting-content-position">
-                        <div className="v-left-nav-container">
-                            <div className="v-left-nav">
-                                <Menu selectedKeys={[selectedKey]}>
-                                    <Menu.Item key="basicInfo"><Link to="/personalSettings/basicInfo">{lang.basicInfo}</Link></Menu.Item>
-                                    <Menu.Item key="editPassword"><Link to="/personalSettings/editPassword">{lang.changePassword}</Link></Menu.Item>
-                                </Menu>
-                            </div>
-                        </div>
-                        <div className="v-right-center">
-                            {this.props.children}
-                        </div>
+                <div className="v-primary-nav-page">
+                    <div className="v-admin-nav-container">
+                        <Menu selectedKeys={[selectedKey]}>
+                            <Menu.Item key="basicInfo"><Link to="/personalSettings/basicInfo">{lang.basicInfo}</Link></Menu.Item>
+                            <Menu.Item key="editPassword"><Link to="/personalSettings/editPassword">{lang.changePassword}</Link></Menu.Item>
+                        </Menu>
+                    </div>
+                    <div className="v-admin-children-page">
+                        {this.props.children}
                     </div>
                 </div>
             </div>

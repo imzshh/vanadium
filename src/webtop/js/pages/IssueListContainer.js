@@ -20,18 +20,13 @@ class IssueListContainer extends Component {
         let url = `/PSProcess/issues/`;
         const data = webtopUtility.getIssueListSubNav({appState,url,lang});
         const divStyle = {
-            position: 'relative',
-            top: '30px',
-            left: 0,
-            padding: '0 10px',
-            width: '100%',
-            height: '100%'
+            padding: '0 10px'
         };
 
         return(
-            <div>
+            <div className="v-relative-container">
                 <ThreeLevelNav data={data} routes={routes} context={this.context}/>
-                <div style={divStyle}>
+                <div style={divStyle} className="v-three-nav-page">
                     {this.props.children}
                 </div>
             </div>

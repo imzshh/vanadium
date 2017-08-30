@@ -34,12 +34,12 @@ class PartMiddleNav extends Component {
                         <div className='v-second-logo' onClick={this.handleClick.bind(this)}>
                             <Icon type='bars'></Icon>
                         </div>
-                        <div className='v-parts-switch'>
+                        <div className='v-second-switch'>
                             <PartsSwitch partId={partId} isInit={true} onPartChange={this.handleGetPartInfo.bind(this)}/>
                         </div>
                     </div>
                 }
-                <div className='v-part-menu'>
+                <div className='v-second-menu'>
                     <NavMenu data={data} current={selectKey} routes={routes} routeLevel={2} context={context}></NavMenu>
                 </div>
             </div>

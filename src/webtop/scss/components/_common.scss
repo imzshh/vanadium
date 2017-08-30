@@ -35,31 +35,6 @@
     box-sizing: border-box;
     background: #ffffff;
     overflow: hidden;
-
-    .v-left-nav {
-        width: 219px;
-        height: 100%;
-        background-color: #EDEDED;
-        overflow: auto;
-        .ant-menu {
-            background-color: #EDEDED;
-        }
-        .ant-menu-item {
-            border-right: none;
-            left: 0;
-        }
-    }
-}
-
-.v-left-nav-container {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    box-sizing: border-box;
-    top: 50px;
-    width: 220px;
-    border-right: 1px solid $border-color;
-    overflow: auto;
 }
 
 .v-main-wrap {
@@ -86,16 +61,6 @@
     left: 0;
     right: 0;
     bottom: 0;
-    overflow: auto;
-}
-
-.v-parts-right-content {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 220px;
-    padding: 10px;
     overflow: auto;
 }
 

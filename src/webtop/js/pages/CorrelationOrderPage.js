@@ -4,28 +4,31 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
 import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
-import * as correlationApi from '../apis/correlationApi';
-import ExportAction from '../actions/exportActions';
-import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import LoadingControl from 'LoadingControl';
-
+import SamplesSettingCard from  '../components/SamplesSettingCard';
 import {Card, Form, Button, InputNumber, Radio, message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
+import * as correlationApi from '../apis/correlationApi';
+import ExportAction from '../actions/exportActions';
+
 class CorrelationOrderPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             sampleFormData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             isLoading : false,
             correlationData: null,
@@ -63,67 +66,59 @@ class CorrelationOrderPage extends Component {
         const exportData = this.getExportData(greatThanNum,topNum);
         const exportUrl =`/export/CorrelationOrderExport?${exportData}`;
 
-        return <div>
-            <div className='v-left-form'>
-                <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
-                <Card>
-                    <Form horizontal>
-                        <FormItem {...formItemLayout}>
-                            <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
-                                <Radio key="topN" value='topN'>
-                                    {lang.showTop}
-                                    <InputNumber value={topN} disabled={disabled}
-                                                  onChange={this.onTopNChanged.bind(this)}/>
-                                    {lang.dimensions}
-                                </Radio>
-                                <Radio key="greatThan" value='greatThan'>
-                                    {lang.displayFactorGT}
-                                    <InputNumber value={greatThan} step={0.01} disabled={!disabled}
-                                                   onChange={this.onGreatThanChanged.bind(this)}/>
-                                    {lang.dimensions}
-                                </Radio>
-                            </RadioGroup>
-                        </FormItem>
-                        <FormItem {...correlationFormItemLayout}>
-                            {lang.correlation}：
-                            <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
-                                <RadioButton key="true" value={true}>{lang.positiveCorrelation}</RadioButton>
-                                <RadioButton key="false" value={false}>{lang.negativeCorrelation}</RadioButton>
-                            </RadioGroup>
-                        </FormItem>
-                    </Form>
-                </Card>
-                <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
-                                              current={pointIds} partId={partId}
-                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
-                </Card>
-                <div className="v-query-btn">
-                    <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+        return (
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
+                    <Card>
+                        <Form horizontal>
+                            <FormItem {...formItemLayout}>
+                                <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
+                                    <Radio key="topN" value='topN'>
+                                        {lang.showTop}
+                                        <InputNumber value={topN} disabled={disabled}
+                                                    onChange={this.onTopNChanged.bind(this)}/>
+                                        {lang.dimensions}
+                                    </Radio>
+                                    <Radio key="greatThan" value='greatThan'>
+                                        {lang.displayFactorGT}
+                                        <InputNumber value={greatThan} step={0.01} disabled={!disabled}
+                                                    onChange={this.onGreatThanChanged.bind(this)}/>
+                                        {lang.dimensions}
+                                    </Radio>
+                                </RadioGroup>
+                            </FormItem>
+                            <FormItem {...correlationFormItemLayout}>
+                                {lang.correlation}：
+                                <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
+                                    <RadioButton key="true" value={true}>{lang.positiveCorrelation}</RadioButton>
+                                    <RadioButton key="false" value={false}>{lang.negativeCorrelation}</RadioButton>
+                                </RadioGroup>
+                            </FormItem>
+                        </Form>
+                    </Card>
+                    <Card title={lang.pointSelect}>
+                            <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
+                                                current={pointIds} partId={partId}
+                                                onPointIdChange={this.getDimensionIds.bind(this)}/>
+                    </Card>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    </div>
                 </div>
-            </div>
-            <div className='v-right-chart-top-tools'>
-                <div className='v-export-btn'>
-                    <a href={exportUrl}>{lang.export}</a>
-                </div>
-            </div>
-            <div className='v-right-chart-content'>
                 {
-                    isLoading ? <LoadingControl isLoading={isLoading}/> :
+                    isLoading ? <div className='v-part-chart-container'>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div> :
+                    <div className='v-part-chart-container'>
+                        <div className="v-export-link">
+                            <a href={exportUrl}>{lang.export}</a>
+                        </div>
                         <CorrelationArrangementGrid dataSource={correlationArrangements}/>
+                    </div>
                 }
             </div>
-        </div>
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleFormData: data
-            });
-        }
+        )
     }
 
     componentDidMount(){

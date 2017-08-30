@@ -6,12 +6,13 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button, Table, Modal, Form, message} from 'antd';
-const confirm = Modal.confirm;
-const create = Form.create;
 
 import AdjustmentFormModal from '../components/AdjustmentFormModal';
 import LoadingControl from 'LoadingControl';
+import { Button, Table, Modal, Form, message } from 'antd';
+const confirm = Modal.confirm;
+const create = Form.create;
+
 import * as adjustmentApi from '../apis/adjustmentApi';
 
 class AdjustmentPage extends Component {
@@ -78,7 +79,7 @@ class AdjustmentPage extends Component {
             height: 'calc(100vh - 240px)'
         };
         if(isLoading){
-            return <div className="v-init-loading">
+            return <div className="v-relative-container">
                 <LoadingControl isLoading={isLoading}/>
             </div>
         }
@@ -103,8 +104,7 @@ class AdjustmentPage extends Component {
             };
         }
         return (
-            <div className='v-hide-left-nav'>
-                <div className='v-fixture-content-left'></div>
+            <div className='v-relative-container'>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
                         <Button onClick={this.handleShowAddAdjustmentModal.bind(this)} disabled={btnDisabled}>{lang.addAdjustment}</Button>
@@ -112,7 +112,7 @@ class AdjustmentPage extends Component {
                         <Button onClick={this.handleDeleteSelectedAdjustment.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
                     </div>
                 </div>
-                <div className='v-fixture-content-right' ref="tableContent">
+                <div className='v-fixture-content' ref="tableContent">
                     <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
                            rowClassName={this.settingRowStyle.bind(this)}/>
                     <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData}

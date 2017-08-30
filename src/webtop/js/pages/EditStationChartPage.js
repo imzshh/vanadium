@@ -69,26 +69,24 @@ class EditStationChartPage extends Component {
             });
         }
         return (
-            <div>
-                <div className='v-fixture-chart-content-top-tool'>
-                    <ul className="v-station-report-name-ul">
-                        <li>{lang.name}</li>
-                        <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
-                        <li className='v-toolbar'>
-                            <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
-                            <Button className="v-position-relative">
-                                {lang.addImg}
-                                <input type="file"  className="v-update-file-input" onChange={this.handleAddImgClick.bind(this)}/>
-                            </Button>
-                            <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
-                            <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
-                            <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
-                        </li>
-                    </ul>
-                    <SettingFixtureNameModal stationId={stationId} visible={settingFixtureModalVisible} onShowModal={this.handleShowOrHideFixtureModal.bind(this)}
-                                             onChange={this.handleGetFixture.bind(this)} />
-                </div>
-                <div className="v-fixture-chart-content-middle" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
+            <div className="v-relative-container">
+                <ul className="v-station-report-tools">
+                    <li>{lang.name}</li>
+                    <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
+                    <li className='v-toolbar'>
+                        <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
+                        <Button className="v-position-relative">
+                            {lang.addImg}
+                            <input type="file"  className="v-update-file-input" onChange={this.handleAddImgClick.bind(this)}/>
+                        </Button>
+                        <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
+                        <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
+                        <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
+                    </li>
+                </ul>
+                <SettingFixtureNameModal stationId={stationId} visible={settingFixtureModalVisible} onShowModal={this.handleShowOrHideFixtureModal.bind(this)}
+                                            onChange={this.handleGetFixture.bind(this)} />
+                <div className="v-station-report-canvas" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
                     {addImgHtml}
                     {addNoteHtml}

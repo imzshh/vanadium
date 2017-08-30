@@ -6,19 +6,22 @@ import PropTypes from 'prop-types';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
+import {getDimensionChartConfig} from './dataSourceConfig/DimensionChartDataSourdeConfig';
+import {getFormConfig} from './reportFormConfigIndex';
+import {getMastPageInitConfig} from './mastPageFormInitConfig';
+import {getPageInitConfig} from './pageFormInitConfig';
+import {getReportInitConfig} from './reportFormInitConfig';
+
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
-import {getFormConfig} from './reportFormConfigIndex';
-import {getMastPageInitConfig} from './mastPageFormInitConfig';
-import {getPageInitConfig} from './pageFormInitConfig';
-import {getReportInitConfig} from './reportFormInitConfig';
-import {getDimensionChartConfig} from './dataSourceConfig/DimensionChartDataSourdeConfig';
+import uuid from 'node-uuid';
 import {Form,Modal,message} from 'antd';
 const confirm = Modal.confirm;
-import uuid from 'node-uuid';
+
 import * as reportApi from '../apis/reportApi';
 
 class MakeReportPage extends Component {
@@ -91,7 +94,7 @@ class MakeReportPage extends Component {
         const {partId} = params || {};
 
         return (
-            <div className="v-main-container" id="make_report_in_part">
+            <div className="v-relative-container" id="make_report_in_part">
                 <div className='v-make-report-page'>
                     <div className="v-make-report-tool">
                         <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
@@ -150,7 +153,7 @@ class MakeReportPage extends Component {
                                             onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
                 </div>
-                <div className="v-hide-div">
+                <div className="v-hide-container">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={attributes}
                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>

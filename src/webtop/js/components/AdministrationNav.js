@@ -14,11 +14,9 @@ class AdministrationNav extends Component {
 
 
         return (
-            <div className="v-left-nav">
-                <Menu selectedKeys={[selectedKey]}>
-                    {this.loopMenu()}
-                </Menu>
-            </div>
+            <Menu selectedKeys={[selectedKey]}>
+                {this.loopMenu()}
+            </Menu>
         )
     }
 

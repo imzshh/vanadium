@@ -23,7 +23,7 @@ class NotificationListPage extends Component {
         const notificationItems = this.parseNotificationList();
 
         return (
-            <ul className="v-right-content">
+            <ul className="v-relative-container">
                 <div className="v-notification-list">
                     {notificationItems}
                 </div>
@@ -82,7 +82,7 @@ class NotificationListPage extends Component {
                 {
                     item.state === 1 ? <div className="v-notification-unread-tag"/> : ''
                 }
-                <div className="v-item-time">{createdAt}</div>
+                <div className="v-pull-right">{createdAt}</div>
                 <div className="v-item-content">
                     <span>{title}</span><br/>
                     <span>{description}</span>

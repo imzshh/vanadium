@@ -7,17 +7,11 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 
-import FontAwesome from 'FontAwesome';
-import LoadingControl from 'LoadingControl';
 import ArchivedReportListModal from './ArchivedReportListModal';
 import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
-import {
-    Tooltip,
-    message,
-    Modal,
-    Button,
-    Form
-} from 'antd';
+import FontAwesome from 'FontAwesome';
+import LoadingControl from 'LoadingControl';
+import { Tooltip, message, Modal, Button, Form } from 'antd';
 const confirm = Modal.confirm;
 
 import * as reportApi from '../apis/reportApi';
@@ -44,34 +38,18 @@ class ReportListPage extends Component {
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
 
-        if(isReportsLoading){
-            return (
-                <div className="v-relative-container">
-                    <div className="v-part-info">
-                        <div className="v-part-info-content">
-                            {
-                                hasTemplateManagementPermission &&
-                                <div className="v-toolbar" style={{marginBottom: 10}}>
-                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
-                                </div>
-                            }
-                            <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
-                        </div>
-                    </div>
-                </div>
-            )
-        }
-
         return (
-            <div className="v-relative-container">
-                <div className="v-part-info">
-                    <div className="v-part-info-content">
-                        {
-                            hasTemplateManagementPermission &&
-                            <div className="v-toolbar" style={{marginBottom: 10}}>
-                                <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
-                            </div>
-                        }
+            <div className="v-scroll-container">
+                <div className="v-part-report-list">
+                    {
+                        hasTemplateManagementPermission &&
+                        <div className="v-toolbar" style={{marginBottom: 10}}>
+                            <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
+                        </div>
+                    }
+                    {
+                        isReportsLoading ? <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
+                        :
                         <div className="v-report-template-menu">
                             {
                                 reportTemplates && reportTemplates.map(item => {
@@ -115,11 +93,11 @@ class ReportListPage extends Component {
                                 })
                             }
                         </div>
-                        <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
-                                                    onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
-                        <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
-                                                        onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
-                    </div>
+                    }
+                    <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
+                                                onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
+                    <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
+                                                    onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
                 </div>
             </div>
         )
@@ -128,9 +106,7 @@ class ReportListPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtopUtility.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 
     componentDidMount() {

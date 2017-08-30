@@ -6,25 +6,26 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
-import PartsSwitch from '../components/PartsSwitch';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import CorrelationDimensionsTable from '../components/CorrelationDimensionsTable';
 import CrossCorrelationPartsChart from '../components/CrossCorrelationPartsChart';
 import CrossCorrelationPartsTable from '../components/CrossCorrelationPartsTable';
-import CorrelationDimensionsTable from '../components/CorrelationDimensionsTable';
-import SelectSamplesTable from '../components/SelectSamplesTable';
-import SelectDimensionsTable from '../components/SelectDimensionsTable';
 import LoadingControl from 'LoadingControl';
-
-import * as correlationApi from '../apis/correlationApi';
-
+import PartsSwitch from '../components/PartsSwitch';
+import SamplesSettingModal from '../components/SamplesSettingModal';
+import SelectDimensionsTable from '../components/SelectDimensionsTable';
+import SelectSamplesTable from '../components/SelectSamplesTable';
 import {Button, Card, Radio, Checkbox} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
+
+import * as correlationApi from '../apis/correlationApi';
 
 class CrossCorrelationPartsPage extends Component {
 
     constructor(props){
         super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             thisSampleModalVisible: false,
             compareSampleModalVisible: false,
@@ -32,10 +33,10 @@ class CrossCorrelationPartsPage extends Component {
             cycleMappings: [],
             dimensionMappings: [],
             thisSampleData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             compareSampleData: {
                 timeFrom: undefined,
@@ -67,9 +68,9 @@ class CrossCorrelationPartsPage extends Component {
             display:'inline-block',
             marginLeft:'10px'
         };
-        let cardTitleHtml = '',chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-div';
+        let cardTitleHtml = '',chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-container';
         if(showType == 'table'){
-            chartClassName = 'v-hide-div';
+            chartClassName = 'v-hide-container';
             tableClassName = 'v-correlation-dimension-table';
         }else{
             cardTitleHtml = <div>
@@ -102,8 +103,8 @@ class CrossCorrelationPartsPage extends Component {
         });
 
         return (
-            <div>
-                <div className='v-left-form '>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <Card title={lang.sampleSettingOfThisPart} extra={<span onClick={this.showSampleSettingOfThisPartModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={thisSampleData} visible={thisSampleModalVisible}
                                              onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onShowModal={this.hideSampleSettingOfThisPartModalClick.bind(this)}/>
@@ -128,11 +129,11 @@ class CrossCorrelationPartsPage extends Component {
                     </div>
                 </div>
                 {
-                    isLoading ? <div className='v-right-chart'>
+                    isLoading ? <div className='v-part-chart-container'>
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                         :
-                    <div className='v-right-chart'>
+                    <div className='v-part-chart-container v-position-relative'>
                         <div className="v-select-dimension-table">
                             <CorrelationDimensionsTable data={correlations} onChange={this.handleSelectedTableRows.bind(this)}/>
                         </div>
@@ -171,17 +172,7 @@ class CrossCorrelationPartsPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtop.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }else{
-            let thisSampleData = webtop.getLocalStorageItem('sampleSetting');
-            if(thisSampleData){
-                thisSampleData = webtop.jsonParse(thisSampleData);
-                this.setState({
-                    thisSampleData: thisSampleData
-                });
-            }
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 
     componentDidMount(){
