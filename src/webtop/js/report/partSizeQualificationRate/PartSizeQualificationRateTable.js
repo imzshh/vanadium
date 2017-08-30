@@ -28,8 +28,9 @@ class PartSizeQualificationRateTable extends Component {
                 let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0;
                 const {measuredCount,undeterminedCount,inTrendCount,inSpecCount,inRejectCount,name,beginTime,target} = item;
                 const {detail} = target || {};
-                const {extraAttributes,qualityStatistic} = detail || {};
-                const {remark,week} = extraAttributes || {};
+                const {qualityStatistic} = detail || {};
+                const extraAttributes = detail.extraAttributes || {};
+
                 if(isUndeterminedSelected){
                     grayData = undeterminedCount;
                 }
@@ -60,9 +61,9 @@ class PartSizeQualificationRateTable extends Component {
                         return <div className="v-table-td-content">{text}</div>;
                     }
                 });
-                nameObj[`sample_${name}`] = name;
-                remarkObj[`sample_${name}`] = remark;
-                weekObj[`sample_${name}`] = week;
+                nameObj[`sample_${name}`] = extraAttributes.LifeStage + "-" + (extraAttributes.ProductSN || "");
+                remarkObj[`sample_${name}`] = extraAttributes.Remark;
+                weekObj[`sample_${name}`] = extraAttributes.MeasurementSN;
                 redValue[`sample_${name}`] = redData;
                 yellowValue[`sample_${name}`] = yellowData;
                 greenValue[`sample_${name}`] = greenData;
