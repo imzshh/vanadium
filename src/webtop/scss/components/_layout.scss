@@ -192,42 +192,6 @@
   }
 }
 
-.v-page-left-tree {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 50px;
-  z-index: 200;
-  width: 220px;
-  padding: 10px;
-  border-right: 1px solid $border-color;
-  background-color: white;
-
-  &-btn {
-    position: relative;
-    width: 100%;
-    text-align: right;
-    font-size: 15px;
-    line-height: 1.5;
-
-    i {
-      cursor: pointer;
-    }
-
-    i:not(:last-child) {
-      margin-right: 8px;
-    }
-  }
-
-  &-nodes {
-    position: absolute;
-    top: 32px;
-    bottom: 0;
-    width: 200px;
-    overflow: auto;
-  }
-}
-
 .v-parts-page-catalog-panel-expanded {
   .v-three-level-menu {
     left: 220px;

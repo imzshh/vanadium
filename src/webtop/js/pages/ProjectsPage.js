@@ -12,8 +12,9 @@ class ProjectsPage extends Component {
 
     constructor(props){
         super(props);
+        let isShowTree = webtop.getLocalStorageItem('partPage_tree');
         this.state = {
-            isTree: false,
+            isTree: isShowTree == 'true',
             AddPartSetModal: Form.create()(AddPartSetModal)
         }
     }
@@ -26,12 +27,15 @@ class ProjectsPage extends Component {
         if(routes[2] || projectId){
             current = routes[2] ? routes[2].path : projectId;
         }
-        let projectsTreeHtml = '',
-            pageStyle = 'v-normal-page-container';
-        if(isTree){
-            pageStyle = 'v-tree-page-container';
-            projectsTreeHtml = <div className='v-page-left-tree'>
-                    <div className="v-page-left-tree-btn">
+
+        if(!projects || !projects.count()){
+            return null;
+        }
+
+        return(
+            <div className="v-relative-container">
+                <div className={isTree ? "v-part-tree-container" : "v-hide-container"}>
+                    <div className="v-part-tree-btn">
                         <Tooltip placement="top" title={lang.addPart}>
                             <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
                         </Tooltip>
@@ -39,41 +43,20 @@ class ProjectsPage extends Component {
                             <Icon type='cross' onClick={this.handleTriggerShowProjectTree.bind(this)}></Icon>
                         </Tooltip>
                     </div>
-                    <div className="v-page-left-tree-nodes">
-                        <PartsTree projectId={projectId} onSelect={this.getProjectsTreeNode.bind(this)} />
+                    <div className="v-part-tree">
+                        <PartsTree projectId={projectId} onSelect={this.getProjectsTreeNode.bind(this)}></PartsTree>
                     </div>
                     <AddPartSetModal visible={addPartModalVisible} onCancel={this.handleCancelPartModal.bind(this)}/>
-                </div>;
-        }
-
-        if(!projects || !projects.count()){
-            return null;
-        }
-
-        return(
-            <div className="v-app-wrap">
-                <ProjectsNavControl routes={routes} current={current} params={params} onChange={this.handleGetProject.bind(this)} 
+                </div>
+                <div className="v-normal-container">
+                    <ProjectsNavControl routes={routes} current={current} params={params} onChange={this.handleGetProject.bind(this)} 
                                 showTree={isTree} context={this.context} onTrigger={this.showProjectsTreeCard.bind(this)}/>
-                <div className={pageStyle}>
-                    {projectsTreeHtml}
-                    <div style={{marginTop: 90,height: '100%'}}>
+                    <div className={isTree ? "v-project-tree-page" : "v-second-nav-page"}>
                         {this.props.children}
                     </div>
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let isShow = webtop.getLocalStorageItem('partPage_tree');
-        if(!isShow || isShow == 'false'){
-            isShow = false;
-        }else if(isShow == 'true'){
-            isShow = true;
-        }
-        this.setState({
-            isTree: isShow
-        });
     }
 
     handleAddPartClick(){
