@@ -47,6 +47,10 @@ class ArchivedReportListModal extends Component {
                 return <div {...attributes}>
                     <span className="v-float-right">{item.createdAt}</span>
                     <Link to={url} target={targetType || '_blank'}>{text}</Link>
+                    {
+                        // Unconfirmd
+                        (item.state == 2) ? <a onClick={this.handleReportArchiveApproveClick.bind(this, item.key)}>{lang.confirmToArchive}</a> : null
+                    }
                 </div>;
             }
         }];
@@ -56,6 +60,7 @@ class ArchivedReportListModal extends Component {
             dataSource.push({
                 key: item.id,
                 name: item.name,
+                state: item.state,
                 createdAt: createdAt
             });
         });
@@ -145,6 +150,13 @@ class ArchivedReportListModal extends Component {
                     setError(err);
                 }
             });
+        });
+    }
+
+    handleReportArchiveApproveClick(reportArchiveId) { 
+        var state = 3; // Archived
+        reportArchivesApi.updateReportArchiveState(reportArchiveId, state).then(() => {
+            this.reportArchiveListRequest(1);
         });
     }
 }

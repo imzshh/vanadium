@@ -176,6 +176,7 @@ export default {
     confirmDelUser: 'Are you sure to delete user?',
     confirmPassword: 'Confirm password',
     confirmModify:'Confirm modification',
+    confirmToArchive: 'Confirm to archive',
     controlModel: 'Control model',
     code:'Code',
     confirmDeleteActivity:'Are you sure to delete activity?',

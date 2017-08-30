@@ -173,6 +173,7 @@ export default {
     confirmDelUser: '确定要删除此用户吗？',
     confirmPassword: '确认密码',
     confirmModify:'确认修改',
+    confirmToArchive: '确认归档',
     controlModel: '控制模式',
     code:'车身号',
     confirmDeleteActivity:'确认要删除此事务日志吗？',

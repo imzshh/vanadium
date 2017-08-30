@@ -36,3 +36,11 @@ export function getReportArchiveDetails(reportArchiveId) {
         return response;
     });
 }
+
+export function updateReportArchiveState(reportArchiveId, state) {
+    var requestOptions = {
+        endPoint: `/reportArchives/${reportArchiveId}/state`,
+        body: {state},
+    };
+    return apiUtility.post(requestOptions);
+}
