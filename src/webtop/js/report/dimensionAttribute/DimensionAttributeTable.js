@@ -19,14 +19,23 @@ class DimensionAttributeTable extends Component {
     }
 
     render() {
-        const {lang,dataSource,params,config,selected,componentState} = this.props;
-        const {isLoading} = this.state;
-        const {imageData,modelName,plantName,total,pageNum} = params || {};
-        const {borderColor,borderWidth,borderType} = config || {};
+        const { lang, dataSource, params, config, selected, componentState, parts, plants, projects } = this.props;
+        const { isLoading } = this.state;
+        const { imageData, total, pageNum } = params || {};
+        const { borderColor, borderWidth, borderType } = config || {};
         const borderStyle = {
             border: `${borderWidth}px ${borderType} ${borderColor}`
         };
+
+        if(isLoading){
+            return <div className="v-relative-wrapper v-dimension-attribute-table" style={borderStyle}>
+                <LoadingControl title=" " isLoading={isLoading}/>
+            </div>
+        }
+
         let partName = '',partNo = '',timeFrom = '',timeTo = '';
+        let modelName = '';
+        let plantName = '';
         let sampleOne = '';
         let sampleTwo = '';
         let sampleThree = '';
@@ -42,17 +51,28 @@ class DimensionAttributeTable extends Component {
         let sampleThirteen = '';
         let sampleFourteen = '';
         if(dataSource){
-            const {dimensions} = dataSource;
-            const {modelId,metrics} = dimensions && dimensions[0] || {};
+            const { dimensions } = dataSource;
+            const { modelId, metrics } = dimensions && dimensions[0] || {};
             const partObj = this.getObjectOfParts();
             if(modelId){
-                const {code,description} = partObj['part_'+modelId] || {};
+                const { code, description } = partObj['part_'+modelId] || {};
                 partName = description;
                 partNo = code;
+
+                const part = parts && parts.find(item => item.get('id') == modelId);
+                if(part){
+                    const projectId = part.get('projectId');
+                    const project = projects && projectId && projects.find(item => item.get('id') == projectId);
+                    modelName = project ? project.get('name') : '';
+
+                    const plantId = part.get('plantId');
+                    const plant = plants && plantId && plants.find(item => item.get('id') == plantId);
+                    plantName = plant ? plant.get('name') : '';
+                }
             }
             if(metrics){
                 metrics.forEach((metric,index) => {
-                    const {time} = metric;
+                    const { time } = metric;
                     const code = metric.cycle && metric.cycle.code;
                     const dateTime = time ? DateTime.parse(time).toString() : time;
                     if(index == 0){
@@ -107,86 +127,84 @@ class DimensionAttributeTable extends Component {
                 });
             }
         }
-        const tableClassName = isLoading ? 'v-hide-div' : '';
+
         let tableContentClassName = 'v-dimension-attribute-table clearfix';
         if(selected && (!componentState || componentState == 'edit')){
             tableContentClassName = 'v-dimension-attribute-table v-cursor-move clearfix';
         }
+
         return (
             <div className="v-relative-wrapper">
-                <LoadingControl title=" " isLoading={isLoading}/>
-                <div className={tableClassName}>
-                    <ul className={tableContentClassName} style={borderStyle}>
-                        <li className="v-column-first v-table-ul-column">
-                            {
-                                imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
-                                                 height={58}/> :
-                                    <div style={{width: "100%",height: 58}}>{lang.noSelectedImage}</div>
-                            }
-                        </li>
-                        <li className="v-column-second v-table-ul-column">
-                            <ul className="v-relative-wrapper">
-                                <li className="v-table-ul-row">
-                                    Model: {modelName}
-                                </li>
-                                <li className="v-table-ul-row">
-                                    Plant: {plantName}
-                                </li>
-                                <li className="v-table-ul-row">
-                                    Client: {'\<n/a\>'}
-                                </li>
-                            </ul>
-                        </li>
-                        <li className="v-column-third v-table-ul-column">
-                            <ul className="v-relative-wrapper">
-                                <li className="v-table-ul-row">
-                                    Part No: {partNo}
-                                </li>
-                                <li className="v-table-ul-row">
-                                    Part name: {partName}
-                                </li>
-                                <li className="v-table-ul-row">
-                                    Operator: {'\<n/a\>'}
-                                </li>
-                            </ul>
-                        </li>
-                        <li className="v-column-fourth v-table-ul-column">
-                            <ul className="v-relative-wrapper">
-                                <li className="v-table-ul-row">
-                                    From: {timeFrom}
-                                </li>
-                                <li className="v-table-ul-row">
-                                    To: {timeTo}
-                                </li>
-                                <li className="v-table-ul-row v-table-td-center">
-                                    Page: {pageNum} of {total}
-                                </li>
-                            </ul>
-                        </li>
-                        <li className="v-column-fifth v-table-ul-column">
-                            <ul className="v-dimension-info-list">
-                                <li>No.1: {sampleOne}</li>
-                                <li>No.2: {sampleTwo}</li>
-                                <li>No.3: {sampleThree}</li>
-                                <li>No.4: {sampleFour}</li>
-                                <li>No.5: {sampleFive}</li>
-                                <li>No.6: {sampleSix}</li>
-                                <li>No.7: {sampleSeven}</li>
-                            </ul>
-                        </li>
-                        <li className="v-column-sixth v-table-ul-column">
-                            <ul className="v-dimension-info-list">
-                                <li>No.8: {sampleEight}</li>
-                                <li>No.9: {sampleNine}</li>
-                                <li>No.10: {sampleTen}</li>
-                                <li>No.11: {sampleEleven}</li>
-                                <li>No.12: {sampleTwelve}</li>
-                                <li>No.13: {sampleThirteen}</li>
-                                <li>No.14: {sampleFourteen}</li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
+                <ul className={tableContentClassName} style={borderStyle}>
+                    <li className="v-column-first v-table-ul-column">
+                        {
+                            imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
+                                                height={58}/> :
+                                <div style={{width: "100%",height: 58}}>{lang.noSelectedImage}</div>
+                        }
+                    </li>
+                    <li className="v-column-second v-table-ul-column">
+                        <ul className="v-relative-wrapper">
+                            <li className="v-table-ul-row">
+                                Model: {modelName}
+                            </li>
+                            <li className="v-table-ul-row">
+                                Plant: {plantName}
+                            </li>
+                            <li className="v-table-ul-row">
+                                Client: {'\<n/a\>'}
+                            </li>
+                        </ul>
+                    </li>
+                    <li className="v-column-third v-table-ul-column">
+                        <ul className="v-relative-wrapper">
+                            <li className="v-table-ul-row">
+                                Part No: {partNo}
+                            </li>
+                            <li className="v-table-ul-row">
+                                Part name: {partName}
+                            </li>
+                            <li className="v-table-ul-row">
+                                Operator: {'\<n/a\>'}
+                            </li>
+                        </ul>
+                    </li>
+                    <li className="v-column-fourth v-table-ul-column">
+                        <ul className="v-relative-wrapper">
+                            <li className="v-table-ul-row">
+                                From: {timeFrom}
+                            </li>
+                            <li className="v-table-ul-row">
+                                To: {timeTo}
+                            </li>
+                            <li className="v-table-ul-row v-table-td-center">
+                                Page: {pageNum} of {total}
+                            </li>
+                        </ul>
+                    </li>
+                    <li className="v-column-fifth v-table-ul-column">
+                        <ul className="v-dimension-info-list">
+                            <li>No.1: {sampleOne}</li>
+                            <li>No.2: {sampleTwo}</li>
+                            <li>No.3: {sampleThree}</li>
+                            <li>No.4: {sampleFour}</li>
+                            <li>No.5: {sampleFive}</li>
+                            <li>No.6: {sampleSix}</li>
+                            <li>No.7: {sampleSeven}</li>
+                        </ul>
+                    </li>
+                    <li className="v-column-sixth v-table-ul-column">
+                        <ul className="v-dimension-info-list">
+                            <li>No.8: {sampleEight}</li>
+                            <li>No.9: {sampleNine}</li>
+                            <li>No.10: {sampleTen}</li>
+                            <li>No.11: {sampleEleven}</li>
+                            <li>No.12: {sampleTwelve}</li>
+                            <li>No.13: {sampleThirteen}</li>
+                            <li>No.14: {sampleFourteen}</li>
+                        </ul>
+                    </li>
+                </ul>
             </div>
         )
     }
@@ -217,9 +235,10 @@ class DimensionAttributeTable extends Component {
     componentWillReceiveProps(nextProps,nextState){
         const {params,dataStatus} = nextProps;
         const {DataSourceName} = params || {};
-        if(DataSourceName && dataStatus != this.props.dataStatus && dataStatus != 100){
+        if(DataSourceName && dataStatus != this.props.dataStatus){
+            let isLoading = dataStatus == 100;
             this.setState({
-                isLoading: false
+                isLoading: isLoading
             });
         }
     }
@@ -309,6 +328,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'parts',
+        'plants',
+        'projects',
         'repositories'
     ],
     actionProps: [
