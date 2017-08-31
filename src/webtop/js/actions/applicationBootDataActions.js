@@ -30,6 +30,7 @@ export function loadAppInitialBootData(option, callback) {
                 appState.license = appBootData.license;
             }
 
+            appState.applicationName = appBootData.applicationName;
             appState.webApplicationBaseUrl = appBootData.webApplicationBaseUrl;
             appState.signinUrl = appBootData.signinUrl;
 

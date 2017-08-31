@@ -67,6 +67,8 @@ class WebtopApp extends Component {
             return;
         }
 
+        document.title = appState.applicationName;
+
         const {router} = this.context;
         if (!appState.systemInitialized) {
             router.push('/system/initialize');
