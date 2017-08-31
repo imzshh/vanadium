@@ -137,6 +137,11 @@ class ReportHeaderToolControl extends Component {
                         <span><FontAwesome type="plus"/></span>
                     </Tooltip>
                 </li>
+                <li className="v-header-tool-li" onClick={this.handleCopyCurrentReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.copyReportPage}>
+                        <span><FontAwesome type="clone"/></span>
+                    </Tooltip>
+                </li>
                 <li className={pageCount == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDeleteReportPage.bind(this)}>
                     <Tooltip placement="top" title={pageCount == 1 ? lang.lastPage : lang.deleteReportPage}>
                         <span><FontAwesome type="trash-o"/></span>
@@ -535,25 +540,16 @@ class ReportHeaderToolControl extends Component {
         const {pages,mastPages} = tpl;
         let id = uuid.v1();
         let total = 1;
-        const mastPageConfig = getMastPageInitConfig(lang);
-        const mastPagesTotal = mastPages && mastPages.length;
-        const mastPageAttributes = {};
-        mastPageConfig.forEach(config => {
-            if(config.name == 'mastPageName' && !config.value){
-                config.value = lang.defineMastPageName(mastPagesTotal + 1);
-            }
-            mastPageAttributes[config.name] = config;
-        });
-        const pageConfig = getPageInitConfig(lang);
-        const pagesTotal = pages && pages.length;
-        const pageAttributes = {};
-        pageConfig.forEach(pageConfig => {
-            if(pageConfig.name == 'pageName' && !pageConfig.value){
-                pageConfig.value = lang.definePageName(pagesTotal + 1);
-            }
-            pageAttributes[pageConfig.name] = pageConfig;
-        });
         if(pageType == 'mastPage'){
+            const mastPageConfig = getMastPageInitConfig(lang);
+            const mastPagesTotal = mastPages && mastPages.length;
+            const mastPageAttributes = {};
+            mastPageConfig.forEach(config => {
+                if(config.name == 'mastPageName' && !config.value){
+                    config.value = lang.defineMastPageName(mastPagesTotal + 1);
+                }
+                mastPageAttributes[config.name] = config;
+            });
             mastPages[mastPagesTotal] = {
                 id: id,
                 attributes: mastPageAttributes,
@@ -562,6 +558,15 @@ class ReportHeaderToolControl extends Component {
             total = mastPages && mastPages.length;
             tpl.mastPages = mastPages;
         }else{
+            const pageConfig = getPageInitConfig(lang);
+            const pagesTotal = pages && pages.length;
+            const pageAttributes = {};
+            pageConfig.forEach(pageConfig => {
+                if(pageConfig.name == 'pageName' && !pageConfig.value){
+                    pageConfig.value = lang.definePageName(pagesTotal + 1);
+                }
+                pageAttributes[pageConfig.name] = pageConfig;
+            });
             pages[pagesTotal] = {
                 id: id,
                 attributes: pageAttributes,
@@ -571,6 +576,42 @@ class ReportHeaderToolControl extends Component {
             tpl.pages = pages;
         }
         this.handleChangeReport(tpl,total-1,{total:total,pageNum:total});
+    }
+
+    handleCopyCurrentReportPage(){
+        const { reportTpl, pageType, lang, pageIndex } = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        let { pages, mastPages } = tpl;
+        let page = null;
+        if (pageType == 'mastPage') {
+            page = mastPages[pageIndex];
+        } else {
+            page = pages[pageIndex];
+        }
+        if(page){
+            const components = page.components || [];
+            const attributes = page.attributes || {};
+            components.forEach(item => {
+                item.id = uuid.v1();
+            });
+            if(pageType == 'mastPage'){
+                attributes.mastPageName.value = `${lang.copy} ${attributes.mastPageName.value}`;
+            }else{
+                attributes.pageName.value = `${lang.copy} ${attributes.pageName.value}`;
+            }
+            page.id = uuid.v1();
+            page.components = components;
+            page.attributes = attributes;
+            let total = 1;
+            if(pageType == 'mastPage'){
+                mastPages.splice(pageIndex,0,page);
+                total = tpl.mastPages.length;
+            }else{
+                pages.splice(pageIndex,0,page);
+                total = tpl.pages.length;
+            }
+            this.handleChangeReport(tpl,pageIndex+1,{total:total,pageNum:pageIndex+2});
+        }
     }
 
     handleDeleteReportPage(){

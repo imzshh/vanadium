@@ -220,6 +220,8 @@ export default {
     chartSwitch: 'Chart switch',
     controlChartModel:'Control model',
     cooperatePersonOrInfluenceOfProductLine: 'Cooperate person or influence Of product line,etc',
+    copy: 'Copy',
+    copyReportPage: 'Copy page',
     cpLowerLimit:'Cp lower',
     cpkLowerLimit:'Cpk lower',
     cpkUpperLimit:'Cpk upper',
