@@ -1372,6 +1372,22 @@ class EditReportPage extends Component {
             pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents){
+           
+            components && components.forEach(item => {
+                const dataSourceNameAttribute = item.attributes && item.attributes.DataSourceName; 
+                if(dataSourceNameAttribute){
+                    const reportDataSources = this.reportDataSources;
+                    const { type } = dataSourceNameAttribute.controlProps || {};
+                    let dataName = "";
+                    reportDataSources && reportDataSources.forEach(source => {
+                        if(type == source.type){
+                            dataName = source.name;
+                        }
+                    });
+                    item.attributes.DataSourceName.value = dataSourceNameAttribute.value || dataName;
+                }
+            });
+           
             pageComponents = [].concat(pageComponents,components);
             if(pageType == 'mastPage'){
                 mastPages[currentPageIndex].components = pageComponents;
