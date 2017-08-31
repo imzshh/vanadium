@@ -105,8 +105,7 @@ class SixSigmaChartControl extends Component {
         }else{
             isUpdateSubChart && this.setSixSigmaChart();
         }
-        let myChart = this.myChart;
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

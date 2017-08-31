@@ -156,7 +156,6 @@ class DimensionChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        let myChart = this.myChart;
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
@@ -171,7 +170,7 @@ class DimensionChart extends Component {
             }
             this.setDimensionChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

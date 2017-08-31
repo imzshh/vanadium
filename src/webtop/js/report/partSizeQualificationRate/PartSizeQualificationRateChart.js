@@ -110,7 +110,6 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        let myChart = this.myChart;
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
@@ -126,7 +125,7 @@ class PartSizeQualificationRateChart extends Component {
             this.setQualificationRateChart();
         }
         this.setChartLineLabel();
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

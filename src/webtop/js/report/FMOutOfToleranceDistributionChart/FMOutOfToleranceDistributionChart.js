@@ -101,7 +101,6 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        let myChart = this.myChart;
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving,dimensionsInPart} = this.props;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dimensionsInPart != nextProps.dimensionsInPart || dataSource != nextProps.dataSource ||
@@ -113,7 +112,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             this.deviationOfDimensions = this.parseDataSources();
             this.setDistributionChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

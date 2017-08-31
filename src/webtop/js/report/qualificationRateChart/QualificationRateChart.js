@@ -84,7 +84,6 @@ class QualificationRateChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        let myChart = this.myChart;
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         const isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
@@ -94,7 +93,7 @@ class QualificationRateChart extends Component {
         if(isUpdateChart){
             this.setQualificationRateChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

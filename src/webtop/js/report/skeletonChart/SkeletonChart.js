@@ -92,11 +92,10 @@ class SkeletonChart extends Component {
         if(isUpdateData){
             this.getSkeletonChartDataRequest();
         }
-        let myChart = this.myChart;
         if(isUpdateChart){
             this.setSkeletonChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

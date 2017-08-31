@@ -90,11 +90,10 @@ class HistogramChart extends Component {
         if(isUpdateData){
             this.getHistogramData();
         }
-        let myChart = this.myChart;
         if(isUpdateChart){
             this.setHistogramChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

@@ -82,7 +82,6 @@ class ParetoChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus} = this.props;
-        const paretoChart = this.paretoChart;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
@@ -93,7 +92,7 @@ class ParetoChart extends Component {
             this.paretoChart = echarts.init(this.refs.paretoChart);
             this.setParetoChart();
         }
-        paretoChart && paretoChart.resize();
+        this.paretoChart && this.paretoChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

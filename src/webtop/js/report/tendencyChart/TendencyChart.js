@@ -93,11 +93,10 @@ class TendencyChart extends Component {
         if(!DataSourceName && isUpdateData){
             this.listMetricsRequest();
         }
-        let myChart = this.myChart;
         if(isUpdateChart){
             this.setTendencyChart();
         }
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
