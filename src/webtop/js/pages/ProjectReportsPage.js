@@ -69,7 +69,7 @@ class ProjectReportsPage extends Component {
         };
 
         return (
-            <div className="v-normal-page-container">
+            <div className="v-normal-container">
                 <div className="v-project-reportCatalog-nav">
                     <MenuTreeEditBox reports={groupMenu} reportId={groupId} title={lang.group} loading={isLoading}
                                                      onAdd={this.handleAddGroup.bind(this)}

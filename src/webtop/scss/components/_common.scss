@@ -1,4 +1,3 @@
-@import "../position";
 @import "./variables";
 
 #app_container {
@@ -36,31 +35,6 @@
     box-sizing: border-box;
     background: #ffffff;
     overflow: hidden;
-
-    .v-left-nav {
-        width: 219px;
-        height: 100%;
-        background-color: #EDEDED;
-        overflow: auto;
-        .ant-menu {
-            background-color: #EDEDED;
-        }
-        .ant-menu-item {
-            border-right: none;
-            left: 0;
-        }
-    }
-}
-
-.v-left-nav-container {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    box-sizing: border-box;
-    top: 50px;
-    width: 220px;
-    border-right: 1px solid $border-color;
-    overflow: auto;
 }
 
 .v-main-wrap {
@@ -90,32 +64,11 @@
     overflow: auto;
 }
 
-.v-parts-right-content {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 220px;
-    padding: 10px;
-    overflow: auto;
-}
-
 .v-normal-page-container {
     position: relative;
     padding: 0;
     margin: 0;
     height: 100%;
-}
-
-.v-tree-page-container {
-    position: relative;
-    padding: 0;
-    margin-left: 220px;
-    height: 100%;
-
-    .v-three-level-menu {
-        left: 220px;
-    }
 }
 
 .v-nav-no-border-right {
@@ -166,19 +119,6 @@
     border-radius: 2px;
     border: 1px solid #FAC200;
     background-color: #ffffff;
-}
-
-.clearfix:before,.clearfix:after {
-    display: table;
-    content: " ";
-}
-
-.clearfix:after {
-    clear: both;
-}
-
-.clearfix {
-    *zoom: 1;
 }
 
 .v-parts-tree-container {

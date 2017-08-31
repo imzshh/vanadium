@@ -6,36 +6,31 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
-import SamplesSettingCard from '../components/SamplesSettingCard';
-import PointsCorrelationTable from '../components/PointsCorrelationTable';
-import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
-import CorrelationTrendChart from '../components/CorrelationTrendChart';
 import CorrelationScatterChart from '../components/CorrelationScatterChart';
+import CorrelationTrendChart from '../components/CorrelationTrendChart';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import LoadingControl from 'LoadingControl';
+import PointsCorrelationTable from '../components/PointsCorrelationTable';
+import SamplesSettingCard from '../components/SamplesSettingCard';
+import { Button, Card, Radio, Checkbox, message } from 'antd';
+const RadioGroup = Radio.Group;
 
 import * as metricSetApi from '../apis/metricSetApi';
 import * as correlationApi from '../apis/correlationApi';
-
-import {
-    Button,
-    Card,
-    Radio,
-    Checkbox,
-    message
-} from 'antd';
-const RadioGroup = Radio.Group;
 
 class CorrelationMatrixPage extends Component {
 
     constructor(props){
         super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             dimensionIds: [],
-            data: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+            sampleParams: {
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             isShowEmpty: true,
             chartType: 'line',
@@ -47,9 +42,9 @@ class CorrelationMatrixPage extends Component {
     }
 
     render(){
-        const {lang, parts} = this.props;
-        const {data, metricSet, dimensionIds, chartType, isShowEmpty, correlations, isLoading, isMetricSetLoading} = this.state;
-        const {partId, regionId} = this.props.params;
+        const { lang, parts } = this.props;
+        const { sampleParams, metricSet, dimensionIds, chartType, isShowEmpty, correlations, isLoading, isMetricSetLoading } = this.state;
+        const { partId, regionId } = this.props.params;
 
         const model = parts && partId && parts.getById(partId);
         const disabled = chartType == 'scatter';
@@ -71,18 +66,6 @@ class CorrelationMatrixPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        const chartStyle = {
-            height: 'calc(100vh - 610px)',
-        };
-
-        let chartHtml = undefined;
-        if(chartType == 'scatter'){
-            chartStyle.width = 'calc(100vh - 610px)';
-            chartHtml = <CorrelationScatterChart style={chartStyle} data={metricSet} animation={false} dimensionIds={dimensionIds}/>;
-        }
-        else{
-            chartHtml = <CorrelationTrendChart style={chartStyle} chartData={metricSet} animation={false} chartSet={{isShowEmpty}}/>;
-        }
         
         const exportUrl =`/export/CorrelationMatrixExport`;
         const exportData = this.getExportData();
@@ -92,9 +75,9 @@ class CorrelationMatrixPage extends Component {
                         </form>;
 
         return (
-            <div>
-                <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}>
+            <div className="v-normal-container">
+                <div className='v-part-form-container' >
+                    <SamplesSettingCard data={sampleParams} onChange={this.getSamplesSettingFormData.bind(this)}>
                     </SamplesSettingCard>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
@@ -102,28 +85,30 @@ class CorrelationMatrixPage extends Component {
                                               onPointIdChange={this.getTrendDimensionIds.bind(this)}>
                         </FeaturesMultipleTree>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {
-                    isLoading ? <div className="v-right-chart">
+                    isLoading ? <div className="v-part-chart-container">
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                         :
-                    <div className='v-right-chart'>
+                    <div className='v-part-chart-container'>
                         <PointsCorrelationTable model={model} lang={lang} tableColumns={dimensionIds} correlations={correlations} metricSet={metricSet}
                                                 pageSize={50} chartType={chartType} onChange={this.getScatterDimensionIds.bind(this)}/>
                         <div className="v-border-top">
                             {
-                                isMetricSetLoading ? <div style={chartStyle}>
+                                isMetricSetLoading ? <div style={{height: 'calc(100vh - 610px)'}}>
                                     <LoadingControl isLoading={isMetricSetLoading}/>
                                 </div>
                                     :
                                 <Card title={cardTitleHtml} extra={exportForm} >
-                                    {chartHtml}
+                                    {
+                                        chartType == 'scatter' ? <CorrelationScatterChart style={{height: 'calc(100vh - 610px)',width: 'calc(100vh - 610px)'}} 
+                                                                                data={metricSet} animation={false} dimensionIds={dimensionIds}/>
+                                                    : <CorrelationTrendChart style={{height: 'calc(100vh - 610px)'}} chartData={metricSet} animation={false} chartSet={{isShowEmpty}}/>
+                                    }
                                 </Card>
                             }
                         </div>
@@ -136,17 +121,7 @@ class CorrelationMatrixPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtop.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }else{
-            let data = webtop.getLocalStorageItem('sampleSetting');
-            if(data){
-                data = webtop.jsonParse(data);
-                this.setState({
-                    data: data
-                });
-            }
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 
     componentDidMount(){
@@ -183,7 +158,7 @@ class CorrelationMatrixPage extends Component {
 
     getSamplesSettingFormData(values){
         this.setState({
-            data: values
+            sampleParams: values
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
@@ -198,20 +173,20 @@ class CorrelationMatrixPage extends Component {
         this.setState({
             scatterDimensionIds: keys
         });
-        const {data} = this.state;
-        this.listMetricsRequest(keys,data);
+        const {sampleParams} = this.state;
+        this.listMetricsRequest(keys,sampleParams);
     }
 
     handleQueryCorrelationMatrixData(){
-        const {data,dimensionIds} = this.state;
-        this.handleGetCorrelationMatrixData(data,dimensionIds);
+        const {sampleParams,dimensionIds} = this.state;
+        this.handleGetCorrelationMatrixData(sampleParams,dimensionIds);
     }
 
-    handleGetCorrelationMatrixData(data,dimensionIds){
+    handleGetCorrelationMatrixData(sampleParams,dimensionIds){
         if (this.state.isLoading) {
             return false;
         }
-        const options = this.setCorrelationMatrixRequestParams(data,dimensionIds);
+        const options = this.setCorrelationMatrixRequestParams(sampleParams,dimensionIds);
         options && this.setState({
             isLoading : true,
             metricSet: null
@@ -238,9 +213,9 @@ class CorrelationMatrixPage extends Component {
         });
     }
 
-    setCorrelationMatrixRequestParams(data,dimensionIds){
+    setCorrelationMatrixRequestParams(sampleParams,dimensionIds){
         const {partId,regionId} = this.props.params;
-        if(!data || !partId){
+        if(!sampleParams || !partId){
             return;
         }
         if(!dimensionIds || !dimensionIds.length){
@@ -259,11 +234,12 @@ class CorrelationMatrixPage extends Component {
                 }
             }
         });
+        const { limit, timeFrom, timeTo, codes } = sampleParams || {};
         return {
-            limit: data.limit,
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            codes: data.codes,
+            limit: limit,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            codes: codes,
             includeMetricSet: false,
             dimensionIds: pointIds,
             diligentMode : true,
@@ -272,15 +248,16 @@ class CorrelationMatrixPage extends Component {
         };
     }
 
-    listMetricsRequest(pointIds,data){
-        if(!pointIds && !data){
+    listMetricsRequest(pointIds,sampleParams){
+        if(!pointIds && !sampleParams){
             return;
         }
+        const { limit, timeFrom, timeTo, codes } = sampleParams || {};
         const options = {
-            limit: data.limit,
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            codes: data.codes,
+            limit: limit,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            codes: codes,
             includeMetricSet: false,
             dimensionIds: pointIds,
             diligentMode : true
@@ -308,7 +285,7 @@ class CorrelationMatrixPage extends Component {
     }
 
     getExportData(){
-        const {data,scatterDimensionIds,dimensionIds,chartType} = this.state;
+        const {sampleParams,scatterDimensionIds,dimensionIds,chartType} = this.state;
         const {partId,regionId} = this.props.params;
         let pointIds = [],dimensionIdObj = {};
         if(dimensionIds){
@@ -326,12 +303,13 @@ class CorrelationMatrixPage extends Component {
         if(chartType == 'scatter'){
             pointIds = scatterDimensionIds;
         }
+        const { limit, timeFrom, timeTo, codes } = sampleParams || {};
         return JSON.stringify({
             "ModelId" : parseInt(partId,10),
-            "Codes" : data.codes,
-            "Limit" : data.limit,
-            "TimeFrom" : data.timeFrom,
-            "TimeTo" : data.timeTo,
+            "Codes" : codes,
+            "Limit" : limit,
+            "TimeFrom" : timeFrom,
+            "TimeTo" : timeTo,
             "dimensionIds" : pointIds,
             "regionId" : parseInt(regionId,10),
         });

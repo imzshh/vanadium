@@ -1,30 +1,5 @@
 @import "../components/variables";
 
-.v-notification-left-nav {
-  width: 220px;
-  position: absolute;
-  left: 0;
-  top: 50px;
-  bottom: 0;
-  background-color: $nav-color;
-  overflow: auto;
-  .ant-menu {
-    background-color: $nav-color;
-  }
-  .ant-menu-item {
-    border-right: none;
-    left: 0;
-  }
-}
-
-.v-right-content {
-  position: absolute;
-  left: 220px;
-  right: 0;
-  top: 50px;
-  bottom: 0;
-}
-
 .v-notification-list {
   position: absolute;
   left: 0;
@@ -79,10 +54,6 @@
   }
 }
 
-.v-item-time {
-  float: right;
-}
-
 .v-notification-details {
   width: 100%;
   height: 100%;
@@ -99,27 +70,12 @@
   }
 }
 
-.v-alarm-notification-title {
-  width: 100%;
-  padding: 5px 8px;
-  font-size: 14px;
-  border-bottom: 1px solid $border-color;
-}
-
 .v-alarm-notification-sub-title {
   width: 100%;
   padding: 5px 8px;
   font-size: 12px;
   font-weight: 600;
   background-color: $border-color;
-}
-
-.v-align-right {
-  text-align: right;
-}
-
-.v-align-left {
-  text-align: left;
 }
 
 .v-alarm-notification-content {
@@ -156,9 +112,4 @@
 .v-alarm-notification-item-detail {
   margin-left: 18px;
   padding: 5px 0;
-}
-
-.v-notification-badge {
-  margin-top: -20px;
-  margin-right: -5px;
 }

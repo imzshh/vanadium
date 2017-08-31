@@ -15,8 +15,9 @@ class PartPage extends Component {
 
     constructor(props){
         super(props);
+        let isShow = webtop.getLocalStorageItem('partPage_tree');
         this.state = {
-            isShowPartsTree: false,
+            isShowPartsTree: isShow == 'true',
             addPartModalVisible: false,
             AddPartSetModal: Form.create()(AddPartSetModal)
         }
@@ -30,12 +31,11 @@ class PartPage extends Component {
         if(routes[2] || partId){
             current = routes[2] ? routes[2].path : partId;
         }
-        let partsTreeHtml = '',pageStyle = 'v-parts-page',contentStyle = '';
-        if(isShowPartsTree){
-            contentStyle = 'v-parts-right-content';
-            pageStyle = 'v-parts-page v-parts-page-catalog-panel-expanded';
-            partsTreeHtml = <div className='v-page-left-tree'>
-                    <div className="v-page-left-tree-btn">
+  
+        return(
+            <div className="v-relative-container">
+                <div className={isShowPartsTree ? "v-part-tree-container" : "v-hide-container"}>
+                    <div className="v-part-tree-btn">
                         <Tooltip placement="top" title={lang.addPart}>
                             <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
                         </Tooltip>
@@ -43,39 +43,20 @@ class PartPage extends Component {
                             <Icon type='cross' onClick={this.handleTriggerShowPartTree.bind(this)}></Icon>
                         </Tooltip>
                     </div>
-                    <div className="v-page-left-tree-nodes">
+                    <div className="v-part-tree">
                         <PartsTree partId={partId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
                     </div>
                     <AddPartSetModal visible={addPartModalVisible} onCancel={this.handleCancelPartModal.bind(this)}/>
-                </div>;
-        }
-        if(!parts || !parts.count()){
-            return null;
-        }
-        return(
-            <div>
-                <PartMiddleNav routes={routes} current={current} params={params} onPartChange={this.handleGetPart.bind(this)} 
+                </div>
+                <div className="v-normal-container">
+                    <PartMiddleNav routes={routes} current={current} params={params} onPartChange={this.handleGetPart.bind(this)} 
                                 showPartsCascader={isShowPartsTree} context={this.context} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
-                <div className={pageStyle}>
-                    {partsTreeHtml}
-                    <div className={contentStyle}>
+                    <div className={isShowPartsTree ? "v-show-part-tree-page" : "v-second-nav-page"}>
                         {this.props.children}
                     </div>
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let isShow = webtop.getLocalStorageItem('partPage_tree');
-        if(!isShow || isShow == 'false'){
-            isShow = false;
-        }else if(isShow == 'true'){
-            isShow = true;
-        }
-        this.setState({
-            isShowPartsTree: isShow
-        });
     }
 
     handleAddPartClick(){

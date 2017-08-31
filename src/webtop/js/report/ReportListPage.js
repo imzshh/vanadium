@@ -7,17 +7,11 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 
-import FontAwesome from 'FontAwesome';
-import LoadingControl from 'LoadingControl';
 import ArchivedReportListModal from './ArchivedReportListModal';
 import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
-import {
-    Tooltip,
-    message,
-    Modal,
-    Button,
-    Form
-} from 'antd';
+import FontAwesome from 'FontAwesome';
+import LoadingControl from 'LoadingControl';
+import { Tooltip, message, Modal, Button, Form } from 'antd';
 const confirm = Modal.confirm;
 
 import * as reportApi from '../apis/reportApi';
@@ -41,94 +35,69 @@ class ReportListPage extends Component {
         const {partId, regionId} = this.props.params;
         const {settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, ArchiveStrategySettingModal} = this.state;
 
-        let paddingTop = '60px';
-        if(partId){
-            paddingTop = '100px';
-        }
-
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
 
-        if(isReportsLoading){
-            return (
-                <div className="v-app-wrap">
-                    <div className="v-main-container"  style={{paddingTop: paddingTop}}>
-                        <div className="v-part-info">
-                            <div className="v-part-info-content">
-                                {
-                                    hasTemplateManagementPermission &&
-                                    <div className="v-toolbar" style={{marginBottom: 10}}>
-                                        <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
-                                    </div>
-                                }
-                                <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )
-        }
-
         return (
-            <div className="v-app-wrap">
-                <div className="v-main-container"  style={{paddingTop: paddingTop}}>
-                    <div className="v-part-info">
-                        <div className="v-part-info-content">
-                            {
-                                hasTemplateManagementPermission &&
-                                <div className="v-toolbar" style={{marginBottom: 10}}>
-                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
-                                </div>
-                            }
-                            <div className="v-report-template-menu">
-                                {
-                                    reportTemplates && reportTemplates.map(item => {
-                                        const editReportUrl = `widgets/reports/${item.get('id')}/edit`;
-                                        const viewReportUrl = `widgets/reports/${item.get('id')}`;
-                                        return (
-                                            <div className="v-report-template-item" key={item.get('id')}>
-                                                <div className="v-template-btn-menu">
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.deleteReport}>
-                                                            <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                                                                <FontAwesome type="trash-o" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.editReport}>
-                                                            <Link to={editReportUrl} target="_blank">
-                                                                <FontAwesome type="edit" />
-                                                            </Link>
-                                                        </Tooltip>
-                                                    </div>
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.setArchivesStrategy}>
-                                                            <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
-                                                                <FontAwesome type="cog" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.archivedReport}>
-                                                            <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
-                                                                <FontAwesome type="history" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-                                                <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
-                                            </div>
-                                        );
-                                    })
-                                }
-                            </div>
-                            <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
-                                                     onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
-                            <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
-                                                         onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
+            <div className="v-scroll-container">
+                <div className="v-part-report-list">
+                    {
+                        hasTemplateManagementPermission &&
+                        <div className="v-toolbar" style={{marginBottom: 10}}>
+                            <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
                         </div>
-                    </div>
+                    }
+                    {
+                        isReportsLoading ? <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
+                        :
+                        <div className="v-report-template-menu">
+                            {
+                                reportTemplates && reportTemplates.map(item => {
+                                    const editReportUrl = `widgets/reports/${item.get('id')}/edit`;
+                                    const viewReportUrl = `widgets/reports/${item.get('id')}`;
+                                    return (
+                                        <div className="v-report-template-item" key={item.get('id')}>
+                                            <div className="v-template-btn-menu">
+                                                <div className="v-template-btn-menu-item">
+                                                    <Tooltip placement="top" title={lang.deleteReport}>
+                                                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
+                                                            <FontAwesome type="trash-o" />
+                                                        </span>
+                                                    </Tooltip>
+                                                </div>
+                                                <div className="v-template-btn-menu-item">
+                                                    <Tooltip placement="top" title={lang.editReport}>
+                                                        <Link to={editReportUrl} target="_blank">
+                                                            <FontAwesome type="edit" />
+                                                        </Link>
+                                                    </Tooltip>
+                                                </div>
+                                                <div className="v-template-btn-menu-item">
+                                                    <Tooltip placement="top" title={lang.setArchivesStrategy}>
+                                                        <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
+                                                            <FontAwesome type="cog" />
+                                                        </span>
+                                                    </Tooltip>
+                                                </div>
+                                                <div className="v-template-btn-menu-item">
+                                                    <Tooltip placement="top" title={lang.archivedReport}>
+                                                        <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
+                                                            <FontAwesome type="history" />
+                                                        </span>
+                                                    </Tooltip>
+                                                </div>
+                                            </div>
+                                            <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
+                                        </div>
+                                    );
+                                })
+                            }
+                        </div>
+                    }
+                    <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
+                                                onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
+                    <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
+                                                    onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
                 </div>
             </div>
         )
@@ -137,9 +106,7 @@ class ReportListPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtopUtility.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 
     componentDidMount() {

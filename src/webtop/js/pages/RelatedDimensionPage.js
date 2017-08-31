@@ -5,12 +5,13 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,Modal,Spin,message} from 'antd';
 
+import LoadingControl from 'LoadingControl';
+import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
+import SelectPointsModal from '../components/SelectPointsModal';
+import { Button, Modal, message } from 'antd';
 const confirm = Modal.confirm;
 
-import SelectPointsModal from '../components/SelectPointsModal';
-import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
 import * as relatedApi from '../apis/relatedApi';
 
 class RelatedDimensionPage extends Component {
@@ -30,16 +31,15 @@ class RelatedDimensionPage extends Component {
         const {lang,appState,parts} = this.props;
         const {selectPointsModalVisible,relatedData,relatedDimensionId,partId,isLoadingFlag} = this.state;
         if(isLoadingFlag){
-            return <div className="v-init-loading">
-                {lang.pleaseWaitLoadingData} <Spin />
+            return <div className="v-relative-container">
+                <LoadingControl isLoading={isLoadingFlag}/>
             </div>
         }
         const hasRelatedPermission = webtopUtility.hasRelatedPermission(appState);
         const currentPart = partId && parts.getById(partId);
         const hasPartPermission = currentPart && webtopUtility.hasPartPermission(appState,currentPart);
         return (
-            <div className='v-hide-left-nav'>
-                <div className='v-fixture-content-left'></div>
+            <div className='v-relative-container'>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
                         <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={!hasRelatedPermission}>{lang.addRelated}</Button>
@@ -49,7 +49,7 @@ class RelatedDimensionPage extends Component {
                     <SelectPointsModal visible={selectPointsModalVisible} onCancel={this.handleHideSelectPointsModal.bind(this)}
                                        onSelectPoints={this.handleGetSelectedPoint.bind(this)}/>
                 </div>
-                <div className='v-fixture-content-right'>
+                <div className='v-fixture-content'>
                     <RelatedPartAndDimensionTree data={relatedData} showDimension={true} dimensionId={relatedDimensionId} partId={partId}
                                                  onSelect={this.handleGetSelectedRelatedDimension.bind(this)}/>
                 </div>

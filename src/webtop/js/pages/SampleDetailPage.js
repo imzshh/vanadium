@@ -3,9 +3,11 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
 import {Button,message,Select,Input,Modal,Table} from 'antd';
-import {getCycleDetail} from '../apis/cyclesApi';
 const Option = Select.Option;
+
+import {getCycleDetail} from '../apis/cyclesApi';
 
 class SampleDetailPage extends Component {
 

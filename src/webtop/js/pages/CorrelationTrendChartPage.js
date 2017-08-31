@@ -5,27 +5,28 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
-import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
-import SamplesSettingCard from '../components/SamplesSettingCard';
 import CorrelationTrendChart from '../components/CorrelationTrendChart';
-import PointsCorrelationTable from '../components/PointsCorrelationTable';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import LoadingControl from 'LoadingControl';
+import PointsCorrelationTable from '../components/PointsCorrelationTable';
+import SamplesSettingCard from '../components/SamplesSettingCard';
+import { Button, Card, Checkbox, message } from 'antd';
 
 import * as correlationApi from '../apis/correlationApi';
-
-import {Button, Card, Checkbox, message} from 'antd';
 
 class CorrelationTrendChartPage extends Component {
 
     constructor(props){
         super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             dimensionIds: null,
             sampleSet: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             metricSet: null,
             isShowEmpty: true,
@@ -35,7 +36,6 @@ class CorrelationTrendChartPage extends Component {
     }
 
     render(){
-
         const {lang} = this.props;
         const {regionId,partId} = this.props.params;
         const {sampleSet, dimensionIds, metricSet, correlations, isShowEmpty, isLoading} = this.state;
@@ -43,7 +43,7 @@ class CorrelationTrendChartPage extends Component {
         const pointIds = dimensionIds || [];
 
         const cardTitleHtml = <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>;   
-        const cardButtonHtml = <a>{lang.export}</a>;
+        
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
             maxHeight: 'calc(100vh - 400px)',
@@ -51,26 +51,24 @@ class CorrelationTrendChartPage extends Component {
         };
 
         return (
-            <div>
-                <div className='v-left-form' >
+            <div className="v-normal-container">
+                <div className='v-part-form-container' >
                     <SamplesSettingCard data={sampleSet} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId} current={pointIds}
                                               partId={partId} onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {
-                    isLoading ? <div className='v-right-chart'>
+                    isLoading ? <div className='v-part-chart-container'>
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                         :
-                    <div className='v-right-chart'>
-                        <Card title={cardTitleHtml} extra={cardButtonHtml}>
+                    <div className='v-part-chart-container'>
+                        <Card title={cardTitleHtml} extra={<a>{lang.export}</a>}>
                             <CorrelationTrendChart chartData={metricSet} animation={false} chartSet={{isShowEmpty}} style={{height: 'calc(100vh - 600px)'}}/>
                         </Card>
                         <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet} noCheck={true}/>
@@ -78,16 +76,6 @@ class CorrelationTrendChartPage extends Component {
                 }
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleSet: data
-            });
-        }
     }
 
     componentDidMount(){

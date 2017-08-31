@@ -29,7 +29,7 @@ class ThreeLevelNav extends Component {
         }
         const linkNav = this.forEachData(data);
         return(
-            <Menu className='v-three-level-menu' selectedKeys={[selectedKey]} mode='horizontal'>
+            <Menu className='v-three-nav' selectedKeys={[selectedKey]} mode='horizontal'>
                 {linkNav}
             </Menu>
         )

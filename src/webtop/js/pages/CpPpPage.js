@@ -27,17 +27,20 @@ const CheckboxGroup = Checkbox.Group;
 
 class CpPpPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        let cacheParams = webtop.getLocalStorageItem('cpPpPage');
+        const { reportDurationType, timeFrom, timeTo, subTimeFrom, subTimeTo, stackedBarDisplayType,
+                statisticPeriodType } = cacheParams && webtop.jsonParse(cacheParams) || {};
         this.state = {
             isLoading: false,
-            timeFrom: new Date(),
-            timeTo: undefined,
-            subTimeFrom: undefined,
-            subTimeTo: undefined,
-            statisticPeriodType: 1,
-            stackedBarDisplayType: '1',
-            reportDurationType: 2,
+            timeFrom: timeFrom || new Date(),
+            timeTo: timeTo || undefined,
+            subTimeFrom: subTimeFrom || undefined,
+            subTimeTo: subTimeTo || undefined,
+            statisticPeriodType: statisticPeriodType || 1,
+            stackedBarDisplayType: stackedBarDisplayType || '1',
+            reportDurationType: reportDurationType || 2,
             reportStatType: 'Cp',
             isLabel: true,
             spec: 1,
@@ -49,14 +52,13 @@ class CpPpPage extends Component {
     }
 
     render() {
-        const {lang,params} = this.props;
-        const {reportDurationType, reportStatType, stackedBarDisplayType, timeFrom, timeTo, statisticPeriodType, reportChartData,
-            directionSelected, isLabel, subChartData, spec, reject, isLoading} = this.state;
+        const { lang } = this.props;
+        const { regionId, partId } = this.props.params;
+        const { reportDurationType, reportStatType, stackedBarDisplayType, timeFrom, timeTo, statisticPeriodType, reportChartData,
+            directionSelected, isLabel, subChartData, spec, reject, isLoading } = this.state;
 
-        let showFormatter = 'number';
-        if(stackedBarDisplayType == "1"){
-            showFormatter = 'percentage';
-        }
+        let showFormatter = stackedBarDisplayType == "1" ? 'percentage' : 'number';
+      
         let data = {
             timeFrom: timeFrom,
             timeTo: timeTo,
@@ -72,29 +74,31 @@ class CpPpPage extends Component {
             reject,
         };
 
-        const {regionId,partId} = params || {};
-        const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
+        const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}
+                        &ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}
+                        &DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
+        
         const cardSwitchHtml = <div className="sixSigmaButton">
-                <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
-                <SixSigmaLimitSettingCard onChange={this.getChangeCpPpLimitValue.bind(this)} sixSigmaSpec={spec} sixSigmaReject={reject} />
+            <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
+            <SixSigmaLimitSettingCard onChange={this.getChangeCpPpLimitValue.bind(this)} sixSigmaSpec={spec} sixSigmaReject={reject} />
         </div>;
+
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
 
         return (
-            <div>
-                <div className='v-left-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <Card title={lang.reportType}>
-                        <div className="v-form-center">
-                            <ReportTimeTypeForm lang={lang} data={reportDurationType} onChange={this.handlePeriodChanged.bind(this)}/>
+                        <div className="v-text-center">
+                            <ReportTimeTypeForm value={reportDurationType} onChange={this.handlePeriodChanged.bind(this)}/>
                         </div>
                     </Card>
                     <Card title={lang.time}>
-                        <TimeAndShowFormatterForm type={reportDurationType} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={reportDurationType} data={data} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>
-                        <div className='v-form-center'>
-                            <RadioGroup defaultValue="Cp" onChange={this.handleReportIndexesChanged.bind(this)}
-                                        value={reportStatType}>
+                        <div className='v-text-center'>
+                            <RadioGroup value={reportStatType} onChange={this.handleReportIndexesChanged.bind(this)}>
                                 <RadioButton key="cp" value='Cp'>CP</RadioButton>
                                 <RadioButton key="cpk" value='Cpk'>CPK</RadioButton>
                                 <RadioButton key="pp" value='Pp'>PP</RadioButton>
@@ -103,44 +107,26 @@ class CpPpPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.directionSelect}>
-                        <div className='v-form-center'>
+                        <div className='v-text-center'>
                             <CheckboxGroup options={options} value={directionSelected} onChange={this.handleDirectionCheckedChanged.bind(this)}>
 
                             </CheckboxGroup>
                         </div>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
-                    <LoadingControl isLoading={isLoading}/>
+                <div className='v-part-chart-container'>
                     {
-                        !isLoading && <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        isLoading ? <LoadingControl isLoading={isLoading}/> : 
+                        <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <CpPpReportChart chartData={reportChartData} subChartData={subChartData} animation={false} chartSet={chartSet}/>
                         </Card>
                     }
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('cpPpPage');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                reportDurationType: data.reportDurationType || 2,
-                timeFrom: data.timeFrom || new Date(),
-                timeTo: data.timeTo,
-                subTimeFrom: data.subTimeFrom,
-                subTimeTo: data.subTimeTo,
-                statisticPeriodType: data.statisticPeriodType || 1,
-                stackedBarDisplayType: data.stackedBarDisplayType || '1'
-            });
-        }
     }
 
     componentDidMount(){
@@ -270,7 +256,9 @@ class CpPpPage extends Component {
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                this.setState({isLoading : false});
+                this.setState({
+                    isLoading : false
+                });
                 this.props.setError(err);
             }
         });

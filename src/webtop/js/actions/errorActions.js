@@ -8,7 +8,7 @@ export function setError(error) {
             type: 'setError',
             error: error
         });
-        message.error(error && error.message);
+        error && message.error(error.message);
         if (clearErrorTimer) {
             clearTimeout(clearErrorTimer);
         }

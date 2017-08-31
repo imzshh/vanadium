@@ -1,33 +1,14 @@
-@import "../position";
+
 @import "../components/variables";
 
-.v-fixture-content-left {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 90px;
-  width: 300px;
-  overflow: auto;
-  border-right: 1px solid $border-color;
-}
-
-.v-fixture-content-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  top: 50px;
-  left: 501px;
-  overflow: auto;
-}
-
 .v-fixture-chart-left-nav {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 90px;
+  position: relative;
+  float: left;
   z-index: 100;
   width: 200px;
+  height: 100%;
   overflow: auto;
+  box-sizing: border-box;
   border-right: 1px solid $border-color;
 
   .v-station-chart-add-btn {
@@ -69,139 +50,10 @@
 
 .v-fixture-chart-content {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  top: 90px;
   left: 200px;
-  overflow: auto;
-}
-
-.v-fixture-chart-content-top-tool {
-  position: absolute;
-  top: 0;
-  left: 0;
   right: 0;
-  line-height: 40px;
-  height: 40px;
-}
-
-.v-fixture-chart-content-middle {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 40px;
+  height: 100%;
   overflow: auto;
-}
-
-.v-fixture-tools {
-  position: fixed;
-  padding: 10px;
-  top: 120px;
-  left: 501px;
-  right: 0;
-  height: 50px;
-}
-
-.v-station-page-left-tree {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 50px;
-  z-index: 200;
-  width: 220px;
-  padding: 10px;
-  border-right: 1px solid #cccccc;
-  background-color: white;
-  overflow: auto;
-  i {
-    position: relative;
-    width: 100%;
-    margin-left: 100px;
-    padding-right: 20px;
-  }
-}
-
-.v-fixture-show-tree {
-  .v-fixtureId-menu{
-    left: 220px;
-  }
-  .v-fixture-chart-left-nav {
-    left: 220px;
-  }
-  .v-fixture-chart-content {
-    left: 420px;
-  }
-
-  .v-fixture-content-left {
-    left: 420px;
-  }
-  .v-fixture-content-right {
-    left: 720px;
-  }
-  .v-fixture-tools {
-    left: 720px;
-  }
-
-  .v-show-left-menu {
-    .v-three-level-menu {
-      left: 420px;
-    }
-  }
-
-  .v-hide-left-nav {
-    .v-three-level-menu {
-      left: 420px;
-    }
-    .v-fixture-content-right {
-      left: 420px;
-    }
-    .v-fixture-content-left {
-      width: 0;
-      border-right: none;
-    }
-    .v-fixture-tools {
-      left: 420px;
-    }
-  }
-}
-
-.v-show-left-menu {
-  .v-three-level-menu {
-    left: 200px;
-  }
-}
-
-.v-hide-left-nav {
-  .v-three-level-menu {
-    left: 200px;
-  }
-  .v-fixture-content-right {
-    left: 200px;
-  }
-  .v-fixture-content-left {
-    width: 0;
-    border-right: none;
-  }
-  .v-fixture-tools {
-    left: 200px;
-  }
-}
-
-.v-fixtureId-menu {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  border-right: 1px solid $border-color;
-  z-index: 100;
-  top: 90px;
-  width: 200px;
-}
-
-.v-fixture-table {
-  td,th{
-    text-align: center;
-  }
 }
 
 .v-fixture-summary-table {

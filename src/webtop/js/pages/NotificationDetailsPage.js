@@ -20,15 +20,13 @@ class NotificationDetailsPage extends Component {
     render(){
         const {lang} = this.props;
         const {notification} = this.state;
+        
         const {type} = notification || {};
-        let modalContent = '';
-        if(type == 'CycleAlarmDetectionReportCreated'){
-            modalContent = <AlarmNotificationDetails params={notification} onSet={this.handleSetNotificationState.bind(this)}/>;
+        if(type != 'CycleAlarmDetectionReportCreated'){
+            return null;
         }
         return (
-            <div className="v-right-center">
-                {modalContent}
-            </div>
+            <AlarmNotificationDetails params={notification} onSet={this.handleSetNotificationState.bind(this)}/>
         )
     }
 

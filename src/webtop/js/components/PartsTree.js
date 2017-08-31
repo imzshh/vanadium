@@ -20,6 +20,9 @@ class PartsTree extends Component {
 
     render(){
         const {plants, projects, parts, prompt, partId, projectId, appState, lang} = this.props;
+        if(!plants || !plants.count()){
+            return null;
+        }
         const { searchValue } = this.state;
         const lowerSearchValue = searchValue && searchValue.toLowerCase();
         let selectedKey = '';
@@ -112,13 +115,6 @@ class PartsTree extends Component {
                 </div>
             </div>
         )
-    }
-
-    componentDidMount(){
-        const {parts,listPartsRequest} = this.props;
-        if (!parts || !parts.count()) {
-            listPartsRequest();
-        }
     }
 
     shouldComponentUpdate(nextProps,nextStates){

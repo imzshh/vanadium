@@ -16,9 +16,9 @@ class SamplesPage extends Component {
         const data = webtop.getSamplesSubNav({appState,parts,partId:params.partId,url,lang});
 
         return(
-            <div>
-                <div className="v-chart-page">
-                    <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
+            <div className="v-relative-container">
+                <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
+                <div className="v-three-nav-page">
                     {this.props.children}
                 </div>
             </div>
@@ -26,22 +26,9 @@ class SamplesPage extends Component {
     }
 
     getUrl(){
-        const {partId,regionId} = this.props.params;
+        const {partId} = this.props.params;
         const {routes} = this.props;
-        let part_id = '',region_id = '';
-        if(partId){
-            part_id = partId;
-        }
-        if(regionId){
-            region_id = regionId;
-        }
-        let url = `/parts/`;
-        if(part_id){
-            url = `/parts/${part_id}/`;
-        }
-        if(region_id){
-            url = `/parts/${part_id}/regions/${region_id}/`;
-        }
+        let url =  `/parts/${partId}/`;
         if(routes[2]){
             url = url + routes[2].path + '/';
         }

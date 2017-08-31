@@ -4,29 +4,22 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
+import LoadingControl from 'LoadingControl';
 import ParetoChart from '../components/ParetoChart';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
-import * as paretoApi from '../apis/paretoApi';
-import * as userSettingApi from '../apis/userSettingApi';
-import LoadingControl from 'LoadingControl';
-
-import {
-    Card,
-    Form,
-    Button,
-    InputNumber,
-    Radio,
-    message
-} from 'antd';
-
+import { Card, Form, Button, InputNumber, Radio, message } from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
+import * as paretoApi from '../apis/paretoApi';
+import * as userSettingApi from '../apis/userSettingApi';
+
 class ParetoPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             sampleFormData: {
                 timeFrom: undefined,
@@ -50,8 +43,10 @@ class ParetoPage extends Component {
     }
 
     render() {
-        const {lang} = this.props;
-        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine,isLoading} = this.state;
+        const { lang } = this.props;
+        const { regionId, partId } = this.props.params;
+        const { sampleFormData, chartType, orderByDesc, displayLine, avgLine, rangeLine, sigmaLine,
+                sixSigmaLine, cpLine, cpkLine, specLine, isLoading } = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
@@ -89,15 +84,15 @@ class ParetoPage extends Component {
             displayLine: displayLine,
             statisticType: chartType
         };
-        let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        let baseLineHtml = <Form.Item label={lang.baseLine} {...layoutFormat}>
-                                <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
-                            </Form.Item>;
-        const exportUrl =`/export/dimensionPareto?limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}&codes=${sampleFormData.codes}&regionId=${regionId}&modelId=${partId}&orderByDesc=${orderByDesc}&sigmaLine=${sigmaLine}&sixSigmaLine=${sixSigmaLine}&cpLine=${cpLine}&cpkLine=${cpkLine}&displayline=${displayLine}&avgLine=${avgLine}&rangeLine=${rangeLine}&statType=${chartType}`;
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
-        return <div>
-                <div className='v-left-form'>
+
+        const exportUrl =`/export/dimensionPareto?limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}
+                        &timeTo=${sampleFormData.timeTo}&codes=${sampleFormData.codes}&regionId=${regionId}&modelId=${partId}
+                        &orderByDesc=${orderByDesc}&sigmaLine=${sigmaLine}&sixSigmaLine=${sixSigmaLine}&cpLine=${cpLine}
+                        &cpkLine=${cpkLine}&displayline=${displayLine}&avgLine=${avgLine}&rangeLine=${rangeLine}&statType=${chartType}`;
+
+        return (
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}/>
                     <Card title={lang.baseLine}>
@@ -105,58 +100,58 @@ class ParetoPage extends Component {
                             <Form.Item label={lang.verticalLine} {...layoutFormat}>
                                 <InputNumber value={displayLine} onChange={this.handleDisplayLineChange.bind(this)}/><span className="paretoPageInputNumber">%</span>
                             </Form.Item>
-                            
-                            {baseLineHtml}
+                            <Form.Item label={lang.baseLine} {...layoutFormat}>
+                                <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
+                            </Form.Item>
                         </Form>
                     </Card>
                     <Card title={lang.orderMode}>
-                        <div className="v-form-center">
+                        <div className="v-text-center">
                             <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
                                 <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
                                 <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
                             </RadioGroup>
                         </div>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-
-                <div className='v-right-chart'>
-                    <LoadingControl isLoading={isLoading}/>
+                <div className='v-part-chart-container'>
                     {
-                        !isLoading && <Card title={<div></div>} extra={cardButtonHtml}>
+                        isLoading ? <LoadingControl isLoading={isLoading}/> :
+                         <Card title={<div></div>} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} animation={false}/>
                         </Card>
                     }
                 </div>
-        </div>
+            </div>
+        )
     }
 
     componentWillMount(){
         let sampleFormData = webtop.getLocalStorageItem('paretoSampleSetting');
-        let data = webtop.getLocalStorageItem('paretoPage');
+        let paretoCacheParams = webtop.getLocalStorageItem('paretoPage');
         if(sampleFormData){
             sampleFormData = webtop.jsonParse(sampleFormData);
             this.setState({
                 sampleFormData: sampleFormData
             });
         }
-        if(data){
-            data = webtop.jsonParse(data);
+        if(paretoCacheParams){
+            const { chartType, orderByDesc, avgLine, rangeLine, sigmaLine, sixSigmaLine, cpLine, 
+                    cpkLine, specLine, displayLine } = webtop.jsonParse(paretoCacheParams) || {};
             this.setState({
-                chartType: data.chartType,
-                orderByDesc: data.orderByDesc,
-                avgLine: data.avgLine || 1,
-                rangeLine: data.rangeLine || 2,
-                sigmaLine: data.sigmaLine || 0.2,
-                sixSigmaLine: data.sixSigmaLine || 1.33,
-                cpLine: data.cpLine || 3,
-                cpkLine: data.cpkLine || 3,
-                specLine: data.specLine || 0,
-                displayLine: data.displayLine || 5
+                chartType: chartType,
+                orderByDesc: orderByDesc,
+                avgLine: avgLine || 1,
+                rangeLine: rangeLine || 2,
+                sigmaLine: sigmaLine || 0.2,
+                sixSigmaLine: sixSigmaLine || 1.33,
+                cpLine: cpLine || 3,
+                cpkLine: cpkLine || 3,
+                specLine: specLine || 0,
+                displayLine: displayLine || 5
             });
         }
     }
@@ -321,17 +316,9 @@ class ParetoPage extends Component {
 export default reduxUtility.connectComponent({
     component: ParetoPage,
     stateProps: [
-        'appState',
-        'currentUser',
-        'error',
         'lang',
-        'models',
-        'features',
-        'regions'
     ],
     actionProps: [
         'setError',
-        'changeAppState',
-        'clearError'
     ]
 });

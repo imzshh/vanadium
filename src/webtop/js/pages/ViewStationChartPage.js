@@ -98,11 +98,7 @@ class ViewStationChartPage extends Component {
                 </div>;
             }
         }
-        return (
-            <div>
-                {chartHtml}
-            </div>
-        )
+        return chartHtml;
     }
 
     componentWillMount(){

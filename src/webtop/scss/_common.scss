@@ -1,0 +1,79 @@
+@import "./_variables";
+
+.v-normal-container {
+    height: 100%;
+    width: 100%;
+}
+
+.v-relative-container {
+    position: relative;
+    height: 100%;
+    width: 100%;
+}
+
+.v-scroll-container {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+}
+
+.v-no-margin {
+    margin: 0;
+}
+
+.v-no-padding {
+    padding: 0;
+}
+
+.v-hide-container {
+    display: none;
+}
+
+.v-position-relative {
+    position: relative;
+}
+
+.v-text-center {
+    text-align: center;
+}
+
+.v-border-top {
+  border-top: 1px solid $border-color;
+}
+
+.clearfix:before,.clearfix:after {
+    display: table;
+    content: " ";
+}
+
+.clearfix:after {
+    clear: both;
+}
+
+.clearfix {
+    *zoom: 1;
+}
+
+.v-query-btn {
+    padding: 0 18px;
+    margin-top: 10px;
+
+    button {
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+.v-export-link {
+    color: $primary-color;
+    font-size: 12px;
+    padding: 10px 20px;
+    text-align: right;
+}
+
+.v-report-container {
+    width: 100%;
+    height: 100%;
+    background-color: #eeeeee;
+}

@@ -5,9 +5,11 @@ import React, {Component} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
+
 import * as reportApi from '../apis/reportApi';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 
@@ -71,7 +73,7 @@ class PreviewReportTemplatePage extends Component {
         return (
             <div className="v-export-report">
                 {reportItems}
-                <div className="v-hide-div">
+                <div className="v-hide-container">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
                                                  reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>

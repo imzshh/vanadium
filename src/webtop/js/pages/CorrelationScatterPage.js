@@ -6,28 +6,29 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
+import CorrelationScatterChart from '../components/CorrelationScatterChart';
+import LoadingControl from 'LoadingControl';
+import PointsCorrelationTable from '../components/PointsCorrelationTable';
 import PointsSelect from '../components/PointsSelect';
 import SamplesSettingCard from '../components/SamplesSettingCard';
-import CorrelationScatterChart from '../components/CorrelationScatterChart';
-import PointsCorrelationTable from '../components/PointsCorrelationTable';
-import LoadingControl from 'LoadingControl';
+import {Button, Card, message} from 'antd';
 
 import * as correlationApi from '../apis/correlationApi';
-
-import {Button, Card, message} from 'antd';
 
 class CorrelationScatterPage extends Component {
 
     constructor(props){
         super(props);
+         let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             firstDimensionIds: '',
             secondDimensionIds: '',
             sampleSet: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             metricSet: null,
             correlations: null,
@@ -41,13 +42,12 @@ class CorrelationScatterPage extends Component {
         const {sampleSet, metricSet, correlations, firstDimensionIds, secondDimensionIds, isLoading} = this.state;
 
         const {timeFrom, tomeTo, codes, limit} = sampleSet || {};
-        const exportUrl =`/export/CorrelationScatterExport?ModelId=${partId}&DimensionId1=${firstDimensionIds}&DimensionId2=${secondDimensionIds}&TimeFrom=${timeFrom}
-        &TimeTo=${tomeTo}&Codes=${codes}&Limit=${limit}`;
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+        const exportUrl =`/export/CorrelationScatterExport?ModelId=${partId}&DimensionId1=${firstDimensionIds}&DimensionId2=${secondDimensionIds}
+                        &TimeFrom=${timeFrom}&TimeTo=${tomeTo}&Codes=${codes}&Limit=${limit}`;
 
         return (
-            <div>
-                <div className='v-left-form' >
+            <div className="v-normal-container">
+                <div className='v-part-form-container' >
                     <SamplesSettingCard data={sampleSet} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.firstPointSelect}>
                         <PointsSelect partId={partId} width='100%' regionId={regionId} value={firstDimensionIds} onSelected={this.getFirstDimensionIds.bind(this)}/>
@@ -55,19 +55,17 @@ class CorrelationScatterPage extends Component {
                     <Card title={lang.secondPointSelect}>
                         <PointsSelect partId={partId} width='100%' regionId={regionId} value={secondDimensionIds} onSelected={this.getSecondDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationScatterData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetCorrelationScatterData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 {
-                    isLoading ? <div className='v-right-chart'>
+                    isLoading ? <div className='v-part-chart-container'>
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                         :
-                    <div className='v-right-chart'>
-                        <Card title={lang.scatter} extra={cardButtonHtml}>
+                    <div className='v-part-chart-container'>
+                        <Card title={lang.scatter} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <CorrelationScatterChart data={metricSet} animation={false}/>
                         </Card>
                         <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet} noCheck={true}/>
@@ -80,17 +78,7 @@ class CorrelationScatterPage extends Component {
     componentWillMount(){
         const {appState} = this.props;
         const isLite = webtop.isLiteApp(appState);
-        if(isLite){
-            this.context.router.push('/liteInfo');
-        }else{
-            let data = webtop.getLocalStorageItem('sampleSetting');
-            if(data){
-                data = webtop.jsonParse(data);
-                this.setState({
-                    sampleSet: data
-                });
-            }
-        }
+        isLite && this.context.router.push('/liteInfo');
     }
 
     componentDidMount(){

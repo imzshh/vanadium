@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
 import IssueSolveNav from '../components/IssueSolveNav';
 
 class ProblemSolvingProcessPage extends Component {
@@ -19,9 +20,9 @@ class ProblemSolvingProcessPage extends Component {
             return null;
         }
         return (
-            <div className="v-parts-page">
+            <div className="v-normal-container">
                 <IssueSolveNav context={this.context} current={current} routes={routes} params={params}/>
-                <div className="v-ps-process-page">
+                <div className="v-second-nav-page">
                     {this.props.children}
                 </div>
             </div>

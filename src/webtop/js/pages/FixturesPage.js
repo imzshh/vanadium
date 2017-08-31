@@ -80,28 +80,23 @@ class FixturesPage extends Component {
         }
 
         return(
-            <div className="v-show-left-menu">
-                {
-                    stationId ?
-                        <div className="v-page-content">
-                            {
-                                fixtureId && <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}/>
-                            }
-                            <div className="v-chart-page">
-                                <div className="v-fixtureId-menu">
-                                    <MenuTreeEditBox reports={fixtureList} reportId={fixtureId} title={lang.fixture}
-                                                     onAdd={this.handleAddFixture.bind(this)}
-                                                     onEdit={this.handleEditFixture.bind(this)}
-                                                     onDelete={this.handleDeleteFixture.bind(this)}
-                                                     onSelect={this.handleFixtureIdChange.bind(this)}/>
-                                    <AddFixtureModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
-                                                             onCancel={this.handleHideFixtureModal.bind(this)}
-                                                             onChange={this.handleGetFixture.bind(this)} />
-                                </div>
-                                {fixtureHtml}
-                            </div>
-                        </div> : ''
-                }
+            <div className="v-relative-container">
+                <div className="v-fixture-list-container">
+                    <MenuTreeEditBox reports={fixtureList} reportId={fixtureId} title={lang.fixture}
+                                        onAdd={this.handleAddFixture.bind(this)}
+                                        onEdit={this.handleEditFixture.bind(this)}
+                                        onDelete={this.handleDeleteFixture.bind(this)}
+                                        onSelect={this.handleFixtureIdChange.bind(this)}/>
+                    <AddFixtureModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
+                                                onCancel={this.handleHideFixtureModal.bind(this)}
+                                                onChange={this.handleGetFixture.bind(this)} />
+                </div>
+                <div className="v-fixture-children-page">
+                    <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}/>
+                    <div className="v-three-nav-page">
+                        {this.props.children}
+                    </div>
+                </div>
             </div>
         )
     }

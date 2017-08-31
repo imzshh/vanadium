@@ -66,7 +66,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                     </RadioGroup>
                 </div>
                 <Card>
-                    <ul className="v-skeleton-form-ul v-form-center" style={{margin: '-16px'}}>
+                    <ul className="v-skeleton-form-ul v-text-center" style={{margin: '-16px'}}>
                         <li>
                             {lang.fixedValue}：<InputNumber disabled={!horizontalInputDisabled} value={horizontalFixedValue} onChange={this.handleHorizontalFixedValueChange.bind(this)}/>
                         </li>
@@ -87,7 +87,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                     </RadioGroup>
                 </div>
                 <Card>
-                    <ul className="v-skeleton-form-ul v-form-center" style={{margin: '-16px'}}>
+                    <ul className="v-skeleton-form-ul v-text-center" style={{margin: '-16px'}}>
                         <li>
                             {lang.fixedValue}：<InputNumber disabled={!verticalInputDisabled} value={verticalFixedValue} onChange={this.handleVerticalFixedValueChange.bind(this)}/>
                         </li>

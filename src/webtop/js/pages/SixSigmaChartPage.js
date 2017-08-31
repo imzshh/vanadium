@@ -4,37 +4,44 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card} from 'antd';
-import SixSigmaChart from '../components/SixSigmaChart';
-import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
-import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
-import ShowFormatterCard from '../components/ShowFormatterCard';
-import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
-import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
+
 import LoadingControl from 'LoadingControl';
+import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
+import SixSigmaChart from '../components/SixSigmaChart';
+import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
+import ShowFormatterCard from '../components/ShowFormatterCard';
+import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
+import {Button,Card} from 'antd';
+
+import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
 
 class SixSigmaChartPage extends Component {
 
     constructor(props){
         super(props);
+        let sixSigmaChartParams = webtop.getLocalStorageItem('sixSigmaChartPage');
+        const { statisticPeriodType, timeFrom, timeTo, subTimeFrom, subTimeTo, sixSigmaSpec,
+                sixSigmaReject, showType, showFormatter } = sixSigmaChartParams && webtop.jsonParse(sixSigmaChartParams) || {};   
+       
         this.state = {
-            statisticPeriodType: 2,
-            timeFrom: undefined,
-            timeTo: undefined,
-            subTimeFrom: undefined,
-            subTimeTo: undefined,
-            showType: 1,
-            showFormatter: 'percentage',
+            statisticPeriodType: statisticPeriodType || 2,
+            timeFrom: timeFrom || undefined,
+            timeTo: timeTo || undefined,
+            subTimeFrom: subTimeFrom || undefined,
+            subTimeTo: subTimeTo || undefined,
+            showType: showType || 1,
+            showFormatter: showFormatter || 'percentage',
+            sixSigmaSpec : sixSigmaSpec || 3,
+            sixSigmaReject : sixSigmaReject || 4,
             chartsData: [],
             subChartsData: [],
             isLoading : false,
-            sixSigmaSpec : 3,
-            sixSigmaReject : 4
         };
     }
 
     render(){
-        let {lang,params} = this.props;
+        const { lang } = this.props;
+        const { partId } = this.props.params;
         let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,
             isLoading,subTimeFrom,subTimeTo} = this.state;
         let type = statisticPeriodType;
@@ -53,57 +60,41 @@ class SixSigmaChartPage extends Component {
             sixSigmaSpec: sixSigmaSpec,
             sixSigmaReject: sixSigmaReject
         };
-        const {partId} = params || {};
-        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
+      
+        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}
+                        &showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}
+                        &Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
+        
         const cardSwitchHtml = <div className="sixSigmaButton">
             <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
             <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
         </div>;
+
         return (
-            <div>
-                <div className='v-left-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <Card title={lang.reportType}>
-                        <div className="v-form-center">
-                            <ReportTimeTypeForm lang={lang} data={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>
+                        <div className="v-text-center">
+                            <ReportTimeTypeForm value={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>
                         </div>
                     </Card>
                     <Card title={lang.time}>
-                        <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
-                    <LoadingControl isLoading={isLoading}/>
+                <div className='v-part-chart-container'>
                     {
-                        !isLoading && <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        isLoading ? <LoadingControl isLoading={isLoading}/> : 
+                        <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <SixSigmaChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} animation={false}/>
                         </Card>
                     }
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sixSigmaChartPage');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                statisticPeriodType: data.statisticPeriodType,
-                timeFrom: data.timeFrom || undefined,
-                timeTo: data.timeTo,
-                subTimeFrom: data.subTimeFrom,
-                subTimeTo: data.subTimeTo,
-                showType: data.showType,
-                sixSigmaSpec: data.sixSigmaSpec || 3,
-                sixSigmaReject: data.sixSigmaReject || 4,
-                showFormatter: data.showFormatter,
-            });
-        }
     }
 
     componentDidMount(){

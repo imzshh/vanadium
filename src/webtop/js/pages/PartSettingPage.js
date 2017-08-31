@@ -18,9 +18,9 @@ class PartSettingPage extends Component {
         const data = webtop.getPartSettingSubNav({appState,parts,partId,url,lang});
 
         return(
-            <div className="v-page-content">
+            <div className="v-relative-container">
                 <ThreeLevelNav data={data} routes={routes} context={this.context} url={url}></ThreeLevelNav>
-                <div className="v-chart-page">
+                <div className="v-three-nav-page">
                     {this.props.children}
                 </div>
             </div>

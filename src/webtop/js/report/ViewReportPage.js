@@ -6,11 +6,13 @@ import PropTypes from 'prop-types';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+
 import DataSourceCollectionControl from './DataSourceCollectionControl';
-import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
+import LoadingControl from './LoadingControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
-import LoadingControl from './LoadingControl';
+import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
+
 import * as reportApi from '../apis/reportApi';
 
 class ViewReportPage extends Component {
@@ -65,7 +67,7 @@ class ViewReportPage extends Component {
         const {partId} = params || {};
    
         return (
-            <div className="v-main-container">
+            <div className="v-relative-container">
                 <div className="v-view-report">
                     <div className="v-report-header">
                         <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
@@ -95,7 +97,7 @@ class ViewReportPage extends Component {
                                             onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
                 </div>
-                <div className="v-hide-div">
+                <div className="v-hide-container">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} state="view"
                                                     urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>

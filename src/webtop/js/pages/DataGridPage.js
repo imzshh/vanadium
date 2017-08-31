@@ -5,24 +5,25 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
-import SamplesSettingCard from '../components/SamplesSettingCard';
-import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import DataGridTable from '../components/DataGridTable';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import LoadingControl from 'LoadingControl';
+import SamplesSettingCard from '../components/SamplesSettingCard';
+import {Button, Card, message} from 'antd';
 
 import {getMetricSet} from '../apis/metricSetApi';
-
-import {Button, Card, message} from 'antd';
 
 class DataGridPage extends Component {
     constructor(props){
         super(props);
+        let sampleParams = webtop.getLocalStorageItem('dataGridSampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleParams && webtop.jsonParse(sampleParams) || {};
         this.state = {
             sampleFormData:{
-                timeFrom: null,
-                timeTo: null,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             cycles: [],
             dimensions: null,
@@ -52,44 +53,32 @@ class DataGridPage extends Component {
         exportUrl += `&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&limit=${sampleFormData.limit}&codes=${sampleFormData.codes}`;
 
         return (
-            <div>
-                <div className='v-left-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
                                               current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getGridData.bind(this)}>{lang.query}</Button>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getGridData.bind(this)}>{lang.query}</Button>
+                    </div>
+                </div>
+                {
+                    isLoading ? <div className='v-part-chart-container'>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div> : 
+                    <div className='v-part-chart-container'>
+                        <div className='v-export-link'>
+                            <a href={exportUrl}>{lang.export}</a>
                         </div>
+                        <DataGridTable cycles={cycles} dimensions={dimensions} metrics={metrics} dimensionIds={dimensionIds}
+                                    onChange={this.getGridData.bind(this)}/>
                     </div>
-                </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-export-btn'>
-                        <a href={exportUrl}>{lang.export}</a>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    {
-                        isLoading ? <LoadingControl isLoading={isLoading}/> :
-                            <DataGridTable cycles={cycles} dimensions={dimensions} metrics={metrics} dimensionIds={dimensionIds}
-                                           onChange={this.getGridData.bind(this)}/>
-                    }
-                </div>
+                }
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('dataGridSampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleFormData: data
-            });
-        }
     }
 
     componentDidMount(){

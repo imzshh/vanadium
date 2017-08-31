@@ -5,8 +5,10 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
 import {Menu,Button,Input,Modal,message} from 'antd';
 const confirm = Modal.confirm;
+
 import * as reportApi from '../apis/reportApi';
 
 class StationFixturesReportPage extends Component {
@@ -51,7 +53,7 @@ class StationFixturesReportPage extends Component {
             btnDisabled = false;
         }
         return(
-            <div>
+            <div className="v-relative-container">
                 {
                     stationId ?
                         <div className='v-fixture-chart-left-nav'>

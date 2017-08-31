@@ -8,29 +8,25 @@ import * as webtop from '../utilities/webtopUtility';
 
 import ControlChart from '../components/ControlChart';
 import ControlChartSetBox from '../components/ControlChartSetBox';
-import SamplesSettingCard from '../components/SamplesSettingCard';
 import LoadingControl from 'LoadingControl';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 
 import * as controlChartApi from '../apis/controlChartApi';
 
-import {
-    Modal,
-    Table,
-    Button,
-    Card,
-    message
-} from 'antd';
+import { Modal, Table, Button, Card, message } from 'antd';
 
 class ControlChartPage extends Component {
 
     constructor(props){
         super(props);
+         let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
             sampleSettings: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             controlChartModes: 'Average-Range',
             subGroupCapacity: 5,
@@ -93,19 +89,17 @@ class ControlChartPage extends Component {
         }
 
         return (
-            <div>
-                <div className='v-points-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleSettings} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.controlChartSet}>
                         <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getControlChartsData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.getControlChartsData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-points-chart-content'>
+                <div className='v-part-chart-container'>
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> :
                             <ControlChart chartSet={chartSet} chartData={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
@@ -130,16 +124,6 @@ class ControlChartPage extends Component {
                 </Modal>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleSettings: data
-            });
-        }
     }
 
     componentDidMount(){

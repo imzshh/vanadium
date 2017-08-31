@@ -12,23 +12,21 @@ import LoadingControl from 'LoadingControl';
 import * as histogramApi from  '../apis/histogramApi';
 import ExportAction from '../actions/exportActions';
 
-import {
-    Card,
-    Button,
-    message
-} from 'antd';
+import { Card, Button, message } from 'antd';
 
 class HistogramPage extends Component {
 
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
         this.state = {
-            histogramData:null,
+            histogramData: null,
             sampleFormData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             isLoading : false
         };
@@ -44,16 +42,14 @@ class HistogramPage extends Component {
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
 
         return (
-            <div>
-                <div className='v-points-form'>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.getHistogramData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary"  loading={isLoading} disabled={isLoading} onClick={this.getHistogramData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-points-chart-content'>
+                <div className='v-part-chart-container'>
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> :
                             <Card title={<div></div>} extra={cardButtonHtml}>
@@ -63,16 +59,6 @@ class HistogramPage extends Component {
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleFormData: data
-            });
-        }
     }
 
     componentDidMount(){

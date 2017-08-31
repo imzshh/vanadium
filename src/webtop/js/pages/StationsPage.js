@@ -44,19 +44,21 @@ class StationsPage extends Component {
             }
         }
         return (
-            <div>
-                <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={true}/>
-                <div className="v-fixture-show-tree">
-                    <div className='v-station-page-left-tree'>
-                        <MenuTreeEditBox title={lang.station} reports={stationList} reportId={stationId}
+            <div className="v-relative-container">
+                <div className="v-station-tree-container">
+                    <MenuTreeEditBox title={lang.station} reports={stationList} reportId={stationId}
                                          onAdd={this.handleAddStation.bind(this)}
                                          onEdit={this.handleEditStation.bind(this)}
                                          onDelete={this.handleDeleteStation.bind(this)}
                                          onSelect={this.handleStationIdChange.bind(this)}/>
-                        <EditStationModal data={station} visible={stationModalVisible} onSure={this.handleSureStationSet.bind(this)}
-                                          onHide={this.handleHideStationModal.bind(this)}/>
+                    <EditStationModal data={station} visible={stationModalVisible} onSure={this.handleSureStationSet.bind(this)}
+                                         onHide={this.handleHideStationModal.bind(this)}/>
+                </div>
+                <div className="v-normal-container">
+                    <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={true}/>
+                    <div className="v-station-page">
+                        {stationList && this.props.children}
                     </div>
-                    {stationList && this.props.children}
                 </div>
             </div>
         )

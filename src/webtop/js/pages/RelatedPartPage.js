@@ -5,11 +5,13 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
+import LoadingControl from 'LoadingControl';
+import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
+import SelectPartModal from '../components/SelectPartModal';
 import {Button,message,Modal,Spin} from 'antd';
 const confirm = Modal.confirm;
 
-import SelectPartModal from '../components/SelectPartModal';
-import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
 import * as relatedApi from '../apis/relatedApi';
 
 class RelatedPartPage extends Component {
@@ -28,16 +30,16 @@ class RelatedPartPage extends Component {
         const {lang,appState,parts} = this.props;
         const {selectPartModalVisible,relatedData,relatedPartId,isLoadingFlag} = this.state;
         if(isLoadingFlag){
-            return <div className="v-init-loading">
-                {lang.pleaseWaitLoadingData} <Spin />
+            return <div className="v-relative-container">
+                <LoadingControl isLoading={isLoadingFlag}/>
             </div>
         }
         const hasRelatedPermission = webtopUtility.hasRelatedPermission(appState);
         const currentPart = relatedPartId && parts.getById(relatedPartId);
         const hasPartPermission = currentPart && webtopUtility.hasPartPermission(appState,currentPart);
+
         return (
-            <div className='v-hide-left-nav'>
-                <div className='v-fixture-content-left'></div>
+            <div className='v-relative-container'>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
                         <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={!hasRelatedPermission}>{lang.addRelated}</Button>
@@ -47,7 +49,7 @@ class RelatedPartPage extends Component {
                     <SelectPartModal title={lang.selectRelatedPart} visible={selectPartModalVisible}
                                      onHide={this.handleHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}/>
                 </div>
-                <div className='v-fixture-content-right'>
+                <div className='v-fixture-content'>
                         <RelatedPartAndDimensionTree data={relatedData} partId={relatedPartId}
                                                      onSelect={this.handleGetSelectedRelatedPart.bind(this)}/>
                 </div>

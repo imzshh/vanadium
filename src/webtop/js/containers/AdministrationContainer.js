@@ -21,16 +21,14 @@ class AdministrationContainer extends Component {
 
         return (
             <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
-                <div className="v-app-wrap">
+                <div className="v-relative-container">
                     <TopNav noNav={true} context={this.context}/>
-                    <div className="v-main-container">
-                        <div className="v-setting-content-position">
-                            <div className="v-left-nav-container">
-                                <AdministrationNav routes={routes}/>
-                            </div>
-                            <div className="v-right-center">
-                                {this.props.children}
-                            </div>
+                    <div className="v-primary-nav-page">
+                        <div className="v-admin-nav-container">
+                            <AdministrationNav routes={routes}/>
+                        </div>
+                        <div className="v-admin-children-page">
+                            {this.props.children}
                         </div>
                     </div>
                 </div>

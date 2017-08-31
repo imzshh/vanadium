@@ -13,7 +13,6 @@ class PartsSwitch extends Component {
         this.state = {
             modelId: ''
         };
-        this.partIdNodes = [];
     }
 
     render(){
@@ -21,34 +20,34 @@ class PartsSwitch extends Component {
         let nodes = [],partsInGroup = [];
         if(plants){
             plants.map(plant => {
+                const plantId = plant.get('id');
                 let plantObj = {
                     label: plant.get('name'),
-                    value: 'plant-' + plant.get('id')
+                    value: 'plant-' + plantId
                 };
                 const plantChildren = [];
                 projects && projects.forEach(project => {
-                    if(project.get('plantId') != plant.get('id')){
+                    if(project.get('plantId') != plantId){
                         return;
                     }
+                    const projectId = project.get('id');
                     const projectChildren = [];
                     parts && parts.forEach(part => {
-                        if(part.get('plantId') != plant.get('id') || part.get('projectId') != project.get('id')){
+                        if(part.get('plantId') != plantId || part.get('projectId') != projectId){
                             return;
                         }
-                        partsInGroup.push(part.get('id'));
-                        if(!this.partIdNodes.length){
-                            this.partIdNodes.push(part.get('id'));
-                        }
+                        const partId = part.get('id');
+                        partsInGroup.push(partId);
                         if(webtopUtility.hasPartPermission(appState,part)){
                             projectChildren.push({
                                 label: part.get('name'),
-                                value: 'part-' + part.get('id'),
+                                value: 'part-' + partId,
                             });
                         }
                     });
                     plantChildren.push({
                         label: project.get('name'),
-                        value: 'project-' + project.get('id'),
+                        value: 'project-' + projectId,
                         children: projectChildren
                     });
                 });
@@ -84,17 +83,6 @@ class PartsSwitch extends Component {
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
-    }
-
-    componentDidUpdate(nextProps){
-        const {partId,isInit,onPartIdChange} = nextProps;
-        if(!partId && isInit){
-            if(this.partIdNodes.length){
-                if(onPartIdChange){
-                    onPartChange({partId: this.partIdNodes[0]});
-                }
-            }
-        }
     }
 
     settingDefaultValue(partId){

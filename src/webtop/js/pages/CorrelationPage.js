@@ -16,9 +16,9 @@ class CorrelationPage extends Component {
         const data = webtop.getCorrelationSubNav({appState,parts,partId:params.partId,url,lang});
 
         return(
-            <div className="v-page-content">
+            <div className="v-relative-container">
                 <ThreeLevelNav data={data} routes={routes} context={this.context}/>
-                <div className="v-chart-page">
+                <div className="v-three-nav-page">
                     {this.props.children}
                 </div>
             </div>

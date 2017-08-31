@@ -19,7 +19,7 @@ class TopMenu extends Component {
             });
         }
         return (
-            <div className="v-div-horizontal">
+            <div className="v-nav-horizontal-center">
                 <Menu selectedKeys={[current]} mode="horizontal" className='v-navMenu-li-border'>
                     {menus}
                 </Menu>

@@ -24,8 +24,8 @@ class IssueSolveNav extends Component {
             });
         }
         return (
-            <div className='v-two-level-menu'>
-                <div className='v-middle-menu'>
+            <div className='v-second-nav'>
+                <div className='v-second-menu'>
                     <NavMenu data={data} current={selectKey} context={context} routes={routes} routeLevel={1}></NavMenu>
                 </div>
             </div>

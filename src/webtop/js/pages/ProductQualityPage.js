@@ -7,8 +7,9 @@ import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,message,Spin} from 'antd';
 
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
-import SamplesSettingCard from '../components/SamplesSettingCard';
+import LoadingControl from "LoadingControl";
 import ProductQualityTable from '../components/ProductQualityTable';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 
 import * as metricSetApi from '../apis/metricSetApi';
 
@@ -16,13 +17,15 @@ class ProductQualityPage extends Component {
 
     constructor(props){
         super(props);
+        let sampleParams = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleParams && webtop.jsonParse(sampleParams) || {};
         this.state = {
             dimensionIds: [],
-            data: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
+            sampleParams: {
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
             },
             metricSet: null,
             isLoading : false
@@ -30,10 +33,10 @@ class ProductQualityPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
-        const {regionId,partId} = this.props.params;
-        const {data,dimensionIds,metricSet,isLoading} = this.state;
-        let model = this.getModel();
+        const { lang, parts } = this.props;
+        const { regionId, partId } = this.props.params;
+        const { sampleParams, dimensionIds, metricSet, isLoading } = this.state;
+        let model = parts && partId && parts.getById(partId);
         let treeStyle = {
             minHeight: 'calc(100vh - 480px)',
             maxHeight: 'calc(100vh - 420px)',
@@ -58,23 +61,23 @@ class ProductQualityPage extends Component {
                 exportUrl += `&dimensionIds=${item}`;
             })
         }
-        exportUrl += `&timeFrom=${data.timeFrom}&timeTo=${data.timeTo}&limit=${data.limit}&codes=${data.codes}`;
+        const { timeFrom, timeTo, codes, limit } = sampleParams || {};
+        exportUrl += `&timeFrom=${timeFrom}&timeTo=${timeTo}&limit=${limit}&codes=${codes}`;
+
         return (
-            <div>
-                <div className='v-left-form'>
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
+                    <SamplesSettingCard data={sampleParams} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle}
                                               current={dimensionIds} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
-                    <div className='v-btn'>
-                        <div className="v-query-btn">
-                            <Button type="primary" loading={isLoading} onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
-                        </div>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
+                <div className='v-part-chart-container'>
                     <Card className='productQualityExport'>
                         <div className='v-pull-right'>
                             <a href={exportUrl}>{lang.export}</a>
@@ -82,9 +85,7 @@ class ProductQualityPage extends Component {
                      </Card>
                     <div className='v-table-td'>
                         {
-                            isLoading ? <div className="v-init-loading">
-                                {lang.pleaseWaitLoadingData} <Spin />
-                            </div> :
+                            isLoading ? <LoadingControl isLoading={isLoading} style={{marginTop: 50}}/> :
                                 <ProductQualityTable data={metricSet} style={tableStyle}/>
                         }
                     </div>
@@ -93,25 +94,11 @@ class ProductQualityPage extends Component {
         )
     }
 
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                data: data
-            });
-        }
-    }
-
     componentDidMount(){
         this.isMountedFlag = true;
-        const {listPartsRequest,parts} = this.props;
-        if(!parts || !parts.count()){
-            listPartsRequest && listPartsRequest();
-        }
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentWillReceiveProps(nextProps){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
@@ -125,18 +112,9 @@ class ProductQualityPage extends Component {
         this.isMountedFlag = false;
     }
 
-    getModel(){
-        const {partId} = this.props.params;
-        if(partId){
-            const {parts} = this.props;
-            return parts.getById(partId);
-        }
-        return null;
-    }
-
     handleGetProductQualityData(){
-        const {lang} = this.props;
-        const {dimensionIds,data} = this.state;
+        const { lang } = this.props;
+        const { dimensionIds, sampleParams } = this.state;
         if(!dimensionIds || !dimensionIds.length){
             message.error(lang.noPointSelect);
             return;
@@ -150,13 +128,14 @@ class ProductQualityPage extends Component {
                 }
             }
         });
+        const { timeFrom, timeTo, codes, limit } = sampleParams || {};
         let options = {
             includeDimensionStatistic: true,
             dimensionIds: pointIds,
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            limit: data.limit,
-            codes: data.codes
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            limit: limit,
+            codes: codes
         };
         this.getProductQualityDataRequest(options);
     }
@@ -186,7 +165,7 @@ class ProductQualityPage extends Component {
 
     getSamplesSettingFormData(values){
         this.setState({
-            data: values
+            sampleParams: values
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
@@ -201,16 +180,10 @@ class ProductQualityPage extends Component {
 export default reduxUtility.connectComponent({
     component: ProductQualityPage,
     stateProps: [
-        'appState',
         'lang',
-        'regions',
-        'partGroups',
         'parts',
-        'dimensions',
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest',
-        'listPartsRequest'
     ]
 });

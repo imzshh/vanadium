@@ -5,10 +5,11 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+
+import FeatureTree from '../components/FeatureTree';
+import ThreeLevelNav from '../components/ThreeLevelNav';
 import {Link} from 'react-router';
 import {Menu} from 'antd';
-
-import FeatureTree from '../components/FeatureTree'
 
 class PointsDetailsPage extends Component {
 
@@ -25,11 +26,10 @@ class PointsDetailsPage extends Component {
         const { lang, routes, parts, appState } = this.props;
         const { pointId, partId } = this.props.params;
         const { isLoading } = this.state;
+        
+        let url = `/parts/${partId}/points/${pointId}/`;
+
         let selectedKey = '';
-        let url = `/parts/${partId}/points/`;
-        if(pointId){
-            url = url + `${pointId}/`;
-        }
         if(routes.length == 4){
             selectedKey = routes[3].path;
         }
@@ -41,22 +41,25 @@ class PointsDetailsPage extends Component {
             });
         }
         const dimensionPageUrl = `/parts/${partId}/partSetting/monitoringManagement`;
+
         return (
-            <div className='v-points-content'>
-                <div className='v-points-left-nav'>
-                    <div className='v-position-title'>
+            <div className='v-relative-container'>
+                <div className='v-point-list-container'>
+                    <div className='v-point-list-header'>
+                        <span className="v-dimension-link"><Link to={dimensionPageUrl}>{lang.managements}</Link></span>
                         <span className="v-dimension-title">{lang.pointMessage}</span>
-                        <span className="v-link-dimension"><Link to={dimensionPageUrl}>{lang.managements}</Link></span>
                     </div>
-                    <FeatureTree pointId={pointId} partId={partId} loading={isLoading}
+                    <div className="v-point-list">
+                        <FeatureTree pointId={pointId} partId={partId} loading={isLoading}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
-                    </FeatureTree>
+                        </FeatureTree>
+                    </div>
                 </div>
-                <div className='v-points-chart-nav'>
-                    <Menu className='v-points-top-list' selectedKeys={[selectedKey]} mode='horizontal'>
-                        {menuItem}
-                    </Menu>
-                    {this.props.children}
+                <div className='v-point-children-page'>
+                    <ThreeLevelNav data={navList} routes={routes} context={this.context} url={url}/>
+                    <div className="v-three-nav-page">
+                        {this.props.children}
+                    </div>
                 </div>
             </div>
         )
@@ -88,23 +91,21 @@ class PointsDetailsPage extends Component {
         const { parts, getModelDetailRequest } = this.props;
         const { partId } = this.props.params;
         const model = parts && partId && parts.getById(partId);
-        if(model){
-            const dimensions = model.get('dimensions');
-            if(!dimensions){
-                this.setState({
-                    isLoading: true
-                },() => {
-                    getModelDetailRequest({modelId:partId},() => {
-                        if(this.isMountedFlag){
-                            this.setState({
-                                isLoading: false
-                            });
-                        }
-                    });
+        const dimensions = model && model.get('dimensions');
+        if(!dimensions){
+            this.setState({
+                isLoading: true
+            },() => {
+                getModelDetailRequest({modelId:partId},() => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isLoading: false
+                        });
+                    }
                 });
-            }else{
-                isPush && this.pushDimensionUrl();
-            }
+            });
+        }else{
+            isPush && this.pushDimensionUrl();
         }
     }
 

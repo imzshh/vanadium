@@ -29,8 +29,8 @@ class LanguageSwitchBox extends Component {
                     <Menu selectedKeys={[langType]} mode="horizontal" className='v-navMenu-li-border'
                           onSelect={this.handleSwitchLanguageChange.bind(this)}>
                         <SubMenu title={lang.languageSwitch}>
-                            <Menu.Item key='language-chinese'>{lang.langZHCN}</Menu.Item>
-                            <Menu.Item key='language-english'>{lang.langEnglish}</Menu.Item>
+                            <Menu.Item key='language-chinese'>中文</Menu.Item>
+                            <Menu.Item key='language-english'>English</Menu.Item>
                         </SubMenu>
                     </Menu>
                 </div>
@@ -38,8 +38,8 @@ class LanguageSwitchBox extends Component {
         }
         return (
             <Select value={langType} onChange={this.handleSwitchLanguageChange.bind(this)} className='v-language-switch-select'>
-                <Option value='language-chinese'>{lang.langZHCN}</Option>
-                <Option value='language-english'>{lang.langEnglish}</Option>
+                <Option value='language-chinese'>中文</Option>
+                <Option value='language-english'>English</Option>
             </Select>
         )
     }
