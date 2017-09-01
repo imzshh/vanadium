@@ -169,7 +169,7 @@ class ArchivedReportDetailsPage extends Component {
                                 <FontAwesome type="history"/>
                             </div>
                         </Tooltip>
-                        <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
+                        <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router} state={3}
                                                  targetType="_self" onCancel={this.handleCancelArchivedReportListModal.bind(this)}
                                                  onOpen={this.handleOpenArchivePage.bind(this)}/>
                     </div>
