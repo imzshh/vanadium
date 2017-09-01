@@ -82,7 +82,6 @@ class CIIChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
-        const ciiChart = this.ciiChart;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
@@ -95,7 +94,7 @@ class CIIChart extends Component {
             }
             this.setCIIChart();
         }
-        ciiChart && ciiChart.resize();
+        this.ciiChart && this.ciiChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

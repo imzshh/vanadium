@@ -68,7 +68,9 @@ class PartsTree extends Component {
                                 return;
                             }
                             if(webtopUtility.hasPartPermission(appState,item)){
-                                const partTitle = <span><FontAwesome type="cube"/>  {partName}</span>;
+                                let partCode = item.get('code');
+                                partCode = partCode && `(${partCode})`;
+                                const partTitle = <span><FontAwesome type="cube"/>  {partName} {partCode}</span>;
                                 partTrees.push(<TreeNode key={partKey} title={partTitle}/>);
                             }
                         });
@@ -93,7 +95,9 @@ class PartsTree extends Component {
                         if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
                             return;
                         }
-                        const partTitle = <span><FontAwesome type="cube"/>  {partName}</span>;
+                        let partCode = part.get('code');
+                        partCode = partCode && `(${partCode})`;
+                        const partTitle = <span><FontAwesome type="cube"/>  {partName} {partCode}</span>;
                         partsOutGroup.push(<TreeNode key={partKey} title={partTitle}/>);
                     }
                 }

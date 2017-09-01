@@ -270,6 +270,7 @@ class QualificationRateReportChart extends Component {
         if(reportGroupType == 'cycle'){
             isShowXLabel = false;
         }
+
         const option = {
             animation: animation,
             tooltip: {

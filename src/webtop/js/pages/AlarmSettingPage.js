@@ -134,8 +134,8 @@ class AlarmSettingPage extends Component {
         const addUsersBtnStyle = userData && userData.length ? 'v-font-ver-top v-alarm-form-item-btn' : 'v-font-ver-top';
         const addPointsBtnStyle = conditions && conditions.length ? 'v-font-ver-top v-alarm-form-item-btn' : 'v-font-ver-top';
         return (
-            <div>
-                <div className='v-alarm-left-nav'>
+            <div className="v-relative-container">
+                <div className='v-alarms-menu'>
                     <div className="v-alarm-btn">
                         <div className="v-toolbar">
                             <Button onClick={this.handleAddAlarm.bind(this)}>{lang.add}</Button>

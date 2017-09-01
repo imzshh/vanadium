@@ -87,8 +87,6 @@ class ControlChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,isMoving} = this.props;
-        const topChart = this.topChart;
-        const bottomChart = this.bottomChart;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
         if(isUpdateData){
@@ -101,8 +99,8 @@ class ControlChart extends Component {
             }
             this.setControlChart();
         }
-        topChart && topChart.resize();
-        bottomChart && bottomChart.resize();
+        this.topChart && this.topChart.resize();
+        this.bottomChart && this.bottomChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

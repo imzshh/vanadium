@@ -88,21 +88,5 @@ export function getDimensionAttributeConfig(lang) {
         },
         valueSource: 'specified',
         value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 8,
-        label: "Model",
-        name: 'modelName',
-        controlType: 'string',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 8,
-        label: "Plant",
-        name: 'plantName',
-        controlType: 'string',
-        valueSource: 'specified',
-        value: ''
     }];
 }

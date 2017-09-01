@@ -92,7 +92,8 @@ class SelectPointsModal extends Component {
                                 onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
                     </li>
                     <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>
+                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} 
+                            onChange={this.handleChangeValue.bind(this)} onKeyDown={this.handleEnterDimensionQuery.bind(this)}/>
                     </li>
                 </ul>
 
@@ -142,6 +143,38 @@ class SelectPointsModal extends Component {
             const dimensions = model ? model.get('dimensions') : null;
             if (!dimensions || !dimensions.count()) {
                 getModelDetailRequest({modelId:partId});
+            }
+        }
+    }
+
+    handleEnterDimensionQuery(e){
+        if(e.keyCode == 13){
+            const { parts } = this.props;
+            const { partId } = this.state;
+            let searchValue = e.target.value;
+            searchValue = searchValue && searchValue.toUpperCase();
+            if(searchValue){
+                const part = parts && partId && parts.getById(partId);
+                const dimensions = part && part.get('dimensions');
+                const dimension = dimensions && dimensions.find(item => {
+                    const code = item.get('code') && item.get('code').toUpperCase();
+                    if(code && code.indexOf(searchValue) > -1){
+                        return true;
+                    }
+                });
+                if(dimension){
+                    const dimensionId = dimension.get('id');
+                    const {onSelectPoints,onSelect,multiple} = this.props;
+                    if(multiple){
+                        onSelect && onSelect([dimensionId]);
+                        return false;
+                    }
+                    onSelectPoints && onSelectPoints(dimensionId);
+                    onSelect && onSelect({
+                        dimensionId,
+                        dimensionName: dimension.get('code')
+                    });
+                }
             }
         }
     }

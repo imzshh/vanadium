@@ -217,6 +217,8 @@ export default {
     chartSwitch: '图表切换',
     controlChartModel:'控制图模式',
     cooperatePersonOrInfluenceOfProductLine: '配合人员/对生产线的影响等',
+    copy: '复制',
+    copyReportPage: '复制当前页',
     cpLowerLimit:'CP下限',
     cpkLowerLimit:'CPK下限',
     cpkUpperLimit:'CPK上限',

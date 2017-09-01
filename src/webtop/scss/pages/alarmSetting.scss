@@ -59,22 +59,16 @@
   margin-left: 200px !important;
 }
 
-.v-alarm-left-nav {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 120px;
-  width: 221px;
+.v-alarms-menu {
+  position: relative;
+  float: left;
+  width: 220px;
+  height: 100%;
   box-sizing: border-box;
   border-right: 1px solid $border-color;
 
   .v-alarm-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
     height: 40px;
-    box-sizing: border-box;
     text-align: center;
     >div {
       display: inline-block;
@@ -83,13 +77,9 @@
   }
 
   .v-alarm-search-input {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 40px;
     height: 32px;
-    border-bottom: 1px solid $border-color;
     box-sizing: border-box;
+    border-bottom: 1px solid $border-color;
     .ant-input{
       border-radius: 0;
     }
@@ -97,20 +87,18 @@
 
   .v-alarm-list {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
     top: 72px;
-    box-sizing: border-box;
+    width: 100%;
+    bottom: 0;
     overflow: auto;
   }
 }
 
 .v-alarm-right-content {
   position: absolute;
-  top: 10px;
-  left: 221px;
-  right: 8px;
-  bottom: 0;
+  left: 220px;
+  right: 0;
+  height: 100%;
+  padding: 10px;
   overflow: auto;
 }

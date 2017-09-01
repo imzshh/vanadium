@@ -103,8 +103,7 @@ class CpOrPpChart extends Component {
         }else{
             isUpdateSubChart && this.setCpOrPpChart();
         }
-        let myChart = this.myChart;
-        myChart && myChart.resize();
+        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }

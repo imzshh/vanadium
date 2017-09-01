@@ -20,37 +20,20 @@ class BatchPartPermissionsPage extends Component {
     }
 
     render(){
-        const {lang,partGroups,parts,users} = this.props;
+        const {lang,parts,users} = this.props;
         const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
         if (!users || !users.count()) {
             return null;
         }
-        const partsTree = [],partInGroup = [];
-        partGroups && partGroups.forEach(group => {
-            const subItems = group.get('subItems');
-            const partOption = [];
-            subItems && subItems.forEach(item => {
-                const itemId = item.get('id');
-                partInGroup.push(itemId);
-                const key = 'part_'+ itemId;
-                const currentPart = parts.getById(itemId);
-                currentPart && partOption.push(<TreeNode key={key} title={currentPart.get('name')} />);
-            });
-            if(partOption.length){
-                partsTree.push(<TreeNode key={'group_' + group.get('id')} title={group.get('name')}>{partOption}</TreeNode>);
-            }
-        });
-        const partOutGroup = [];
-        parts && parts.forEach(part => {
-            if(partInGroup.indexOf(part.get('id')) == -1){
-                const key = 'part_'+ part.get('id');
-                partOutGroup.push(<TreeNode key={key} title={part.get('name')} />);
-            }
-        });
-        if(partOutGroup.length){
-            partsTree.push(<TreeNode key={'no-group'} title={lang.noGroup}>{partOutGroup}</TreeNode>);
+        if(!parts || !parts.count()){
+            return null;
         }
+        const partsTree = this.parsePartTreeNodes();
+
         const columns = [{
+            title: lang.fullName,
+            dataIndex: 'name'
+        },{
             title: lang.userName,
             dataIndex: 'login'
         }];
@@ -58,10 +41,12 @@ class BatchPartPermissionsPage extends Component {
         users.map(user => {
             const item = {
                 key: user.get('id'),
+                name: user.get('name'),
                 login: user.get('account')
             };
             dataSource.push(item);
         });
+
         const tableStyle = {
             height: 'calc(100vh - 169px)',
             minHeight: 200
@@ -70,14 +55,15 @@ class BatchPartPermissionsPage extends Component {
             selectedRowKeys: selectedUsersKeys,
             onChange: this.handleSelectUsersChange.bind(this)
         };
+
         return (
-            <div>
-                <div className="v-permission-btn">
-                    <div className="v-toolbar" style={{marginLeft: '8px'}}>
-                        <Button onClick={this.handleSavePartPermissionsSet.bind(this)}>{lang.save}</Button>
+            <div className="v-relative-container">
+                <div className="v-batch-permission-tools">
+                    <div className="v-toolbar">
+                        <Button type="primary" onClick={this.handleSavePartPermissionsSet.bind(this)}>{lang.save}</Button>
                     </div>
                 </div>
-                <div className="v-batch-list-content">
+                <div className="v-batch-content-container clearfix">
                     <div className='v-batch-part-tree'>
                         <div>
                             {lang.part}
@@ -113,8 +99,8 @@ class BatchPartPermissionsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,parts,listPartsRequest,users,userListDataRequest} = this.props;
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
+        const {parts,listPartsRequest,users,userListDataRequest} = this.props;
+        if(!parts || !parts.count()){
             listPartsRequest();
         }
         if(!users.count()){
@@ -145,6 +131,38 @@ class BatchPartPermissionsPage extends Component {
         this.setState({
             selectedPermissionsKeys: keys
         });
+    }
+
+    parsePartTreeNodes(){
+        const { parts, projects, plants } = this.props;
+        const partsInProjects = {};
+        parts && parts.forEach(part => {
+            const projectId = part.get('projectId');
+            const partsInProject = partsInProjects[projectId] || [];
+            const partKey = "part_" + part.get('id');
+            partsInProject.push(<TreeNode key={partKey} title={part.get('name')}></TreeNode>);
+            partsInProjects[projectId] = partsInProject;
+        });
+
+        const projectsInPlants = {};
+        projects && projects.forEach(project => {
+            const plantId = project.get('plantId');
+            const projectId = project.get('id');
+            const projectsInPlant = projectsInPlants[plantId] || [];
+            const projectKey = "project_" + projectId;
+            const partsInProject = partsInProjects[projectId] || [];
+            projectsInPlant.push(<TreeNode key={projectKey} title={project.get('name')}>{partsInProject}</TreeNode>);
+            projectsInPlants[plantId] = projectsInPlant;
+        });
+
+        const partTreeNodes = [];
+        plants && plants.forEach(plant => {
+            const plantId = plant.get('id');
+            const plantKey = "plant_" + plantId;
+            partTreeNodes.push(<TreeNode key={plantKey} title={plant.get('name')}>{projectsInPlants[plantId] || []}</TreeNode>);
+        });
+
+        return partTreeNodes;
     }
 
     handleSavePartPermissionsSet(){
@@ -192,8 +210,9 @@ export default reduxUtility.connectComponent({
     component: BatchPartPermissionsPage,
     stateProps: [
         'lang',
-        'partGroups',
         'parts',
+        'plants',
+        'projects',
         'users'
     ],
     actionProps: [

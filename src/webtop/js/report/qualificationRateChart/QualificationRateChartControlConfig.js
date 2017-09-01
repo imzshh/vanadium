@@ -57,6 +57,83 @@ export function getQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: borderColor,
     },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Trend',
+        name: 'isTrendSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Spec',
+        name: 'isSpecSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: true
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Reject',
+        name: 'isRejectSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: true
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Undetermined',
+        name: 'isUndeterminedSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.basic,
+        groupId: 4,
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 4,
+        label: lang.queryMode,
+        name: 'reportGroupType',
+        controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'cycle',
+                name: lang.sample
+            },{
+                value: 'region',
+                name: lang.region
+            },{
+                value: 'period',
+                name: lang.time
+            }],
+        },
+        valueSource: 'specified',
+        value: 'cycle'
+    },{
+        groupName: lang.basic,
+        groupId: 4,
+        label: lang.showFormatter,
+        name: 'showFormatter',
+        valueSource: 'specified',
+        controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'percentage',
+                name: lang.percentage
+            },{
+                value: 'number',
+                name: lang.amount
+            }],
+        },
+        value: 'percentage'
+    },{
         groupName: lang.border,
         groupId: 5,
         label: lang.borderType,
@@ -159,82 +236,5 @@ export function getQualificationRateChartConfig(lang) {
         relevanceSource: 'reportGroupType',
         relevanceFields: 'period',
         value: '2'
-    },{
-        groupName: lang.productionTrend,
-        groupId: 3,
-        label: 'Trend',
-        name: 'isTrendSelected',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: false
-    },{
-        groupName: lang.productionTrend,
-        groupId: 3,
-        label: 'Spec',
-        name: 'isSpecSelected',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: true
-    },{
-        groupName: lang.productionTrend,
-        groupId: 3,
-        label: 'Reject',
-        name: 'isRejectSelected',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: true
-    },{
-        groupName: lang.productionTrend,
-        groupId: 3,
-        label: 'Undetermined',
-        name: 'isUndeterminedSelected',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: false
-    },{
-        groupName: lang.basic,
-        groupId: 4,
-        label: lang.part,
-        name: 'partId',
-        controlType: 'part',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 4,
-        label: lang.queryMode,
-        name: 'reportGroupType',
-        controlType: 'radioGroup',
-        controlProps: {
-            children: [{
-                value: 'cycle',
-                name: lang.sample
-            },{
-                value: 'region',
-                name: lang.region
-            },{
-                value: 'period',
-                name: lang.time
-            }],
-        },
-        valueSource: 'specified',
-        value: 'cycle'
-    },{
-        groupName: lang.basic,
-        groupId: 4,
-        label: lang.showFormatter,
-        name: 'showFormatter',
-        valueSource: 'specified',
-        controlType: 'radioGroup',
-        controlProps: {
-            children: [{
-                value: 'percentage',
-                name: lang.percentage
-            },{
-                value: 'number',
-                name: lang.amount
-            }],
-        },
-        value: 'percentage'
     }];
 }

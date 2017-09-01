@@ -127,7 +127,8 @@ class MakeReportPage extends Component {
                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
-                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)} 
+                                        onPaste={this.handleListenPaste.bind(this)}>
                                     <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                         <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                     </ul>
@@ -184,6 +185,10 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleListenPaste(e){
+        
     }
 
     setInitCoordinateOfComponent(isScroll){
@@ -1504,6 +1509,22 @@ class MakeReportPage extends Component {
             pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents){
+        
+            components && components.forEach(item => {
+                const dataSourceNameAttribute = item.attributes && item.attributes.DataSourceName; 
+                if(dataSourceNameAttribute){
+                    const reportDataSources = this.reportDataSources;
+                    const { type } = dataSourceNameAttribute.controlProps || {};
+                    let dataName = "";
+                    reportDataSources && reportDataSources.forEach(source => {
+                        if(type == source.type){
+                            dataName = source.name;
+                        }
+                    });
+                    item.attributes.DataSourceName.value = dataSourceNameAttribute.value || dataName;
+                }
+            });
+            
             pageComponents = [].concat(pageComponents,components);
             if(pageType == 'mastPage'){
                 mastPages[currentPageIndex].components = pageComponents;
