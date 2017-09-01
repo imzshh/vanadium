@@ -188,7 +188,8 @@ class MakeReportPage extends Component {
     }
 
     handleListenPaste(e){
-        
+        const data = e.dataTransfer || {};
+        console.log(12121,e,data,data.files);
     }
 
     setInitCoordinateOfComponent(isScroll){
