@@ -67,7 +67,7 @@ class WebtopApp extends Component {
             return;
         }
 
-        document.title = appState.applicationName;
+        document.title = appState.applicationSettings && appState.applicationSettings.applicationName || "";
 
         const {router} = this.context;
         if (!appState.systemInitialized) {
