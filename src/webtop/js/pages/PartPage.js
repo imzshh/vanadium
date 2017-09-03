@@ -31,7 +31,7 @@ class PartPage extends Component {
         if(routes[2] || partId){
             current = routes[2] ? routes[2].path : partId;
         }
-  
+
         return(
             <div className="v-relative-container">
                 <div className={isShowPartsTree ? "v-part-tree-container" : "v-hide-container"}>

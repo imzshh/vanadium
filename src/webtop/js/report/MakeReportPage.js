@@ -188,8 +188,18 @@ class MakeReportPage extends Component {
     }
 
     handleListenPaste(e){
-        const data = e.dataTransfer || {};
-        console.log(12121,e,data,data.files);
+        if ( !(e.clipboardData && e.clipboardData.items) ) {
+            return ;
+        }
+
+        for (let i = 0, len = e.clipboardData.items.length; i < len; i++) {
+            const item = e.clipboardData.items[i];
+            if (item.kind === "file") {
+                const pasteFile = item.getAsFile();
+                this.dragOrDropInitXY = {x: 0,y: 0};
+                this.addImageComponent(pasteFile);
+            }
+        }
     }
 
     setInitCoordinateOfComponent(isScroll){

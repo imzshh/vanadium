@@ -72,16 +72,16 @@ class PlantManagementPage extends Component{
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
                         <Form>
-                            <FormItem {...formItemLayout} label={lang.type}>
+                            <FormItem {...formItemLayout} label={lang.type} required>
                                 <Select value={plantCategory} onChange={this.handleListenCategoryChange.bind(this)}>
                                     <Option value="MotorFactory">{lang.motorFactory}</Option>
                                     <Option value="Supplier">{lang.supplier}</Option>
                                 </Select>
                             </FormItem>
-                            <FormItem {...formItemLayout} label={lang.NO}>
+                            <FormItem {...formItemLayout} label={lang.NO} required>
                                 <Input value={plantCode} onChange={this.handleListenCodeChange.bind(this)}/>
                             </FormItem>
-                            <FormItem {...formItemLayout} label={lang.name}>
+                            <FormItem {...formItemLayout} label={lang.name} required>
                                 <Input value={plantName} onChange={this.handleListenNameChange.bind(this)}/>
                             </FormItem>
                             <FormItem {...btnLayout}>
@@ -226,11 +226,19 @@ class PlantManagementPage extends Component{
     }
 
     handlerSavePlantSetting(){
+        const {lang} = this.props;
         const {plantId} = this.props.params;
         const {plantCode, plantName, plantCategory, isSubmitting} = this.state;
         if(!plantCategory){
-            const {lang} = this.props;
             message.error(lang.noSettingType);
+            return;
+        }
+        if(!plantCode){
+            message.error(lang.codeNotNull);
+            return;
+        }
+        if(!plantName){
+            message.error(lang.nameNotNull);
             return;
         }
         const plant = {

@@ -24,6 +24,10 @@ export function isObject(obj) {
     return type == "[object Object]";
 }
 
+export function isNormalObject(obj){
+    return typeof obj === 'object';
+}
+
 export function isEqualObject(obj1,obj2) {
     let isEqual = true;
     if(isObject(obj1) && isObject(obj2)){

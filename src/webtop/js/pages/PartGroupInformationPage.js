@@ -18,16 +18,17 @@ class PartGroupInformationPage extends Component {
         const {partId} = props.params;
         const part = parts && parts.find(item => item.get('id') == partId);
         this.state = {
-            name: part.get('name'),
-            plantId: part.get('plantId') || undefined,
-            projectId: part.get('projectId') || undefined,
-            description: part.get('description')
+            code: part && part.get('code'),
+            name: part && part.get('name'),
+            plantId: part && part.get('plantId') || undefined,
+            projectId: part && part.get('projectId') || undefined,
+            description: part && part.get('description')
         };
     }
 
     render(){
-        const {plants, parts, lang} = this.props;
-        const {name, plantId, projectId, description} = this.state;
+        const { plants, parts, lang } = this.props;
+        const { name, code, plantId, projectId, description } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 3 },
@@ -61,6 +62,9 @@ class PartGroupInformationPage extends Component {
                                     })
                                 }
                             </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.NO} required>
+                            <Input value={code} placeholder={lang.partCode} onChange={this.handlePartCodeChange.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.name} required>
                             <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
@@ -99,6 +103,7 @@ class PartGroupInformationPage extends Component {
         if(isUpdateForm){
             const part = parts && parts.find(item => item.get('id') == params.partId);
             part && this.setState({
+                code: part.get('code'),
                 name: part.get('name'),
                 plantId: part.get('plantId') || undefined,
                 projectId: part.get('projectId') || undefined,
@@ -109,6 +114,12 @@ class PartGroupInformationPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handlePartCodeChange(e){
+        this.setState({
+            code: e.target.value
+        });
     }
 
     handlePartNameChange(e){
@@ -182,14 +193,18 @@ class PartGroupInformationPage extends Component {
     }
 
     updatePart(){
-        const {params,setError,lang,listPartsRequest} = this.props;
-        const {name, plantId, projectId, description} = this.state;
+        const { params, setError, lang, listPartsRequest } = this.props;
+        const { name, code, plantId, projectId, description } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
         }
         if(!projectId){
             message.error(lang.noSelectedProject);
+            return;
+        }
+        if(!code){
+             message.error(lang.codeNotNull);
             return;
         }
         if(!name){
@@ -199,7 +214,7 @@ class PartGroupInformationPage extends Component {
         const options = {
             modelId: params.partId,
             model: {
-                code: name,
+                code: code,
                 name: name,
                 plantId: plantId,
                 projectId: projectId,

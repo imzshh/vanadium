@@ -47,7 +47,7 @@ class ImageBox extends Component {
             listRepositories();
         }
         const {imageData} = params || {};
-        if(imageData && typeUtility.isObject(imageData)){
+        if(imageData && typeUtility.isNormalObject(imageData)){
             this.setState({
                 loadingImage: true
             },() => {
@@ -65,7 +65,7 @@ class ImageBox extends Component {
         const {imageData} = this.props.params || {};
         const nextImageData = nextProps.params.imageData;
         if(imageData != nextImageData){
-            if(imageData && typeUtility.isObject(imageData)){
+            if(imageData && typeUtility.isNormalObject(imageData)){
                 this.setState({
                     loadingImage: true
                 },() => {
