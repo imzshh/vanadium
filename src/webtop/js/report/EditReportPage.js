@@ -43,6 +43,7 @@ class EditReportPage extends Component {
             isUpdateFormParams: false,
             selectedComponents: null,
             updateCurrentPage: false,
+            selectBoxPosition: null
         };
         this.reportDataSources = [];
         this.initComponentMoveXY = null;
@@ -58,12 +59,13 @@ class EditReportPage extends Component {
         this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
         this.cacheReportTemplateVersions = {};  //监听报告版本，用于ctrl+z的回退事件
         this.cacheReportTemplateInitInfo = null;  //缓存报告的初始版本
+        this.boxSelectInitPositio = null;
     }
 
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition} = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
@@ -90,6 +92,11 @@ class EditReportPage extends Component {
             canvasZoomValue = parseFloat(zoom).toFixed(1) * 100;
         }
         const {partId} = params || {};
+
+        let selectBoxClassName = "v-hide-container";
+        if(selectBoxPosition){
+            selectBoxClassName = "v-select-box";
+        }
         
         return (
             <div className="v-relative-container" id="make_report_in_part">
@@ -131,6 +138,7 @@ class EditReportPage extends Component {
                                     <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                         <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                     </ul>
+                                    <div className={selectBoxClassName} style={selectBoxPosition}></div>
                                     <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
@@ -1131,6 +1139,10 @@ class EditReportPage extends Component {
                 updateState.currentComponentKey = null;
                 updateState.currentComponentIndex = null;
                 updateState.selectedComponents = null;
+                this.boxSelectInitPosition = {
+                    top: e.pageY,
+                    left: e.pageX
+                };
             }
             this.setState(updateState);
         }
@@ -1142,6 +1154,9 @@ class EditReportPage extends Component {
         e.preventDefault();
         if(e.button === 2){
             return false;
+        }
+        if(this.boxSelectInitPosition){
+            this.handleBoxSelectingComponents(e);
         }
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
@@ -1164,9 +1179,13 @@ class EditReportPage extends Component {
             const currentPage = this.cacheReportTemplateInitInfo;
             currentPage && this.setReportTemplateVersionCaches(currentPage);
         }
+         if(this.boxSelectInitPosition){
+           this.handleConfirmBoxSelectedComponents(); 
+        }
         this.setState({
             isMovingComponent: false,
             isZoomingComponent: false,
+            selectBoxPosition: null,
             isUpdateFormParams: !isUpdateFormParams
         });
         this.isStartMoveComponent = false;
@@ -1177,6 +1196,7 @@ class EditReportPage extends Component {
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
         this.cacheReportTemplateInitInfo = null;
+        this.boxSelectInitPosition = null;
         return false;
     }
 
@@ -1191,6 +1211,74 @@ class EditReportPage extends Component {
         }
     }
     /*---------------------------------- listen move event end ---------------------------------*/
+
+    /*---------------------------------- box select setting start ---------------------------------*/
+    handleBoxSelectingComponents(e){
+        const pageX = e.pageX; 
+        const pageY = e.pageY;
+        const container = this.boxCoordinate || {}
+        const { top=0, left=0 } = this.boxSelectInitPosition || {};
+        const boxTop = container.top ? top - container.top : top;
+        const boxLeft = container.left ? left - container.left : left;
+        const width = pageX - left;
+        const height = pageY - top;
+        this.setState({
+            isMovingComponent: true,
+            selectBoxPosition: {
+                top: height > 0 ? boxTop : boxTop + height,
+                left: width > 0 ? boxLeft : boxLeft + width,
+                width: Math.abs(width),
+                height: Math.abs(height)
+            }
+        }); 
+    }
+
+    handleConfirmBoxSelectedComponents(){
+        const { selectBoxPosition } = this.state;
+        if(!selectBoxPosition){
+            return;
+        }
+
+        const { reportTpl, currentPageIndex, pageType } = this.state;
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const { pages, mastPages } = tpl;
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components;
+        }else {
+            pageComponents = pages[currentPageIndex].components;
+        }
+        const selectedComponentList = [];
+        pageComponents && pageComponents.forEach((item,index) => {
+            const { type, attributes={} } = item;
+            const { top, left, width={}, height={}, beginX={}, beginY={}, endX={}, endY={} } = attributes;
+            let widthValue = width.value || 0;
+            let heightValue = height.value || 0;
+            const isLine = type == "line" && beginX.value > selectBoxPosition.left && endX.value > selectBoxPosition.left &&
+                            beginY.value > selectBoxPosition.top && endY.value > selectBoxPosition.top && 
+                            beginX.value < selectBoxPosition.left + selectBoxPosition.width && endX.value < selectBoxPosition.left + selectBoxPosition.width && 
+                            beginY.value < selectBoxPosition.top + selectBoxPosition.height && endY.value < selectBoxPosition.top  + selectBoxPosition.height; 
+            
+            if(
+                isLine || (type != "line" && top.value > selectBoxPosition.top && 
+                left.value > selectBoxPosition.left &&
+                widthValue + left.value < selectBoxPosition.left + selectBoxPosition.width &&
+                heightValue + top.value < selectBoxPosition.top + selectBoxPosition.height)
+            ){
+                selectedComponentList.push({
+                    id: item.id,
+                    index: index,
+                    componentCoordinate: this.getCurrentComponentCoordinate(item)
+                });
+            }
+        }); 
+        selectedComponentList.length && this.setState({
+            currentComponentKey: null,
+            currentComponentIndex: null,
+            selectedComponents: selectedComponentList
+        });
+    }
+    /*---------------------------------- box select setting end ---------------------------------*/
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     getAdjustedValue(oldValue,newValue,componentType){
