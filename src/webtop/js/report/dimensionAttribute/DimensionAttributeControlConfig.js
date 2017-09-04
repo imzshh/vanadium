@@ -27,7 +27,7 @@ export function getDimensionAttributeConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 800
+        value: 1088
     },{
         groupName: lang.border,
         groupId: 5,
