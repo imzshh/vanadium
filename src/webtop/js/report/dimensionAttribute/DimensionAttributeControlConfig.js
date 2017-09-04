@@ -29,6 +29,9 @@ export function getDimensionAttributeConfig(lang) {
         valueSource: 'specified',
         value: 1088
     },{
+        name: 'height',
+        value: 60
+    },{
         groupName: lang.border,
         groupId: 5,
         label: lang.borderWidth,

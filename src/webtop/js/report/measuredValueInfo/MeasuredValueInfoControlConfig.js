@@ -19,6 +19,12 @@ export function getMeasuredValueInfoConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        name: 'width',
+        value: 10
+    },{
+        name: 'height',
+        value: 10
+    },{
         groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
