@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/7/26.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
@@ -53,7 +54,6 @@ class EditReportPage extends Component {
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
-        this.initMakeReportDom = null;
         this.keyBoardType = null;
         this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
         this.cacheReportTemplateVersions = {};  //监听报告版本，用于ctrl+z的回退事件
@@ -112,7 +112,8 @@ class EditReportPage extends Component {
                                                     onDeletePage={this.handleDeleteCurrentPage.bind(this)}
                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                     </div>
-                    <div id="make_report" className="v-make-report-content" tabIndex="0"
+                    <div ref="make_report" className="v-make-report-content" tabIndex="0"
+                            onScroll={this.handleListenCanvasContainerScroll.bind(this)}
                             onFocus={this.handleListenMakeReportFocus.bind(this)}
                             onBlur={this.handleListenMakeReportBlur.bind(this)}>
                         <div className="v-report-canvas">
@@ -121,11 +122,12 @@ class EditReportPage extends Component {
                                 <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
                             </div>
                             <div className="v-report-canvas-content">
-                                <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                <div ref="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
-                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}
+                                        onPaste={this.handleListenPaste.bind(this)}>
                                     <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                         <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                     </ul>
@@ -184,10 +186,29 @@ class EditReportPage extends Component {
         this.removeResizeCanvasListener();
     }
 
-    setInitCoordinateOfComponent(isScroll){
+    handleListenPaste(e){
+        if ( !(e.clipboardData && e.clipboardData.items) ) {
+            return ;
+        }
+
+        for (let i = 0, len = e.clipboardData.items.length; i < len; i++) {
+            const item = e.clipboardData.items[i];
+            if (item.kind === "file") {
+                const pasteFile = item.getAsFile();
+                this.dragOrDropInitXY = {x: 0,y: 0};
+                this.addImageComponent(pasteFile);
+            }
+        }
+    }
+
+    handleListenCanvasContainerScroll(e){
+        this.setInitCoordinateOfComponent(e.target);
+    }
+
+    setInitCoordinateOfComponent($scroll){
         const { partId } = this.props.params;
-        const $div = this.initMakeReportDom = document.getElementById('make_report');
-        const $canvas = document.getElementById('make_report_canvas');
+        const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+        const $canvas = ReactDOM.findDOMNode(this.refs['make_report_canvas']);
         let isShowLeftTree = this.isShowLeftPartTree;
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
@@ -200,9 +221,9 @@ class EditReportPage extends Component {
                 partWrapperOffsetLeft = 220;
             }
         }
-        if(isScroll){
-            scrollTop = $div.scrollTop;
-            scrollLeft = $div.scrollLeft;
+        if($scroll){
+            scrollTop = $scroll.scrollTop;
+            scrollLeft = $scroll.scrollLeft;
         }
 
         this.boxCoordinate = {
@@ -341,26 +362,16 @@ class EditReportPage extends Component {
     }
 
     addResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent = () => {
             if(this.isMountedReportFlag){
                 this.setInitCoordinateOfComponent();
             }
         };
         webtopUtility.addEventHandler('resize',this.listenCanvasResizeEvent);
-
-        this.listenCanvasScrollEvent = () => {
-            if(this.isMountedReportFlag){
-                this.setInitCoordinateOfComponent(true);
-            }
-        };
-        webtopUtility.addEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     removeResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent && webtopUtility.removeEventHandler('resize',this.listenCanvasResizeEvent);
-        this.listenCanvasScrollEvent && webtopUtility.removeEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/

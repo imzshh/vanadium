@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/4/14.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
@@ -55,7 +56,6 @@ class MakeReportPage extends Component {
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
-        this.initMakeReportDom = null;
         this.keyBoardType = null;
         this.cacheReportTemplateVersions = {};
         this.cacheReportTemplateInitInfo = null;
@@ -114,7 +114,8 @@ class MakeReportPage extends Component {
                                                     onDeletePage={this.handleDeleteCurrentPage.bind(this)}
                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                     </div>
-                    <div id="make_report" className="v-make-report-content" tabIndex="0"
+                    <div ref="make_report" className="v-make-report-content" tabIndex="0"
+                            onScroll={this.handleListenCanvasContainerScroll.bind(this)}
                             onFocus={this.handleListenMakeReportFocus.bind(this)}
                             onBlur={this.handleListenMakeReportBlur.bind(this)}>
                         <div className="v-report-canvas">
@@ -123,7 +124,7 @@ class MakeReportPage extends Component {
                                 <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
                             </div>
                             <div className="v-report-canvas-content">
-                                <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                <div ref="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
@@ -202,10 +203,14 @@ class MakeReportPage extends Component {
         }
     }
 
-    setInitCoordinateOfComponent(isScroll){
+    handleListenCanvasContainerScroll(e){
+        this.setInitCoordinateOfComponent(e.target);
+    }
+
+    setInitCoordinateOfComponent($scroll){
         const { partId } = this.props.params;
-        const $div = this.initMakeReportDom = document.getElementById('make_report');
-        const $canvas = document.getElementById('make_report_canvas');
+        const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+        const $canvas = ReactDOM.findDOMNode(this.refs['make_report_canvas']);
         let isShowLeftTree = this.isShowLeftPartTree;
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
@@ -218,9 +223,9 @@ class MakeReportPage extends Component {
             }
         }
         
-        if(isScroll){
-            scrollTop = $div.scrollTop;
-            scrollLeft = $div.scrollLeft;
+        if($scroll){
+            scrollTop = $scroll.scrollTop;
+            scrollLeft = $scroll.scrollLeft;
         }
 
         this.boxCoordinate = {
@@ -360,26 +365,16 @@ class MakeReportPage extends Component {
     }
 
     addResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent = () => {
             if(this.isMountedReportFlag){
                 this.setInitCoordinateOfComponent();
             }
         };
         webtopUtility.addEventHandler('resize',this.listenCanvasResizeEvent);
-
-        this.listenCanvasScrollEvent = () => {
-            if(this.isMountedReportFlag){
-                this.setInitCoordinateOfComponent(true);
-            }
-        };
-        webtopUtility.addEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     removeResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent && webtopUtility.removeEventHandler('resize',this.listenCanvasResizeEvent);
-        this.listenCanvasScrollEvent && webtopUtility.removeEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
@@ -616,7 +611,7 @@ class MakeReportPage extends Component {
         if(currentPageVersions){
             const len = currentPageVersions.length;
             currentPageVersions.unshift(pageVersion);
-            if(len >= 5){
+            if(len >= 50){
                 currentPageVersions.pop();
             }
             if(pageType == 'mastPage'){
@@ -1571,16 +1566,16 @@ class MakeReportPage extends Component {
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;
         const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
-        const {pages,mastPages} = tpl;
+        const {pages=[],mastPages=[]} = tpl;
         this.isEndDragFlag = false;
         let pageComponents = null;
         let currentPage = null;
         if(pageType == 'mastPage'){
             currentPage = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-            pageComponents = mastPages[currentPageIndex].components;
+            pageComponents = mastPages[currentPageIndex] && mastPages[currentPageIndex].components;
         }else {
             currentPage = reportTpl.pages && reportTpl.pages[currentPageIndex];
-            pageComponents = pages[currentPageIndex].components;
+            pageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
         }
         let componentsLength = pageComponents && pageComponents.length || 0;
         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
@@ -1735,11 +1730,14 @@ class MakeReportPage extends Component {
         const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
         const tpl = objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl;
+        let currentPage = null;
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = components;
+            currentPage = mastPages[currentPageIndex];
             tpl.mastPages = mastPages;
         }else {
             pages[currentPageIndex].components = components;
+            currentPage = pages[currentPageIndex];
             tpl.pages = pages;
         }
         this.setState({
@@ -1747,6 +1745,8 @@ class MakeReportPage extends Component {
             currentComponentIndex: index,
             selectedComponents: null,
             isUpdateFormParams: !isUpdateFormParams,
+        },() => {
+            this.setReportTemplateVersionCaches(currentPage);
         });
     }
 

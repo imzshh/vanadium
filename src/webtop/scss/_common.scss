@@ -88,3 +88,13 @@
     height: 100%;
     cursor: pointer;
 }
+
+.v-small-modal {
+    height: 300px;
+    overflow: auto;
+}
+
+.v-normal-modal {
+    height: 400px;
+    overflow: auto;
+}
