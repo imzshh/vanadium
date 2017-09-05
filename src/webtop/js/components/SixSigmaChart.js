@@ -50,6 +50,7 @@ class SixSigmaChart extends Component {
         if(isUpdate){
             this.getSixSigmaChart();
         }
+        this.myChart && this.myChart.resize();
     }
 
     handleViewSixSigmaChartClick(e){
