@@ -498,7 +498,7 @@ class EditReportPage extends Component {
         if(currentPageVersions){
             const len = currentPageVersions.length;
             currentPageVersions.unshift(pageVersion);
-            if(len >= 5){
+            if(len >= 50){
                 currentPageVersions.pop();
             }
             if(pageType == 'mastPage'){
@@ -1620,6 +1620,10 @@ class EditReportPage extends Component {
         }
         const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
         if(pageComponents && currentComponentIndex != null){
+            if(selectedComponents){
+                deltaX = deltaX - (deltaX % 10);
+                deltaY = deltaY - (deltaY % 10);
+            }
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             let componentAttributes = objectUtility.deepCloneObject(attributes);
             if(type == 'line'){

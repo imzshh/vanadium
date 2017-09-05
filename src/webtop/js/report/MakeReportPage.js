@@ -1757,6 +1757,10 @@ class MakeReportPage extends Component {
         }
         const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
         if(pageComponents && currentComponentIndex != null){
+            if(selectedComponents){
+                deltaX = deltaX - (deltaX % 10);
+                deltaY = deltaY - (deltaY % 10);
+            }
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             let componentAttributes = objectUtility.deepCloneObject(attributes);
             if(type == 'line'){
