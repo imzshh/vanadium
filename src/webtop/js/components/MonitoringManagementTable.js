@@ -2,7 +2,12 @@
  * Created by benyue.liu on 2016/5/20.
  */
 import React, {Component} from 'react';
+import { Link } from 'react-router';
+import * as apiUtility from "../utilities/apiUtility";
+import * as reduxUtility from "../utilities/reduxUtility";
+
 import {Table,Spin,Input,message} from 'antd';
+
 import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
 class MonitoringManagementTable extends Component {
@@ -16,7 +21,15 @@ class MonitoringManagementTable extends Component {
     }
 
     render(){
-        let {lang,dimensions,regionId,regions} = this.props;
+        let { lang, parts } = this.props;
+        const { partId, regionId } = this.props.params || {};
+        let dimensions = null;
+        let regions = null;
+        const part = parts && partId && parts.getById(partId);
+        if(part){
+            dimensions = part.get('dimensions');
+            regions = part.get('regions');
+        }
         if(!dimensions){
             return (
                 <div className='v-init-loading'>
@@ -42,7 +55,7 @@ class MonitoringManagementTable extends Component {
             });
         }
 
-        if(!regionId&&dimensions){
+        if(!regionId && dimensions){
             dataSource = [];
             dimensions.forEach(dimension => {
                 let obj = this.handleInteData(dimension);
@@ -62,7 +75,9 @@ class MonitoringManagementTable extends Component {
             dataIndex:'name',
             width:150,
             render: (text,data,index) => {
-                return <a onClick={this.handleViewDimensionChartClick.bind(this,data)}>{data.name}</a>;
+                const search = apiUtility.getSearch();
+                const url = `/parts/${partId}/points/${data.key}/tendency${search}`;
+                return <Link to={url}>{data.name}</Link>;
             }
         },{
             title:lang.description,
@@ -160,19 +175,6 @@ class MonitoringManagementTable extends Component {
         });
     }
 
-    handleViewDimensionChartClick(data){
-        const {context} = this.props;
-        const {partId,regionId} = this.props.params;
-        if(data){
-            let url = `/parts/${partId}`;
-            if(regionId){
-                url = url + `/regions/${regionId}`;
-            }
-            url = url + `/points/${data.key}/tendency`;
-            context.router.push(url);
-        }
-    }
-
     getQueryFeatures(data){
         const {queryValue} = this.props;
         if(queryValue){
@@ -259,9 +261,18 @@ class MonitoringManagementTable extends Component {
         this.setState({
             selectedKey: keys.key
         });
-        if(this.props.onClickRow){
-            this.props.onClickRow(keys);
-        }
+        const { onClickRow } = this.props;
+        onClickRow && onClickRow(keys);
     }
 }
-module.exports = MonitoringManagementTable;
+
+export default reduxUtility.connectComponent({
+    component: MonitoringManagementTable,
+    stateProps: [
+        'lang',
+        'parts'
+    ],
+    actionProps: [
+
+    ]
+});

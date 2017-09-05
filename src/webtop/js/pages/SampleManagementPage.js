@@ -199,7 +199,8 @@ class SampleManagementPage extends Component {
 
     handleEditSample(sampleId){
         let editSampleUrl = this.setSampleInPartUrl();
-        editSampleUrl = editSampleUrl + `samples/${sampleId}/edit`;
+        const search = apiUtility.getSearch();
+        editSampleUrl = editSampleUrl + `samples/${sampleId}/edit${search}`;
         this.context.router.push(editSampleUrl);
     }
 }
