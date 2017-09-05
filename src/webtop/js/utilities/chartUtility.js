@@ -609,6 +609,15 @@ export function setDimensionChart(chartData,chartSet){
             });
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
+            const dataLength = xAxis.length;
+            if(dataLength < 14){
+                for(let i=0; i < 14 - dataLength; i++){
+                    xAxis.push('');
+                    yAxis.push({value: ''});
+                    usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                }
+            }
         });
     }
     specUpper = specUpper || specUpper === 0 ? specUpper : '-';
