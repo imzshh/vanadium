@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -56,7 +57,6 @@ class EditReportPage extends Component {
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
         this.keyBoardType = null;
-        this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
         this.cacheReportTemplateVersions = {};  //监听报告版本，用于ctrl+z的回退事件
         this.cacheReportTemplateInitInfo = null;  //缓存报告的初始版本
         this.boxSelectInitPositio = null;
@@ -187,6 +187,7 @@ class EditReportPage extends Component {
             this.initReportPage();
             this.getReportListOfCurrentPart();
         }
+        this.setInitCoordinateOfComponent();
     }
 
     componentWillUnmount(){
@@ -217,7 +218,7 @@ class EditReportPage extends Component {
         const { partId } = this.props.params;
         const $div = ReactDOM.findDOMNode(this.refs['make_report']);
         const $canvas = ReactDOM.findDOMNode(this.refs['make_report_canvas']);
-        let isShowLeftTree = this.isShowLeftPartTree;
+        let { isTree } = apiUtility.getParams();
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
         let scrollTop = 0;
@@ -225,7 +226,7 @@ class EditReportPage extends Component {
         
         if(partId){
             partWrapperOffsetTop = 90;
-            if(isShowLeftTree && isShowLeftTree == "true"){
+            if(isTree && isTree == "true"){
                 partWrapperOffsetLeft = 220;
             }
         }
@@ -1509,12 +1510,6 @@ class EditReportPage extends Component {
     handleDragAndCreateReportComponent(component){
         if(!component || !this.dragOrDropInitXY){
             return null;
-        }
-
-        const nextIsShowLeftTree = webtopUtility.getLocalStorageItem('partPage_tree');
-        if(this.isShowLeftPartTree != nextIsShowLeftTree){
-            this.isShowLeftPartTree = nextIsShowLeftTree;
-            this.setInitCoordinateOfComponent();
         }
 
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};

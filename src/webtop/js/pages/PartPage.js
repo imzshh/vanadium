@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import { Icon, Tooltip, Form } from 'antd';
@@ -15,9 +16,9 @@ class PartPage extends Component {
 
     constructor(props){
         super(props);
-        let isShow = webtop.getLocalStorageItem('partPage_tree');
+        let { isTree } = apiUtility.getParams();
         this.state = {
-            isShowPartsTree: isShow == 'true',
+            isShowPartsTree: isTree == "true",
             addPartModalVisible: false,
             AddPartSetModal: Form.create()(AddPartSetModal)
         }
@@ -74,17 +75,19 @@ class PartPage extends Component {
 
     handleTriggerShowPartTree(){
         const {isShowPartsTree} = this.state;
-        webtop.setLocalStorageItem('partPage_tree','' + !isShowPartsTree);
         this.setState({
             isShowPartsTree: !isShowPartsTree
+        },() => {
+            this.parseLocaltionHashAndPush(!isShowPartsTree);
         });
     }
 
     showPartsTreeCard(){
         const {isShowPartsTree} = this.state;
-        webtop.setLocalStorageItem('partPage_tree',''+ !isShowPartsTree);
         this.setState({
             isShowPartsTree: !isShowPartsTree
+        },() => {
+            this.parseLocaltionHashAndPush(!isShowPartsTree);
         });
     }
 
@@ -94,7 +97,8 @@ class PartPage extends Component {
             if(nodes[0] == 'part'){
                 this.changePartIdInLocationUrl(nodes[1]);
             }else if(nodes[0] == 'project'){
-                this.context.router.push(`/projects/${nodes[1]}`);
+                const search = apiUtility.getSearch();
+                this.context.router.push(`/projects/${nodes[1]}${search}`);
             }
         }
     }
@@ -129,6 +133,10 @@ class PartPage extends Component {
                 }
             }
         }
+        const search = apiUtility.getSearch();
+        if(search){
+            url = `${url}${search}`
+        }
         this.context.router.push(url);
     }
 
@@ -149,7 +157,19 @@ class PartPage extends Component {
         return newPath;
     }
 
-    
+    parseLocaltionHashAndPush(isShowPartsTree){
+        const hash = window.location.hash;
+        let endIndex;
+        if(hash.indexOf('?') > -1){
+            endIndex = hash.indexOf('?');
+        }
+        let currentRoute = hash.substring(1,endIndex);
+        const search = apiUtility.getSearch({isTree: isShowPartsTree});
+        if(search){
+            currentRoute = `${currentRoute}${search}`;
+        }
+        this.context.router.push(currentRoute);
+    }
 }
 
 PartPage.contextTypes = {
@@ -160,6 +180,7 @@ export default reduxUtility.connectComponent({
     component: PartPage,
     stateProps: [
         'lang',
+        'appState',
         'models',
         'parts',
         'regions'

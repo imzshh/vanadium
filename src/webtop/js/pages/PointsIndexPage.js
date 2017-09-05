@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import LoadingControl from 'LoadingControl';
@@ -112,7 +113,8 @@ class PointsIndexPage extends Component {
         if(dimensionId){
             url = `/parts/${partId}/points/${dimensionId}`;
         }
-        this.context.router.push(url);
+        const search = apiUtility.getSearch();
+        this.context.router.push(url + search);
     }
 }
 

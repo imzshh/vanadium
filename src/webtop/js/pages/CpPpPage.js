@@ -121,7 +121,7 @@ class CpPpPage extends Component {
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> : 
                         <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
-                            <CpPpReportChart chartData={reportChartData} subChartData={subChartData} animation={false} chartSet={chartSet}/>
+                             <CpPpReportChart chartData={reportChartData} subChartData={subChartData} animation={false} chartSet={chartSet}/> 
                         </Card>
                     }
                 </div>

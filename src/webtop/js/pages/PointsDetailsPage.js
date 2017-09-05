@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
@@ -113,6 +114,7 @@ class PointsDetailsPage extends Component {
         const { parts } = this.props;
         const { partId, pointId } = this.props.params;
         const model = parts && partId && parts.getById(partId);
+        const search = apiUtility.getSearch();
         if(!model){
             return;
         }
@@ -132,13 +134,13 @@ class PointsDetailsPage extends Component {
         }
 
         if(!dimensionId){
-            this.context.router.push(`/parts/${partId}/points`);
+            this.context.router.push(`/parts/${partId}/points${search}`);
             return;
         }
 
         const navNode = this.navMenu.find(item => item.id == pointId);
         if(navNode){
-            let url = `/parts/${partId}/points/${dimensionId}/${navNode.id}`;
+            let url = `/parts/${partId}/points/${dimensionId}/${navNode.id}${search}`;
             this.context.router.push(url);
             return;
         }
@@ -164,7 +166,8 @@ class PointsDetailsPage extends Component {
         }else if(routes.length == 4){
             url = url + `${routes[3].path}`;
         }
-        this.context.router.push(url);
+        const search = apiUtility.getSearch();
+        this.context.router.push(url + search);
     }
 }
 

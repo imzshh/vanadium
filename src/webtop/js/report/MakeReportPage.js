@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -61,7 +62,6 @@ class MakeReportPage extends Component {
         this.cacheReportTemplateVersions = {};
         this.cacheReportTemplateInitInfo = null;
         this.boxSelectInitPositio = null;
-        this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
     }
 
     render(){
@@ -190,6 +190,7 @@ class MakeReportPage extends Component {
             this.initReportPage();
             this.getReportListOfCurrentPart();
         }
+        this.setInitCoordinateOfComponent();
     }
 
     componentWillUnmount(){
@@ -220,14 +221,14 @@ class MakeReportPage extends Component {
         const { partId } = this.props.params;
         const $div = ReactDOM.findDOMNode(this.refs['make_report']);
         const $canvas = ReactDOM.findDOMNode(this.refs['make_report_canvas']);
-        let isShowLeftTree = this.isShowLeftPartTree;
+        let { isTree } = apiUtility.getParams();
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
         let scrollTop = 0;
         let scrollLeft = 0;
         if(partId){
             partWrapperOffsetTop = 90;
-            if(isShowLeftTree && isShowLeftTree == "true"){
+            if(isTree && isTree == "true"){
                 partWrapperOffsetLeft = 220;
             }
         }
@@ -1645,12 +1646,6 @@ class MakeReportPage extends Component {
             return null;
         }
 
-        const nextIsShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
-        if(nextIsShowLeftPartTree != this.isShowLeftPartTree){
-            this.isShowLeftPartTree = nextIsShowLeftPartTree;
-            this.setInitCoordinateOfComponent();
-        }
-
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;
@@ -1856,7 +1851,8 @@ class MakeReportPage extends Component {
                         editReportUrl = `/parts/${partId}/regions/${regionId}/reports/${id}/edit`;
                     }
                 }
-                this.context.router.push(editReportUrl);
+                const search = apiUtility.getSearch();
+                this.context.router.push(editReportUrl + search);
             }
         }).then(() => {
             this.getReportListOfCurrentPart();

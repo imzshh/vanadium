@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
@@ -89,7 +90,8 @@ class SampleManagementPage extends Component {
             sampleId:sampleId
         });
         let sampleDetailUrl = this.setSampleInPartUrl();
-        sampleDetailUrl = sampleDetailUrl + `samples/sampleDetail/${sampleId}`;
+        const search = apiUtility.getSearch();
+        sampleDetailUrl = sampleDetailUrl + `samples/sampleDetail/${sampleId}${search}`;
         this.context.router.push(sampleDetailUrl);
     }
 

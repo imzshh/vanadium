@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import { Icon, Tooltip, Form } from 'antd';
@@ -12,9 +13,9 @@ class ProjectsPage extends Component {
 
     constructor(props){
         super(props);
-        let isShowTree = webtop.getLocalStorageItem('partPage_tree');
+        let { isTree } = apiUtility.getParams();
         this.state = {
-            isTree: isShowTree == 'true',
+            isTree: isTree == 'true',
             AddPartSetModal: Form.create()(AddPartSetModal)
         }
     }
@@ -74,7 +75,6 @@ class ProjectsPage extends Component {
 
     handleTriggerShowProjectTree(){
         const {isTree} = this.state;
-        webtop.setLocalStorageItem('partPage_tree','' + !isTree);
         this.setState({
             isTree: !isTree
         });
@@ -82,19 +82,19 @@ class ProjectsPage extends Component {
 
     showProjectsTreeCard(){
         const {isTree} = this.state;
-        webtop.setLocalStorageItem('partPage_tree',''+ !isTree);
         this.setState({
             isTree: !isTree
         });
     }
 
     getProjectsTreeNode(key){
+        let { isTree } = apiUtility.getParams();
         if(key[0]){
             let nodes = key[0].split('_');
             if(nodes[0] == 'project'){
                 this.changeProjectIdInLocationUrl(nodes[1]);
             }else if(nodes[0] == 'part'){
-                this.context.router.push(`/parts/${nodes[1]}`);
+                this.context.router.push(`/parts/${nodes[1]}?isTree=${isTree}`);
             }
         }
     }
@@ -128,6 +128,10 @@ class ProjectsPage extends Component {
                     }
                 }
             }
+        }
+        let { isTree } = apiUtility.getParams();
+        if(isTree){
+            url = `${url}?isTree=${isTree}`;
         }
         this.context.router.push(url);
     }
