@@ -2,9 +2,11 @@
  * Created by benyue.liu on 2017/5/19.
  */
 import React, {Component} from 'react';
+import reactDOM from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
@@ -17,6 +19,8 @@ class QualificationRateChart extends Component {
         this.state = {
             isLoading: false
         };
+        this.averageLineValue = "";
+        this.averageLineValue = "";
     }
 
     render() {
@@ -45,13 +49,21 @@ class QualificationRateChart extends Component {
         }
 
         if(componentState == 'export'){
-            return <div ref="qualificationRateChart" className='v-report-chart' style={chartBorder}/>
+            return <div className='v-relative-wrapper' style={chartBorder}>
+                <div ref="qualificationRateChart" className='v-report-chart'></div>
+                <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
+                <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
+            </div>
         }
         return (
-            <div className="v-report-chart v-background-color-white" style={chartBorder}>
+            <div className="v-relative-wrapper v-background-color-white" style={chartBorder}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
-                <div ref="qualificationRateChart" className={chartClassName}/>
+                <div className={chartClassName}>
+                    <div ref="qualificationRateChart" className='v-report-chart'></div>
+                    <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
+                    <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
+                </div>
             </div>
         )
     }
@@ -62,6 +74,7 @@ class QualificationRateChart extends Component {
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null && dataStatus != 100){
             this.setQualificationRateChart();
+            this.setChartLineLabel();
             componentState  == "export" && onLoaded && onLoaded();
             return;
         }
@@ -84,15 +97,20 @@ class QualificationRateChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus} = this.props;
+        const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.qualificationRateChart);
+        }
         if(isUpdateData){
             this.getQualificationRateChartData();
         }
         if(isUpdateChart){
             this.setQualificationRateChart();
         }
+        this.setChartLineLabel();
         this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
@@ -104,12 +122,40 @@ class QualificationRateChart extends Component {
     }
 
     setQualificationRateChart() {
-        const {lang,params,chartConfig,dataSource} = this.props;
-        const chartSet = Object.assign({},params,chartConfig,{lang});
-        const option = chartUtility.setQualificationRateChart(dataSource,chartSet);
+        const {lang,params,chartConfig,dataSource,isMoving} = this.props;
+        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
+        const option = chartUtility.setQualificationRateChart(dataSource,chartSet,(average,alarm) => {
+            this.averageLineValue = average && parseFloat(average);
+            this.alarmLineValue = alarm;
+        });
         let myChart = this.myChart = echarts.init(this.refs.qualificationRateChart);
         if (myChart) {
             myChart.setOption(option);
+        }
+    }
+
+    setChartLineLabel(){
+        const { showFormatter } = this.props.chartConfig || {};
+        const $chart = reactDOM.findDOMNode(this.refs.qualificationRateChart);
+        const $averageLineDOM = reactDOM.findDOMNode(this.refs.averageLineDOM);
+        const $alarmLineDOM = reactDOM.findDOMNode(this.refs.alarmLineDOM);
+        const parentHeight = $chart && $chart.offsetHeight;
+        const average = this.averageLineValue;
+        const alarm = this.alarmLineValue;
+        if(!$averageLineDOM || !$alarmLineDOM){
+            return;
+        }
+        if(average != null){
+            const top = parentHeight * (100 - average)/100;
+            $averageLineDOM.style.top = `${top}px`;
+            $averageLineDOM.style.color = webtopUtility.getBlueColor();
+            $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
+        }
+        if(alarm != null){
+            const top = parentHeight * (100 - alarm)/100;
+            $alarmLineDOM.style.top = `${top}px`;
+            $alarmLineDOM.style.color = webtopUtility.getRedColor();
+            $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;
         }
     }
 

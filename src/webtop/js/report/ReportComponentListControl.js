@@ -154,7 +154,7 @@ class ReportComponentListControl extends Component {
                         </li>
                     </ul>
                 </GroupControl>
-                <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}
+                <SelectPointsModal visible={dimensionSelectModalVisible} expandAllTree={false} multiple={true} partId={partId}
                                    onCancel={this.handleHideSelectDimensionModal.bind(this)}
                                    onSelect={this.handleSureSelectedDimensionId.bind(this)}/>
             </div>

@@ -19,7 +19,7 @@ class PartsTree extends Component {
     }
 
     render(){
-        const {plants, projects, parts, prompt, partId, projectId, appState, lang} = this.props;
+        const { plants, projects, parts, prompt, partId, projectId, appState, lang, defaultExpandAll=true } = this.props;
         if(!plants || !plants.count()){
             return null;
         }
@@ -109,13 +109,19 @@ class PartsTree extends Component {
             }
         }
 
+        const treeProps = {}
+        if(defaultExpandAll){
+            treeProps.defaultExpandAll = defaultExpandAll;
+        }else{
+            treeProps.defaultExpandedKeys = [selectedKey];
+        }
         return (
             <div className="v-parts-tree-container">
                 <div style={{padding: '5px', maxWidth: 250}}>
                     <Input placeholder={lang.query} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
                 </div>
                 <div className="v-parts-tree-nodes">
-                    <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
+                    <Tree {...treeProps} onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
                         {nodes}
                     </Tree>
                 </div>
