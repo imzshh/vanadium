@@ -107,6 +107,10 @@ class ViewReportPage extends Component {
 
     componentDidMount() {
         this.isMountedReportFlag = true;
+        const { parts, listPartsRequest } = this.props;
+        if(!parts || !parts.count()){
+            listPartsRequest();
+        }
         this.getReportsTemplate();
     }
 
@@ -225,9 +229,11 @@ ViewReportPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: ViewReportPage,
     stateProps: [
-        'lang'
+        'lang',
+        'parts'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listPartsRequest'
     ]
 });

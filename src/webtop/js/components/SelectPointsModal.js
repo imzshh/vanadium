@@ -8,6 +8,7 @@ const SubMenu = Menu.SubMenu;
 const MenuItemGroup = Menu.ItemGroup;
 const Option = Select.Option;
 
+import LoadingControl from 'LoadingControl';
 import PartsTree from '../components/PartsTree';
 
 class SelectPointsModal extends Component {
@@ -22,13 +23,14 @@ class SelectPointsModal extends Component {
             partId: props.partId,
             featureValue: '',
             dimensionId: '',
-            dimensionName: ''
+            dimensionName: '',
+            isLoading: false
         }
     }
 
     render() {
         let {lang,visible,multiple,expandAllTree=true,isInvert} = this.props;
-        let {featureValue,selectedRows,selectedKeys,partId,regionId} = this.state;
+        let {featureValue,selectedRows,selectedKeys,partId,regionId,isLoading} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = null;
         let model = this.getModel();
         if(model){
@@ -102,26 +104,32 @@ class SelectPointsModal extends Component {
                     <div className='v-left-part-tree'>
                         <PartsTree noShowLevel='region' defaultExpandAll={expandAllTree} partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
-                    <div className='v-right-point-table'>
-                        {
-                            multiple ?
-                                <Table rowSelection={rowSelection} size="middle" {...tableParams}/>:
-                                <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
-                        }
-                    </div>
+                    {
+                        isLoading ? <div className='v-right-point-table'>
+                            <LoadingControl isLoading={isLoading} style={{marginTop: 200}}/>
+                        </div> :
+                        <div className='v-right-point-table'>
+                            {
+                                multiple ?
+                                    <Table rowSelection={rowSelection} size="middle" {...tableParams}/>:
+                                    <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
+                            }
+                        </div>
+                    }
                 </div>
             </Modal>
         )
     }
 
     componentDidMount(){
+        this.isMountedComponent = true;
         const {partId} = this.state;
         if(partId){
             const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(partId);
             const dimensions = model ? model.get('dimensions') : null;
             if (!dimensions || !dimensions.count()) {
-                getModelDetailRequest({modelId:partId});
+                this.getDimensions(partId);
             }
         }
     }
@@ -143,9 +151,13 @@ class SelectPointsModal extends Component {
             const model = parts.getById(partId);
             const dimensions = model ? model.get('dimensions') : null;
             if (!dimensions || !dimensions.count()) {
-                getModelDetailRequest({modelId:partId});
+                this.getDimensions(partId);
             }
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedComponent = false;
     }
 
     handleEnterDimensionQuery(e){
@@ -301,6 +313,21 @@ class SelectPointsModal extends Component {
     handlerSelectPointsCancel(){
         const {onCancel} = this.props;
         onCancel && onCancel();
+    }
+
+    getDimensions(partId){
+        const { getModelDetailRequest } = this.props;
+        this.setState({
+            isLoading: true
+        },() => {
+            getModelDetailRequest({modelId:partId},() => {
+                if(this.isMountedComponent){
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
+        });
     }
 }
 export default reduxUtility.connectComponent({
