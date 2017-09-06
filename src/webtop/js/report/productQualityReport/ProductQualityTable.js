@@ -84,17 +84,17 @@ class ProductQualityTable extends Component {
                     }
                     value = value && value > 0 ? `+${value}` : value;
                 }
-                tdList.push(<td key={'value'+index} className={tdClassName}><div className="v-table-font-size">{value}</div></td>);
+                tdList.push(<td key={'value'+index} className={tdClassName}><div style={{fontSize: 7}}>{value}</div></td>);
             });
             tableBodyTr.push(<tr key={key}>{tdList}</tr>);
         });
         columns && columns.forEach((column,index) => {
             const {title,dataIndex,width} = column || {};
             if(index < 11){
-                tableHeadTitleTd.push(<td key={'title'+index}><div style={{width:width}} className="v-table-font-size v-font-weight">{title}</div></td>);
+                tableHeadTitleTd.push(<td key={'title'+index}><div style={{width:width}} className="v-table-font-size">{title}</div></td>);
             }else{
-                tableHeadTd.push(<td rowSpan={5} key={'td'+index}>
-                    <div style={{width:width}} className="v-sample-code-rotate-show v-table-font-size v-font-weight">{title}</div>
+                tableHeadTd.push(<td rowSpan={5} key={'td'+index} style={{textAlign: 'left'}}>
+                    <div style={{width:width,fontSize: 10}} className="v-sample-code-rotate-show v-table-font-size">{title}</div>
                 </td>);
                 tableFootReject.push(<td key={'reject'+index} className="v-td-bg-red"><div className="v-table-font-size">{footReject[dataIndex]}</div></td>);
                 tableFootSpec.push(<td key={'spec'+index} className="v-td-bg-yellow"><div className="v-table-font-size">{footSpec[dataIndex]}</div></td>);
