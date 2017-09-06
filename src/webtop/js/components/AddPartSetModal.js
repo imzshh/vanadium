@@ -14,6 +14,7 @@ class AddPartSetModal extends Component {
     constructor(props){
         super(props);
         this.state = {
+            code: null,
             name: null,
             plantId: null,
             projectId: null,
@@ -23,7 +24,7 @@ class AddPartSetModal extends Component {
 
     render(){
         const { lang, visible, projects, plants } = this.props;
-        const { name, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
+        const { name, code, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 5 },
@@ -69,6 +70,9 @@ class AddPartSetModal extends Component {
                             }
                         </Select>
                     </Form.Item>
+                    <Form.Item {...formItemLayout} label={lang.NO} required>
+                        <Input value={code} onChange={this.handlePartCodeChange.bind(this)}/>
+                    </Form.Item>
                     <Form.Item {...formItemLayout} label={lang.name} required>
                         <Input value={name} onChange={this.handlePartNameChange.bind(this)}/>
                     </Form.Item>
@@ -90,6 +94,7 @@ class AddPartSetModal extends Component {
     shouldComponentUpdate(nextProps,nextState){
         return nextProps.visible != this.props.visible ||
             nextProps.lang != this.props.lang || 
+            nextState.code != this.state.code || 
             nextState.name != this.state.name || 
             nextState.projectId != this.state.projectId ||
             nextState.plantId != this.state.plantId;
@@ -112,6 +117,12 @@ class AddPartSetModal extends Component {
         });
     }
 
+    handlePartCodeChange(e){
+        this.setState({
+            code: e.target.value
+        });
+    }
+
     handlePartNameChange(e){
         this.setState({
             name: e.target.value
@@ -125,11 +136,7 @@ class AddPartSetModal extends Component {
 
     handleSurePartSetting(){
         const { onCancel, setError, lang, listPartsRequest } = this.props;
-        const { name, plantId, projectId } = this.state;
-        if(!name){
-            message.error(lang.nameNotNull);
-            return;
-        }
+        const { name, code, plantId, projectId } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -138,10 +145,18 @@ class AddPartSetModal extends Component {
             message.error(lang.noSelectedProject);
             return;
         }
+        if(!code){
+            message.error(lang.codeNotNull);
+            return;
+        }
+        if(!name){
+            message.error(lang.nameNotNull);
+            return;
+        }
         const options = {
             model: {
                 category: 'Part',
-                code: name,
+                code: code,
                 name: name,
                 plantId: plantId,
                 projectId: projectId

@@ -95,6 +95,8 @@ class ControlChart extends Component {
         if (nextProps.chartData != this.props.chartData) {
             this.refreshChart();
         }
+        this.topChart && this.topChart.resize();
+        this.bottomChart && this.bottomChart.resize();
     }
 
     componentWillUnmount(){

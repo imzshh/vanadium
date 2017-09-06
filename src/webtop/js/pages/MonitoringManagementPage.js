@@ -82,8 +82,7 @@ class MonitoringManagementPage extends Component {
                         </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
-                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={regionId} context={this.context}
-                                               params={params} dimensions={dimensions} regions={regions}/>
+                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} params={params}/>
                 </div>
             </div>
         )

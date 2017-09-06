@@ -44,6 +44,7 @@ class ParetoChart extends Component {
         if (chartData != nextProps.chartData || !objectUtility.isEqualObj(currentChartSet,nextChartSet)) {
             this.setChartData();
         }
+        this.myChart && this.myChart.resize();
     }
 
     handleViewParetoChartClick(e){

@@ -172,6 +172,7 @@ class PointDetailsChart extends Component {
         if(isUpdateChart){
             this.setChart();
         }
+        this.myChart && this.myChart.resize();
     }
 
     setChart(){
@@ -315,7 +316,7 @@ class PointDetailsChart extends Component {
             series: series
         };
         if(isShowChart){
-            const myChart = echarts.init(this.refs.container);
+            const myChart = this.myChart = echarts.init(this.refs.container);
             myChart.setOption(option);
             window.dataLoadOverFlag = true;
         }

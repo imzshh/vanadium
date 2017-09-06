@@ -4,11 +4,13 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import * as reportArchivesApi from '../apis/reportArchivesApi';
+
 import DefaultContentPromptControl from './DefaultContentPromptControl';
 import LoadingControl from './LoadingControl';
 import {Link} from 'react-router';
 import {Modal, Table} from 'antd';
+
+import * as reportArchivesApi from '../apis/reportArchivesApi';
 
 class ArchivedReportListModal extends Component {
 
@@ -24,7 +26,7 @@ class ArchivedReportListModal extends Component {
     }
 
     render(){
-        const {lang, visible, targetType, onOpen} = this.props;
+        const {lang, visible, targetType, onOpen, state} = this.props;
         const {pageNum, totalCount, pageSize, isLoading, reportArchives} = this.state;
 
         const pagination = {
@@ -35,36 +37,35 @@ class ArchivedReportListModal extends Component {
         };
 
         const columns = [{
+            title: lang.name,
             dataIndex: 'name',
+            width: state != null ? '50%' : 180,
             render: (text,item) => {
-                const url = `/widgets/reportArchives/${item.key}`;
-                const attributes = {
-                    className: "v-report-archives-link"
-                };
-                if(onOpen){
-                    attributes.onClick = (e) => this.handleSwitchArchivePage(e,url);
-                }
-                return <div {...attributes}>
-                    <span className="v-float-right">{item.createdAt}</span>
-                    <Link to={url} target={targetType || '_blank'}>{text}</Link>
-                    {
-                        // Unconfirmd
-                        (item.state == 2) ? <a onClick={this.handleReportArchiveApproveClick.bind(this, item.key)}>{lang.confirmToArchive}</a> : null
-                    }
-                </div>;
+                const url = `/widgets/reportArchives/${item.id}`;
+                return <Link to={url} target={targetType || '_blank'}>{text}</Link>;
+            }
+        },{
+            title: lang.createdAt,
+            dataIndex: 'createdAt',
+            width: state != null ? '50%' : 220,
+            render: (text,item) => {
+                return item.createdAt && DateTime.parse(item.createdAt).toString();
             }
         }];
-        const dataSource = [];
-        reportArchives && reportArchives.forEach(item => {
-            const createdAt = item.createdAt && DateTime.parse(item.createdAt).toString();
-            dataSource.push({
-                key: item.id,
-                name: item.name,
-                state: item.state,
-                createdAt: createdAt
+
+        if(!(state != null)){
+            columns.push({ 
+                title: lang.operation,
+                dataIndex: 'state',
+                width: 120,
+                render: (text,item) => {
+                    return item.state == 2 ? <span className="v-report-archives-link" 
+                                                    onClick={() => this.handleReportArchiveApproveClick(item.id)}>{lang.confirmToArchive}</span> : null;
+                }
             });
-        });
-        pagination.total = dataSource.length;
+        }
+
+        pagination.total = reportArchives && reportArchives.length || 0;
 
         let isShowPrompt = false;
         if(!isLoading && !pagination.total){
@@ -78,8 +79,8 @@ class ArchivedReportListModal extends Component {
                     <LoadingControl isLoading={isLoading}/>
                     <DefaultContentPromptControl isShow={isShowPrompt} title={lang.noData}/>
                     {
-                        !isShowPrompt && <Table size="small" dataSource={dataSource} columns={columns} pagination={pagination} scroll={{y: 260}}
-                                                showHeader={false} bodyStyle={{minHeight: 260}}/>
+                        !isShowPrompt && <Table size="middle" rowKey="id" dataSource={reportArchives || []} columns={columns} pagination={pagination} scroll={{y: 300}}
+                                                bodyStyle={{minHeight: 300}} onRowClick={this.handleSwitchArchivePage.bind(this)}/>
                     }
                 </div>
             </Modal>
@@ -102,9 +103,8 @@ class ArchivedReportListModal extends Component {
         this.isMountedFlag = false;
     }
 
-    handleSwitchArchivePage(e,url){
-        e = e || window.event;
-        e.preventDefault();
+    handleSwitchArchivePage(item){
+        const url = `/widgets/reportArchives/${item.id}`;
         const {onOpen} = this.props;
         onOpen && onOpen(url);
     }
@@ -119,7 +119,7 @@ class ArchivedReportListModal extends Component {
     }
 
     reportArchiveListRequest(pageNum){
-        const {setError,reportId} = this.props;
+        const {setError,reportId,state} = this.props;
         if(!reportId || !pageNum){
             return;
         }
@@ -128,6 +128,9 @@ class ArchivedReportListModal extends Component {
             pageNum: pageNum,
             pageSize: this.state.pageSize || 50
         };
+        if(state){
+            options.state = state;
+        }
         this.setState({
             isLoading: true
         },() => {

@@ -48,6 +48,7 @@ class CrossCorrelationPartsChart extends Component {
         if (isUpdateChart) {
             this.setChart();
         }
+        this.myChart && this.myChart.resize();
     }
 
     setChart(){

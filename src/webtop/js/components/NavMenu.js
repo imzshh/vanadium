@@ -2,6 +2,7 @@
  * Created by idas on 2016/8/5.
  */
 import React, {Component} from 'react';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Badge,Modal,Tooltip} from 'antd';
 
@@ -56,7 +57,8 @@ class NavMenu extends Component {
                 if(routes[1] && routes[1].path === 'notifications'){
                     openUrl = '/notifications';
                 }
-                openUrl && context && context.router.push(openUrl);
+                const search = apiUtility.getSearch();
+                openUrl && context && context.router.push(openUrl + search);
             }
         }
     }
@@ -70,7 +72,8 @@ class NavMenu extends Component {
                     url = item.url;
                 }
             });
-            url && context && context.router.push(url);
+            const search = apiUtility.getSearch();
+            url && context && context.router.push(url + search);
         }
     }
 }

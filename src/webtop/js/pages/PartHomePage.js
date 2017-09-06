@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
@@ -77,7 +78,8 @@ class PartHomePage extends Component {
                 partId = part.get('id');
             }
         }
-        partId && this.context.router.push(`/parts/${partId}`);
+        const search = apiUtility.getSearch();
+        partId && this.context.router.push(`/parts/${partId}${search}`);
     }
 }
 

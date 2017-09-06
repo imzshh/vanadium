@@ -29,6 +29,9 @@ export function getPaginationConfig(lang) {
         valueSource: 'specified',
         value: 50
     },{
+        name: 'height',
+        value: 30
+    },{
         groupName: lang.border,
         groupId: 5,
         label: lang.borderWidth,

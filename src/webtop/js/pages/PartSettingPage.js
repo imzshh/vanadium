@@ -14,9 +14,9 @@ class PartSettingPage extends Component {
         const {lang,routes,parts,appState} = this.props;
         const {partId} = this.props.params;
         let url = this.getUrl();
-
+        
         const data = webtop.getPartSettingSubNav({appState,parts,partId,url,lang});
-
+      
         return(
             <div className="v-relative-container">
                 <ThreeLevelNav data={data} routes={routes} context={this.context} url={url}></ThreeLevelNav>
@@ -28,22 +28,9 @@ class PartSettingPage extends Component {
     }
 
     getUrl(){
-        const {partId,regionId} = this.props.params;
-        const {routes} = this.props;
-        let part_id = '',region_id = '';
-        if(partId){
-            part_id = partId;
-        }
-        if(regionId){
-            region_id = regionId;
-        }
-        let url = `/parts/`;
-        if(part_id){
-            url = `/parts/${part_id}/`;
-        }
-        if(region_id){
-            url = `/parts/${part_id}/regions/${region_id}/`;
-        }
+        const { partId } = this.props.params;
+        const { routes } = this.props;
+        let url = `/parts/${partId}/`;
         if(routes[2]){
             url = url + routes[2].path + '/';
         }

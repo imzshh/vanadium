@@ -216,7 +216,7 @@ class DimensionAttributeTable extends Component {
         if(!repositories){
             listRepositories();
         }
-        if(imageData && typeUtility.isObject(imageData)){
+        if(imageData && typeUtility.isNormalObject(imageData)){
             this.setState({
                 loadingImage: true
             },() => {
@@ -254,7 +254,7 @@ class DimensionAttributeTable extends Component {
         const {imageData} = this.props.params || {};
         const nextImageData = nextProps.params.imageData;
         if(imageData != nextImageData){
-            if(imageData && typeUtility.isObject(imageData)){
+            if(imageData && typeUtility.isNormalObject(imageData)){
                 this.setState({
                     loadingImage: true
                 },() => {

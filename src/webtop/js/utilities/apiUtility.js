@@ -17,6 +17,19 @@ export function getParams() {
     return theRequest;
 }
 
+export function getSearch(changeParams={}){
+    const params = Object.assign({},getParams(),changeParams);
+    let search = "";
+    Object.keys(params).forEach((key,index) => {
+        if(index == 0){
+            search = `?${key}=${params[key]}`;
+        }else{
+            search = `${search}&${key}=${params[key]}`;
+        }
+    });
+    return search;
+}
+
 var tokenValue;
 
 function doApiRequest(options) {

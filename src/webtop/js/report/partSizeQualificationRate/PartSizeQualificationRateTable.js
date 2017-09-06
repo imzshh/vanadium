@@ -54,19 +54,25 @@ class PartSizeQualificationRateTable extends Component {
                 }
                 columns.push({
                     title: name,
-                    dataIndex: `sample_${name}`,
+                    dataIndex: name,
                     key: index,
                     width: `${100/data.length}%`,
                     render: (text,row,index) => {
                         return <div className="v-table-td-content">{text}</div>;
                     }
                 });
-                nameObj[`sample_${name}`] = extraAttributes.LifeStage + "-" + (extraAttributes.ProductSN || "");
-                remarkObj[`sample_${name}`] = extraAttributes.Remark;
-                weekObj[`sample_${name}`] = extraAttributes.MeasurementSN;
-                redValue[`sample_${name}`] = redData;
-                yellowValue[`sample_${name}`] = yellowData;
-                greenValue[`sample_${name}`] = greenData;
+                let title = "";
+                if(extraAttributes.LifeStage && extraAttributes.ProductSN){
+                    title = extraAttributes.LifeStage + "-" + extraAttributes.ProductSN;
+                }else{
+                    title = extraAttributes.LifeStage || extraAttributes.ProductSN || "";
+                }
+                nameObj[name] = title;
+                remarkObj[name] = extraAttributes.Remark;
+                weekObj[name] = extraAttributes.MeasurementSN;
+                redValue[name] = redData;
+                yellowValue[name] = yellowData;
+                greenValue[name] = greenData;
             });
             nameObj && dataSource.push(nameObj);
             remarkObj && dataSource.push(remarkObj);

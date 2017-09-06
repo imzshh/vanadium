@@ -45,7 +45,7 @@ class ReportTemplateCanvasControl extends Component {
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMoving={isMovingComponent} isZoom={isZoomComponent}
+                                          isMoving={isMoving} isZoom={isZoomComponent}
                                           onChange={this.handleListenAttributeChange.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}
                                           onSelect={this.handleSureSelectComponent.bind(this)}

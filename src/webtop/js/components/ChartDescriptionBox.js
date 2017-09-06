@@ -2,7 +2,6 @@
  * Created by benyue.liu on 2016/11/2.
  */
 import React, {Component, ProTypes} from  'react';
-import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {message,Dropdown,Menu} from 'antd';

@@ -9,6 +9,7 @@ import * as webtopUtility from '../utilities/webtopUtility';
 
 import ArchivedReportListModal from './ArchivedReportListModal';
 import ArchiveStrategySettingModal from './ArchiveStrategySettingModal';
+import ImportReportTemplateModal from './ImportReportTemplateModal';
 import FontAwesome from 'FontAwesome';
 import LoadingControl from 'LoadingControl';
 import { Tooltip, message, Modal, Button, Form } from 'antd';
@@ -23,6 +24,7 @@ class ReportListPage extends Component {
         this.state = {
             settingArchiveTypeModal: false,
             archivedReportListModal: false,
+            importReportModal: false,
             currentArchiveStrategy: null,
             reportId: null,
             isReportsLoading: false,
@@ -31,9 +33,10 @@ class ReportListPage extends Component {
     }
 
     render(){
-        const {lang, reportTemplates, appState,parts} = this.props;
-        const {partId, regionId} = this.props.params;
-        const {settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, ArchiveStrategySettingModal} = this.state;
+        const { lang, reportTemplates, appState, parts } = this.props;
+        const { partId, regionId } = this.props.params;
+        const { settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, 
+                ArchiveStrategySettingModal, importReportModal } = this.state;
 
         const part = partId && parts.getById(partId);
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
@@ -44,7 +47,8 @@ class ReportListPage extends Component {
                     {
                         hasTemplateManagementPermission &&
                         <div className="v-toolbar" style={{marginBottom: 10}}>
-                            <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
+                            <Button type="primary" onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
+                            <Button onClick={this.handleImportReportTemplateClick.bind(this)}>{lang.importReport}</Button>
                         </div>
                     }
                     {
@@ -86,6 +90,13 @@ class ReportListPage extends Component {
                                                         </span>
                                                     </Tooltip>
                                                 </div>
+                                                <div className="v-template-btn-menu-item">
+                                                    <Tooltip placement="top" title={lang.exportReport}>
+                                                        <a href={`/export/report?reportId=${item.get('id')}`}>
+                                                            <FontAwesome type="share-square-o" />
+                                                        </a>
+                                                    </Tooltip>
+                                                </div>
                                             </div>
                                             <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
                                         </div>
@@ -98,6 +109,9 @@ class ReportListPage extends Component {
                                                 onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
                     <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
                                                     onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
+                    <ImportReportTemplateModal visible={importReportModal} partId={partId} 
+                                                onFinished={this.handleFinishedImportReport.bind(this)}
+                                                onCancel={this.handleCancelImportReportModal.bind(this)}/>
                 </div>
             </div>
         )
@@ -126,6 +140,20 @@ class ReportListPage extends Component {
         this.isMountedFlag = false;
     }
 
+    handleFinishedImportReport(){
+        this.setState({
+            importReportModal: false
+        },() => {
+            this.getReportTemplates();
+        });
+    }
+
+    handleCancelImportReportModal(){
+        this.setState({
+            importReportModal: false
+        });
+    }
+
     handleAddReportTemplateClick(){
         const {partId} = this.props.params;
         let newReportUrl = `reports/new`;
@@ -133,6 +161,12 @@ class ReportListPage extends Component {
             newReportUrl = `parts/${partId}/reports/new`;
         }
         this.context.router.push(newReportUrl);
+    }
+
+    handleImportReportTemplateClick(){
+        this.setState({
+            importReportModal: true
+        });
     }
 
     setUrl(reportId){

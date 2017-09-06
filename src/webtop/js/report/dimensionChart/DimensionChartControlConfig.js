@@ -21,6 +21,12 @@ export function getDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        name: 'width',
+        value: 180
+    },{
+        name: 'height',
+        value: 160
+    },{
         groupName: lang.border,
         groupId: 5,
         label: lang.borderWidth,

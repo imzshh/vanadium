@@ -609,6 +609,15 @@ export function setDimensionChart(chartData,chartSet){
             });
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
+            const dataLength = xAxis.length;
+            if(dataLength < 14){
+                for(let i=0; i < 14 - dataLength; i++){
+                    xAxis.push('');
+                    yAxis.push({value: ''});
+                    usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                }
+            }
         });
     }
     specUpper = specUpper || specUpper === 0 ? specUpper : '-';
@@ -1172,27 +1181,24 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                 yAxis.push(item.value);
             });
             if(subChartData){
-                subChartData.forEach((subMenu,subIndex) => {
-                    if(index == subIndex){
-                        let subItems = subMenu.statistics;
-                        subItems.forEach(subItem => {
-                            let subDateTime = subItem.beginTime ? DateTime.parse(subItem.beginTime).toString() : "";
-                            let xSubData = subDateTime.substring(0,10);
-                            if(showType == 2 || showType == 'daily'){
-                                xSubData = subDateTime;
-                                bottomMargin = '100px';
-                            }else if(showType == 4 || showType == 'weekly'){
-                                let dateArray = (subDateTime.substring(0,10)).split('-');
-                                let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
-                                let week = lang.week;
-                                xSubData = 'WK' + getWeekNumber(subDateTime) + '/' + week[day];
-                            }
-                            if(subIndex == 0){
-                                xAxis.push(xSubData);
-                            }
-                            yAxis.push(subItem.value);
-                        });
+                const subChartDataItem = subChartData[index] || {};
+                const subItems = subChartDataItem.statistics;
+                subItems && subItems.forEach(subItem => {
+                    let subDateTime = subItem.beginTime ? DateTime.parse(subItem.beginTime).toString() : "";
+                    let xSubData = subDateTime.substring(0,10);
+                    if(showType == 2 || showType == 'daily'){
+                        xSubData = subDateTime;
+                        bottomMargin = '100px';
+                    }else if(showType == 4 || showType == 'weekly'){
+                        let dateArray = (subDateTime.substring(0,10)).split('-');
+                        let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
+                        let week = lang.week;
+                        xSubData = 'WK' + getWeekNumber(subDateTime) + '/' + week[day];
                     }
+                    if(index == 0){
+                        xAxis.push(xSubData);
+                    }
+                    yAxis.push(subItem.value);
                 });
             }
             let colorBar = webtopUtility.getGreenColor();

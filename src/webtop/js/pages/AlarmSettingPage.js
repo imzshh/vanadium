@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu, Modal, Button, Form, Input, Switch, InputNumber, Card, Table, Checkbox, message} from 'antd';
@@ -280,7 +281,8 @@ class AlarmSettingPage extends Component {
 
     handleAddAlarm(){
         const {partId} = this.props.params;
-        this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/new`);
+        const search = apiUtility.getSearch();
+        this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/new${search}`);
     }
 
     handleDeleteAlarm(){
@@ -295,7 +297,8 @@ class AlarmSettingPage extends Component {
             onOk:() => {
                 alarmApi.deleteAlarmRule(alarmId).then(({request,body}) => {
                     message.success(lang.deletedSuccessfully);
-                    this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
+                    const search = apiUtility.getSearch();
+                    this.context.router.push(`/parts/${partId}/partSetting/alarmSetting${search}`);
                 }).then(() => {
                     this.getAlarmRules();
                 }).catch(err => {
@@ -333,7 +336,8 @@ class AlarmSettingPage extends Component {
     handleSelectedMenuNode(e){
         const {partId,alarmId} = this.props.params;
         if(e.key && e.key != alarmId){
-            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/${e.key}`);
+            const search = apiUtility.getSearch();
+            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/${e.key}${search}`);
         }
     }
 

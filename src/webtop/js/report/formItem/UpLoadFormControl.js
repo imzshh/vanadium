@@ -19,7 +19,7 @@ class UpLoadFormControl extends Component {
     render(){
         const {lang,title,value,disabled,isUpLoadImage} = this.props;
         const {selfLoading} = this.state;
-        const propsLoading = value && typeUtility.isObject(value) ? true :  false;
+        const propsLoading = value && typeUtility.isNormalObject(value) ? true :  false;
         const loadingState = isUpLoadImage ? selfLoading : propsLoading;
         return (
             <div className="v-display-inline">

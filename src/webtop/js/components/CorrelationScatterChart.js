@@ -42,6 +42,7 @@ class CorrelationScatterChart extends Component {
         if (nextProps.data != this.props.data) {
             this.setChart();
         }
+        this.myChart && this.myChart.resize();
     }
 
     setChart(){

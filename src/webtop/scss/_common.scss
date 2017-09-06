@@ -77,3 +77,30 @@
     height: 100%;
     background-color: #eeeeee;
 }
+
+.v-upload-file {
+    position: absolute;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.v-select-box {
+    position: absolute;
+    z-index: 1000;
+    background-color: rgba(0,0,0,0.2);
+}
+
+.v-small-modal {
+    height: 300px;
+    overflow: auto;
+}
+
+.v-normal-modal {
+    height: 400px;
+    overflow: auto;
+}

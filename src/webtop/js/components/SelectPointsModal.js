@@ -27,7 +27,7 @@ class SelectPointsModal extends Component {
     }
 
     render() {
-        let {lang,visible,multiple} = this.props;
+        let {lang,visible,multiple,expandAllTree=true,isInvert} = this.props;
         let {featureValue,selectedRows,selectedKeys,partId,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = null;
         let model = this.getModel();
@@ -60,7 +60,8 @@ class SelectPointsModal extends Component {
                     selectedRows: selectedRows,
                     selectedKeys:selectedKeys
                 });
-            }
+            },
+            selections: true
         };
         const columns = [{
             title:lang.monitoringName,
@@ -99,7 +100,7 @@ class SelectPointsModal extends Component {
 
                 <div className='v-select-point-content-div clearfix'>
                     <div className='v-left-part-tree'>
-                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
+                        <PartsTree noShowLevel='region' defaultExpandAll={expandAllTree} partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
                     <div className='v-right-point-table'>
                         {

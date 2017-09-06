@@ -19,8 +19,9 @@ class RegionIdSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,value,appState,parts,disabled} = this.props;
-        const {modalVisible,regionId} = this.state;
+        const { lang, value, appState, parts, disabled, params } = this.props;
+        const { partId } = this.props.params || {};
+        const { modalVisible, regionId } = this.state;
         let btnTitle = lang.selectRegion;
         let selectedKey = '';
         if(regionId){
@@ -28,34 +29,47 @@ class RegionIdSelectFormControl extends Component {
         }
         const nodes = [];
         if(parts){
-            parts.forEach(part => {
-                if(webtopUtility.hasPartPermission(appState,part)){
-                    const partKey = 'part'+ '_'+ part.get('id');
-                    const regions = part.get('regions');
-                    let partTree = <TreeNode key={partKey} title={part.get('name')}/>;
-                    const regionTrees = [];
-                    regions.forEach(region => {
-                        if(region.get('id') == regionId){
-                            btnTitle = region.get('code') || region.get('name');
-                        }
-                        regionTrees.push(<TreeNode key={'region_'+region.get('id')} title={region.get('code') || region.get('name')}/>);
-                    });
-                    if(regionTrees.length){
-                        partTree = <TreeNode key={partKey} title={part.get('name')}>
-                            {regionTrees}
-                        </TreeNode>;
+            if(partId){
+                const currentPart = parts.find(item => item.get('id') == partId);
+                const regionsInPart = currentPart && currentPart.get('regions');
+                regionsInPart && regionsInPart.forEach(region => {
+                    if(region.get('id') == regionId){
+                        btnTitle = region.get('code') || region.get('name');
                     }
-                    nodes.push(partTree);
-                }
-            });
+                    nodes.push(<TreeNode key={'region_'+region.get('id')} title={region.get('code') || region.get('name')}/>);
+                });
+            }else{
+                parts.forEach(part => {
+                    if(webtopUtility.hasPartPermission(appState,part)){
+                        const partKey = 'part'+ '_'+ part.get('id');
+                        const regions = part.get('regions');
+                        let partTree = <TreeNode key={partKey} title={part.get('name')}/>;
+                        const regionTrees = [];
+                        regions.forEach(region => {
+                            if(region.get('id') == regionId){
+                                btnTitle = region.get('code') || region.get('name');
+                            }
+                            regionTrees.push(<TreeNode key={'region_'+region.get('id')} title={region.get('code') || region.get('name')}/>);
+                        });
+                        if(regionTrees.length){
+                            partTree = <TreeNode key={partKey} title={part.get('name')}>
+                                {regionTrees}
+                            </TreeNode>;
+                        }
+                        nodes.push(partTree);
+                    }
+                });
+            }
         }
         return (
             <div className="v-display-inline">
                 <Modal maskClosable={false} title={lang.selectRegion} visible={modalVisible}
                        onCancel={this.handleHideModal.bind(this)} onOk={this.handleSureSelectedRegion.bind(this)}>
-                    <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
-                        {nodes}
-                    </Tree>
+                       <div className="v-normal-modal">
+                            <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
+                                {nodes}
+                            </Tree>
+                       </div>
                 </Modal>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
@@ -70,9 +84,10 @@ class RegionIdSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,parts,disabled} = this.props;
-        const {modalVisible,regionId} = this.state;
-        return nextProps.value != value || nextProps.disabled != disabled ||
+        const { value, parts, partId, disabled, params={} } = this.props;
+        const { modalVisible, regionId } = this.state;
+        const nextParams = nextProps.params || {};
+        return nextProps.value != value || nextProps.disabled != disabled || nextParams.partId != params.partId ||
             nextProps.parts != parts || nextState.modalVisible != modalVisible || nextState.regionId != regionId;
     }
 
@@ -143,7 +158,6 @@ export default reduxUtility.connectComponent({
         'lang',
         'parts',
         'appState',
-        'partGroups'
     ],
     actionProps: [
         'listPartsRequest'

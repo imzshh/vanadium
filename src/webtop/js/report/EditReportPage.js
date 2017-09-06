@@ -2,7 +2,9 @@
  * Created by benyue.liu on 2017/7/26.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
+import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -42,6 +44,7 @@ class EditReportPage extends Component {
             isUpdateFormParams: false,
             selectedComponents: null,
             updateCurrentPage: false,
+            selectBoxPosition: null
         };
         this.reportDataSources = [];
         this.initComponentMoveXY = null;
@@ -53,17 +56,16 @@ class EditReportPage extends Component {
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
-        this.initMakeReportDom = null;
         this.keyBoardType = null;
-        this.isShowLeftPartTree = webtopUtility.getLocalStorageItem('partPage_tree');
         this.cacheReportTemplateVersions = {};  //监听报告版本，用于ctrl+z的回退事件
         this.cacheReportTemplateInitInfo = null;  //缓存报告的初始版本
+        this.boxSelectInitPositio = null;
     }
 
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
-            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent} = this.state;
+            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition} = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
@@ -90,6 +92,11 @@ class EditReportPage extends Component {
             canvasZoomValue = parseFloat(zoom).toFixed(1) * 100;
         }
         const {partId} = params || {};
+
+        let selectBoxClassName = "v-hide-container";
+        if(selectBoxPosition){
+            selectBoxClassName = "v-select-box";
+        }
         
         return (
             <div className="v-relative-container" id="make_report_in_part">
@@ -112,7 +119,8 @@ class EditReportPage extends Component {
                                                     onDeletePage={this.handleDeleteCurrentPage.bind(this)}
                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                     </div>
-                    <div id="make_report" className="v-make-report-content" tabIndex="0"
+                    <div ref="make_report" className="v-make-report-content" tabIndex="0"
+                            onScroll={this.handleListenCanvasContainerScroll.bind(this)}
                             onFocus={this.handleListenMakeReportFocus.bind(this)}
                             onBlur={this.handleListenMakeReportBlur.bind(this)}>
                         <div className="v-report-canvas">
@@ -121,14 +129,16 @@ class EditReportPage extends Component {
                                 <div className="v-canvas-size">1188 * 840 {canvasZoomValue}%</div>
                             </div>
                             <div className="v-report-canvas-content">
-                                <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                <div ref="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
-                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                        onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}
+                                        onPaste={this.handleListenPaste.bind(this)}>
                                     <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                         <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                     </ul>
+                                    <div className={selectBoxClassName} style={selectBoxPosition}></div>
                                     <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
@@ -177,6 +187,7 @@ class EditReportPage extends Component {
             this.initReportPage();
             this.getReportListOfCurrentPart();
         }
+        this.setInitCoordinateOfComponent();
     }
 
     componentWillUnmount(){
@@ -184,11 +195,30 @@ class EditReportPage extends Component {
         this.removeResizeCanvasListener();
     }
 
-    setInitCoordinateOfComponent(isScroll){
+    handleListenPaste(e){
+        if ( !(e.clipboardData && e.clipboardData.items) ) {
+            return ;
+        }
+
+        for (let i = 0, len = e.clipboardData.items.length; i < len; i++) {
+            const item = e.clipboardData.items[i];
+            if (item.kind === "file") {
+                const pasteFile = item.getAsFile();
+                this.dragOrDropInitXY = {x: 0,y: 0};
+                this.addImageComponent(pasteFile);
+            }
+        }
+    }
+
+    handleListenCanvasContainerScroll(e){
+        this.setInitCoordinateOfComponent(e.target);
+    }
+
+    setInitCoordinateOfComponent($scroll){
         const { partId } = this.props.params;
-        const $div = this.initMakeReportDom = document.getElementById('make_report');
-        const $canvas = document.getElementById('make_report_canvas');
-        let isShowLeftTree = this.isShowLeftPartTree;
+        const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+        const $canvas = ReactDOM.findDOMNode(this.refs['make_report_canvas']);
+        let { isTree } = apiUtility.getParams();
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
         let scrollTop = 0;
@@ -196,13 +226,13 @@ class EditReportPage extends Component {
         
         if(partId){
             partWrapperOffsetTop = 90;
-            if(isShowLeftTree && isShowLeftTree == "true"){
+            if(isTree && isTree == "true"){
                 partWrapperOffsetLeft = 220;
             }
         }
-        if(isScroll){
-            scrollTop = $div.scrollTop;
-            scrollLeft = $div.scrollLeft;
+        if($scroll){
+            scrollTop = $scroll.scrollTop;
+            scrollLeft = $scroll.scrollLeft;
         }
 
         this.boxCoordinate = {
@@ -341,26 +371,16 @@ class EditReportPage extends Component {
     }
 
     addResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent = () => {
             if(this.isMountedReportFlag){
                 this.setInitCoordinateOfComponent();
             }
         };
         webtopUtility.addEventHandler('resize',this.listenCanvasResizeEvent);
-
-        this.listenCanvasScrollEvent = () => {
-            if(this.isMountedReportFlag){
-                this.setInitCoordinateOfComponent(true);
-            }
-        };
-        webtopUtility.addEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     removeResizeCanvasListener(){
-        const $dom = this.initMakeReportDom;
         this.listenCanvasResizeEvent && webtopUtility.removeEventHandler('resize',this.listenCanvasResizeEvent);
-        this.listenCanvasScrollEvent && webtopUtility.removeEventHandler('scroll',this.listenCanvasScrollEvent,$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
@@ -478,7 +498,7 @@ class EditReportPage extends Component {
         if(currentPageVersions){
             const len = currentPageVersions.length;
             currentPageVersions.unshift(pageVersion);
-            if(len >= 5){
+            if(len >= 50){
                 currentPageVersions.pop();
             }
             if(pageType == 'mastPage'){
@@ -1120,6 +1140,10 @@ class EditReportPage extends Component {
                 updateState.currentComponentKey = null;
                 updateState.currentComponentIndex = null;
                 updateState.selectedComponents = null;
+                this.boxSelectInitPosition = {
+                    top: e.pageY,
+                    left: e.pageX
+                };
             }
             this.setState(updateState);
         }
@@ -1131,6 +1155,9 @@ class EditReportPage extends Component {
         e.preventDefault();
         if(e.button === 2){
             return false;
+        }
+        if(this.boxSelectInitPosition){
+            this.handleBoxSelectingComponents(e);
         }
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
@@ -1153,9 +1180,13 @@ class EditReportPage extends Component {
             const currentPage = this.cacheReportTemplateInitInfo;
             currentPage && this.setReportTemplateVersionCaches(currentPage);
         }
+         if(this.boxSelectInitPosition){
+           this.handleConfirmBoxSelectedComponents(); 
+        }
         this.setState({
             isMovingComponent: false,
             isZoomingComponent: false,
+            selectBoxPosition: null,
             isUpdateFormParams: !isUpdateFormParams
         });
         this.isStartMoveComponent = false;
@@ -1166,6 +1197,7 @@ class EditReportPage extends Component {
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
         this.cacheReportTemplateInitInfo = null;
+        this.boxSelectInitPosition = null;
         return false;
     }
 
@@ -1180,6 +1212,74 @@ class EditReportPage extends Component {
         }
     }
     /*---------------------------------- listen move event end ---------------------------------*/
+
+    /*---------------------------------- box select setting start ---------------------------------*/
+    handleBoxSelectingComponents(e){
+        const pageX = e.pageX; 
+        const pageY = e.pageY;
+        const container = this.boxCoordinate || {}
+        const { top=0, left=0 } = this.boxSelectInitPosition || {};
+        const boxTop = container.top ? top - container.top : top;
+        const boxLeft = container.left ? left - container.left : left;
+        const width = pageX - left;
+        const height = pageY - top;
+        this.setState({
+            isMovingComponent: true,
+            selectBoxPosition: {
+                top: height > 0 ? boxTop : boxTop + height,
+                left: width > 0 ? boxLeft : boxLeft + width,
+                width: Math.abs(width),
+                height: Math.abs(height)
+            }
+        }); 
+    }
+
+    handleConfirmBoxSelectedComponents(){
+        const { selectBoxPosition } = this.state;
+        if(!selectBoxPosition){
+            return;
+        }
+
+        const { reportTpl, currentPageIndex, pageType } = this.state;
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const { pages, mastPages } = tpl;
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components;
+        }else {
+            pageComponents = pages[currentPageIndex].components;
+        }
+        const selectedComponentList = [];
+        pageComponents && pageComponents.forEach((item,index) => {
+            const { type, attributes={} } = item;
+            const { top, left, width={}, height={}, beginX={}, beginY={}, endX={}, endY={} } = attributes;
+            let widthValue = width.value || 0;
+            let heightValue = height.value || 0;
+            const isLine = type == "line" && beginX.value > selectBoxPosition.left && endX.value > selectBoxPosition.left &&
+                            beginY.value > selectBoxPosition.top && endY.value > selectBoxPosition.top && 
+                            beginX.value < selectBoxPosition.left + selectBoxPosition.width && endX.value < selectBoxPosition.left + selectBoxPosition.width && 
+                            beginY.value < selectBoxPosition.top + selectBoxPosition.height && endY.value < selectBoxPosition.top  + selectBoxPosition.height; 
+            
+            if(
+                isLine || (type != "line" && top.value > selectBoxPosition.top && 
+                left.value > selectBoxPosition.left &&
+                widthValue + left.value < selectBoxPosition.left + selectBoxPosition.width &&
+                heightValue + top.value < selectBoxPosition.top + selectBoxPosition.height)
+            ){
+                selectedComponentList.push({
+                    id: item.id,
+                    index: index,
+                    componentCoordinate: this.getCurrentComponentCoordinate(item)
+                });
+            }
+        }); 
+        selectedComponentList.length && this.setState({
+            currentComponentKey: null,
+            currentComponentIndex: null,
+            selectedComponents: selectedComponentList
+        });
+    }
+    /*---------------------------------- box select setting end ---------------------------------*/
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     getAdjustedValue(oldValue,newValue,componentType){
@@ -1412,12 +1512,6 @@ class EditReportPage extends Component {
             return null;
         }
 
-        const nextIsShowLeftTree = webtopUtility.getLocalStorageItem('partPage_tree');
-        if(this.isShowLeftPartTree != nextIsShowLeftTree){
-            this.isShowLeftPartTree = nextIsShowLeftTree;
-            this.setInitCoordinateOfComponent();
-        }
-
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;
@@ -1526,6 +1620,10 @@ class EditReportPage extends Component {
         }
         const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
         if(pageComponents && currentComponentIndex != null){
+            if(selectedComponents){
+                deltaX = deltaX - (deltaX % 10);
+                deltaY = deltaY - (deltaY % 10);
+            }
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             let componentAttributes = objectUtility.deepCloneObject(attributes);
             if(type == 'line'){

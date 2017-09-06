@@ -58,6 +58,7 @@ class CpPpReportChart extends Component {
         if(isUpdate){
             this.setChart();
         }
+        this.myChart && this.myChart.resize();
     }
 
     setChart(){

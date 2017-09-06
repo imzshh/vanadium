@@ -64,7 +64,6 @@ class QualificationRatePage extends Component {
         &reportGroupType=${reportGroupType}&reportDurationType=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
         &IsRejectSelected=${data.isRejectSelected}&IsOutofRejectSelected=${data.isOutofRejectSelected}&IsUndeterminedSelected=${data.isUndeterminedSelected}`;
 
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div className="v-normal-container">
                 <div className='v-part-form-container'>
@@ -79,7 +78,7 @@ class QualificationRatePage extends Component {
                     </div>
                 </div>
                 <div className='v-part-chart-container'>
-                    <Card title={cardSwitchHtml} extra={cardButtonHtml}>
+                    <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
                         <QualificationRateReportChart animation={false}  chartData={qualityStatistics} chartSet={chartSet}/>
                     </Card>
                 </div>

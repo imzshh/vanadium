@@ -19,7 +19,7 @@ class PartsTree extends Component {
     }
 
     render(){
-        const {plants, projects, parts, prompt, partId, projectId, appState, lang} = this.props;
+        const { plants, projects, parts, prompt, partId, projectId, appState, lang, defaultExpandAll=true } = this.props;
         if(!plants || !plants.count()){
             return null;
         }
@@ -50,9 +50,6 @@ class PartsTree extends Component {
 
                         const projectName = project.get('name');
                         const lowerProjecttName = projectName && projectName.toLowerCase();
-                        if(projectId && searchValue && lowerProjecttName.indexOf(lowerSearchValue) == -1){
-                            return;
-                        }
 
                         const projectKey = 'project_' + project.get('id');
                         const partTrees = [];
@@ -63,18 +60,22 @@ class PartsTree extends Component {
                             partsInGroup.push(item.get('id'));
                             const partKey = 'part_' + item.get('id');
                             const partName = item.get('name');
+                            let partCode = item.get('code');
                             const lowerPartName = partName && partName.toLowerCase();
-                            if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
+                            const lowerPartCode = partCode && partCode.toLowerCase();
+                            if(searchValue && lowerPartName.indexOf(lowerSearchValue) == -1 && lowerPartCode.indexOf(lowerSearchValue) == -1){
                                 return;
                             }
                             if(webtopUtility.hasPartPermission(appState,item)){
-                                let partCode = item.get('code');
                                 partCode = partCode && `(${partCode})`;
                                 const partTitle = <span><FontAwesome type="cube"/>  {partName} {partCode}</span>;
                                 partTrees.push(<TreeNode key={partKey} title={partTitle}/>);
                             }
                         });
-                         const projectTitle = <span><FontAwesome type="cubes"/>  {project.get('name')}</span>;
+                        if(searchValue && lowerProjecttName.indexOf(lowerSearchValue) == -1 && !partTrees.length){
+                            return;
+                        }
+                        const projectTitle = <span><FontAwesome type="cubes"/>  {project.get('name')}</span>;
                         projectTrees.push(<TreeNode key={projectKey} title={projectTitle}>{partTrees}</TreeNode>);
                     });
                     
@@ -91,11 +92,12 @@ class PartsTree extends Component {
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         const partKey = 'part_'+ part.get('id');
                         const partName = part.get('name');
+                        let partCode = part.get('code');
                         const lowerPartName = partName && partName.toLowerCase();
-                        if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1){
+                        const lowerPartCode = partCode && partCode.toLowerCase();
+                        if(partId && searchValue && lowerPartName.indexOf(lowerSearchValue) == -1 && lowerPartCode.indexOf(lowerSearchValue) == -1){
                             return;
                         }
-                        let partCode = part.get('code');
                         partCode = partCode && `(${partCode})`;
                         const partTitle = <span><FontAwesome type="cube"/>  {partName} {partCode}</span>;
                         partsOutGroup.push(<TreeNode key={partKey} title={partTitle}/>);
@@ -107,13 +109,19 @@ class PartsTree extends Component {
             }
         }
 
+        const treeProps = {}
+        if(defaultExpandAll){
+            treeProps.defaultExpandAll = defaultExpandAll;
+        }else{
+            treeProps.defaultExpandedKeys = [selectedKey];
+        }
         return (
             <div className="v-parts-tree-container">
                 <div style={{padding: '5px', maxWidth: 250}}>
-                    <Input placeholder={placeholder} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
+                    <Input placeholder={lang.query} value={searchValue} onChange={this.handleSearchPartChange.bind(this)}/>
                 </div>
                 <div className="v-parts-tree-nodes">
-                    <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
+                    <Tree {...treeProps} onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
                         {nodes}
                     </Tree>
                 </div>

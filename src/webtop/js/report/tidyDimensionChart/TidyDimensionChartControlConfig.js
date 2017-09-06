@@ -21,6 +21,12 @@ export function getTidyDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        name: 'width',
+        value: 140
+    },{
+        name: 'height',
+        value: 110
+    },{
         groupName: lang.border,
         groupId: 5,
         label: lang.borderWidth,

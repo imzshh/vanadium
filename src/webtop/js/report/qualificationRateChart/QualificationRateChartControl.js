@@ -10,7 +10,7 @@ import {getQualificationRateChartConfig} from './QualificationRateChartControlCo
 class QualificationRateChartControl extends Component {
 
     render() {
-        const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
+        const {selected,componentState,component,isZoom,lang,dataSource,isMoving} = this.props;
         const formConfig = getQualificationRateChartConfig(lang);
         const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,beginTime,reportDurationType,
             timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType,reportGroupType} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -53,7 +53,7 @@ class QualificationRateChartControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveQualificationRateChart.bind(this)} onClick={this.handleSelectQualificationRateChart.bind(this)}>
                     <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
-                                            dataSource={chartData} dataStatus={dataStatus}
+                                            dataSource={chartData} dataStatus={dataStatus} isMoving={isMoving}
                                             onDataRequest={this.handleListenPassOfRateDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>

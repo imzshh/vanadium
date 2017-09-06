@@ -66,6 +66,7 @@ class SkeletonChart extends Component {
                 this.setChartOptions();
             }
         }
+        this.skeletonChart && this.skeletonChart.resize();
     }
 
     handleViewChartClick(e){
