@@ -22,10 +22,10 @@ export function getTidyDimensionChartConfig(lang) {
         value: 0
     },{
         name: 'width',
-        value: 140
+        value: 120
     },{
         name: 'height',
-        value: 110
+        value: 80
     }
     // ,{
     //     groupName: lang.border,

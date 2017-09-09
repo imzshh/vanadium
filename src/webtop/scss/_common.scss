@@ -34,6 +34,11 @@ html,body,div,span,li {
     display: none;
 }
 
+.v-not-allowed {
+    cursor: not-allowed !important;
+    background-color: #eeeeee;
+}
+
 .v-position-relative {
     position: relative;
 }

@@ -679,6 +679,7 @@ export default {
     passwordNullError:'密码不能为空',
     passwordInputError:'两次密码不一致,请重新输入',
     passwordResetSuccessfully:'密码重置成功，请重新登录。',
+    paste: '粘贴',
     pcs: '个',
     pending: '待处理',
     pendingProcess: '待处理流程',

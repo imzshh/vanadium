@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages,selectedComponents} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents,children} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -96,6 +96,7 @@ class ReportTemplateCanvasControl extends Component {
                         </div>
                 }
                 {pageItems}
+                {children}
             </div>
         )
     }

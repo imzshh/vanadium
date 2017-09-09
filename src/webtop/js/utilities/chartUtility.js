@@ -631,7 +631,8 @@ export function setDimensionChart(chartData,chartSet){
             top: -3,
             textStyle: {
                 fontWeight: 'normal',
-                fontSize: 6,
+                fontFamily: 'Arial',
+                fontSize: 4,
                 color: webtopUtility.getBlackColor()
             }
         },
@@ -643,10 +644,10 @@ export function setDimensionChart(chartData,chartSet){
             show: true,
             borderColor: webtopUtility.getBlackColor(),
             borderWidth: 1,
-            top: !noTitle ? 11 : 5,
+            top: !noTitle ? 10 : 5,
             left: 20,
-            right: 5,
-            bottom: isShowXLabel ? 22 : 5,
+            right: 1,
+            bottom: isShowXLabel ? 20 : 5,
             containLabel: false
         },
         xAxis: {
@@ -659,7 +660,8 @@ export function setDimensionChart(chartData,chartSet){
                 textStyle: {
                     fontSize: 6,
                     color: webtopUtility.getBlackColor(),
-                    fontWeight: 'normal'
+                    fontWeight: 'normal',
+                    fontFamily: 'Arial',
                 }
             },
             axisTick: {
@@ -675,12 +677,13 @@ export function setDimensionChart(chartData,chartSet){
         yAxis: {
             type: 'value',
             axisLabel:{
-                margin: 3,
+                margin: 4,
                 interval: 2,
                 textStyle: {
                     fontSize: 6,
                     color: webtopUtility.getBlackColor(),
-                    fontWeight: 'normal'
+                    fontWeight: 'normal',
+                    fontFamily: 'Arial',
                 }
             },
             axisTick: {
@@ -707,14 +710,14 @@ export function setDimensionChart(chartData,chartSet){
                 type: 'line',
                 data: usAxis,
                 symbolSize: 0,
-                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dotted'}}
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dashed'}}
             },
             {
                 name: 'ls',
                 type: 'line',
                 data: lsAxis,
                 symbolSize: 0,
-                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dotted'}}
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1,type: 'dashed'}}
             }
         ]
     };
@@ -734,7 +737,7 @@ export function setDistributionChart(chartData,chartSet) {
         const {totalOutOfTolerances,outOfToleranceGroups} = chartData;
         outOfToleranceGroups && outOfToleranceGroups.forEach(item => {
             const {data,name} = item;
-            const dataLength = data.length;
+            const dataLength = data.length || '';
             yAxis.push({value: dataLength,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
             xAxis.push(name);
         });
@@ -759,6 +762,11 @@ export function setDistributionChart(chartData,chartSet) {
         }
     }
 
+    const barWidth = "45%";
+    const labelColor = webtopUtility.getBlackColor();
+    const borderColor = webtopUtility.getBlackColor();
+    const borderWidth = 1;
+    const labelFontSize = 8;
     return {
         animation: false,
         tooltip: {
@@ -775,57 +783,98 @@ export function setDistributionChart(chartData,chartSet) {
         xAxis: {
             type: 'category',
             data: xAxis,
+            axisTick: {
+                show: false
+            }
         },
         yAxis: {
             type: 'value',
-            min: 0
+            min: 0,
+            splitLine: {
+                show: false
+            }
         },
         series: [{
             type: 'bar',
             stack: 'distribution',
+            barWidth: barWidth,
             data: greenYAxis,
             label: {
                 normal: {
                     show: greenYAxis.length ? true : false,
+                    position: 'top',
+                    color: labelColor,
                     textStyle: {
-                        fontSize: 8
+                        fontSize: labelFontSize
                     }
+                }
+            },
+            itemStyle: {
+                normal: {
+                    borderWidth: borderWidth,
+                    borderColor: borderColor,
                 }
             }
         },{
             type: 'bar',
             stack: 'distribution',
+            barWidth: barWidth,
             data: yellowYAxis,
             label: {
                 normal: {
                     show: yellowYAxis.length ? true : false,
+                    color: labelColor,
                     textStyle: {
-                        fontSize: 8
+                        fontSize: labelFontSize
                     }
+                }
+            },
+            itemStyle: {
+                normal: {
+                    borderWidth: borderWidth,
+                    borderColor: borderColor,
                 }
             }
         },{
             type: 'bar',
             stack: 'distribution',
+            barWidth: barWidth,
             data: redYAxis,
             label: {
                 normal: {
                     show: redYAxis.length ? true : false,
+                    position: 'top',
+                    color: labelColor,
                     textStyle: {
-                        fontSize: 8
+                        fontSize: labelFontSize
                     }
+                }
+            },
+            itemStyle: {
+                normal: {
+                    borderWidth: borderWidth,
+                    borderColor: borderColor,
                 }
             }
         },{
             type: 'bar',
             stack: 'distribution',
+            barWidth: barWidth,
             data: yAxis,
             label: {
                 normal: {
                     show: yAxis.length ? true : false,
+                    position: 'top',
+                    color: labelColor,
                     textStyle: {
-                        fontSize: 8
+                        fontSize: labelFontSize
                     }
+                }
+            },
+            itemStyle: {
+                normal: {
+                    borderWidth: borderWidth,
+                    borderColor: borderColor,
                 }
             }
         }]
@@ -886,6 +935,7 @@ export function setHistogramChart(chartData,chartSet) {
                 label: {
                     normal: {
                         show: true,
+                        color: webtopUtility.getBlackColor(),
                         textStyle: {
                             fontSize: 12
                         }
@@ -1270,7 +1320,8 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
             type: 'value',
             scale: true,
             min: yMinValue,
-            max: yMaxValue
+            max: yMaxValue,
+            splitNumber: showFormatter == 'percentage' ? 10 : 5,
         },
         series: series
     };
@@ -1287,15 +1338,16 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
     let passRateLine = null,averagePassRateLine = null,averagePassRateYAxis = [],alarmLine = null,alarmYAxis = [];
     let sampleCount = 1;
+    let barLabels = [];
     if (chartData) {
         function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
             let {
-                measuredCount,
-                undeterminedCount,
-                inTrendCount,
-                inSpecCount,
-                inRejectCount
+                measuredCount=0,
+                undeterminedCount=0,
+                inTrendCount=0,
+                inSpecCount=0,
+                inRejectCount=0
             } = rate;
 
             if(isUndeterminedSelected){
@@ -1366,6 +1418,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 yAxisRed.push(redData);
                 yAxisFuchsia.push(fuchsiaData);
                 yAxisGray.push(grayData);
+                barLabels.push(greenData + yellowData);
             } else {
                 yMinValue = 0;
                 yMaxValue = 100;
@@ -1378,21 +1431,26 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 }else{
                     passRateLine = (greenData + yellowData)*100/total;
                 }
+                let greenPercentage = total ? (greenData / total) * 100 : 0.00;
+                let yellowPercentage = total ? (yellowData / total) * 100 : 0.00;
                 yAxisGreen.push({
-                    value: (greenData * 100 / total).toFixed(2)
+                    value: total ? (greenData * 100 / total).toFixed(2) : 0.00
                 });
                 yAxisYellow.push({
-                    value: (yellowData * 100 / total).toFixed(2)
+                    value: total ? (yellowData * 100 / total).toFixed(2) : 0.00
                 });
                 yAxisRed.push({
-                    value: (redData * 100 / total).toFixed(2)
+                    value: total ? (redData * 100 / total).toFixed(4) : 0.00
                 });
                 yAxisFuchsia.push({
-                    value: (fuchsiaData * 100 / total).toFixed(2)
+                    value: total ? (fuchsiaData * 100 / total).toFixed(4) : 0.00
                 });
                 yAxisGray.push({
-                    value: (grayData * 100 / total).toFixed(2)
+                    value: total ? (grayData * 100 / total).toFixed(4) : 0.00
                 });
+                
+                let label = greenPercentage + yellowPercentage;
+                barLabels.push(label ? `${label.toFixed(2)}%` : '');
             }
         }
         if (reportGroupType === "cycle") {
@@ -1417,12 +1475,27 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             });
         }
         if(showFormatter == 'percentage'){
-            averagePassRateLine = (passRateLine/sampleCount).toFixed(2);
+            averagePassRateLine = sampleCount ? (passRateLine/sampleCount).toFixed(2) : 0.00;
             alarmLine = averagePassRateLine - 5;
             chartData.forEach(item => {
                 averagePassRateYAxis.push(averagePassRateLine);
                 alarmYAxis.push(alarmLine);
             });
+        }
+        let dataLength = xAxis.length;
+        if(dataLength < 14){
+            const lengthDiff = 14 - dataLength;
+            for(let i=0; i < lengthDiff; i++){
+                xAxis.push('');
+                barLabels.push('');
+                dataLength && averagePassRateYAxis.push(averagePassRateLine);
+                dataLength && alarmYAxis.push(alarmLine);
+                isGreen && yAxisGreen.push('');
+                isYellow && yAxisYellow.push('');
+                isRed && yAxisRed.push('');
+                isFuchsia && yAxisFuchsia.push('');
+                isUndeterminedSelected && yAxisGray.push('');
+            }
         }
         if(averagePassRateYAxis && averagePassRateYAxis.length){
             series.push({
@@ -1504,24 +1577,23 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 }
             });
         }
+
+        const barWidth = '60%';
+        const borderColor = webtopUtility.getBlackColor();
+        const borderWidth = 1;
         if (isGreen) {
             const greenObj = {
                 key: 1,
                 name: greenName,
                 type: 'bar',
+                barWidth: barWidth,
                 stack: 'report',
                 data: yAxisGreen,
-                label: {
-                    normal: {
-                        show: yAxisGreen.length < 16,
-                        formatter: (params) => {
-                            return setLabelShowFormatter(params.value,showFormatter);
-                        }
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGreenColor(),
+                        borderWidth: borderWidth,
+                        borderColor: borderColor
                     }
                 }
             };
@@ -1532,19 +1604,14 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 key: 2,
                 name: yellowName,
                 type: 'bar',
+                barWidth: barWidth,
                 stack: 'report',
                 data: yAxisYellow,
-                label: {
-                    normal: {
-                        show: yAxisYellow.length < 16,
-                        formatter: (params) => {
-                            return setLabelShowFormatter(params.value,showFormatter);
-                        }
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getYellowColor(),
+                        borderWidth: borderWidth,
+                        borderColor: borderColor
                     }
                 }
             };
@@ -1555,11 +1622,14 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 key: 3,
                 name: redName,
                 type: 'bar',
+                barWidth: barWidth,
                 stack: 'report',
                 data: yAxisRed,
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getRedColor(),
+                        borderWidth: borderWidth,
+                        borderColor: borderColor
                     }
                 }
             };
@@ -1570,11 +1640,14 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 key: 4,
                 name: fuchsiaName,
                 type: 'bar',
+                barWidth: barWidth,
                 stack: 'report',
                 data: yAxisFuchsia,
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getFuchsiaColor(),
+                        borderWidth: borderWidth,
+                        borderColor: borderColor
                     }
                 }
             };
@@ -1584,18 +1657,22 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             const grayObj = {
                 key: 5,
                 name: 'Undetermined',
+                barWidth: barWidth,
                 type: 'bar',
                 stack: 'report',
                 data: yAxisGray,
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGrayColor(),
+                        borderWidth: borderWidth,
+                        borderColor: borderColor
                     }
                 }
             };
             series.push(grayObj);
         }
     }
+
     const option = {
         animation: false,
         tooltip: {
@@ -1627,6 +1704,9 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             selectedMode: false,
         },
         grid: {
+            show: true,
+            borderColor: webtopUtility.getBlackColor(),
+            borderWidth: 1,
             top: isShowLegend && legend && legend.length ? 30 : 8,
             left: 50,
             right: 0,
@@ -1636,6 +1716,9 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
         xAxis: {
             type: 'category',
             data: xAxis,
+            axisTick: {
+                show: false
+            },
             show: false
         },
         yAxis: {
@@ -1643,13 +1726,22 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             boundaryGap: ['5%', '5%'],
             min: yMinValue,
             max: yMaxValue,
+            splitNumber: showFormatter == 'percentage' ? 10 : 5,
             axisLabel: {
                 formatter: showFormatter == 'percentage' ? '{value}%' : null
-            }
+            },
+            axisTick: {
+                show: false
+            },
+            splitLine: {
+                lineStyle: {
+                    color: webtopUtility.getBlackColor()
+                }
+            } 
         },
         series: series
     };
-    callback && callback(averagePassRateYAxis && averagePassRateYAxis[0],alarmYAxis && alarmYAxis[0]);
+    callback && callback(averagePassRateYAxis && averagePassRateYAxis[0],alarmYAxis && alarmYAxis[0],barLabels);
     return option;
 }
 

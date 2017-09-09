@@ -18,7 +18,8 @@ class PartSizeQualificationRateChart extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            isLoading: false
+            isLoading: false,
+            barLabels: []
         };
         this.averageLineValue = "";
         this.averageLineValue = "";
@@ -26,7 +27,7 @@ class PartSizeQualificationRateChart extends Component {
 
     render() {
         const {params,chartConfig,componentState,lang,dataSource} = this.props;
-        const {isLoading} = this.state;
+        const {isLoading,barLabels} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,codes} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
@@ -48,12 +49,20 @@ class PartSizeQualificationRateChart extends Component {
             }
         }
 
+        let labelLen = barLabels && barLabels.length || 1;
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                     <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
                     <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
+                    <ul className="v-PartSizeQualificationRate-bar-label">
+                        {
+                            barLabels && barLabels.map(label => {
+                                return <li style={{width: `${100/labelLen}%`}}>&nbsp;{label}&nbsp;</li>;
+                            })
+                        }
+                    </ul>
                 </div>
                 <div className="v-PartSizeQualificationRate-table">
                     <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
@@ -69,6 +78,13 @@ class PartSizeQualificationRateChart extends Component {
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                         <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
                         <div className="v-PartSizeQualificationRate-chart-label" ref="alarmLineDOM"></div>
+                        <ul className="v-PartSizeQualificationRate-bar-label">
+                            {
+                                barLabels && barLabels.map(label => {
+                                    return <li style={{width: `${100/labelLen}%`}}>&nbsp;{label}&nbsp;</li>;
+                                })
+                            }
+                        </ul>
                     </div>
                     <div className="v-PartSizeQualificationRate-table">
                         <PartSizeQualificationRateTable data={dataSource} params={tableParams}/>
@@ -138,9 +154,12 @@ class PartSizeQualificationRateChart extends Component {
     setQualificationRateChart() {
         const {lang,params,chartConfig,dataSource,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang, isShowTooltip: !isMoving});
-        const option = chartUtility.setQualificationRateChart(dataSource,chartSet,(average,alarm) => {
+        const option = chartUtility.setQualificationRateChart(dataSource,chartSet,(average,alarm,labels) => {
             this.averageLineValue = average && parseFloat(average);
             this.alarmLineValue = alarm;
+            this.setState({
+                barLabels: labels
+            });
         });
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
         if (myChart) {

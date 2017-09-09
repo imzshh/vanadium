@@ -584,9 +584,9 @@ class ReportHeaderToolControl extends Component {
         let { pages, mastPages } = tpl;
         let page = null;
         if (pageType == 'mastPage') {
-            page = mastPages[pageIndex];
+            page = objectUtility.deepCloneObject(mastPages[pageIndex]);
         } else {
-            page = pages[pageIndex];
+            page =  objectUtility.deepCloneObject(pages[pageIndex]);
         }
         if(page){
             const components = page.components || [];
@@ -595,22 +595,23 @@ class ReportHeaderToolControl extends Component {
                 item.id = uuid.v1();
             });
             if(pageType == 'mastPage'){
-                attributes.mastPageName.value = `${lang.copy} ${attributes.mastPageName.value}`;
+                attributes.mastPageName.value = `${lang.copy} ${attributes.mastPageName.value || lang.defineMastPageName(pageIndex + 1)}`;
             }else{
-                attributes.pageName.value = `${lang.copy} ${attributes.pageName.value}`;
+                attributes.pageName.value = `${lang.copy} ${attributes.pageName.value || lang.definePageName(pageIndex + 1)}`;
             }
             page.id = uuid.v1();
             page.components = components;
             page.attributes = attributes;
             let total = 1;
+            let nextIndex = pageIndex + 1;
             if(pageType == 'mastPage'){
-                mastPages.splice(pageIndex,0,page);
+                mastPages.splice(nextIndex1,0,page);
                 total = tpl.mastPages.length;
             }else{
-                pages.splice(pageIndex,0,page);
+                pages.splice(nextIndex,0,page);
                 total = tpl.pages.length;
             }
-            this.handleChangeReport(tpl,pageIndex+1,{total:total,pageNum:pageIndex+2});
+            this.handleChangeReport(tpl,nextIndex,{total:total,pageNum:pageIndex+2});
         }
     }
 

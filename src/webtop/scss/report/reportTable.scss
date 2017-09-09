@@ -35,9 +35,11 @@
   bottom: 0;
   .ant-table-tbody > tr > td {
     padding: 0;
+    border-color: $report-border-color;
   }
   .ant-table-small,.ant-table {
     border-radius: 0;
+    border-color: $report-border-color;
   }
 }
 

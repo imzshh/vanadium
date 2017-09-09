@@ -15,6 +15,7 @@ class PartSizeQualificationRateTable extends Component {
         }
         const columns = [];
         const dataSource = [];
+        let dataLength = data && data.length || 0;
         if(data && params){
             const {isUndeterminedSelected,isTrendSelected,isRejectSelected} = params;
             let nameObj,remarkObj,weekObj,greenValue,yellowValue,redValue;
@@ -56,7 +57,7 @@ class PartSizeQualificationRateTable extends Component {
                     title: name,
                     dataIndex: name,
                     key: index,
-                    width: `${100/data.length}%`,
+                    width: `${100/dataLength}%`,
                     render: (text,row,index) => {
                         return <div className="v-table-td-content">{text}</div>;
                     }
@@ -98,8 +99,10 @@ class PartSizeQualificationRateTable extends Component {
                     </li>
                 </ul>
                 <div className="v-report-table-content">
-                    <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
+                    <div style={{width: dataLength > 14 ? "100%" : `${dataLength*100/14}%`}}>
+                        <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
                            size='small' pagination={false}/>
+                    </div>
                 </div>
             </div>
         )

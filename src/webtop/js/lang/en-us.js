@@ -681,6 +681,7 @@ export default {
     passwordNullError:'Password can not be empty',
     passwordInputError:'Two passwords are inconsistent, please re-enter',
     passwordResetSuccessfully:'Your password has been reset successfully, please sign in again',
+    paste: 'Paste',
     pcs: 'pcs',
     pending: 'Pending',
     pendingProcess: 'Pending process',
