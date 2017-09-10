@@ -101,8 +101,15 @@ class EditReportPage extends Component {
             selectBoxClassName = "v-select-box";
         }
 
-        const copyState = selectedComponents || currentComponentIndex != null;
+        const copyState = (selectedComponents || currentComponentIndex != null) && this.rightClickObj == "component";
         const pasteState = this.copyComponentsPosition && this.copyComponents;
+
+        let canvasToolsStyle = {
+            display: "none"
+        };
+        if(copyState || pasteState){
+            canvasToolsStyle = rightClickSet;
+        }
         
         return (
             <div className="v-relative-container" id="make_report_in_part">
@@ -150,10 +157,16 @@ class EditReportPage extends Component {
                                                                     onMove={this.handleListenMoveComponent.bind(this)}
                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                                     onSelect={this.handleSelectComponent.bind(this)}>
-                                        <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                            <li className={copyState ? '' : "v-not-allowed"} onMouseDown={this.handleCopyCurrentComponent.bind(this)}>{lang.copy}</li>
-                                            <li className={pasteState ? '' : "v-not-allowed"} onMouseDown={this.handlePasteCurrentComponent.bind(this)}>{lang.paste}</li>
-                                            <li className={copyState ? '' : "v-not-allowed"} onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                        <ul className="v-report-canvas-content-tools" style={canvasToolsStyle}>
+                                            {
+                                                copyState && <li onMouseDown={this.handleCopyCurrentComponent.bind(this)}>{lang.copy}</li>
+                                            }
+                                            {
+                                                pasteState && <li onMouseDown={this.handlePasteCurrentComponent.bind(this)}>{lang.paste}</li>
+                                            }
+                                            {
+                                                copyState && <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                            }
                                         </ul>
                                         <div className={selectBoxClassName} style={selectBoxPosition}></div>
                                     </ReportTemplateCanvasControl>
@@ -569,6 +582,9 @@ class EditReportPage extends Component {
 
     /*---------------------------------- current component start ---------------------------------*/
     handleCopyCurrentComponent(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         this.copyComponentsPosition = {
             top: e.pageY,
             left: e.pageX
@@ -602,9 +618,15 @@ class EditReportPage extends Component {
             });
             this.copyComponents = components;
         }
+        this.setState({
+            rightClickSet: null
+        });
     }
 
     handlePasteCurrentComponent(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         if(!this.copyComponentsPosition || !this.copyComponents){
             return;
         }
@@ -622,6 +644,7 @@ class EditReportPage extends Component {
         const leftDiff = e.pageX - left;
         const topDiff = e.pageY - top;
         copyComponents && copyComponents.forEach(item => {
+            item.id = uuid.v1();
             const { top, left, beginX, beginY, endX, endY } = item.attributes || {};
             top && (item.attributes.top.value = top.value + topDiff);
             left && (item.attributes.left.value = left.value + leftDiff);
@@ -967,6 +990,7 @@ class EditReportPage extends Component {
             this.cacheReportTemplateInitInfo = reportTpl.pages && reportTpl.pages[currentPageIndex];
         }
         if(e.button === 2){
+            this.rightClickObj = "component";
             this.setRightClickEvent(e,item,index);
             return false;
         }
@@ -1125,7 +1149,11 @@ class EditReportPage extends Component {
         const {selectedComponents} = this.state;
         if(this.keyBoardType == 16){
             this.setMultipleComponentsInfo(item.id,index,this.currentComponentXY);
-        }else if(!selectedComponents){
+        }else{
+            const selectedComponent = selectedComponents && selectedComponents.find(component => component.id == item.id);
+            if(selectedComponent){
+                return;
+            }
             const {currentComponentKey} = this.state;
             const currentState = {
                 currentComponentKey: "_"+item.id,
@@ -1223,9 +1251,10 @@ class EditReportPage extends Component {
         if(e.button === 2){
             if(!this.isComponentMove && !this.zoomComponentType){
                 const {currentComponentIndex,selectedComponents} = this.state;
-                if(currentComponentIndex == null || selectedComponents){
+                if(currentComponentIndex == null && !selectedComponents){
                     return;
                 }
+                this.rightClickObj = 'canvas';
                 const {top=0,left=0} = this.boxCoordinate || {};
                 this.setState({
                     rightClickSet: {
