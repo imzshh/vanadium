@@ -771,6 +771,7 @@ export default {
     raiseIssue: 'Issue raised',
     raisePerson: 'Raise person',
     raiseTime: 'Raise time',
+    randomLoginName: 'Random login name',
     range: 'Range',
     rangeValue: 'Range value',
     rangeControlChart:'Range control chart',

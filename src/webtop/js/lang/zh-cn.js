@@ -769,6 +769,7 @@ export default {
     raiseIssue: '问题提出',
     raisePerson: '提出人',
     raiseTime: '提出时间',
+    randomLoginName: '随机登陆名',
     range: '极差',
     rangeValue: '极差值',
     rangeControlChart:'极差控制图',

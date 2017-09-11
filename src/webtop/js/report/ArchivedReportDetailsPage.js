@@ -20,10 +20,10 @@ class ArchivedReportDetailsPage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            reportShowType: 'turnPage',
+            reportShowType: 'scroll',
             archivedReportListModal: false,
             reportId: null,
-            pageListVisible: false,
+            pageListVisible: true,
             pageIndex: 0,
             reportName: '',
             isLoading: false
@@ -314,8 +314,7 @@ class ArchivedReportDetailsPage extends Component {
 
     handleSwitchToScroll(){
         this.setState({
-            reportShowType: 'scroll',
-            pageListVisible: false
+            reportShowType: 'scroll'
         });
     }
 
