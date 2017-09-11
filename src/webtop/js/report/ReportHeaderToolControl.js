@@ -419,6 +419,7 @@ class ReportHeaderToolControl extends Component {
     handleExportReport(){
         const {params,state} = this.props;
         if(state == 'view'){
+            const { reportName } = this.state;
             const {reportId} = params;
             const queryString = this.parseExportReportUrlParams();
             const protocol = location.protocol;
@@ -433,7 +434,7 @@ class ReportHeaderToolControl extends Component {
                     reportUrl = `${protocol}//` + reportUrl;
                 }
             }
-            let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}`;
+            let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
             if(host){
                 exportPdfUrl = `${host}` + exportPdfUrl;
                 if(protocol){
