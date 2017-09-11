@@ -12,10 +12,10 @@ class DimensionChartControl extends Component {
     render(){
         const {selected,componentState,component,dataSource,isMoving,lang} = this.props;
         const formConfig = getTidyDimensionChartConfig(lang);
-        const { top, left, width, height, dimensionId, timeFrom, timeTo, codes, limit, chartType, DataSourceName, isShowNullValue,
-            isShowXLabel, borderColor, borderWidth, borderType } = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const chartParams = { dimensionId, timeFrom, timeTo, codes, limit };
-        const chartConfig = { chartType, isShowNullValue, isShowXLabel, borderColor, borderWidth, borderType, DataSourceName };
+        const { top, left, width, height, dimensionName, chartType, DataSourceName, isShowNullValue,
+            isShowXLabel, borderColor, borderWidth, borderType, isFunction } = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const chartParams = { dimensionName };
+        const chartConfig = { chartType, isShowNullValue, isShowXLabel, isFunction, borderColor, borderWidth, borderType, DataSourceName };
 
         const defaultStyle = {position: 'absolute',top,left};
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
@@ -25,22 +25,24 @@ class DimensionChartControl extends Component {
 
         let metricSet = null;
         let dataStatus = null;
+        let dimensionsInfo = null;
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){
                 const {dimensions} = data || {};
                 if(name == DataSourceName){
+                    dimensionsInfo = dimensions;
                     dataStatus = status;
                     let dimensionsList = [];
                     dimensions && dimensions.forEach(dimension => {
-                        if(dimension.id == dimensionId){
+                        if(dimension.code == dimensionName){
                             dimensionsList.push(dimension);
                         }
                     });
                     metricSet = {dimensions:dimensionsList};
                 }
             }else{
-                if(component.id == id){
+                if(component.code == dimensionName){
                     metricSet = data;
                     dataStatus = status;
                 }
@@ -51,7 +53,8 @@ class DimensionChartControl extends Component {
             <div style={defaultStyle} className={className} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)}
                  onClick={this.handleSelectTidyDimensionChart.bind(this)}>
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
-                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus}
+                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
+                                    onChange={this.handleSettingDimensionChange.bind(this)}
                                     onDataRequest={this.handleListenTidyDimensionChartDataRequest.bind(this)}
                                     onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
@@ -79,6 +82,17 @@ class DimensionChartControl extends Component {
         e = e || window.event;
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);
+    }
+
+    handleSettingDimensionChange(value){
+        const {component,onChange,index} = this.props;
+        const {attributes} = component || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.dimensionName){
+            attributesJson.dimensionName.value = value;
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onChange && onChange(currentComponent,index);
     }
 }
 

@@ -298,9 +298,9 @@ class SelectPointsModal extends Component {
 
     handlerSelectPointsOk(){
         const {onSelectPoints,onSelect,multiple} = this.props;
-        const {dimensionId,dimensionName,selectedKeys} = this.state;
+        const {dimensionId,dimensionName,selectedKeys,selectedRows} = this.state;
         if(multiple){
-            onSelect && onSelect(selectedKeys);
+            onSelect && onSelect(selectedKeys,selectedRows);
             return false;
         }
         onSelectPoints && onSelectPoints(dimensionId);

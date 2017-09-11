@@ -10,6 +10,8 @@ import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
+import { Modal } from "antd";
+const confirm = Modal.confirm;
 
 class DimensionChart extends Component {
 
@@ -17,64 +19,67 @@ class DimensionChart extends Component {
         super(props);
         this.state = {
             isLoading: false,
+            isInput: false,
         }
     }
 
     render(){
-        const {params,chartConfig,componentState,lang,dataSource,selected,dimension} = this.props;
-        const {isLoading} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
-        const {borderColor,borderWidth,borderType} = chartConfig || {};
+        const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo } = this.props;
+        const { isLoading, isInput } = this.state;
+        const { dimensionName } = params || {};
+        const { borderColor, borderWidth, borderType, isFunction, DataSourceName } = chartConfig || {};
         let borderStyle = {};
         if(borderWidth && borderColor){
             borderStyle = {
                 border: `${borderWidth}px ${borderType} ${borderColor}`
             };
         }
-        const {dimensions} = dataSource || {};
-        let dimensionName = '';
+        const { dimensions } = dataSource || {};
         let rangeValue = '-';
         let meanValue = '-';
         let partId = '';
         let titleStyle = null;
+        let dimensionId = '';
+        if(isFunction){
+            borderStyle.backgroundColor = "#e0e0e0";
+            titleStyle = {
+                backgroundColor: "#80ffff"
+            };
+        }
         if(dimensions){
-            const {statistic,code,name,modelId,formula} = dimensions[0] || {};
-            if(formula){
-                borderStyle.backgroundColor = "#e0e0e0";
-                titleStyle = {
-                    backgroundColor: "#80ffff"
-                };
-            }
+            const {statistic,id,code,name,modelId} = dimensions[0] || {};
+            dimensionId = id;
             partId = modelId;
             const {range,average} = statistic || {};
-            dimensionName = code || name;
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
-        if(!dimensionName && dimensionId && dimension){
-            const {code,name,modelId} = dimension["dimension_"+dimensionId] || {};
-            partId = modelId;
-            dimensionName = code || name;
-        }
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit || codes)){
-            subTitle = lang.noSelectedSamples;
+        if(!DataSourceName){
+            subTitle = lang.unBindDataSource;
         }
-        if(!dimensionId){
-            subTitle = lang.noPointSelect;
+        if(!dimensionName){
+            subTitle = lang.noSettingDimension;
         }
         let controlTwoClassName = 'v-dimension-control-two';
         if(selected && (!componentState || componentState == 'edit')){
             controlTwoClassName = "v-dimension-control-two v-cursor-move";
         }
         let dimensionNameHtml = dimensionName;
-        if(componentState == 'view' || componentState == 'export'){
-            dimensionNameHtml = dimensionName && <Link className="v-dimension-control-title" to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
+        if(isInput){
+            dimensionNameHtml = <input className="v-dimension-control-input" value={dimensionName} 
+                                    onBlur={this.handleSelectDimension.bind(this)}
+                                    onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
+        if(componentState == 'view' || componentState == 'export'){
+            dimensionNameHtml = dimensionName && <Link className="v-dimension-control-title" 
+                                to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
+        }
+
         return (
             <ul className={controlTwoClassName} style={borderStyle}>
-                <li style={titleStyle}>{dimensionNameHtml}</li>
+                <li onDoubleClick={this.handleSwitchToInput.bind(this)} style={titleStyle}>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>Range:{rangeValue}</li>
@@ -101,45 +106,31 @@ class DimensionChart extends Component {
         this.myChart = echarts.init(this.refs.dimensionChart);
         const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
         const {DataSourceName} = chartConfig || {};
-        if(dataStatus != null && dataStatus != 100){
-            const {dimensions} = dataSource || {};
-            if(!dimensions || !dimensions[0]){
-                this.getDimensionData();
+        if(DataSourceName){
+            if(dataStatus != null && dataStatus != 100){
+                this.setDimensionChart();
+                componentState  == "export" && onLoaded && onLoaded();
+                return;
             }
-            this.setDimensionChart();
+        }else{
             componentState  == "export" && onLoaded && onLoaded();
-            return;
-        }
-        if(!DataSourceName){
-            this.getDimensionData();
-            this.listMetricsRequest();
         }
     }
 
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus} = nextProps;
         if(dataStatus != this.props.dataStatus){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setState({
-                    isLoading: false
-                });
-            }
+            this.setState({
+                isLoading: dataStatus == 100
+            });
         }
     }
 
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextState.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(!DataSourceName && isUpdateData){
-            this.listMetricsRequest();
-        }
         if(isUpdateChart){
             if(isMoving != nextProps.isMoving){
                 this.myChart = echarts.init(this.refs.dimensionChart);
@@ -156,6 +147,31 @@ class DimensionChart extends Component {
         this.isMountedFlag = false;
     }
 
+    handleSelectDimension(){
+        const { dimensionsInfo, lang, onSure, params } = this.props;
+        const { dimensionName } = params;
+        if(dimensionsInfo && dimensionName){
+            const dimension = dimensionsInfo.find(item => item.code == dimensionName);
+            if(!dimension){
+                confirm({
+                    title: lang.noDimension
+                });
+                return;
+            }
+        }
+    }
+
+    handleSwitchToInput(){
+        this.setState({
+            isInput: !this.state.isInput
+        });
+    }
+
+    handleDimensionNameSetting(e){
+        const { onChange } = this.props;
+        onChange && onChange(e.target.value);
+    }
+
     setDimensionChart(){
         const {lang,params,dataSource,chartConfig,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
@@ -165,59 +181,14 @@ class DimensionChart extends Component {
             myChart.setOption(option);
         }
     }
-
-    getDimensionData(){
-        const {detailsDimensionRequest,dimension,params} = this.props;
-        const {dimensionId} = params || {};
-        if((!dimension || !dimension['dimension_']) && dimensionId){
-            detailsDimensionRequest(dimensionId);
-        }
-    }
-
-    listMetricsRequest(){
-        const {onDataRequest,setError} = this.props;
-        const options = this.setRequestArgs();
-        if(!options){
-            onDataRequest && onDataRequest(null,600);
-            return null;
-        }
-        onDataRequest && onDataRequest(null,100);
-        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                onDataRequest && onDataRequest(body.metricSet,200);
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                onDataRequest && onDataRequest(null,400);
-                setError(err);
-            }
-        });
-    }
-
-    setRequestArgs(){
-        const {dimensionId,timeFrom,timeTo,codes,limit} =  this.props.params || {};
-        let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
-            options = {
-                timeFrom: timeFrom,
-                timeTo: timeTo,
-                codes: codes,
-                limit: limit,
-                dimensionIds: [parseInt(dimensionId,10)],
-                includeDimensionStatistic: true
-            };
-        }
-        return options;
-    }
 }
 export default reduxUtility.connectComponent({
     component: DimensionChart,
     stateProps: [
         'lang',
-        'dimension'
+        'parts'
     ],
     actionProps: [
-        'setError',
-        'detailsDimensionRequest'
+        
     ]
 });

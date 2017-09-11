@@ -202,17 +202,17 @@ class ReportComponentListControl extends Component {
         });
     }
 
-    handleSureSelectedDimensionId(keys){
+    handleSureSelectedDimensionId(keys,rows){
         this.setState({
             dimensionSelectModalVisible: false
         },() => {
             const {onCreateMultiple} = this.props;
-            if(keys && keys.length){
+            if(rows && rows.length){
                 let top = 0,
                     left = 0;
                 const components = [];
-                keys.forEach(key => {
-                    const component = this.createDimensionChart(key,top,left);
+                rows.forEach(row => {
+                    const component = this.createDimensionChart(row.name,top,left);
                     components.push(component);
                     top += 10;
                     left += 10;
@@ -222,7 +222,7 @@ class ReportComponentListControl extends Component {
         });
     }
 
-    createDimensionChart(dimensionId,top,left){
+    createDimensionChart(dimensionName,top,left){
         const {lang} = this.props;
         const {componentType} = this.state;
         const component = {
@@ -242,8 +242,8 @@ class ReportComponentListControl extends Component {
                         attributes[name] = {value: top || value,name,valueSource,controlProps};
                     }else if(name == 'left'){
                         attributes[name] = {value: left || value,name,valueSource,controlProps};
-                    }else if(name == 'dimensionId'){
-                        attributes[name] = {value: dimensionId,name,valueSource,controlProps};
+                    }else if(name == 'dimensionName'){
+                        attributes[name] = {value: dimensionName,name,valueSource,controlProps};
                     }else {
                         attributes[name] = {value,name,valueSource,controlProps};
                     }
