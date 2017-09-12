@@ -13,7 +13,7 @@ class ProductQualityReportControl extends Component {
         const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
         const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
-            borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+            borderColor,borderWidth,borderType,title} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {timeFrom,timeTo,codes,limit,partId,regionId};
         const config = {borderColor,borderWidth,borderType};
         let dimensionIdList = [];
@@ -47,7 +47,7 @@ class ProductQualityReportControl extends Component {
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
-                                       dataSource={tableData} dataStatus={dataStatus}
+                                       dataSource={tableData} dataStatus={dataStatus} title={title}
                                        onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}
                                        onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -57,7 +57,8 @@ class ProductQualityReportControl extends Component {
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
                      onClick={this.handleSelectProductQuality.bind(this)}>
                     <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
-                                           dataSource={tableData} dataStatus={dataStatus}
+                                           dataSource={tableData} dataStatus={dataStatus} title={title}
+                                           onChange={this.handleTitleTextChange.bind(this)}
                                            onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -77,6 +78,19 @@ class ProductQualityReportControl extends Component {
     handleListenChartMounted(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();
+    }
+
+    handleTitleTextChange(value){
+        const {component,onChange,index} = this.props;
+        const {attributes} = component || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.title){
+            attributesJson.title.value = value;
+        }else{
+            attributesJson.title = {value};
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onChange && onChange(currentComponent,index);
     }
 
     handleListenProductQualityDataRequest(data,status){

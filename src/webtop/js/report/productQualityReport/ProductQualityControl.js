@@ -19,7 +19,7 @@ class ProductQualityControl extends Component {
     }
 
     render(){
-        const {params,config,componentState,lang,dimensionIds,dataSource} = this.props;
+        const {params,config,componentState,lang,dimensionIds,dataSource,title} = this.props;
         const {isLoading} = this.state;
         const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
@@ -42,7 +42,7 @@ class ProductQualityControl extends Component {
 
         if(componentState == 'export'){
             return <div className="v-report-chart" style={borderStyle}>
-                <ProductQualityTable data={dataSource}/>
+                <ProductQualityTable data={dataSource} title={title} componentState={componentState}/>
             </div>
         }
         return (
@@ -50,7 +50,7 @@ class ProductQualityControl extends Component {
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
-                    <ProductQualityTable data={dataSource}/>
+                    <ProductQualityTable data={dataSource} title={title} componentState={componentState} onChange={this.handleTableTitleChange.bind(this)}/>
                 </div>
             </div>
         )
@@ -82,19 +82,23 @@ class ProductQualityControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params,dimensionIds} = this.props;
-        const {isDataLoaded} = this.state;
+        const {onLoaded,componentState,params,dimensionIds,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDimensionIds(dimensionIds,nextProps.dimensionIds);
         if(isUpdateData){
             this.getProductQualityReportData();
         }
-        if(isDataLoaded && componentState == "export"){
+        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleTableTitleChange(value){
+        const { onChange } = this.props;
+        onChange && onChange(value);
     }
 
     isEqualDimensionIds(dimensionIds,nextDimensionIds){

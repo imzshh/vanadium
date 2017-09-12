@@ -146,5 +146,8 @@ export function getProductQualityReportConfig(lang) {
         },
         valueSource: 'specified',
         value: []
+    },{
+        name: 'title',
+        value: ''
     }];
 }

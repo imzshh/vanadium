@@ -2,12 +2,14 @@
  * Created by benyue.liu on 2017/5/12.
  */
 import React, {Component} from 'react';
+import DateTime from '../../utilities/DateTime';
+import { Input } from "antd";
 
 class ProductQualityTable extends Component {
 
     render(){
-        const {data} = this.props;
-        const {dimensions} = data || {};
+        const {data,title,componentState} = this.props;
+        const {dimensions,cycles} = data || {};
         const dimensionCount = dimensions ? dimensions.length : 0;
         const {columns,dataSource} = this.getDimensionData() || {};
         const tableHeadTd = [];
@@ -100,6 +102,17 @@ class ProductQualityTable extends Component {
                 tableFootSpec.push(<td key={'spec'+index} className="v-td-bg-yellow"><div className="v-table-font-size">{footSpec[dataIndex]}</div></td>);
             }
         });
+
+        let firstSampleTime = '',
+            lastSampleTime = '';
+        if(cycles){
+            let cycleLength = cycles.length;
+            const firstSample = cycles[0] || {};
+            const lastSample = cycles[cycleLength - 1] || {};
+            firstSampleTime = firstSample.finishedAt && DateTime.parse(firstSample.finishedAt).toString() || '';
+            lastSampleTime = lastSample.finishedAt && DateTime.parse(lastSample.finishedAt).toString() || '';
+        }
+        
         return(
             <div className="v-table-wrapper v-background-color-white">
                 <table className='v-product-quality-table'>
@@ -107,7 +120,17 @@ class ProductQualityTable extends Component {
                         tableHeadTitleTd.length ?
                             <thead className="v-product-quality-table-thead v-table-border-bottom">
                             <tr>
-                                <td colSpan={11} rowSpan={4}/>
+                                <td colSpan={11} rowSpan={4} className="v-relative-wrapper">
+                                    <Input type="textarea" value={title} className="v-table-textarea v-text-center v-text-input" autosize={{ maxRows: 2 }}
+                                        onChange={this.handleTitleChange.bind(this)}/>
+                                    {
+                                        componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
+                                    }
+                                     <div className="v-table-sample-time">
+                                        <span style={{marginRight: 20}}>{ firstSampleTime ? `Form: ${firstSampleTime}` : ''}</span>
+                                        <span>{ lastSampleTime ? `To: ${lastSampleTime}` : ''}</span>
+                                    </div> 
+                                </td>
                                 {tableHeadTd}
                             </tr>
                             <tr/>
@@ -150,7 +173,16 @@ class ProductQualityTable extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        return nextProps.data != this.props.data;
+        return nextProps.data != this.props.data || nextProps.title != this.props.title;
+    }
+
+    handleTitleChange(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        let value = e.target.value;
+        const { onChange } = this.props;
+        onChange && onChange(value);
     }
 
     getDimensionData() {
