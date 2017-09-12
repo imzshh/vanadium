@@ -27,7 +27,7 @@ export function getPaginationConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 50
+        value: 100
     },{
         name: 'height',
         value: 30
@@ -99,6 +99,9 @@ export function getPaginationConfig(lang) {
             },{
                 value: 'pageNumFull',
                 name: lang.pageNumFull(1,100)
+            },{
+                value: 'pageOf',
+                name: `Page: 1 of 100`
             }]
         },
         valueSource: 'specified',
