@@ -63,7 +63,7 @@ class HistogramPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getHistogramData();
+        this.getHistogramData(false);
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -89,11 +89,11 @@ class HistogramPage extends Component {
         options && ExportAction('histogramReport', options);
     }
 
-    getHistogramData(){
+    getHistogramData(isPrompt=true){
         if (this.state.isLoading) {
             return;
         }
-        const options = this.setRequestParams();
+        const options = this.setRequestParams(isPrompt);
         options && this.setState({
             isLoading : true
         },() => {
@@ -101,9 +101,10 @@ class HistogramPage extends Component {
         });
     }
 
-    setRequestParams(){
+    setRequestParams(isPrompt=true){
         const {pointId} = this.props.params;
-        if(!pointId){
+        let dimensionId = parseInt(pointId,10);
+        if(!dimensionId){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
             return null;
@@ -114,7 +115,7 @@ class HistogramPage extends Component {
             timeTo,
             codes,
             limit,
-            dimensionId: pointId
+            dimensionId: dimensionId
         };
     }
 

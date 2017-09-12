@@ -107,7 +107,7 @@ class TendencyPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getMetricsSet();
+        this.getMetricsSet(false);
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -175,11 +175,11 @@ class TendencyPage extends Component {
         options && ExportAction('tendencyReport', options);
     }
 
-    getMetricsSet(){
+    getMetricsSet(isPrompt=true){
         if (this.state.isLoading) {
             return;
         }
-        const options = this.setRequestParams();
+        const options = this.setRequestParams(isPrompt);
         options && this.setState({
             isLoading : true
         },() => {
@@ -204,8 +204,12 @@ class TendencyPage extends Component {
                 }
             }
         }
+        let dimensionId = parseInt(pointId,10);
+        if(!dimensionId){
+            return;
+        }
         const options = {
-            dimensionId: pointId,
+            dimensionId: dimensionId,
             timeFrom: timeFrom,
             timeTo: timeTo,
             orderBy: 'occurredAt'
@@ -213,11 +217,12 @@ class TendencyPage extends Component {
         this.dimensionActivitiesRequest(metricSet,options);
     }
 
-    setRequestParams(){
+    setRequestParams(isPrompt=true){
         const {pointId} = this.props.params;
-        if(!pointId){
+        let dimensionId = parseInt(pointId,10);
+        if(!dimensionId){
             const {lang} = this.props;
-            message.error(lang.noPointSelect);
+            isPrompt && message.error(lang.noPointSelect);
             return null;
         }
         const {timeFrom, timeTo, codes, limit} = this.state.sampleFormData || {};
@@ -226,7 +231,7 @@ class TendencyPage extends Component {
             timeTo: timeTo,
             codes: codes,
             limit: limit,
-            dimensionIds: [parseInt(pointId,10)],
+            dimensionIds: [dimensionId],
             includeDimensionStatistic: true
         };
     }

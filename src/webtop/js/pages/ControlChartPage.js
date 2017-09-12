@@ -128,7 +128,7 @@ class ControlChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getControlChartsData();
+        this.getControlChartsData(false);
     }
 
     componentDidUpdate(nextProps, nextState) {
@@ -171,14 +171,14 @@ class ControlChartPage extends Component {
         });
     }
 
-    setRequestParams(){
+    setRequestParams(isPrompt=true){
         const {lang} = this.props;
         const {pointId} = this.props.params;
         const {sampleSettings, controlChartModes, subGroupCapacity} = this.state;
         const {limit, timeFrom, timeTo, codes} = sampleSettings || {};
-
-        if(!pointId){
-            message.error(lang.noPointSelect);
+        let dimensionId = parseInt(pointId,10);
+        if(!dimensionId){
+            isPrompt && message.error(lang.noPointSelect);
             return null;
         }
         return {
@@ -188,15 +188,15 @@ class ControlChartPage extends Component {
             codes: codes,
             controlChartModes: controlChartModes,
             subGroupCapacity: subGroupCapacity,
-            dimensionId: pointId
+            dimensionId: dimensionId
         };
     }
 
-    getControlChartsData(){
+    getControlChartsData(isPrompt=true){
         if (this.state.isLoading) {
             return;
         }
-        const options = this.setRequestParams();
+        const options = this.setRequestParams(isPrompt);
         if(!options){
             return;
         }
