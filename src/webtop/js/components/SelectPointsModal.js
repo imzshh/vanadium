@@ -77,9 +77,9 @@ class SelectPointsModal extends Component {
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
-                scroll: { y: 420 },
-                bodyStyle: {height: 420},
-                pagination: { pageSize: pageSize ,total:dataSource.length},
+                scroll: { y: 470 },
+                bodyStyle: {height: 470},
+                pagination: false,
                 locale: {emptyText: ''}
             };
         }
