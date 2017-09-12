@@ -9,6 +9,8 @@ import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
 import FMOutOfToleranceDistributionBox from './FMOutOfToleranceDistributionBox';
+import { Input } from 'antd';
+
 import * as modelApi from '../../apis/modelApi';
 
 class FMOutOfToleranceDistributionChart extends Component {
@@ -16,13 +18,14 @@ class FMOutOfToleranceDistributionChart extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            isLoading: false
+            isLoading: false,
+            sampleCode: ''
         };
     }
 
     render() {
-        const {params,chartConfig,componentState,lang,dataSource,dimensionsInPart} = this.props;
-        const {isLoading} = this.state;
+        const {params,chartConfig,componentState,lang,dataSource,dimensionsInPart,title} = this.props;
+        const {isLoading,sampleCode} = this.state;
         const {partId} = params || {};
 
         const contentClassName = isLoading || !dataSource || !dimensionsInPart ? 'v-hide-div' : '';
@@ -48,11 +51,20 @@ class FMOutOfToleranceDistributionChart extends Component {
 
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
-                <div className="v-distribution-chart">
-                    <div ref="distributionChart" className='v-report-chart'/>
+                <div className="v-distribution-header">
+                    <Input type="textarea" value={title} className="v-table-textarea v-text-input" autosize={{ minRows: 1,maxRows: 3 }}/>
+                    {
+                        sampleCode && <div className="v-sample-info">Sample: {sampleCode}</div>
+                    }
+                    <div className="v-shade-container"></div>
                 </div>
-                <div className="v-distribution-chart-box">
-                    <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
+                <div className="v-distribution-body">
+                    <div className="v-distribution-chart">
+                        <div ref="distributionChart" className='v-report-chart'/>
+                    </div>
+                    <div className="v-distribution-chart-box">
+                        <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
+                    </div>
                 </div>
             </div>
         }
@@ -61,11 +73,23 @@ class FMOutOfToleranceDistributionChart extends Component {
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={isShowPrompt} title={lang.FMOutOfToleranceDistributionChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
-                    <div className="v-distribution-chart">
-                        <div ref="distributionChart" className='v-report-chart'/>
+                    <div className="v-distribution-header">
+                        <Input type="textarea" value={title} className="v-table-textarea v-text-input" autosize={{ minRows: 1,maxRows: 3 }}
+                                            onChange={this.handleTitleChange.bind(this)}/>
+                        {
+                            componentState == 'view' && <div className="v-shade-container"></div>
+                        }
+                        { 
+                            sampleCode && <div className="v-sample-info">Sample: {sampleCode}</div>
+                        }
                     </div>
-                    <div className="v-distribution-chart-box">
-                        <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
+                    <div className="v-distribution-body">
+                        <div className="v-distribution-chart">
+                            <div ref="distributionChart" className='v-report-chart'/>
+                        </div>
+                        <div className="v-distribution-chart-box">
+                            <FMOutOfToleranceDistributionBox data={outOfToleranceGroups}/>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -122,15 +146,32 @@ class FMOutOfToleranceDistributionChart extends Component {
         this.isMountedFlag = false;
     }
 
+    handleTitleChange(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        let value = e.target.value;
+        const { onChange } = this.props;
+        onChange && onChange(value);
+    }
+
     parseDataSources(){
         const {dataSource} = this.props;
         const {dimensions} = dataSource || {};
         const dimensionsJson = {};
         let cycleId = null;
+        let cycleCode = '';
         dimensions && dimensions.forEach(dimension => {
-            const lastMetric = dimension.metrics && dimension.metrics[0];
-            lastMetric && cycleId != null && (cycleId = lastMetric.cycleId);
+            const len = dimension.metrics && dimension.metrics.length;
+            const lastMetric = len && dimension.metrics && dimension.metrics[len - 1];
+            if(lastMetric && !cycleId){
+                cycleId = lastMetric.cycleId;
+                cycleCode = lastMetric.cycle && lastMetric.cycle.code;
+            }
             dimensionsJson['dimension_'+dimension.id] = lastMetric && lastMetric.deviation;
+        });
+        this.setState({
+            sampleCode: cycleCode
         });
         return dimensionsJson;
     }
@@ -147,6 +188,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         const outOfToleranceFourGroup = [];
         const outOfToleranceFiveGroup = [];
         const deviationOfDimensions = this.deviationOfDimensions || {};
+        let sampleCode = '';
         if(dimensionsInPart && regionId){
             const {regions,dimensions} = dimensionsInPart;
             let dimensionIdsInRegion = [];
@@ -304,7 +346,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             name: '>2.0mm',
             data: outOfToleranceFiveGroup
         }];
-        return {totalOutOfTolerances,outOfToleranceGroups};
+        return {totalOutOfTolerances,outOfToleranceGroups,sampleCode};
     }
 
     setDistributionChart() {

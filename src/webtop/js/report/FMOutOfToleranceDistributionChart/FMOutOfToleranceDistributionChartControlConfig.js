@@ -117,5 +117,8 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
             }],
         },
         value: 'percentage'
+    },{
+        name: 'title',
+        value: ''
     }];
 }
