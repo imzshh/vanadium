@@ -100,3 +100,27 @@
     }
   }
 }
+
+.v-dimension-group-title {
+    height: 30px;
+    line-height: 30px;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 10px;
+
+    &-icon {
+        float: right;
+    }
+}
+
+.v-dimension-item {
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    font-size: 12px;
+    cursor: pointer;
+
+    &-selected {
+        background-color: #ecf6fd;
+    }
+}
