@@ -94,9 +94,9 @@ class PreviewReportTemplatePage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
-    handleComponentDataLoaded(){
+    handleComponentDataLoaded(type){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
-        console.log(22222,this.pageDataLoadCount);
+        console.log(22222,this.pageDataLoadCount,type);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             const {isArchive} = this.props.params || {};
             if(isArchive){

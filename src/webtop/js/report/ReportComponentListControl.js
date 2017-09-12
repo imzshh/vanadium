@@ -106,12 +106,12 @@ class ReportComponentListControl extends Component {
                                 <FontAwesome type="plus"/>
                             </div>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
+                        {/* <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
                             <FontAwesome type="square-o"/><span>{lang.dimensionInfoBox}</span>
                             <div className="v-add-multiple-btn" onClick={this.handleAddMultipleDimensions.bind(this)}>
                                 <FontAwesome type="plus"/>
                             </div>
-                        </li>
+                        </li> */}
                         <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
                             <FontAwesome type="line-chart"/><span>{lang.cpCpkReport}</span>
                         </li>
