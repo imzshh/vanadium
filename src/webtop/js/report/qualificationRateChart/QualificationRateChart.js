@@ -147,14 +147,14 @@ class QualificationRateChart extends Component {
         }
         if(average != null){
             const top = parentHeight * (100 - average)/100;
-            average = average.toFixed(2);
+            average = average && average.toFixed(2);
             $averageLineDOM.style.top = `${top}px`;
             $averageLineDOM.style.color = webtopUtility.getBlackColor();
             $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
         }
         if(alarm != null){
             const top = parentHeight * (100 - alarm)/100;
-            alarm = alarm.toFixed(2);
+            alarm = alarm && alarm.toFixed(2);
             $alarmLineDOM.style.top = `${top}px`;
             $alarmLineDOM.style.color = webtopUtility.getBlackColor();
             $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;

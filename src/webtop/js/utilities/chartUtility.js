@@ -762,7 +762,7 @@ export function setDistributionChart(chartData,chartSet) {
         }
     }
 
-    const barWidth = "45%";
+    const barWidth = "30%";
     const labelColor = webtopUtility.getBlackColor();
     const borderColor = webtopUtility.getBlackColor();
     const borderWidth = 1;
@@ -1434,19 +1434,19 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 let greenPercentage = total ? (greenData / total) * 100 : 0.00;
                 let yellowPercentage = total ? (yellowData / total) * 100 : 0.00;
                 yAxisGreen.push({
-                    value: total ? (greenData * 100 / total).toFixed(2) : 0.00
+                    value: total && greenData ? (greenData * 100 / total).toFixed(2) : ''
                 });
                 yAxisYellow.push({
-                    value: total ? (yellowData * 100 / total).toFixed(2) : 0.00
+                    value: total && yellowData ? (yellowData * 100 / total).toFixed(2) : ''
                 });
                 yAxisRed.push({
-                    value: total ? (redData * 100 / total).toFixed(4) : 0.00
+                    value: total && redData ? (redData * 100 / total).toFixed(4) : ''
                 });
                 yAxisFuchsia.push({
-                    value: total ? (fuchsiaData * 100 / total).toFixed(4) : 0.00
+                    value: total && fuchsiaData ? (fuchsiaData * 100 / total).toFixed(4) : ''
                 });
                 yAxisGray.push({
-                    value: total ? (grayData * 100 / total).toFixed(4) : 0.00
+                    value: total && grayData ? (grayData * 100 / total).toFixed(4) : ''
                 });
                 
                 let label = greenPercentage + yellowPercentage;
@@ -1475,8 +1475,8 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             });
         }
         if(showFormatter == 'percentage'){
-            averagePassRateLine = sampleCount ? (passRateLine/sampleCount).toFixed(2) : 0.00;
-            alarmLine = averagePassRateLine - 5;
+            averagePassRateLine = sampleCount && passRateLine ? (passRateLine/sampleCount).toFixed(2) : '';
+            alarmLine = averagePassRateLine - 5 || '';
             chartData.forEach(item => {
                 averagePassRateYAxis.push(averagePassRateLine);
                 alarmYAxis.push(alarmLine);
@@ -1709,8 +1709,8 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             borderWidth: 1,
             top: isShowLegend && legend && legend.length ? 30 : 8,
             left: 50,
-            right: 0,
-            bottom: 5,
+            right: 1,
+            bottom: 8,
             containLabel: false
         },
         xAxis: {

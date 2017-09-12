@@ -85,7 +85,7 @@ class ReportHeaderToolControl extends Component {
                     </li> : ''
                 }
                 <li className="v-header-tool-li" onClick={this.handleExportReport.bind(this)}>
-                    <Tooltip placement="top" title={lang.export}>
+                    <Tooltip placement="top" title={lang.exportPDF}>
                         <span><FontAwesome type="share-square-o"/></span>
                     </Tooltip>
                 </li>
@@ -354,6 +354,10 @@ class ReportHeaderToolControl extends Component {
                     const componentAttributes = component.attributes;
                     const componentAttributeList = [];
                     componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {
+                        const componentAttribute = componentAttributes[cPageAttrKey];
+                        if(!componentAttribute.name){
+                            componentAttribute.name = cPageAttrKey;
+                        }
                         componentAttributeList.push(componentAttributes[cPageAttrKey]);
                     });
                     component.attributes = componentAttributeList;
