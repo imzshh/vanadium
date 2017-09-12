@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import reactDOM from 'react-dom';
+import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -12,6 +13,7 @@ import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 import PartSizeQualificationRateTable from './PartSizeQualificationRateTable';
+import { Input } from "antd";
 
 class PartSizeQualificationRateChart extends Component {
 
@@ -26,12 +28,12 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     render() {
-        const {params,chartConfig,componentState,lang,dataSource} = this.props;
+        const {params,chartConfig,componentState,lang,dataSource,title} = this.props;
         const {isLoading,barLabels} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,codes} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        const contentClassName = isLoading || !dataSource ? 'v-hide-div' : '';
+        const contentClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-relative-wrapper';
 
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
@@ -49,9 +51,36 @@ class PartSizeQualificationRateChart extends Component {
             }
         }
 
+        const { beginTime } = this.getFirstSampleInfo() || {};
+        const { endTime, lastWeek } = this.getLastSampleInfo() || {};
+        
         let labelLen = barLabels && barLabels.length || 1;
+       
         if(componentState == 'export'){
             return <div className='v-relative-wrapper v-background-color-white' style={borderStyle}>
+                <div className="v-PartSizeQualificationRate-header">
+                    <div className="v-PartSizeQualificationRate-header">
+                        <div className="v-PartSizeQualificationRate-header-line">
+                            <div>
+                                <span className="v-line-item v-mean-pass-rate-line"></span><span>{lang.meanQualificationRate}</span>
+                            </div>
+                            <div style={{marginTop: 10}}>
+                                <span className="v-line-item v-alarm-line"></span><span>{lang.alarmLine}</span>
+                            </div>
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-title">
+                            <Input type="textarea" value={title} className="v-textarea v-text-input" autosize={{ maxRows: 3 }}/>
+                            <div className="v-shade-container"></div>
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-time">
+                            <span style={{marginRight: 20}}>{ beginTime ? `Form: ${beginTime}` : ''}</span>
+                            <span>{ beginTime ? `To: ${endTime}` : ''}</span>
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-sample">
+                             {lastWeek || 'sdfasfa'}
+                        </div>
+                    </div>
+                </div>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                     <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
@@ -69,11 +98,36 @@ class PartSizeQualificationRateChart extends Component {
                 </div>
             </div>
         }
+   
         return (
             <div className="v-relative-wrapper v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
+                    <div className="v-PartSizeQualificationRate-header">
+                        <div className="v-PartSizeQualificationRate-header-line">
+                            <div>
+                                <span className="v-line-item v-mean-pass-rate-line"></span><span>{lang.meanQualificationRate}</span>
+                            </div>
+                            <div style={{marginTop: 10}}>
+                                <span className="v-line-item v-alarm-line"></span><span>{lang.alarmLine}</span>
+                            </div>
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-title">
+                            <Input type="textarea" value={title} className={`v-textarea v-text-input`} autosize={{ maxRows: 3 }}
+                                onChange={this.handleTitleChange.bind(this)}/>
+                            {
+                                componentState == 'view' && <div className="v-shade-container"></div>
+                            }
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-time">
+                            <span style={{marginRight: 20}}>{ beginTime ? `Form: ${beginTime}` : ''}</span>
+                            <span>{ endTime ? `To: ${endTime}` : ''}</span>
+                        </div>
+                        <div className="v-PartSizeQualificationRate-header-sample">
+                             {lastWeek || 'sdfasfa'}
+                        </div>
+                    </div>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                         <div className="v-PartSizeQualificationRate-chart-label" ref="averageLineDOM"></div>
@@ -151,6 +205,49 @@ class PartSizeQualificationRateChart extends Component {
         this.isMountedFlag = false;
     }
 
+    handleTitleChange(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        let value = e.target.value;
+        const { onChange } = this.props;
+        onChange && onChange(value);
+    }
+
+    getFirstSampleInfo(){
+        const { dataSource } = this.props;
+        let len = dataSource && dataSource.length || 0;
+        for(let i=0;i < len;i++){
+            const { beginTime, measuredCount, target } = dataSource[i];
+            const { detail } = target || {};
+            const { extraAttributes } = detail || {};
+            if(measuredCount){
+                return {
+                    beginTime: beginTime ? DateTime.parse(beginTime).toString() : '',
+                    firstWeek: extraAttributes && extraAttributes.MeasurementSN || ''
+                }
+            }
+        }
+        return null;
+    }
+
+    getLastSampleInfo(){
+        const { dataSource } = this.props;
+        let len = dataSource && dataSource.length || 0;
+        for(let i = len - 1; 0 < i; i--){
+            const { beginTime, measuredCount, target } = dataSource[i];
+            const { detail } = target || {};
+            const { extraAttributes } = detail || {};
+            if(measuredCount){
+                return {
+                    endTime: beginTime ? DateTime.parse(beginTime).toString() : '',
+                    lastWeek: extraAttributes && extraAttributes.MeasurementSN || ''
+                }
+            }
+        }
+        return null;
+    }
+
     setQualificationRateChart() {
         const {lang,params,chartConfig,dataSource,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang, isShowTooltip: !isMoving});
@@ -180,14 +277,14 @@ class PartSizeQualificationRateChart extends Component {
         }
         if(average != null){
             const top = parentHeight * (100 - average)/100;
-            average = average.toFixed(2);
+            average = average && average.toFixed(2);
             $averageLineDOM.style.top = `${top}px`;
             $averageLineDOM.style.color = webtopUtility.getBlackColor();
             $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
         }
         if(alarm != null){
             const top = parentHeight * (100 - alarm)/100;
-            alarm = alarm.toFixed(2);
+            alarm = alarm && alarm.toFixed(2);
             $alarmLineDOM.style.top = `${top}px`;
             $alarmLineDOM.style.color = webtopUtility.getBlackColor();
             $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;
@@ -242,7 +339,10 @@ class PartSizeQualificationRateChart extends Component {
 export default reduxUtility.connectComponent({
     component: PartSizeQualificationRateChart,
     stateProps: [
-        'lang'
+        'lang',
+        'parts',
+        'projects',
+        'plants'
     ],
     actionProps: [
         'setError'

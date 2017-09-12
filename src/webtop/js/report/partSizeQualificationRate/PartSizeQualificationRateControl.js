@@ -12,7 +12,7 @@ class PartSizeQualificationRateControl extends Component {
     render() {
         const {component,selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
         const formConfig = getPartSizeQualificationRateChartConfig(lang);
-        const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
+        const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,chartTitle,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit};
@@ -51,7 +51,7 @@ class PartSizeQualificationRateControl extends Component {
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataStatus={dataStatus} dataSource={qualificationRateData}
+                                                dataStatus={dataStatus} dataSource={qualificationRateData} title={chartTitle}
                                                 onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}
                                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -62,6 +62,7 @@ class PartSizeQualificationRateControl extends Component {
                      onClick={this.handleSelectPartSizeQualificationRateChart.bind(this)}>
                     <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={qualificationRateData}
+                                                    title={chartTitle} onChange={this.handleTextChange.bind(this)}
                                                     onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -87,6 +88,20 @@ class PartSizeQualificationRateControl extends Component {
         const {component,onComponentData} = this.props;
         const {id} = component || {};
         onComponentData && onComponentData({id,status,data});
+    }
+
+    handleTextChange(value){
+        const {component,onChange,index} = this.props;
+        const {attributes} = component || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.chartTitle){
+            attributesJson.chartTitle.value = value;
+        }else{
+            attributesJson.chartTitle = {value};
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        console.log(11212,currentComponent);
+        onChange && onChange(currentComponent,index);
     }
 
     handleMovePartSizeQualificationRateChart(e) {

@@ -85,9 +85,9 @@ class PartSizeQualificationRateTable extends Component {
         return(
             <div className="v-report-table">
                 <ul className="v-report-table-title">
-                    <li className="v-font-weight">No.</li>
-                    <li className="v-font-weight">Remark</li>
-                    <li className="v-font-weight">Week</li>
+                    <li>No.</li>
+                    <li>Remark</li>
+                    <li>Week</li>
                     <li style={{backgroundColor: webtopUtility.getRedColor()}}>
                         <div className="v-font-size" >{'>100%Tol.'}</div>
                     </li>
