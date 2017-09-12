@@ -139,8 +139,8 @@ class DimensionAttributeTable extends Component {
                     <li className="v-column-first v-table-ul-column">
                         {
                             imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
-                                                height={58}/> :
-                                <div style={{width: "100%",height: 58}}>{lang.noSelectedImage}</div>
+                                                height={'100%'}/> :
+                                <div style={{width: "100%",height: "100%"}}>{lang.noSelectedImage}</div>
                         }
                     </li>
                     <li className="v-column-second v-table-ul-column">

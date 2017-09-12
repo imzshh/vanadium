@@ -22,6 +22,7 @@ class DimensionAttributeControl extends Component {
             position: 'absolute',
             top,
             left,
+            height: width * (1/15.5),
             width
         };
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
