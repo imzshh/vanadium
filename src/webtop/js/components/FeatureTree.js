@@ -23,8 +23,12 @@ class FeatureTree extends Component {
     render() {
         const { parts, partId, regionId, lang, loading } = this.props;
         const { searchValue, selectedKey } = this.state;
-        let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
         
+        const dimension = {};
+        if(selectedKey){
+            dimension[selectedKey] = true;
+        }
+
         return (
             <div className="v-relative-container">
                 <div className='v-feature-input'>
@@ -34,8 +38,8 @@ class FeatureTree extends Component {
                 <div className='v-feature-list'>
                     {
                         loading ? <LoadingControl isLoading={loading}/> :
-                        <DimensionList selectedKey={selectedKey} partId={partId} searchValue={searchValue}
-                            onClick={this.handleSelectDimension.bind(this)}/>
+                        <DimensionList selectedKeys={dimension} partId={partId} searchValue={searchValue} itemClassName="v-text-center"
+                            onSelect={this.handleSelectDimension.bind(this)}/>
                     }
                 </div>
             </div>
@@ -57,9 +61,13 @@ class FeatureTree extends Component {
         });
     }
 
-    handleSelectDimension(key) {
+    handleSelectDimension(keys,dimensionIds) {
+        const dimensionId = dimensionIds[0];
+        if(!dimensionId){
+            return;
+        }
         const {onCurrentNodeChanged} = this.props;
-        onCurrentNodeChanged && onCurrentNodeChanged([`dimension_${key}`]);
+        onCurrentNodeChanged && onCurrentNodeChanged([`dimension_${dimensionId}`]);
     }
 }
 

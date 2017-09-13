@@ -15,7 +15,7 @@ class DimensionList extends Component {
     }
 
     render(){
-        const { lang, selectedKeys={}, parts, partId, regionId, searchValue, type, selections=true } = this.props;
+        const { lang, selectedKeys={}, parts, partId, regionId, searchValue, type, selections=true, itemClassName='' } = this.props;
         const { shrinkKeys } = this.state;
 
         let normalIcon = null;
@@ -142,7 +142,7 @@ class DimensionList extends Component {
                                             }
                                         }
                                         
-                                        return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle}`}
+                                        return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle} ${itemClassName}`}
                                                     onClick={() => this.handleListenItemSelect(dimensionItem,selectedDimensionIds,selectedDimensions)}>
                                                     {iconHtml}
                                                     {
@@ -180,7 +180,7 @@ class DimensionList extends Component {
                                             selectedStyle = 'v-dimension-item-selected';
                                         }
                                     }
-                                    return <li key={item.id} className={`v-dimension-item ${selectedStyle}`}
+                                    return <li key={item.id} className={`v-dimension-item ${selectedStyle} ${itemClassName}`}
                                                 onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
                                                 {iconHtml}
                                                 {
@@ -222,10 +222,10 @@ class DimensionList extends Component {
         const { onSelect, type, selectedKeys={} } = this.props;
         let keys = {};
         const isSelected = !selectedKeys[key];
-        if(!type){
+        if(!type || type == 'radio'){
             keys[key] = isSelected;
-        }else if(type == 'radio'){
-            keys[key] = isSelected;
+            dimensionIds = [];
+            selectedDimensions = [];
         }else if(type == 'checkbox'){
             keys = Object.assign({},selectedKeys);
             if(isSelected){
@@ -239,8 +239,10 @@ class DimensionList extends Component {
             dimensionIds.push(item.id);
         }else{
             const rowIndex = selectedDimensions.findIndex(dimension => dimension.id == item.id);
-            selectedDimensions.splice(rowIndex,0);
-            dimensionIds.splice(rowIndex,0);
+            if(rowIndex != null){
+                selectedDimensions.splice(rowIndex,1);
+                dimensionIds.splice(rowIndex,1);
+            }
         }
         onSelect && onSelect(keys,dimensionIds,selectedDimensions);
     }
