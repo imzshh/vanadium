@@ -142,6 +142,9 @@ class ReportParamsSetBox extends Component {
                 },{
                     value: 'pageNumFull',
                     name: lang.pageNumFull(pageNum,total)
+                },{
+                    value: 'pageOf',
+                    name: `Page: ${pageNum} of ${total}`
                 }];
                 attribute.controlProps = controlProps;
             }

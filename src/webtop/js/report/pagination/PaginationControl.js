@@ -34,6 +34,9 @@ class PaginationControl extends Component {
             case 'pageNumFull':
                 paginationContent = lang.pageNumFull(pageNum,total);
                 break;
+            case 'pageOf':
+                paginationContent = `Page: ${pageNum} of ${total}`;
+                break;
         }
         const textStyle = {
             textAlign: horizontalAlignment || 'left',

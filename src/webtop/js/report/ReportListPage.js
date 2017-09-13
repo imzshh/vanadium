@@ -91,7 +91,7 @@ class ReportListPage extends Component {
                                                     </Tooltip>
                                                 </div>
                                                 <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.exportReport}>
+                                                    <Tooltip placement="top" title={lang.backupReport}>
                                                         <a href={`/export/report?reportId=${item.get('id')}`}>
                                                             <FontAwesome type="share-square-o" />
                                                         </a>

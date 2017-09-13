@@ -1,29 +1,25 @@
 @import "../components/variables";
 
 .v-report-table {
-  margin-top: 5px;
   position: relative;
 }
 
 .v-report-table-title {
   display: inline-block;
-  border: 1px solid $border-color;
+  border: 1px solid $report-border-color;
   border-right: none;
   width: 50px;
   li {
-    height: 21px;
+    height: 18px;
     width: 100%;
     text-align: center;
-    line-height: 21px;
-  }
-  .v-font-weight {
-    font-weight: 600;
+    line-height: 18px;
   }
   .v-font-size {
     font-size: 8px;
   }
   li:not(:last-child) {
-    border-bottom: 1px solid $border-color;
+    border-bottom: 1px solid $report-border-color;
   }
 }
 
@@ -35,29 +31,32 @@
   bottom: 0;
   .ant-table-tbody > tr > td {
     padding: 0;
+    border-color: $report-border-color;
   }
   .ant-table-small,.ant-table {
     border-radius: 0;
+    border-color: $report-border-color;
   }
 }
 
 .v-table-td-content {
   width: 100%;
-  padding-top: 1px;
-  height: 20px;
-  font-weight: 600;
+  height: 17px;
+  line-height: 17px;
   text-align: center;
   overflow: hidden;
 }
+
 .v-table-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
 }
+
 .v-product-quality-table {
   display: table;
   border-collapse:collapse;
-  border: 1px solid $border-color;
+  border: 1px solid $report-border-color;
   width: 100%;
   height: 100%;
   .v-product-quality-table-thead,.v-product-quality-table-tbody,.v-product-quality-table-tfoot {
@@ -67,36 +66,54 @@
       box-sizing: border-box;
     }
     tr:not(:last-child) {
-      border-bottom: 1px solid $border-color;
+      border-bottom: 1px solid $report-border-color;
     }
     tr > td {
       display: table-cell;
       box-sizing: border-box;
       padding: 0;
       text-align: center;
-      color: #000000;
+      color: $black-color;
     }
     tr > td:not(:last-child) {
-      border-right: 1px solid $border-color;
+      border-right: 1px solid $report-border-color;
     }
     .v-td-bg-green {
-      background-color: green;
+      background-color: $report-green-color;
     }
     .v-td-bg-red {
-      background-color: red;
+      background-color: $report-red-color;
     }
     .v-td-bg-yellow {
-      background-color: yellow;
+      background-color: $report-yellow-color;
     }
   }
 
   .v-table-border-bottom {
-    border-bottom: 1px solid $border-color;
+    border-bottom: 1px solid $report-border-color;
   }
 
   .v-sample-code-rotate-show {
-    transform: rotate(270deg);
-    -webkit-transform: rotate(270deg);
+    writing-mode: vertical-lr;
+    text-align: center;
+  }
+
+  .v-table-sample-time {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    font-size: 6px;
+  }
+}
+
+.v-table-textarea {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+  border-radius: 0;
+
+  &:not(:focus){
+    border: 1px solid #FFFFFF;
   }
 }
 
@@ -110,12 +127,12 @@
 
 .v-head-td-border-left {
   box-sizing: border-box;
-  border-left: 1px solid $border-color;
+  border-left: 1px solid $report-border-color;
 }
 
 .v-dimension-attribute-table {
   width: 100%;
-  height: 60px;
+  height: 100%;
   box-sizing: border-box;
   background-color: #FFFFFF;
   .v-table-ul-column {
@@ -124,16 +141,14 @@
     height: 100%;
     &:not(:last-child){
       box-sizing: border-box;
-      border-right: 1px solid $border-color;
+      border-right: 1px solid $report-border-color;
     }
   }
   .v-table-ul-row {
     display: block;
-    height: 19px;
-    line-height: 19px;
+    height: 33.333333333%;
     padding: 0 2px;
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 12px;
     white-space: nowrap; 
     overflow: hidden; 
     text-overflow: ellipsis;
@@ -141,7 +156,7 @@
     
     &:not(:last-child){
       box-sizing: border-box;
-      border-bottom: 1px solid $border-color;
+      border-bottom: 1px solid $report-border-color;
     }
   }
   .v-column-first {
@@ -163,8 +178,8 @@
     width: 20%;
   }
   .v-dimension-info-list {
-    font-size: 8px;
-    line-height: 8px;
+    font-size: 6px;
+    line-height: 6px;
     padding-left: 2px;
   }
 }

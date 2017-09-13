@@ -26,17 +26,22 @@ export function getDimensionChartConfig(lang) {
     },{
         name: 'height',
         value: 160
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderWidth,
+    }
+    // ,{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderWidth,
+    //     name: 'borderWidth',
+    //     controlType: 'number',
+    //     controlProps: {
+    //         min: 0,
+    //         step: 1,
+    //     },
+    //     valueSource: 'specified',
+    //     value: 1,
+    // }
+    ,{
         name: 'borderWidth',
-        controlType: 'number',
-        controlProps: {
-            min: 0,
-            step: 1,
-        },
-        valueSource: 'specified',
         value: 1,
     },{
         groupName: lang.border,

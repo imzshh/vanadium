@@ -21,7 +21,7 @@ class DimensionAttributeTable extends Component {
     render() {
         const { lang, dataSource, params, config, selected, componentState, parts, plants, projects } = this.props;
         const { isLoading } = this.state;
-        const { imageData, total, pageNum } = params || {};
+        const { imageData, total, pageNum, client, operator } = params || {};
         const { borderColor, borderWidth, borderType } = config || {};
         const borderStyle = {
             border: `${borderWidth}px ${borderType} ${borderColor}`
@@ -139,8 +139,8 @@ class DimensionAttributeTable extends Component {
                     <li className="v-column-first v-table-ul-column">
                         {
                             imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
-                                                height={58}/> :
-                                <div style={{width: "100%",height: 58}}>{lang.noSelectedImage}</div>
+                                                height={'100%'}/> :
+                                <div style={{width: "100%",height: "100%"}}>{lang.noSelectedImage}</div>
                         }
                     </li>
                     <li className="v-column-second v-table-ul-column">
@@ -152,7 +152,7 @@ class DimensionAttributeTable extends Component {
                                 Plant: {plantName}
                             </li>
                             <li className="v-table-ul-row">
-                                Client: {'\<n/a\>'}
+                                Client: {client || '\<n/a\>'}
                             </li>
                         </ul>
                     </li>
@@ -165,7 +165,7 @@ class DimensionAttributeTable extends Component {
                                 Part name: {partName}
                             </li>
                             <li className="v-table-ul-row">
-                                Operator: {'\<n/a\>'}
+                                Operator: {operator || '\<n/a\>'}
                             </li>
                         </ul>
                     </li>

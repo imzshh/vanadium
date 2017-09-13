@@ -17,6 +17,46 @@ const confirm = Modal.confirm;
 import * as usersApi from '../apis/usersApi';
 import * as permissionApi from '../apis/permissionApi';
 
+class UserName extends Component {
+
+    constructor(props){
+        super(props);
+        
+    }
+
+    render(){
+        const {value,disabled=false,lang} = this.props;
+
+        const btnStyle = {
+            position: 'absolute',
+            top: 2,
+            left: '102%'
+        };
+        return (
+            <div className="v-position-relative">
+                <Input value={value} disabled={disabled} onChange={this.handleUserNameChange.bind(this)}/>
+                <Button type="primary" style={btnStyle} onClick={ this.handleRandomUserName.bind(this) }>{lang.randomLoginName}</Button>
+            </div>
+        )
+    }
+
+    handleUserNameChange(e){
+        const { onChange } = this.props;
+        onChange && onChange(e.target.value);
+    }
+
+    handleRandomUserName(){
+        const { onChange } = this.props;
+        const charArray = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
+        let userName = '';
+        for(let i=0; i < 5; i++){
+            const charIndex = Math.round(Math.random() * 25);
+            userName += charArray[charIndex];
+        }
+        onChange && onChange(userName);
+    }
+}
+
 class UserForm extends Component {
 
     render() {
@@ -29,65 +69,72 @@ class UserForm extends Component {
             rules: [
                 {required: true, message: lang.loginNameNotNull}
             ],
+            controlType: UserName,
+            valuePropName: 'value',
+            trigger: 'onChange',
             controlPropsMapper: (controlProps, data) => {
+                controlProps.disabled = !!objectUtility.getValue(data, 'id');
+                controlProps.lang = lang;
+                return controlProps;
+            },
+        },
+        {
+            id: 'password',
+            label: lang.loginPassword,
+            required: true,
+            rules: [
+                {required: true, message: lang.passwordNullError}
+            ],
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.type = 'password';
                 controlProps.disabled = !!objectUtility.getValue(data, 'id');
                 return controlProps;
             },
         },
-            {
-                id: 'password',
-                label: lang.loginPassword,
-                controlPropsMapper: (controlProps, data) => {
-                    controlProps.type = 'password';
-                    controlProps.disabled = !!objectUtility.getValue(data, 'id');
-                    return controlProps;
-                },
-            },
-            {
-                id: 'name',
-                label: lang.fullName,
-                required: true,
-                rules: [
-                    {required: true, message: lang.userNameNotNull}
-                ],
-            },
-            {
-                id: 'email',
-                label: lang.userEmail,
-            },
-            {
-                id: 'mobile',
-                label: lang.userMobilePhone,
-            },
-            {
-                id: 'departmentId',
-                label: lang.department,
-                controlType: Select,
-                controlChildren: this.getDepartmentsSelectOptions(),
-                fieldOptionsMapper: (fieldOptions, data) => {
-                    fieldOptions.value = fieldOptions.value ? fieldOptions.value + '' : '';
-                    fieldOptions.initialValue = fieldOptions.initialValue ? fieldOptions.initialValue + '' : '';
-                    return fieldOptions;
+        {
+            id: 'name',
+            label: lang.fullName,
+            required: true,
+            rules: [
+                {required: true, message: lang.userNameNotNull}
+            ],
+        },
+        {
+            id: 'email',
+            label: lang.userEmail,
+        },
+        {
+            id: 'mobile',
+            label: lang.userMobilePhone,
+        },
+        {
+            id: 'departmentId',
+            label: lang.department,
+            controlType: Select,
+            controlChildren: this.getDepartmentsSelectOptions(),
+            fieldOptionsMapper: (fieldOptions, data) => {
+                fieldOptions.value = fieldOptions.value ? fieldOptions.value + '' : '';
+                fieldOptions.initialValue = fieldOptions.initialValue ? fieldOptions.initialValue + '' : '';
+                return fieldOptions;
+            }
+        },
+        {
+            id: 'permittedFunctionCodes',
+            label: lang.permission,
+            controlType: SystemFunctionTree,
+            valuePropName: 'selectedKeys',
+            trigger: 'onSelectedKeysChange',
+            controlValueMapper: (data) => {
+                let permittedFunctionCodes = [];
+                const systemPermissions = objectUtility.getValue(data, 'systemPermissions');
+                if (systemPermissions) {
+                    systemPermissions.forEach(systemPermission => {
+                        permittedFunctionCodes.push(objectUtility.getValue(systemPermission, 'functionCode'));
+                    });
                 }
-            },
-            {
-                id: 'permittedFunctionCodes',
-                label: lang.permission,
-                controlType: SystemFunctionTree,
-                valuePropName: 'selectedKeys',
-                trigger: 'onSelectedKeysChange',
-                controlValueMapper: (data) => {
-                    let permittedFunctionCodes = [];
-                    const systemPermissions = objectUtility.getValue(data, 'systemPermissions');
-                    if (systemPermissions) {
-                        systemPermissions.forEach(systemPermission => {
-                            permittedFunctionCodes.push(objectUtility.getValue(systemPermission, 'functionCode'));
-                        });
-                    }
-                    return permittedFunctionCodes;
-                }
-            },
-        ];
+                return permittedFunctionCodes;
+            }
+        }];
 
         const layout = {
             labelSpan: 6,

@@ -205,5 +205,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
             }],
         },
         value: 'percentage'
+    },{
+        name: 'chartTitle',
+        value: ''
     }];
 }

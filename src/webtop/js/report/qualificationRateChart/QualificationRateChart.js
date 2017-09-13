@@ -140,21 +140,23 @@ class QualificationRateChart extends Component {
         const $averageLineDOM = reactDOM.findDOMNode(this.refs.averageLineDOM);
         const $alarmLineDOM = reactDOM.findDOMNode(this.refs.alarmLineDOM);
         const parentHeight = $chart && $chart.offsetHeight;
-        const average = this.averageLineValue;
-        const alarm = this.alarmLineValue;
+        let average = this.averageLineValue;
+        let alarm = this.alarmLineValue;
         if(!$averageLineDOM || !$alarmLineDOM){
             return;
         }
         if(average != null){
             const top = parentHeight * (100 - average)/100;
+            average = average && average.toFixed(2);
             $averageLineDOM.style.top = `${top}px`;
-            $averageLineDOM.style.color = webtopUtility.getBlueColor();
+            $averageLineDOM.style.color = webtopUtility.getBlackColor();
             $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
         }
         if(alarm != null){
             const top = parentHeight * (100 - alarm)/100;
+            alarm = alarm && alarm.toFixed(2);
             $alarmLineDOM.style.top = `${top}px`;
-            $alarmLineDOM.style.color = webtopUtility.getRedColor();
+            $alarmLineDOM.style.color = webtopUtility.getBlackColor();
             $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;
         }
     }

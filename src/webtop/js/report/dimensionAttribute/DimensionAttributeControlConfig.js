@@ -27,21 +27,26 @@ export function getDimensionAttributeConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 1088
+        value: 930
     },{
         name: 'height',
         value: 60
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderWidth,
+    }
+    // ,{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderWidth,
+    //     name: 'borderWidth',
+    //     controlType: 'number',
+    //     controlProps: {
+    //         min: 0,
+    //         step: 1,
+    //     },
+    //     valueSource: 'specified',
+    //     value: 1,
+    // }
+    ,{
         name: 'borderWidth',
-        controlType: 'number',
-        controlProps: {
-            min: 0,
-            step: 1,
-        },
-        valueSource: 'specified',
         value: 1,
     },{
         groupName: lang.border,
@@ -81,7 +86,7 @@ export function getDimensionAttributeConfig(lang) {
         },
         value: ''
     },{
-        groupName: lang.image,
+        groupName: lang.basic,
         groupId: 1,
         label: lang.image,
         name: 'imageData',
@@ -89,6 +94,22 @@ export function getDimensionAttributeConfig(lang) {
         controlProps: {
             type: 'image'
         },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 1,
+        label: "Client",
+        name: 'client',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 1,
+        label: "Operator",
+        name: 'operator',
+        controlType: 'string',
         valueSource: 'specified',
         value: ''
     }];

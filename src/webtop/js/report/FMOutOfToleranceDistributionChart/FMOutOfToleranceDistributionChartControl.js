@@ -14,7 +14,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         const {component,selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
-            borderType} =objectUtility.integratedReportComponentData(this.props,formConfig);
+            borderType,title} =objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {partId,regionId};
         const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
 
@@ -36,6 +36,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         let dataStatus = null;
         let dataSourceStatus = null;
         let componentDataStatus = null;
+        
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(name == DataSourceName){
@@ -52,11 +53,11 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         }else if(componentDataStatus != null && dataSourceStatus != null){
             dataStatus = componentDataStatus + dataSourceStatus;
         }
-
+     
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <FMOutOfToleranceDistributionChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataStatus={dataStatus} dataSource={chartData} dimensionsInPart={dimensionsInPart}
+                                                dataStatus={dataStatus} dataSource={chartData} dimensionsInPart={dimensionsInPart} title={title}
                                                 onDataRequest={this.handleListenDistributionChartDataRequest.bind(this)}
                                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -65,8 +66,9 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-position-relative" onMouseDown={this.handleMoveFMOutOfToleranceDistributionChart.bind(this)}
                      onClick={this.handleSelectFMOutOfToleranceDistributionChart.bind(this)}>
-                    <FMOutOfToleranceDistributionChart componentState={componentState} params={params} chartConfig={config}
+                    <FMOutOfToleranceDistributionChart componentState={componentState} params={params} chartConfig={config} title={title}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={chartData} dimensionsInPart={dimensionsInPart}
+                                                    onChange={this.handleChartTitleChange.bind(this)}
                                                     onDataRequest={this.handleListenDistributionChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -86,6 +88,19 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     handleListenChartMounted(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();
+    }
+
+    handleChartTitleChange(value){
+        const {component,onChange,index} = this.props;
+        const {attributes} = component || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.title){
+            attributesJson.title.value = value;
+        }else{
+            attributesJson.title = {value};
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onChange && onChange(currentComponent,index);
     }
 
     handleListenDistributionChartDataRequest(data,status){

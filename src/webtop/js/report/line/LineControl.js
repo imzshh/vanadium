@@ -37,8 +37,8 @@ class LineControl extends Component {
             top: endY ? endY- defaultStyle.top - 4 : -4,
         };
         const lineRightPointStyle = {
-            left: endX ? endX - defaultStyle.left - 2 : -2,
-            top: endY ? endY- defaultStyle.top - 2 : -2,
+            left: endX ? endX - defaultStyle.left - 4 : -4,
+            top: endY ? endY- defaultStyle.top - 4 : -4,
         };
         const lineStyle = {
             position: 'relative',

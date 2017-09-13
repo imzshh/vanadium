@@ -22,21 +22,26 @@ export function getTidyDimensionChartConfig(lang) {
         value: 0
     },{
         name: 'width',
-        value: 140
+        value: 120
     },{
         name: 'height',
-        value: 110
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderWidth,
+        value: 80
+    }
+    // ,{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderWidth,
+    //     name: 'borderWidth',
+    //     controlType: 'number',
+    //     controlProps: {
+    //         min: 0,
+    //         step: 1,
+    //     },
+    //     valueSource: 'specified',
+    //     value: 1,
+    // }
+    ,{
         name: 'borderWidth',
-        controlType: 'number',
-        controlProps: {
-            min: 0,
-            step: 1,
-        },
-        valueSource: 'specified',
         value: 1,
     },{
         groupName: lang.border,
@@ -76,64 +81,21 @@ export function getTidyDimensionChartConfig(lang) {
         },
         value: ''
     },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.startTime,
-        name: 'timeFrom',
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'specified',
-        relevanceSource: 'DataSourceName',
-        relevanceFields: "",
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.endTime,
-        name: 'timeTo',
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'specified',
-        relevanceSource: 'DataSourceName',
-        relevanceFields: "",
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.carBodyCode,
-        name: 'codes',
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.dimension,
+        name: 'dimensionName',
         controlType: 'string',
         valueSource: 'specified',
-        relevanceSource: 'DataSourceName',
-        relevanceFields: "",
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.samplesCount,
-        name: 'limit',
-        controlType: 'number',
-        controlProps: {
-            min: 0
-        },
-        valueSource: 'specified',
-        relevanceSource: 'DataSourceName',
-        relevanceFields: "",
         value: ''
     },{
         groupName: lang.basic,
         groupId: 3,
-        label: lang.dimension,
-        name: 'dimensionId',
-        controlType: 'dimension',
+        label: lang.functionalDimension,
+        name: 'isFunction',
+        controlType: 'checkbox',
         valueSource: 'specified',
-        value: ''
+        value: false
     },{
         groupName: lang.basic,
         groupId: 3,

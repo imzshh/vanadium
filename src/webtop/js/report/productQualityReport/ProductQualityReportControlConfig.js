@@ -27,7 +27,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 600
+        value: 543
     },{
         groupName: lang.size,
         groupId: 1,
@@ -35,45 +35,48 @@ export function getProductQualityReportConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 1000
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderWidth,
-        name: 'borderWidth',
-        controlType: 'number',
-        controlProps: {
-            min: 0,
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 1,
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderColor,
-        name: 'borderColor',
-        controlType: 'color',
-        valueSource: 'specified',
-        value: borderColor,
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderType,
-        name: 'borderType',
-        controlType: 'select',
-        controlProps: {
-            children: [{
-                value: 'solid',
-                name: lang.solidLine
-            },{
-                value: 'dashed',
-                name: lang.dashedLine
-            }]
-        },
-        valueSource: 'specified',
-        value: 'solid'
-    },{
+        value: 878
+    }
+    // ,{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderWidth,
+    //     name: 'borderWidth',
+    //     controlType: 'number',
+    //     controlProps: {
+    //         min: 0,
+    //         step: 1,
+    //     },
+    //     valueSource: 'specified',
+    //     value: 1,
+    // }
+    // ,{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderColor,
+    //     name: 'borderColor',
+    //     controlType: 'color',
+    //     valueSource: 'specified',
+    //     value: borderColor,
+    // },{
+    //     groupName: lang.border,
+    //     groupId: 5,
+    //     label: lang.borderType,
+    //     name: 'borderType',
+    //     controlType: 'select',
+    //     controlProps: {
+    //         children: [{
+    //             value: 'solid',
+    //             name: lang.solidLine
+    //         },{
+    //             value: 'dashed',
+    //             name: lang.dashedLine
+    //         }]
+    //     },
+    //     valueSource: 'specified',
+    //     value: 'solid'
+    // }
+    ,{
         groupName: lang.sample,
         groupId: 2,
         label: lang.startTime,
@@ -115,7 +118,7 @@ export function getProductQualityReportConfig(lang) {
             min: 0
         },
         valueSource: 'specified',
-        value: ''
+        value: 14
     },{
         groupName: lang.dimension,
         groupId: 3,
@@ -143,5 +146,8 @@ export function getProductQualityReportConfig(lang) {
         },
         valueSource: 'specified',
         value: []
+    },{
+        name: 'title',
+        value: ''
     }];
 }

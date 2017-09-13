@@ -19,7 +19,7 @@ class PartsTree extends Component {
     }
 
     render(){
-        const { plants, projects, parts, prompt, partId, projectId, appState, lang, defaultExpandAll=true } = this.props;
+        const { plants, projects, parts, prompt, partId, projectId, appState, lang, defaultExpandAll=false } = this.props;
         if(!plants || !plants.count()){
             return null;
         }

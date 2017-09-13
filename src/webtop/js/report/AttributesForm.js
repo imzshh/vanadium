@@ -144,7 +144,11 @@ class AttributesForm extends Component {
     getChildrenOfFieldName(data,collectionSelectType){
         let keys = [];
         if(objectUtility.isObject(data)){
-            keys = Object.keys(data);
+            Object.keys(data).forEach(key => {
+                if(!typeUtility.isNormalObject(data[key])){
+                    keys.push(key);
+                }
+            });
         }else if(objectUtility.isArray(data)){
             let arrayItem = null;
             if(collectionSelectType == 'First'){
@@ -154,7 +158,13 @@ class AttributesForm extends Component {
             }else{
 
             }
-            arrayItem && (keys = Object.keys(arrayItem));
+            if(arrayItem && objectUtility.isObject(arrayItem)){
+                Object.keys(arrayItem).forEach(key => {
+                    if(!typeUtility.isNormalObject(arrayItem[key])){
+                        keys.push(key);
+                    }
+                });
+            };
         }
         return keys;
     }

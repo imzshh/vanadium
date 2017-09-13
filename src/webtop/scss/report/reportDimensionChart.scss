@@ -4,14 +4,14 @@
   position: relative;
   width: 180px;
   cursor: move;
-  border: 1px solid $black-color;
+  border: 1px solid $report-border-color;
   background-color: #FFFFFF;
   >li{
     display: block;
     height: 15px;
     font-size: 9px;
     box-sizing: border-box;
-    border-bottom: 1px solid $black-color;
+    border-bottom: 1px solid $report-border-color;
     &:nth-child(1) {
       line-height: 15px;
       text-align: center;
@@ -26,7 +26,7 @@
   }
 
   &-title {
-    color: $black-color;
+    color: $report-border-color;
   }
 
   .v-dimension-control-header {
@@ -39,7 +39,7 @@
       font-size: 9px;
       width: 50px;
       &:not(:last-child) {
-        border-right: 1px solid $black-color;
+        border-right: 1px solid $report-border-color;
       }
       &:nth-child(2) {
         width: 78px;
@@ -56,7 +56,7 @@
       box-sizing: border-box;
       width: 25%;
       &:not(:last-child) {
-        border-right: 1px solid $black-color;
+        border-right: 1px solid $report-border-color;
       }
     }
   }
@@ -64,26 +64,26 @@
 
 .v-dimension-control-two {
   position: relative;
-  width: 140px;
-  height: 110px;
+  width: 120px;
+  height: 80px;
   cursor: move;
-  border: 1px solid $black-color;
+  border: 1px solid $report-border-color;
+  color: $report-border-color;
   background-color: #FFFFFF;
   >li{
     display: block;
-    height: 15px;
-    font-size: 9px;
+    height: 10px;
+    font-size: 7px;
     &:not(:last-child) {
       box-sizing: border-box;
-      border-bottom: 1px solid $black-color;
+      border-bottom: 1px solid $report-border-color;
     }
     &:nth-child(1) {
-      line-height: 15px;
+      line-height: 10px;
       text-align: center;
-      font-weight: 800;
     }
     &:last-child {
-      height: 78px;
+      height: 58px;
     }
   }
 
@@ -91,13 +91,13 @@
     height: 100%;
     >li {
       float: left;
-      line-height: 15px;
+      line-height: 10px;
       padding-left: 2px;
-      box-sizing: border-box;
+      font-size: 6px;
       width: 50%;
-      color: $black-color;
       &:not(:last-child) {
-        border-right: 1px solid $black-color;
+        box-sizing: border-box;
+        border-right: 1px solid $report-border-color;
       }
     }
   }
@@ -213,7 +213,7 @@
 .v-dimension-fm-info-container {
   width: 100%;
   height: 100%;
-  border: 1px solid $border-color;
+  border: 1px solid $report-border-color;
   background-color: #FFFFFF;
   overflow: auto;
 
@@ -238,4 +238,12 @@
   width: auto;
   padding: 5px;
   height: 100%;
+}
+
+.v-dimension-control-input {
+    display: block;
+    height: 100%;
+    width: 100%;
+    text-align: center;
+    border: none;
 }

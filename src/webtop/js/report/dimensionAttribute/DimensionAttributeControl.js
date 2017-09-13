@@ -13,14 +13,16 @@ class DimensionAttributeControl extends Component {
         const {selected,dataSource,pageSetting,componentState,isZoom,lang} = this.props;
         const formConfig = getDimensionAttributeConfig(lang);
         const {total,pageNum} = pageSetting || {};
-        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
+        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,operator,client,borderColor,borderWidth,
+                borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum,operator,client};
         const config = {borderColor,borderWidth,borderType};
 
         const defaultStyle = {
             position: 'absolute',
             top,
             left,
+            height: width * (1/15.5),
             width
         };
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';

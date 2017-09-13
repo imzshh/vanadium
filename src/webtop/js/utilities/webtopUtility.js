@@ -17,15 +17,15 @@ export function clearAccessToken() {
 }
 
 export function getGreenColor() {
-    return '#00B050';
+    return '#00ff00';
 }
 
 export function getYellowColor() {
-    return '#FAC200';
+    return '#ffff00';
 }
 
 export function getRedColor() {
-    return 'red';
+    return '#ff0000';
 }
 
 export function getGrayColor() {
@@ -45,7 +45,7 @@ export function getBlackColor() {
 }
 
 export function getBlueColor() {
-    return 'blue';
+    return '#0000ff';
 }
 
 export function getPurpleColor() {

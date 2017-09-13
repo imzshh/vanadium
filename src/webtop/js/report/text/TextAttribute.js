@@ -43,17 +43,14 @@ class TextAttribute extends Component {
                 textStyle.textDecoration = 'underline';
             }
         }
-        if(componentState != 'view' && componentState != 'export'){
-            if(selected){
-                if(disabled){
-                    return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;
-                }
-                return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"
-                              onChange={this.handleTextChange.bind(this)}/>;
+     
+        return <div className="v-relative-container">
+            <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"
+                              onChange={this.handleTextChange.bind(this)}/>
+            {
+                disabled || componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
             }
-            return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;
-        }
-        return <span className="v-text-span" style={textStyle}>{textValue}</span>;
+        </div>;
     }
 
     componentDidMount(){

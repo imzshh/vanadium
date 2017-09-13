@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages,selectedComponents} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents,children} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -51,7 +51,7 @@ class ReportTemplateCanvasControl extends Component {
                                           onSelect={this.handleSureSelectComponent.bind(this)}
                                           onZoom={this.handleListenZoomComponent.bind(this)}
                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
-                                          onComponentLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
+                                          onComponentLoaded={() => this.handleListenComponentLoadingCount(type)}/>);
         });
         let className = "v-canvas-normal";
         if (!state || state === "edit") {
@@ -90,12 +90,13 @@ class ReportTemplateCanvasControl extends Component {
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
                                                state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}
                                                onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
-                                               onPageLoaded={this.handleListenMasterLoaded.bind(this)}/> :
+                                               onPageLoaded={() => this.handleListenMasterLoaded('mast')}/> :
                         <div className="v-report-chart" style={borderStyle}>
 
                         </div>
                 }
                 {pageItems}
+                {children}
             </div>
         )
     }
@@ -140,19 +141,19 @@ class ReportTemplateCanvasControl extends Component {
         onComponentData && onComponentData(componentData);
     }
 
-    handleListenMasterLoaded(){
+    handleListenMasterLoaded(type){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
             const {onPageLoaded} = this.props;
-            onPageLoaded && onPageLoaded();
+            onPageLoaded && onPageLoaded(type);
         }
     }
 
-    handleListenComponentLoadingCount(){
+    handleListenComponentLoadingCount(type){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
             const {onPageLoaded} = this.props;
-            onPageLoaded && onPageLoaded();
+            onPageLoaded && onPageLoaded(type);
         }
     }
 
