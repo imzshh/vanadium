@@ -18,37 +18,54 @@ class ActivityTargetsFormControl extends Component {
     }
 
     render() {
-        let {lang,targets,dimensions,modelId} = this.props;
-        let {pointsVisible} = this.state;
-        let columns = [{
-            dataIndex: "name"
-        }];
+        let { lang, targets, dimensions, modelId } = this.props;
+        let { pointsVisible, pointId } = this.state;
         let points = this.handleGetPointsList(targets,dimensions);
-        let tableParams = {
-            dataSource: [],
-            columns,
+ 
+        const tableStyle = {
+            marginTop: 5,
+            height: 200,
+            overflow: 'auto'
         };
+
+        const dimensionIds = [];
+        const pointItems = [];
         if(points && points.length){
-            tableParams = {
-                dataSource: points,
-                columns,
-                scroll: { y: 200 },
-                bodyStyle: {height:150}
-            };
+            points.forEach(item => {
+                let selectedStyle = '';
+                if(item.key == pointId){
+                    selectedStyle = 'v-dimension-item-selected';
+                }
+                dimensionIds.push(item.key);
+                pointItems.push(<li className={`v-dimension-item ${selectedStyle}`} key={item.key} onClick={() => this.handleSelectPoint(item)}>{item.name}</li>);
+            })
+        }else{
+            tableStyle.paddingTop = 50;
+            tableStyle.textALign = 'center';
         }
+
         return (
             <div>
                 <Row type="flex">
                     <Col span='6'>
                         <Button onClick={this.handleAddPoints.bind(this)}>{lang.add}</Button>
-                        <SelectPointsForm visible={pointsVisible} partId={modelId} onSelect={this.handleSelectedPoints.bind(this)} onShowModal={this.handleDisplayModal.bind(this)}/>
+                        <SelectPointsForm visible={pointsVisible} value={dimensionIds} partId={modelId} onSelect={this.handleSelectedPoints.bind(this)} 
+                                            onCancel={this.handleDisplayModal.bind(this)}/>
                     </Col>
                     <Col span='6'>
                         <Button onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
                     </Col>
                 </Row>
-                <Table pagination={false} size='middle' {...tableParams} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
-                       locale={{emptyText:lang.noPointSelect}} style={{marginTop:"5px"}}/>
+                {
+                    points && points.length ?
+                        <ul style={tableStyle}>
+                            {pointItems}
+                        </ul>
+                         :
+                        <div style={tableStyle}>
+                            {lang.noPointSelect}
+                        </div>
+                }
             </div>
         )
     }
@@ -100,31 +117,31 @@ class ActivityTargetsFormControl extends Component {
         });
     }
 
-    handleDisplayModal(visible){
+    handleDisplayModal(){
         this.setState({
-            pointsVisible: visible
+            pointsVisible: false
         });
     }
 
-    handleSelectedPoints(selectedKeys,selectedPoints){
-        let {targets} = this.props;
-        let pointList = [].concat(targets);
-        if(!targets){
-            pointList = [];
-        }
-        selectedPoints.forEach(item => {
-            let index = this.handleGetPointsIndex(pointList,item.key);
+    handleSelectedPoints(selectedKeys){
+        let { targets, onTargetsChange } = this.props;
+        let pointList = targets ? [].concat(targets) : [];
+ 
+        selectedKeys && selectedKeys.forEach(key => {
+            let index = this.handleGetPointsIndex(pointList,key);
             if(index === -1){
                 let obj = {
                     type: "Dimension",
-                    id: item.key
+                    id: key
                 };
                 pointList.push(obj);
             }
         });
-        if(this.props.onTargetsChange){
-            this.props.onTargetsChange(pointList);
-        }
+        this.setState({
+            pointsVisible: false
+        },() => {
+            onTargetsChange && onTargetsChange(pointList);
+        });
     }
 
     handleGetPointsIndex(points,key){
@@ -140,19 +157,14 @@ class ActivityTargetsFormControl extends Component {
     }
 
     handlerRemovePoint(){
-        let {targets} = this.props;
-        let {pointId} = this.state;
-        let pointList = [].concat(targets);
-        if(!targets){
-            pointList = [];
-        }
+        const { targets, onTargetsChange } = this.props;
+        const { pointId } = this.state;
+        let pointList = targets ? [].concat(targets) : [];
         if(pointId){
             let index = this.handleGetPointsIndex(pointList,pointId);
             if(index !== -1){
                 pointList.splice(index,1);
-                if(this.props.onTargetsChange){
-                    this.props.onTargetsChange(pointList);
-                }
+                onTargetsChange && onTargetsChange(pointList);
             }
         }
     }

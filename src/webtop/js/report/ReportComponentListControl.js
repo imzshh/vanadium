@@ -64,7 +64,7 @@ class ReportComponentListControl extends Component {
                             </li>
                         </ul>
                     </GroupControl>
-                    <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}
+                    <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId} expandAllTree={false}
                                     onCancel={this.handleHideSelectDimensionModal.bind(this)}
                                     onSelect={this.handleSureSelectedDimensionId.bind(this)}/>
                 </div>
@@ -212,7 +212,7 @@ class ReportComponentListControl extends Component {
                     left = 0;
                 const components = [];
                 rows.forEach(row => {
-                    const component = this.createDimensionChart(row.name,top,left);
+                    const component = this.createDimensionChart(row.code,top,left);
                     components.push(component);
                     top += 10;
                     left += 10;

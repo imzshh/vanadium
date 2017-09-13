@@ -116,11 +116,25 @@
 .v-dimension-item {
     height: 32px;
     line-height: 32px;
-    text-align: center;
+    padding: 0 20px;
     font-size: 12px;
     cursor: pointer;
 
-    &-selected {
+    &:hover {
         background-color: #ecf6fd;
     }
+
+    &-selected {
+        color: $primary-color;
+        background-color: #ecf6fd;
+    }
+
+    &-icon-selected {
+        color: $primary-color;
+    }
+}
+
+.v-dimension-item-icon {
+    margin: 0 10px;
+    font-size: 14px;
 }

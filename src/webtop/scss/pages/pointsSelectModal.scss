@@ -13,21 +13,24 @@
 }
 
 .v-select-point-content-div {
+  position: relative;
   width: 100%;
   height: 500px;
 
   .v-left-part-tree {
     position: relative;
     float: left;
-    height: 500px;
+    height: 100%;
     width: 230px;
     box-sizing: border-box;
     border-right: 1px solid $border-color;
   }
 
   .v-right-point-table {
-    margin-left: 230px;
+    position: absolute;
+    left: 230px;
     width: 290px;
+    height: 100%;
 
     .ant-table-thead > tr > th {
       padding: 8px;

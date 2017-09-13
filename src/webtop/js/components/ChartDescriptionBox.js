@@ -14,6 +14,7 @@ import SkeletonChart from './SkeletonChart';
 import CiiChart from './CiiChart';
 import ParetoChart from './ParetoChart';
 import TendencyMetricChart from './TendencyMetricsChart';
+import CorrelationTrendChart from './CorrelationTrendChart';
 
 class ChartDescriptionBox extends Component {
 

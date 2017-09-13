@@ -91,17 +91,16 @@ class DimensionIdSelectFormControl extends Component {
         });
     }
 
-    handleSelectDimensionId(item){
+    handleSelectDimensionId(keys=[],items){
         const {onChange,multiple,dimension,detailsDimensionRequest} = this.props;
         this.setState({
             modalVisible: false
         },() => {
-            let values = item;
+            let values = keys;
             if(!multiple){
-                const {dimensionId} = item || {};
-                values = dimensionId;
-                if(!dimension || !dimension["dimension_"+dimensionId]){
-                    detailsDimensionRequest(dimensionId);
+                values = keys[0];
+                if(!dimension || !dimension["dimension_"+values]){
+                    values && detailsDimensionRequest(values);
                 }
             }
             onChange && onChange(values);

@@ -107,7 +107,7 @@ class EditStationChartPage extends Component {
                             <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
                         </li>
                     </ul>
-                    <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
+                    <SelectPointsForm visible={pointsModalVisible} onCancel={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
                                       onSelect={this.handleSelectedDimensions.bind(this)} />
                 </div>
                 <div id="point_chart" className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
@@ -611,9 +611,9 @@ class EditStationChartPage extends Component {
         });
     }
 
-    handleShowOrHideDimensionModal(visible){
+    handleShowOrHideDimensionModal(){
         this.setState({
-            pointsModalVisible: visible
+            pointsModalVisible: false
         });
     }
 
@@ -643,6 +643,7 @@ class EditStationChartPage extends Component {
                 }
             });
             this.setState({
+                pointsModalVisible: false,
                 components: list
             });
         }

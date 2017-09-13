@@ -99,7 +99,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                         </li>
                     </ul>
                 </Card>
-                <SelectPointsForm radio={true} visible={dimensionModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
+                <SelectPointsForm type='radio' visible={dimensionModalVisible} onCancel={this.handleShowOrHideDimensionModal.bind(this)}
                                   partId={params.partId} onSelect={this.handleSelectedDimension.bind(this)}/>
             </Modal>
         )
@@ -224,21 +224,30 @@ class SkeletonChartDimensionSelectModal extends Component {
         });
     }
 
-    handleShowOrHideDimensionModal(visible){
+    handleShowOrHideDimensionModal(){
         this.setState({
-            dimensionModalVisible: visible
+            dimensionModalVisible: false
         });
     }
 
-    handleSelectedDimension(keys,data){
+    handleSelectedDimension(keys,rows=[]){
         const {dimensionModalType} = this.state;
+        const row = rows[0] || {};
         if(dimensionModalType == 'x'){
             this.setState({
-                horizontalDimension: data[0]
+                dimensionModalVisible: false,
+                horizontalDimension: {
+                    key: row.id,
+                    name: row.code
+                }
             });
         }else if(dimensionModalType == 'y'){
             this.setState({
-                verticalDimension: data[0]
+                dimensionModalVisible: false,
+                verticalDimension: {
+                    key: row.id,
+                    name: row.code
+                }
             });
         }
     }

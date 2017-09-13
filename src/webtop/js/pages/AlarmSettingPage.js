@@ -203,7 +203,7 @@ class AlarmSettingPage extends Component {
                                 }
                                 <li className={addPointsBtnStyle}>
                                     <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
-                                    <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
+                                    <SelectPointsForm visible={pointsModalVisible} onCancel={this.handleDisplayPointsSelectedModal.bind(this)}
                                                       partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
                                     <AlarmConditionModal visible={alarmConditionModalVisible} onCancel={this.handleHideAlarmSettingModal.bind(this)} data={pointData}
                                                          onChange={this.getAlarmSettingFormValues.bind(this)}/>
@@ -344,6 +344,7 @@ class AlarmSettingPage extends Component {
     handleSelectedPointsSure(keys){
         if(keys && keys.length){
             this.setState({
+                pointsModalVisible: false,
                 pointIds: keys,
                 pointData: null,
                 targetId: null,
@@ -354,9 +355,9 @@ class AlarmSettingPage extends Component {
         }
     }
 
-    handleDisplayPointsSelectedModal(visible){
+    handleDisplayPointsSelectedModal(){
         this.setState({
-            pointsModalVisible: visible
+            pointsModalVisible: false
         });
     }
 
