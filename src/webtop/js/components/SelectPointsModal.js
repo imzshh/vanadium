@@ -45,9 +45,6 @@ class SelectPointsModal extends Component {
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
                     <li>
-                        <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                    </li>
-                    <li>
                         <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
                                 onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
                     </li>
@@ -66,7 +63,8 @@ class SelectPointsModal extends Component {
                             <LoadingControl isLoading={isLoading}/>
                         </div> :
                         <div className='v-right-point-table'>
-                            <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} searchValue={searchValue} selectedKeys={selectedKeys}
+                            <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} toolsClassName="v-dimension-modal-btn"
+                                            searchValue={searchValue} selectedKeys={selectedKeys}
                                             onSelect={this.handleSelectDimensionIds.bind(this)}/>
                         </div>
                     }
@@ -171,12 +169,6 @@ class SelectPointsModal extends Component {
     handleChangeValue(e){
         this.setState({
             searchValue: e.target.value
-        });
-    }
-
-    handlerGetAllPoint(){
-        this.setState({
-            regionId: undefined
         });
     }
 

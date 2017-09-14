@@ -41,9 +41,6 @@ class SelectPointsForm extends Component {
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
                     <li>
-                        <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                    </li>
-                    <li>
                         <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children"
                                 value={regionId ? regionId + '': undefined} placeholder={lang.pointRegion}
                                 onChange={this.handlerSelectRegion.bind(this)}>{regions ? loopRegions(regions) : []}</Select>
@@ -103,12 +100,6 @@ class SelectPointsForm extends Component {
     handleChangeValue(e){
         this.setState({
             searchValue: e.target.value
-        });
-    }
-
-    handlerGetAllPoint(){
-        this.setState({
-            regionId: ''
         });
     }
 

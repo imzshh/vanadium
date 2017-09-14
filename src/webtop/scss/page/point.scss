@@ -138,3 +138,11 @@
     margin: 0 10px;
     font-size: 14px;
 }
+
+.v-dimension-list {
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    width: 100%;
+    overflow: auto;
+}

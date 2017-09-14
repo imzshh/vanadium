@@ -15,7 +15,7 @@ class DimensionList extends Component {
     }
 
     render(){
-        const { lang, selectedKeys={}, parts, partId, regionId, searchValue, type, selections=true, itemClassName='' } = this.props;
+        const { lang, selectedKeys={}, parts, partId, regionId, searchValue, type, selections=true, toolsClassName='' } = this.props;
         const { shrinkKeys } = this.state;
 
         let normalIcon = null;
@@ -96,104 +96,108 @@ class DimensionList extends Component {
         }
 
         const isShrinkNoRegion = shrinkKeys['noRegion'];
+
+        const isShowTools = selections && type == 'checkbox';
         
         return (
-            <div className="v-scroll-container">
+            <div className="v-relative-container">
                 {
-                    selections && type == 'checkbox' ? <div className="v-toolbar" style={{paddingLeft: 10}}>
+                    isShowTools ? <div className={`v-toolbar ${toolsClassName}`} style={{paddingLeft: 10}}>
                         <Button onClick={() => this.handleSelectAll(allDimensionJson,allDimensionIds,allDimensions)}>{lang.selectAll}</Button>
                         <Button onClick={() => this.handleSelectInvert(invertDimensionJson,invertDimensionIds,invertDimensions)}>{lang.selectInvert}</Button>
                     </div> : ''
                 }
-                {
-                    regions && regions.map(region => {
-                        const regionKey = region.get('id');
-                        if(regionId && regionKey != regionId){
-                            return [];
-                        }
-                        const regionCode = region.get('name');
-                        const dimensionIds = region.get('dimensionIds');
-                        const isShrink = shrinkKeys[regionKey];
-                        return <div>
-                            <div className="v-dimension-group-title" onClick={() => this.handleExpand(regionKey)}>
-                                <div className="v-dimension-group-title-icon">
-                                    <FontAwesome type={isShrink ? "caret-up" : "caret-down"}/>
+                <div className={ isShowTools ? 'v-dimension-list' : 'v-scroll-container'}>
+                    {
+                        regions && regions.map(region => {
+                            const regionKey = region.get('id');
+                            if(regionId && regionKey != regionId){
+                                return [];
+                            }
+                            const regionCode = region.get('name');
+                            const dimensionIds = region.get('dimensionIds');
+                            const isShrink = shrinkKeys[regionKey];
+                            return <div>
+                                <div className="v-dimension-group-title" onClick={() => this.handleExpand(regionKey)}>
+                                    <div className="v-dimension-group-title-icon">
+                                        <FontAwesome type={isShrink ? "caret-up" : "caret-down"}/>
+                                    </div>
+                                    {regionCode}
                                 </div>
-                                {regionCode}
+                                <ul className={isShrink && 'v-hide-container'}>
+                                    {
+                                        dimensionIds && dimensionIds.map(id => {
+                                            let selectedStyle = '';
+                                            const dimensionItem = dimensionJson[id];
+                                            if(!dimensionItem){
+                                                return [];
+                                            }
+                                            const {code,description} = dimensionItem;
+                                            let iconHtml = '';
+                                            if(type){
+                                                iconHtml = normalIcon;
+                                                if(selectedKeys[id]){
+                                                    iconHtml = selectedIcon;
+                                                }
+                                            }else{
+                                                if(selectedKeys[id]){
+                                                    selectedStyle = 'v-dimension-item-selected';
+                                                }
+                                            }
+                                            
+                                            return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle}`}
+                                                        onClick={() => this.handleListenItemSelect(dimensionItem,selectedDimensionIds,selectedDimensions)}>
+                                                        {iconHtml}
+                                                        {
+                                                            description ? <Popover content={description} placement="rightTop" trigger="hover">
+                                                                <span>{code}</span>
+                                                            </Popover> : code
+                                                        }
+                                                    </li>;
+                                        })
+                                    }
+                                </ul>
                             </div>
-                            <ul className={isShrink && 'v-hide-container'}>
+                        })
+                    }
+                    {
+                        !regionId && dimensionNoRegion.length ? <div>
+                            <div className="v-dimension-group-title" onClick={() => this.handleExpand('noRegion')}>
+                                <div className="v-dimension-group-title-icon">
+                                    <FontAwesome type={isShrinkNoRegion ? "caret-up" : "caret-down"}/>
+                                </div>
+                                {lang.pointsWithoutAnyRegion}
+                            </div>
+                            <ul className={isShrinkNoRegion && 'v-hide-container'}>
                                 {
-                                    dimensionIds && dimensionIds.map(id => {
+                                    dimensionNoRegion.map(item => {
                                         let selectedStyle = '';
-                                        const dimensionItem = dimensionJson[id];
-                                        if(!dimensionItem){
-                                            return [];
-                                        }
-                                        const {code,description} = dimensionItem;
                                         let iconHtml = '';
                                         if(type){
                                             iconHtml = normalIcon;
-                                            if(selectedKeys[id]){
+                                            if(selectedKeys[item.id]){
                                                 iconHtml = selectedIcon;
                                             }
                                         }else{
-                                            if(selectedKeys[id]){
+                                            if(selectedKeys[item.id]){
                                                 selectedStyle = 'v-dimension-item-selected';
                                             }
                                         }
-                                        
-                                        return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle} ${itemClassName}`}
-                                                    onClick={() => this.handleListenItemSelect(dimensionItem,selectedDimensionIds,selectedDimensions)}>
+                                        return <li key={item.id} className={`v-dimension-item ${selectedStyle}`}
+                                                    onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
                                                     {iconHtml}
                                                     {
-                                                        description ? <Popover content={description} placement="rightTop" trigger="hover">
-                                                            <span>{code}</span>
-                                                        </Popover> : code
+                                                        item.description ? <Popover content={description} placement="rightTop" trigger="hover">
+                                                            {item.code}
+                                                        </Popover> : item.code
                                                     }
-                                                </li>;
+                                        </li>;
                                     })
                                 }
                             </ul>
-                        </div>
-                    })
-                }
-                {
-                    !regionId && dimensionNoRegion.length ? <div>
-                        <div className="v-dimension-group-title" onClick={() => this.handleExpand('noRegion')}>
-                            <div className="v-dimension-group-title-icon">
-                                <FontAwesome type={isShrinkNoRegion ? "caret-up" : "caret-down"}/>
-                            </div>
-                            {lang.pointsWithoutAnyRegion}
-                        </div>
-                        <ul className={isShrinkNoRegion && 'v-hide-container'}>
-                            {
-                                dimensionNoRegion.map(item => {
-                                    let selectedStyle = '';
-                                    let iconHtml = '';
-                                    if(type){
-                                        iconHtml = normalIcon;
-                                        if(selectedKeys[item.id]){
-                                            iconHtml = selectedIcon;
-                                        }
-                                    }else{
-                                        if(selectedKeys[item.id]){
-                                            selectedStyle = 'v-dimension-item-selected';
-                                        }
-                                    }
-                                    return <li key={item.id} className={`v-dimension-item ${selectedStyle} ${itemClassName}`}
-                                                onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
-                                                {iconHtml}
-                                                {
-                                                    item.description ? <Popover content={description} placement="rightTop" trigger="hover">
-                                                        {item.code}
-                                                    </Popover> : item.code
-                                                }
-                                    </li>;
-                                })
-                            }
-                        </ul>
-                    </div> : ''
-                }
+                        </div> : ''
+                    }
+                </div>
             </div>
         )
     }
