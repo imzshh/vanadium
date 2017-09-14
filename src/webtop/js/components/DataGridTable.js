@@ -18,7 +18,7 @@ class DataGridTable extends Component {
     }
 
     render(){
-        const {lang, cycles, dimensions, metrics, dimensionIds} = this.props;
+        const {lang, cycles, dimensions, metrics, dimensionIds=[]} = this.props;
 
         let tableStyle = {
             height: 'calc(100vh - 290px)',
@@ -26,7 +26,7 @@ class DataGridTable extends Component {
         };
 
         let columns = [];
-        if(cycles&&cycles.length){
+        if(cycles && cycles.length){
             columns = [{
                 title: <div className="v-data-grid-thead-td">{lang.monitoring}</div>,
                 key:'name',
@@ -86,7 +86,7 @@ class DataGridTable extends Component {
                 if(!menu.key){
                     menu.key = menu.id;
                 }
-                if(dimensionIds && dimensionIds.length && dimensionIds.indexOf(menu.id + '') == -1){
+                if(dimensionIds.length && dimensionIds.indexOf(menu.id) == -1){
                     return;
                 }
                 if(metricObj['dimension_'+menu.key]){
@@ -103,7 +103,9 @@ class DataGridTable extends Component {
         const xValue = columns.length > 1 ? 120 + 140*(columns.length - 1) : 120;
         let tableParams = {
             columns: columns,
-            dataSource: []
+            dataSource: [],
+            scroll: {x:xValue,y:tableStyle.height},
+            bodyStyle: tableStyle,
         };
         if(dataSource && dataSource.length){
             tableParams = {

@@ -38,7 +38,7 @@ class FeatureTree extends Component {
                 <div className='v-feature-list'>
                     {
                         loading ? <LoadingControl isLoading={loading}/> :
-                        <DimensionList selectedKeys={dimension} partId={partId} searchValue={searchValue} itemClassName="v-text-center"
+                        <DimensionList selectedKeys={dimension} partId={partId} searchValue={searchValue}
                             onSelect={this.handleSelectDimension.bind(this)}/>
                     }
                 </div>

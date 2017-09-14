@@ -3,6 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import DimensionList from './DimensionList';
+import LoadingControl from 'LoadingControl';
 import {Tree, Input, Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 
@@ -12,125 +15,94 @@ class FeaturesMultipleTree extends Component {
         super(props);
         this.state = {
             searchValue: null,
+            isLoading: false,
             selectedKeys: props.current || []
         };
     }
 
     render() {
         const {parts, partId, regionId, lang, style} = this.props;
-        const {searchValue, selectedKeys} = this.state;
-        const model = parts && parts.getById(partId);
-        if(!model){
-            return null;
-        }
-        let treeNodes = [], keys = [], featureNodes = [];
-        const regions = model.get('regions');
-        const dimensions = model.get('dimensions');
-        if (dimensions) {
-            const dimensionIdsInRegion = [];
-            if (regions) {
-                regions.forEach(region => {
-                    if (regionId && region.get('id') != regionId) {
-                        return;
-                    }
-                    let dimensionIdsOfRegion = region.get('dimensionIds');
-                    featureNodes = [];
-                    dimensions.forEach(dimension => {
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                            return;
-                        }
-                        let featureName = dimension.get('code');
-                        let treeNodeStyle = '';
-                        if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                            treeNodeStyle = 'v-hide-tree';
-                        }
-                        let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        let titleHtml = null;
-                        if(dimension.get('description')){
-                            titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
-                                <p>{featureName}</p>
-                            </Popover>;
-                        } else {
-                            titleHtml = featureName;
-                        }
-                        dimensionIdsInRegion.push(dimension.get('id'));
-                        featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}/>);
-                    });
+        const {searchValue, selectedKeys, isLoading} = this.state;
 
-                    let key = "region_" + region.get('id');
-                    treeNodes.push(<TreeNode title={region.get('name')} key={key}>{featureNodes}</TreeNode>);
-                    keys.push(key);
-                });
-            }
-
-            if (!regionId) {
-                featureNodes = [];
-                dimensions.forEach(dimension => {
-                    if (dimensionIdsInRegion.indexOf(dimension.get('id')) !== -1) {
-                        return;
-                    }
-                    let featureName = dimension.get('code');
-                    let treeNodeStyle = '';
-                    if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                        treeNodeStyle = 'v-hide-tree';
-                    }
-                    let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    let titleHtml = null;
-                    if(dimension.get('description')){
-                        titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
-                            <p>{featureName}</p>
-                        </Popover>;
-                    } else {
-                        titleHtml = featureName;
-                    }
-                    featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}/>);
-                });
-
-                treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
-                keys.push("no-region");
-            }
-        }
-        if(!keys || !keys.length){
-            return null;
-        }
-        let treeHtml = <Tree checkable={true} defaultExpandAll checkedKeys={selectedKeys} autoExpandParent selectedKeys={[]}
-                             onCheck={this.handleFeatureCheck.bind(this)}>
-            {treeNodes}
-        </Tree>;
+        const dimensionIdJson = {};
+        selectedKeys && selectedKeys.forEach(key => {
+            dimensionIdJson[key] = true;
+        });
+        
         return (
             <div style={{backgroundColor: "#ffffff",border: "1px solid #d9d9d9"}}>
                 <Input id="largeInput" size="large" placeholder={lang.search} className="v-no-border-radius v-input-only-bottom-border"
                        onChange={this.handleSearchChanged.bind(this)}/>
                 <div style={style}>
-                    {treeHtml}
+                    {
+                        isLoading ? <LoadingControl isLoading={isLoading} style={{paddingTop: 50}}/> :
+                                <DimensionList partId={partId} type="checkbox" selections={false} searchValue={searchValue} selectedKeys={dimensionIdJson}
+                                         onSelect={this.handleSelectDimensionIds.bind(this)}/>
+                    }
                 </div>
             </div>
         )
     }
 
     componentDidMount(){
-        const {partId} = this.props;
-        partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
+        const { partId, setError } = this.props;
+        this.isMountedFlag = true;
+        partId && this.setState({
+            isLoading: true
+        },() => {
+            reduxUtility.getModelDetailsByModelId(partId,this.props,(err,data) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                    err && setError(err);
+                }
+            });
+        });
     }
 
     componentDidUpdate(nextProps) {
-        const {partId} = this.props;
+        const {partId,setError} = this.props;
         if(nextProps.partId != partId){
             this.setState({
                 searchValue: null,
+                isLoading: true,
                 selectedKeys: []
             },() => {
-                partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
+                if(partId){
+                    reduxUtility.getModelDetailsByModelId(partId,this.props,(err,data) => {
+                        if(this.isMountedFlag){
+                            this.setState({
+                                isLoading: false
+                            });
+                            err && setError(err);
+                        }
+                    });
+                }else{
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isLoading: false
+                        });
+                    }
+                }
             });
         }
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {parts,regionId,style} = this.props;
-        const {searchValue,selectedKeys} = this.state;
-        return nextProps.parts != parts || nextProps.regionId != regionId ||
-            nextProps.style != style || nextState.searchValue != searchValue ||
+        const {parts,regionId,style,current} = this.props;
+        const {searchValue,selectedKeys,isLoading} = this.state;
+        return nextProps.parts != parts || 
+            nextProps.regionId != regionId ||
+            nextProps.style != style || 
+            nextProps.current != current || 
+            nextState.searchValue != searchValue ||
+            nextState.isLoading != isLoading ||
             nextState.selectedKeys != selectedKeys;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSearchChanged(e) {
@@ -139,14 +111,12 @@ class FeaturesMultipleTree extends Component {
         });
     }
 
-    handleFeatureCheck(keys){
+    handleSelectDimensionIds(keys,ids,rows){
+        const { onPointIdChange } = this.props;
         this.setState({
-            selectedKeys: keys
+            selectedKeys: ids
         });
-        const {onPointIdChange} = this.props;
-        if(onPointIdChange){
-            onPointIdChange(keys);
-        }
+        onPointIdChange && onPointIdChange(ids);
     }
 }
 
@@ -157,6 +127,7 @@ export default reduxUtility.connectComponent({
         'parts'
     ],
     actionProps: [
+        'setError',
         'getModelDetailRequest'
     ]
 });

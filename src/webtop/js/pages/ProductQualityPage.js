@@ -35,7 +35,7 @@ class ProductQualityPage extends Component {
     render(){
         const { lang, parts } = this.props;
         const { regionId, partId } = this.props.params;
-        const { sampleParams, dimensionIds, metricSet, isLoading } = this.state;
+        const { sampleParams, dimensionIds=[], metricSet, isLoading } = this.state;
         let model = parts && partId && parts.getById(partId);
         let treeStyle = {
             minHeight: 'calc(100vh - 480px)',
@@ -46,18 +46,10 @@ class ProductQualityPage extends Component {
             height: 'calc(100vh - 260px)',
             minHeight: 300
         };
-        let pointIds = [];
-        
-        dimensionIds.forEach(dimensionId => {
-            if((dimensionId.split('_'))[0] != "region"){
-                let pointId = (dimensionId.split('_'))[1];
-                pointIds.push(pointId);
-            }
-        });
 
         let exportUrl = `/export/measurementGrid?modelId=${partId}`;
-        if (pointIds.length) {
-            pointIds.forEach(item => {
+        if (dimensionIds.length) {
+            dimensionIds.forEach(item => {
                 exportUrl += `&dimensionIds=${item}`;
             })
         }
@@ -119,19 +111,11 @@ class ProductQualityPage extends Component {
             message.error(lang.noPointSelect);
             return;
         }
-        let pointIds = [];
-        dimensionIds.forEach(dimensionId => {
-            if((dimensionId.split('_'))[0] != "region"){
-                let pointId = parseInt((dimensionId.split('_'))[1],10);
-                if(pointId){
-                    pointIds.push(pointId);
-                }
-            }
-        });
+     
         const { timeFrom, timeTo, codes, limit } = sampleParams || {};
         let options = {
             includeDimensionStatistic: true,
-            dimensionIds: pointIds,
+            dimensionIds: dimensionIds,
             timeFrom: timeFrom,
             timeTo: timeTo,
             limit: limit,

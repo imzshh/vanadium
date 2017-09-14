@@ -40,14 +40,14 @@ class CorrelationArrangementGrid extends Component {
                     title: lang.monitoringName,
                     dataIndex: 'name',
                     key: 'name',
-                    width: 150
+                    width: 160
                 });
             } else {
                 columns.push({
                     title: key,
                     dataIndex: key,
                     key: key,
-                    width: 150
+                    width: 160
                 });
             }
         });
@@ -60,7 +60,7 @@ class CorrelationArrangementGrid extends Component {
             height: 'calc(100vh - 310px)',
             minHeight: 300
         };
-        const xValue = 150*columns.length;
+        const xValue = 160*columns.length;
         let tableParams = {
             columns: columns,
             dataSource: []

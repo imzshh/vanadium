@@ -38,9 +38,7 @@ class CorrelationTrendChartPage extends Component {
     render(){
         const {lang} = this.props;
         const {regionId,partId} = this.props.params;
-        const {sampleSet, dimensionIds, metricSet, correlations, isShowEmpty, isLoading} = this.state;
-
-        const pointIds = dimensionIds || [];
+        const {sampleSet, dimensionIds=[], metricSet, correlations, isShowEmpty, isLoading} = this.state;
 
         const cardTitleHtml = <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>;   
         
@@ -55,7 +53,7 @@ class CorrelationTrendChartPage extends Component {
                 <div className='v-part-form-container' >
                     <SamplesSettingCard data={sampleSet} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId} current={pointIds}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId} current={dimensionIds}
                                               partId={partId} onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className="v-query-btn">
@@ -137,15 +135,6 @@ class CorrelationTrendChartPage extends Component {
             return null;
         }
 
-        let pointIds = [];
-        dimensionIds.forEach(dimensionId => {
-            let id = (dimensionId.split('_'))[1];
-            let name = (dimensionId.split('_'))[0];
-            if(name == 'dimension'){
-                pointIds.push(parseInt(id,10));
-            }
-        });
-
         const {limit, timeFrom, timeTo, codes} = sampleSet || {};
         return {
             limit: limit,
@@ -153,7 +142,7 @@ class CorrelationTrendChartPage extends Component {
             timeTo: timeTo,
             codes: codes,
             includeMetricSet: true,
-            dimensionIds: pointIds,
+            dimensionIds: dimensionIds,
             diligentMode : false,
             regionId: regionId,
             modelId: parseInt(partId,10)

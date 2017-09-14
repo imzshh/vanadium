@@ -29,6 +29,7 @@ class PointsCorrelationTable extends Component {
         };
         let tableParams = {
             columns: columns,
+            scroll: {x:xValue,y: bodyStyle.height},
             dataSource: [],
             scroll: {x:xValue},
             bodyStyle: bodyStyle
@@ -79,7 +80,7 @@ class PointsCorrelationTable extends Component {
             margin: 0,
             wordBreak: 'break-all'
         };
-        let dataSource = [],pointIds = [];
+        let dataSource = [],pointIds = tableColumns || [];
         let columns = [{
             title: lang.pointName,
             dataIndex: 'name',
@@ -96,25 +97,13 @@ class PointsCorrelationTable extends Component {
             };
         }
 
-        if(tableColumns && tableColumns.length){
-            let dimensionIdObj = {};
-            tableColumns.forEach(item => {
-                const point = item.split('_');
-                const pointId = point[1];
-                if(point[0] == 'dimension' && !dimensionIdObj['pointId'+ pointId]){
-                    dimensionIdObj['pointId'+ pointId] = 1;
-                    pointIds.push(pointId);
-                }
-            });
-        }
-
         if(model){
             const dimensions = model.get('dimensions') || [];
             if(pointIds.length && dimensions && correlations){
                 dimensions.forEach(dimension => {
                     const dimensionId = dimension.get('id');
                     const dataIndex = 'dimension_' + dimensionId;
-                    if(pointIds.indexOf(dimension.get('id') + '') > -1){
+                    if(pointIds.indexOf(dimension.get('id')) > -1){
                         let column = {
                             title: dimension.get('name'),
                             dataIndex: dataIndex,
@@ -190,7 +179,7 @@ class PointsCorrelationTable extends Component {
                 }
             }
             if(pointIds){
-                if(dataIndex && pointIds.indexOf(''+ pointId) != -1){
+                if(dataIndex && pointIds.indexOf(pointId) != -1){
                     currentObj[dataIndex] = value;
                 }
             }else{
