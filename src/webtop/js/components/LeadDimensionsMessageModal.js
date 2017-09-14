@@ -146,6 +146,10 @@ class LeadDimensionsMessage extends Component {
 
     handleSubmitDimensionsFile(){
         window.__callback = (data) => {
+            if(data && data.error){
+                message.error(data.error);
+                return;
+            }
             if(data){
                this.trimDimensionsData(data.dimensions);
             }
