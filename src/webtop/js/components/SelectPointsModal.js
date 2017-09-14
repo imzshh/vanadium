@@ -41,31 +41,32 @@ class SelectPointsModal extends Component {
         });
        
         return(
-            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
+            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} width={600} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
-                <ul className='v-top-tools'>
-                    <li>
-                        <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
-                                onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
-                    </li>
-                    <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={searchValue} 
-                            onChange={this.handleChangeValue.bind(this)} onKeyDown={this.handleEnterDimensionQuery.bind(this)}/>
-                    </li>
-                </ul>
-
                 <div className='v-select-point-content-div clearfix'>
                     <div className='v-left-part-tree'>
-                        <PartsTree noShowLevel='region' defaultExpandAll={expandAllTree} partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
+                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
                     {
-                        isLoading ? <div className='v-right-point-table'>
+                        isLoading ? <div className='v-right-points-container'>
                             <LoadingControl isLoading={isLoading}/>
                         </div> :
-                        <div className='v-right-point-table'>
-                            <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} toolsClassName="v-dimension-modal-btn"
+                        <div className='v-right-points-container'>
+                            <ul className='v-top-tools'>
+                                <li>
+                                    <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                                            onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
+                                </li>
+                                <li>
+                                    <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={searchValue} 
+                                        onChange={this.handleChangeValue.bind(this)} onKeyDown={this.handleEnterDimensionQuery.bind(this)}/>
+                                </li>
+                            </ul>
+                            <div className="v-right-points-list">
+                                <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} toolsClassName="v-dimension-modal-btn"
                                             searchValue={searchValue} selectedKeys={selectedKeys}
                                             onSelect={this.handleSelectDimensionIds.bind(this)}/>
+                            </div>
                         </div>
                     }
                 </div>
