@@ -33,20 +33,20 @@ class PartSizeQualificationRateDataSource extends Component {
 
     partSizePassRateDataRequest(params){
         const {onUpdate,setError} = this.props;
-        const {dataSourceName,id} = params || {};
+        const {dataSourceName,id,partId} = params || {};
         const options = this.setPassRateDataRequestParams(params);
         if(!options){
-            onUpdate(null,id,dataSourceName,600);
+            onUpdate(null,id,dataSourceName,600,partId);
             return;
         }
-        onUpdate(null,id,dataSourceName,100);
+        onUpdate(null,id,dataSourceName,100,partId);
         qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                onUpdate(body.qualityStatistics,id,dataSourceName,200);
+                onUpdate(body.qualityStatistics,id,dataSourceName,200,partId);
             }
         }).catch(err => {
             if(this.isMountedFlag) {
-                onUpdate(null,id,dataSourceName,400);
+                onUpdate(null,id,dataSourceName,400,partId);
                 setError(err);
             }
         });

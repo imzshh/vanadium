@@ -58,20 +58,20 @@ class DimensionChartDataSource extends Component {
 
     dimensionChartDataRequest(params){
         const {setError,onUpdate} = this.props;
-        const {id,dataSourceName} = params || {};
+        const {id,dataSourceName,partId} = params || {};
         const options = this.setDimensionChartDataRequestParams(params);
         if(!options){
-            onUpdate(null,id,dataSourceName,600);
+            onUpdate(null,id,dataSourceName,600,partId);
             return false;
         }
-        onUpdate(null,id,dataSourceName,100);
+        onUpdate(null,id,dataSourceName,100,partId);
         metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
             if(this.isMountedFlag){
-                onUpdate(body.metricSet,id,dataSourceName,200);
+                onUpdate(body.metricSet,id,dataSourceName,200,partId);
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                onUpdate(null,id,dataSourceName,400);
+                onUpdate(null,id,dataSourceName,400,partId);
                 setError(err);
             }
         });
