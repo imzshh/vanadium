@@ -48,8 +48,8 @@ class AttributesForm extends Component {
                 dataSource.forEach(dataSourceItem => {
                     if(dataSourceItem.name == value){
                         dataSourceValue = dataSourceItem.data;
-                        if(dataSourceItem.partId){
-                            propsParams.partId = dataSourceItem.partId;
+                        if(dataSourceItem.params && dataSourceItem.params.partId){
+                            propsParams.partId = dataSourceItem.params.partId;
                         }
                     }
                 });

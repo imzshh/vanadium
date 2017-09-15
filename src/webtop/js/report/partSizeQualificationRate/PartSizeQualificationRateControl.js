@@ -10,7 +10,7 @@ import {getPartSizeQualificationRateChartConfig} from './PartSizeQualificationRa
 class PartSizeQualificationRateControl extends Component {
 
     render() {
-        const {component,selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
+        const {component,selected,componentState,dataSource,isMoving,isZoom,lang,parts,projects,plants} = this.props;
         const formConfig = getPartSizeQualificationRateChartConfig(lang);
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,chartTitle,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -31,27 +31,53 @@ class PartSizeQualificationRateControl extends Component {
             className = 'v-primary-border';
         }
 
+        let modelId = '';
+        let regionIdOfPart = '';
+        let title = '';
         let qualificationRateData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){
                 if(name == DataSourceName){
+                    modelId = item.params && item.params.partId;
+                    regionIdOfPart = item.params && item.params.regionId;
                     dataStatus = status;
                     qualificationRateData = data || [];
                 }
             }else{
                 if(component.id == id){
+                    modelId = partId;
+                    regionIdOfPart = regionId;
                     qualificationRateData = data;
                     dataStatus = status;
                 }
             }
         });
 
+        if(modelId){
+            const part = parts && parts.find(item => item.get('id') == modelId);
+            if(part){
+                let regionCode = '';
+                if(regionIdOfPart){
+                    const regions = part.get('regions');
+                    const region = regions.find(item => item.get('id') == regionIdOfPart);
+                    region && (regionCode = region.get('code')); 
+                }
+                const project = projects.find(item => item.get('id') == part.get('projectId'));
+                const plant = plants.find(item => item.get('id') == part.get('plantId'));
+                if(regionCode){
+                    title = `${project.get('code')} ${part.get('code')} ${regionCode} 合格率_${plant.get('code')}\n${regionCode} Pass Rate Chart of ${project.get('code')} ${part.get('code')}_${plant.get('code')}`;
+                }else{
+                    title = `${part.get('code')} ${regionCode} 合格率_${plant.get('code')}\nPass Rate Chart of ${project.get('code')} ${part.get('code')}_${plant.get('code')}`;
+                }
+            }
+        }
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataStatus={dataStatus} dataSource={qualificationRateData} title={chartTitle}
+                                                dataStatus={dataStatus} dataSource={qualificationRateData} title={chartTitle || title}
                                                 onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}
                                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -62,7 +88,7 @@ class PartSizeQualificationRateControl extends Component {
                      onClick={this.handleSelectPartSizeQualificationRateChart.bind(this)}>
                     <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={qualificationRateData}
-                                                    title={chartTitle} onChange={this.handleTextChange.bind(this)}
+                                                    title={chartTitle || title} onChange={this.handleTextChange.bind(this)}
                                                     onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -100,7 +126,6 @@ class PartSizeQualificationRateControl extends Component {
             attributesJson.chartTitle = {value};
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        console.log(11212,currentComponent);
         onChange && onChange(currentComponent,index);
     }
 
@@ -125,7 +150,10 @@ class PartSizeQualificationRateControl extends Component {
 export default reduxUtility.connectComponent({
     component: PartSizeQualificationRateControl,
     stateProps: [
-        'lang'
+        'lang',
+        'parts',
+        'projects',
+        'plants'
     ],
     actionProps: [
         

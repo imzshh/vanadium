@@ -1434,19 +1434,19 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 let greenPercentage = total ? (greenData / total) * 100 : 0.00;
                 let yellowPercentage = total ? (yellowData / total) * 100 : 0.00;
                 yAxisGreen.push({
-                    value: total && greenData ? (greenData * 100 / total).toFixed(2) : ''
+                    value: total && greenData ? (greenData * 100 / total).toFixed(2) : '0.00'
                 });
                 yAxisYellow.push({
-                    value: total && yellowData ? (yellowData * 100 / total).toFixed(2) : ''
+                    value: total && yellowData ? (yellowData * 100 / total).toFixed(2) : '0.00'
                 });
                 yAxisRed.push({
-                    value: total && redData ? (redData * 100 / total).toFixed(4) : ''
+                    value: total && redData ? (redData * 100 / total).toFixed(2) : '0.00'
                 });
                 yAxisFuchsia.push({
-                    value: total && fuchsiaData ? (fuchsiaData * 100 / total).toFixed(4) : ''
+                    value: total && fuchsiaData ? (fuchsiaData * 100 / total).toFixed(2) : '0.00'
                 });
                 yAxisGray.push({
-                    value: total && grayData ? (grayData * 100 / total).toFixed(4) : ''
+                    value: total && grayData ? (grayData * 100 / total).toFixed(2) : '0.00'
                 });
                 
                 let label = greenPercentage + yellowPercentage;

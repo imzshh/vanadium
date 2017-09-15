@@ -22,7 +22,7 @@ class PartIdSelectFormControl extends Component {
         let btnTitle = this.parsePart() || lang.selectPart;
         return (
             <div className="v-display-inline">
-                <SelectPartModal title={lang.part} visible={modalVisible}
+                <SelectPartModal title={lang.part} visible={modalVisible} current={value}
                                  onHide={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}

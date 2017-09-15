@@ -37,7 +37,7 @@ class DataSourceCollectionControl extends Component {
                 return null;
             }
             dataSourceComponents.push(<DataSourceControl key={index} options={options} 
-                            onUpdate={(data,id,dataSourceName,status,partId) => this.updateDataSourceData(data,id,dataSourceName,status,type,partId)}/>);
+                            onUpdate={(data,id,dataSourceName,status,options) => this.updateDataSourceData(data,id,dataSourceName,status,type,options)}/>);
         });
         return (
             <div className="v-report-data-source-container">
@@ -66,7 +66,7 @@ class DataSourceCollectionControl extends Component {
         return reportParamValue;
     }
 
-    updateDataSourceData(data,id,dataSourceName,status,dataType,partId){
+    updateDataSourceData(data,id,dataSourceName,status,dataType,options){
         const {onDataSourceChange} = this.props;
         onDataSourceChange && onDataSourceChange({
             id: id,
@@ -74,7 +74,7 @@ class DataSourceCollectionControl extends Component {
             name: dataSourceName,
             data: data,
             status: status,
-            partId: partId
+            params: options
         });
     }
 }

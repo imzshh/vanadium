@@ -182,7 +182,8 @@ class PartSizeQualificationRateChart extends Component {
     componentDidUpdate(nextProps,nextState) {
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const nextConfig = nextProps.chartConfig || {};
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || DataSourceName != nextConfig.DataSourceName;
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isMoving != nextProps.isMoving){
@@ -277,14 +278,14 @@ class PartSizeQualificationRateChart extends Component {
         }
         if(average != null){
             const top = parentHeight * (100 - average)/100;
-            average = average && average.toFixed(2);
+            average = average && average.toFixed(2) || '0.00';
             $averageLineDOM.style.top = `${top}px`;
             $averageLineDOM.style.color = webtopUtility.getBlackColor();
             $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
         }
         if(alarm != null){
             const top = parentHeight * (100 - alarm)/100;
-            alarm = alarm && alarm.toFixed(2);
+            alarm = alarm && alarm.toFixed(2) || '0.00';
             $alarmLineDOM.style.top = `${top}px`;
             $alarmLineDOM.style.color = webtopUtility.getBlackColor();
             $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;

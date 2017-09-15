@@ -61,17 +61,17 @@ class DimensionChartDataSource extends Component {
         const {id,dataSourceName,partId} = params || {};
         const options = this.setDimensionChartDataRequestParams(params);
         if(!options){
-            onUpdate(null,id,dataSourceName,600,partId);
+            onUpdate(null,id,dataSourceName,600,params);
             return false;
         }
-        onUpdate(null,id,dataSourceName,100,partId);
+        onUpdate(null,id,dataSourceName,100,params);
         metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
             if(this.isMountedFlag){
-                onUpdate(body.metricSet,id,dataSourceName,200,partId);
+                onUpdate(body.metricSet,id,dataSourceName,200,params);
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                onUpdate(null,id,dataSourceName,400,partId);
+                onUpdate(null,id,dataSourceName,400,params);
                 setError(err);
             }
         });
