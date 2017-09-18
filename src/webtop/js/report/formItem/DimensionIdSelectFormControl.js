@@ -17,14 +17,20 @@ class DimensionIdSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,multiple,dimension,value,disabled} = this.props;
+        const {lang,multiple,dimension,value,disabled,valuePropName} = this.props;
+        const {partId} = this.props.params || {};
         let dimensionName = '';
-        if(dimension){
-            const data = dimension['dimension_'+value];
-            if(data){
-                dimensionName = data.code || data.name
+        if(valuePropName == 'code' && !multiple){
+            dimensionName = value;
+        }else{
+            if(dimension){
+                const data = dimension['dimension_'+value];
+                if(data){
+                    dimensionName = data.code || data.name
+                }
             }
         }
+        
         const {modalVisible} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
         let isShowDeleteBtn = false;
@@ -35,7 +41,7 @@ class DimensionIdSelectFormControl extends Component {
         }
         return (
             <div className="v-display-inline">
-                <SelectPointsModal visible={modalVisible} multiple={multiple} onCancel={this.handleHideModal.bind(this)}
+                <SelectPointsModal visible={modalVisible} partId={partId} multiple={multiple} onCancel={this.handleHideModal.bind(this)}
                                    onSelect={this.handleSelectDimensionId.bind(this)}/>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
@@ -50,10 +56,12 @@ class DimensionIdSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,dimension,disabled} = this.props;
+        const {value,dimension,disabled,partId,params={}} = this.props;
         const {modalVisible} = this.state;
+        const nextParams = nextProps.params || {};
         return nextProps.value != value || nextProps.disabled != disabled ||
-            nextProps.dimension != dimension || nextState.modalVisible != modalVisible;
+            nextProps.dimension != dimension || nextState.modalVisible != modalVisible ||
+            nextParams.partId != params.partId;
     }
 
     componentDidMount(){
@@ -66,8 +74,8 @@ class DimensionIdSelectFormControl extends Component {
     }
 
     getDimensionDetails(){
-        const {multiple,value,detailsDimensionRequest,dimension} = this.props;
-        if(!value || multiple){
+        const {multiple,value,detailsDimensionRequest,dimension,valuePropName} = this.props;
+        if(valuePropName == 'code' || !value || multiple){
             return null;
         }
         if(dimension && Object.keys(dimension).length){
@@ -91,17 +99,20 @@ class DimensionIdSelectFormControl extends Component {
         });
     }
 
-    handleSelectDimensionId(item){
-        const {onChange,multiple,dimension,detailsDimensionRequest} = this.props;
+    handleSelectDimensionId(keys=[],items){
+        const {onChange,multiple,dimension,detailsDimensionRequest,valuePropName} = this.props;
         this.setState({
             modalVisible: false
         },() => {
-            let values = item;
+            let values = keys;
             if(!multiple){
-                const {dimensionId} = item || {};
-                values = dimensionId;
-                if(!dimension || !dimension["dimension_"+dimensionId]){
-                    detailsDimensionRequest(dimensionId);
+                values = keys[0];
+                if(valuePropName == 'code'){
+                    values = items[0] && items[0].code;
+                }else{
+                    if(!dimension || !dimension["dimension_"+values]){
+                        values && detailsDimensionRequest(values);
+                    }
                 }
             }
             onChange && onChange(values);

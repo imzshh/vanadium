@@ -26,6 +26,7 @@ class DimensionChartControl extends Component {
         let metricSet = null;
         let dataStatus = null;
         let dimensionsInfo = null;
+        const currentLowerCode = dimensionName && dimensionName.toUpperCase();
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){
@@ -34,15 +35,17 @@ class DimensionChartControl extends Component {
                     dimensionsInfo = dimensions;
                     dataStatus = status;
                     let dimensionsList = [];
-                    dimensions && dimensions.forEach(dimension => {
-                        if(dimension.code == dimensionName){
-                            dimensionsList.push(dimension);
+                    dimensions && dimensions.forEach(item => {
+                        const lowerCode = item.code && item.code.toUpperCase();
+                        if(lowerCode == currentLowerCode){
+                            dimensionsList.push(item);
                         }
                     });
                     metricSet = {dimensions:dimensionsList};
                 }
             }else{
-                if(component.code == dimensionName){
+                const lowerCode = component.code && component.code.toUpperCase();
+                if(lowerCode == currentLowerCode){
                     metricSet = data;
                     dataStatus = status;
                 }

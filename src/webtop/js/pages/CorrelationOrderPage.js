@@ -43,9 +43,8 @@ class CorrelationOrderPage extends Component {
     render() {
         const {lang} = this.props;
         const {regionId, partId} = this.props.params;
-        const {sampleFormData, topN, greatThan, topNOrGreatThan, dimensionIds, isLoading, correlationArrangements} = this.state;
+        const {sampleFormData, topN, greatThan, topNOrGreatThan, dimensionIds=[], isLoading, correlationArrangements} = this.state;
 
-        const pointIds = dimensionIds || [];
         const disabled = topNOrGreatThan == 'greatThan';
 
         const formItemLayout = {
@@ -99,7 +98,7 @@ class CorrelationOrderPage extends Component {
                     </Card>
                     <Card title={lang.pointSelect}>
                             <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
-                                                current={pointIds} partId={partId}
+                                                current={dimensionIds} partId={partId}
                                                 onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className="v-query-btn">
@@ -220,16 +219,6 @@ class CorrelationOrderPage extends Component {
             return null;
         }
 
-        const pointIds = [],dimensionIdObj = {};
-        dimensionIds.forEach(dimensionId => {
-            let id = (dimensionId.split('_'))[1];
-            let name = (dimensionId.split('_'))[0];
-            if(name == 'dimension' && !dimensionIdObj['dimension_'+ id]){
-                dimensionIdObj['dimension_'+ id] = 1;
-                pointIds.push(parseInt(id,10));
-            }
-        });
-
         return {
             modelId: partId,
             limit: sampleFormData.limit,
@@ -239,7 +228,7 @@ class CorrelationOrderPage extends Component {
             topN: topNOrGreatThan == 'topN' ? topN : 0,
             isPositive: isPositive,
             greatThan: topNOrGreatThan == 'greatThan' ? greatThan : 0,
-            dimensionIds: pointIds
+            dimensionIds: dimensionIds
         };
     }
 
@@ -252,17 +241,7 @@ class CorrelationOrderPage extends Component {
      getExportData (greatThanNum,topNum){
         const {sampleFormData,isPositive,dimensionIds} = this.state;
         const {partId,regionId} = this.props.params;
-        let pointIds = [],dimensionIdObj = {};
-        if(dimensionIds){
-            dimensionIds.forEach(dimensionId => {
-                let id = (dimensionId.split('_'))[1];
-                let name = (dimensionId.split('_'))[0];
-                if(name == 'dimension' && !dimensionIdObj['dimension_'+ id]){
-                    dimensionIdObj['dimension_'+ id] = 1;
-                    pointIds.push(id);
-                }
-            });
-        }
+        
          const options = {
             "PartId" : partId,
             "IsPositive" : isPositive,
@@ -272,7 +251,7 @@ class CorrelationOrderPage extends Component {
             "Limit" : sampleFormData.limit,
             "TimeFrom" : sampleFormData.timeFrom,
             "TimeTo" : sampleFormData.timeTo,
-            "dimensionIds" : pointIds,
+            "dimensionIds" : dimensionIds,
             "regionId" : regionId
          };
          let queryUrl = '';

@@ -47,7 +47,7 @@ class RelatedDimensionPage extends Component {
                         <Button onClick={this.handleViewPoints.bind(this)} disabled={!hasPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPointsModal visible={selectPointsModalVisible} onCancel={this.handleHideSelectPointsModal.bind(this)}
-                                       onSelectPoints={this.handleGetSelectedPoint.bind(this)}/>
+                                       onSelect={this.handleGetSelectedPoint.bind(this)}/>
                 </div>
                 <div className='v-fixture-content'>
                     <RelatedPartAndDimensionTree data={relatedData} showDimension={true} dimensionId={relatedDimensionId} partId={partId}
@@ -146,12 +146,12 @@ class RelatedDimensionPage extends Component {
         });
     }
 
-    handleGetSelectedPoint(dimensionId){
+    handleGetSelectedPoint(keys=[],items){
         this.setState({
             selectPointsModalVisible: false
         },() => {
-            if(dimensionId){
-                this.putRelatedDimension(dimensionId);
+            if(keys[0]){
+                this.putRelatedDimension(keys[0]);
             }
         });
     }

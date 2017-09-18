@@ -112,8 +112,10 @@ class RaiseIssueBox extends Component {
         }
         const distributePersons = [];
         let dimensionDataSource = [],distributePersonName = '';
+        const dimensionIds = [];
         if(dimensions && dimensions.length){
             dimensions.forEach(item => {
+                dimensionIds.push(item.id);
                 dimensionDataSource.push({key:item.id,name:item.name});
             });
         }
@@ -207,7 +209,7 @@ class RaiseIssueBox extends Component {
                         {
                             isEdit ?
                                 <div>
-                                    <SelectPointsForm visible={selectDimensionModalVisible} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
+                                    <SelectPointsForm visible={selectDimensionModalVisible} value={dimensionIds} onCancel={this.handleCancelSelectDimensionsModal.bind(this)}
                                                       partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
                                     <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
                                 </div> : ''
@@ -424,9 +426,9 @@ class RaiseIssueBox extends Component {
         });
     }
 
-    handleCancelSelectDimensionsModal(visible){
+    handleCancelSelectDimensionsModal(){
         this.setState({
-            selectDimensionModalVisible: visible
+            selectDimensionModalVisible: false
         });
     }
 
@@ -436,8 +438,8 @@ class RaiseIssueBox extends Component {
         if(selectedRows && selectedRows.length){
             selectedRows.forEach(row => {
                 dimensions.push({
-                    id: row.key,
-                    name: row.name
+                    id: row.id,
+                    name: row.code
                 });
             });
         }
@@ -450,6 +452,7 @@ class RaiseIssueBox extends Component {
             });
         }
         this.setState({
+            selectDimensionModalVisible: false,
             liteParts: newParts,
             dimensions: dimensions
         });

@@ -48,11 +48,14 @@ class AttributesForm extends Component {
                 dataSource.forEach(dataSourceItem => {
                     if(dataSourceItem.name == value){
                         dataSourceValue = dataSourceItem.data;
+                        if(dataSourceItem.params && dataSourceItem.params.partId){
+                            propsParams.partId = dataSourceItem.params.partId;
+                        }
                     }
                 });
             }
             if(name == 'CollectionSelectType' && dataSourceValue){
-                collectionSelectType = value;
+                collectionSelectType = value; 
             }
             if(name == 'FieldName' && dataSourceValue){
                 const keys = this.getChildrenOfFieldName(dataSourceValue,collectionSelectType);

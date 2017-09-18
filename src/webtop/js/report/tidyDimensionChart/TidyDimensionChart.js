@@ -6,6 +6,7 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
@@ -20,12 +21,13 @@ class DimensionChart extends Component {
         this.state = {
             isLoading: false,
             isInput: false,
+            isExistDimension: null
         }
     }
 
     render(){
         const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo } = this.props;
-        const { isLoading, isInput } = this.state;
+        const { isLoading, isInput, isExistDimension } = this.state;
         const { dimensionName } = params || {};
         const { borderColor, borderWidth, borderType, isFunction, DataSourceName } = chartConfig || {};
         let borderStyle = {};
@@ -54,7 +56,7 @@ class DimensionChart extends Component {
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
-        const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource || !dimensions[0] ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
         if(!DataSourceName){
             subTitle = lang.unBindDataSource;
@@ -69,7 +71,6 @@ class DimensionChart extends Component {
         let dimensionNameHtml = dimensionName;
         if(isInput){
             dimensionNameHtml = <input className="v-dimension-control-input" value={dimensionName} 
-                                    onBlur={this.handleSelectDimension.bind(this)}
                                     onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
         if(componentState == 'view' || componentState == 'export'){
@@ -92,8 +93,11 @@ class DimensionChart extends Component {
                             <div ref="dimensionChart" className='v-report-chart'/>
                         </li> :
                         <li>
-                            <LoadingControl title=" " isLoading={isLoading}/>
-                            <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
+                            {
+                                isLoading ? <LoadingControl title=" " isLoading={isLoading}/> :
+                                <DefaultContentPromptControl isShow={!dataSource || !dimensions[0]} title={lang.noDimension} 
+                                    subTitle={subTitle} style={{color: webtopUtility.getRedColor()}}/>
+                            }
                             <div ref="dimensionChart" className={chartClassName}/>
                         </li>
                 }
@@ -145,20 +149,6 @@ class DimensionChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    handleSelectDimension(){
-        const { dimensionsInfo, lang, onSure, params } = this.props;
-        const { dimensionName } = params;
-        if(dimensionsInfo && dimensionName){
-            const dimension = dimensionsInfo.find(item => item.code == dimensionName);
-            if(!dimension){
-                confirm({
-                    title: lang.noDimension
-                });
-                return;
-            }
-        }
     }
 
     handleSwitchToInput(){

@@ -42,8 +42,8 @@ class ControlChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetControlChartModalClick.bind(this)}>{lang.controlChartSet}</Button>
-                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
-                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SelectPointsForm type='radio' visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
+                                      onCancel={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <ControlChartFormModal visible={controlChartFormModalVisible} onChange={this.handleGetControlChartSetFormData.bind(this)}
@@ -119,17 +119,17 @@ class ControlChartDataRequestSetBox extends Component {
         });
     }
 
-    handleSelectedPointsOk(keys,row){
-        const dimensionObj = row[0] || {};
+    handleSelectedPointsOk(keys,items=[]){
         this.setState({
-            dimensionName: dimensionObj.name,
+            selectPointsModalVisible: false,
+            dimensionName: items[0] && items[0].code,
             dimensionIds: keys
         });
     }
 
-    handleHideSelectPointsModal(visible){
+    handleHideSelectPointsModal(){
         this.setState({
-            selectPointsModalVisible: visible
+            selectPointsModalVisible: false
         });
     }
 

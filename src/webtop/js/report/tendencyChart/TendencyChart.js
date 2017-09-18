@@ -84,7 +84,8 @@ class TendencyChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const nextConfig = nextProps.chartConfig || {};
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || DataSourceName != nextConfig.DataSourceName;
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isMoving != nextProps.isMoving){

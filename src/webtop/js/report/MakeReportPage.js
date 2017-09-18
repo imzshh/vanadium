@@ -316,14 +316,14 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleListenMakeReportFocus(e){
-        e = e || window.event;
-        e.preventDefault();
+    handleListenMakeReportFocus(ev){
+        ev = ev || window.event;
+        ev.preventDefault();
         this.shifyKeyBoardState = null;
         this.ctrlKeyBoardState = null;
         this.listenKeyDownEvent = (e) => {
             const {currentComponentKey,currentComponentIndex,selectedComponents} = this.state;
-            if(e.keyCode == 46 && currentComponentIndex != null){
+            if(e.keyCode == 46 && (currentComponentIndex != null || selectedComponents)){
                 this.deleteSelectedComponent();
                 return;
             }
@@ -1137,6 +1137,11 @@ class MakeReportPage extends Component {
         if(index != null){
             this.currentComponentXY = this.getCurrentComponentCoordinate(item);
         }
+        if(this.ctrlKeyBoardState == 17){
+            if(!this.isMovePasteSelectedComponents){
+                this.isMovePasteSelectedComponents = true;
+            }
+        }
         if(selectedComponents){
             const isMultipleComponentMove =  !!selectedComponents.find(component => component.id == item.id && component.index == index);
             isMultipleComponentMove ? this.resetMultipleComponentsInfo() : this.isComponentMove = false;
@@ -1466,6 +1471,7 @@ class MakeReportPage extends Component {
         this.zoomComponentXY = null;
         this.cacheReportTemplateInitInfo = null;
         this.boxSelectInitPosition = null;
+        this.isMovePasteSelectedComponents = false;
         return false;
     }
 
@@ -1838,6 +1844,8 @@ class MakeReportPage extends Component {
             currentComponentIndex: componentsLength,
             selectedComponents: null,
         },() => {
+            const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+            $div && $div.focus();
             this.cacheTemplateInNew(tpl);
         });
     }
@@ -1855,6 +1863,10 @@ class MakeReportPage extends Component {
         }
         if(deltaX != null && deltaY != null){
             let tpl = objectUtility.deepCloneObject(reportTpl);
+            if(this.ctrlKeyBoardState == 17 && this.isMovePasteSelectedComponents){
+                this.isMovePasteSelectedComponents = false;
+                tpl = this.setMovePastePageComponents(tpl);
+            }
             if(currentComponentIndex != null){
                 tpl = this.adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl);
             }
@@ -1873,6 +1885,38 @@ class MakeReportPage extends Component {
         }
     }
 
+    setMovePastePageComponents(tpl){
+        const { selectedComponents, currentComponentIndex, pageType, currentPageIndex } = this.state;
+        const { pages, mastPages } = tpl || {};
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components;
+        }else {
+            pageComponents = pages[currentPageIndex].components;
+        }
+        if(currentComponentIndex != null){
+            const component = objectUtility.deepCloneObject(pageComponents[currentComponentIndex] || {});
+            component.id = uuid.v1();
+            pageComponents.push(component);
+        }
+        if(selectedComponents){
+            selectedComponents.forEach(item => {
+                let component = pageComponents.find(pageComponent => pageComponent.id == item.id);
+                if(component){
+                    let newComponent = objectUtility.deepCloneObject(component);
+                    newComponent.id = uuid.v1();
+                    pageComponents.push(newComponent);
+                }
+            });
+        }
+        if(pageType == 'mastPage'){
+            tpl.mastPages[currentPageIndex].components = pageComponents;
+        }else {
+            tpl.pages[currentPageIndex].components = pageComponents;
+        }
+        return tpl;
+    }
+
     adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl){
         const {currentPageIndex,pageType,selectedComponents} = this.state;
         const {pages,mastPages} = tpl;
@@ -1883,8 +1927,8 @@ class MakeReportPage extends Component {
             pageComponents = pages[currentPageIndex].components;
         }
         const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
-        if(pageComponents && currentComponentIndex != null){
-            if(selectedComponents){
+        if(pageComponents && (currentComponentIndex != null || selectedComponents)){
+            if(selectedComponents && this.shifyKeyBoardState != 16){
                 deltaX = deltaX - (deltaX % 10);
                 deltaY = deltaY - (deltaY % 10);
             }
@@ -1906,14 +1950,14 @@ class MakeReportPage extends Component {
             }else{
                 if(componentAttributes.top){
                     let topCoordinateValue = y ? y + deltaY : deltaY;
-                    if(type != "measuredValueInfo" && !selectedComponents){
+                    if(type != "measuredValueInfo" && !selectedComponents && this.shifyKeyBoardState != 16){
                         topCoordinateValue = topCoordinateValue - (topCoordinateValue % 10);
                     }
                     componentAttributes.top.value = topCoordinateValue;
                 }
                 if(componentAttributes.left){
                     let leftCoordinateValue = x ? x + deltaX : deltaX;
-                    if(type != "measuredValueInfo" && !selectedComponents){
+                    if(type != "measuredValueInfo" && !selectedComponents && this.shifyKeyBoardState != 16){
                         leftCoordinateValue = leftCoordinateValue - (leftCoordinateValue % 10);
                     }
                     componentAttributes.left.value = leftCoordinateValue;

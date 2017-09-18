@@ -3,7 +3,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
 
 import FontAwesome from 'FontAwesome';
-import { Popover } from 'antd';
+import { Popover, Button } from 'antd';
 
 class DimensionList extends Component {
 
@@ -15,8 +15,19 @@ class DimensionList extends Component {
     }
 
     render(){
-        const { lang, selectedKey, parts, partId, searchValue } = this.props;
+        const { lang, selectedKeys={}, parts, partId, regionId, searchValue, type, selections=true, toolsClassName='' } = this.props;
         const { shrinkKeys } = this.state;
+
+        let normalIcon = null;
+        let selectedIcon = null;
+
+        if(type == 'radio'){
+            normalIcon = <span className="v-dimension-item-icon"><FontAwesome type="circle-o"/></span>;
+            selectedIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"><FontAwesome type="dot-circle-o"/></span>;
+        } else if (type == 'checkbox') {
+            normalIcon = <span className="v-dimension-item-icon"><FontAwesome type="square-o"/></span>;
+            selectedIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"><FontAwesome type="check-square"/></span>;
+        }
        
         const upperSearchValue = searchValue && searchValue.toUpperCase();
         const part = parts && partId && parts.getById(partId);
@@ -25,10 +36,25 @@ class DimensionList extends Component {
         const dimensionJson = {};
         const dimensionInRegion = {};
         const dimensionNoRegion = [];
+        const selectedDimensions = [];
+        const selectedDimensionIds = [];
 
+        const invertDimensionJson = {};
+        const invertDimensionIds = [];
+        const invertDimensions = [];
+
+        const allDimensionJson = {};
+        const allDimensionIds = [];
+        const allDimensions = [];
+
+        let currentDimensionIdsInRegion = [];
         if(dimensions){
             regions && regions.forEach(region => {
+                if(regionId && regionId != region.get('id')){
+                    return;
+                }
                 const dimensionIdInRegion = region.get('dimensionIds');
+                currentDimensionIdsInRegion = dimensionIdInRegion || [];
                 dimensionIdInRegion && dimensionIdInRegion.forEach(dimensionId => {
                     dimensionInRegion[dimensionId] = true;
                 });
@@ -36,15 +62,31 @@ class DimensionList extends Component {
 
             dimensions.forEach(dimension => {
                 const dimensionId = dimension.get('id');
-                const dimensionCode = dimension.get('code');
-                const upperDimensionCode = dimensionCode && dimensionCode.toUpperCase();
-                if (searchValue && upperDimensionCode.indexOf(upperSearchValue) === -1) {
+                if(regionId && currentDimensionIdsInRegion.indexOf(dimensionId) == -1){
                     return;
                 }
+                const dimensionCode = dimension.get('code');
+                const upperDimensionCode = dimensionCode && dimensionCode.toUpperCase();
                 const item = {
                     id: dimensionId,
                     code: dimensionCode,
                     description: dimension.get('description')
+                }
+                if(selectedKeys[dimensionId]){
+                    selectedDimensions.push(item);
+                    selectedDimensionIds.push(dimensionId);
+                }else{
+                    invertDimensionJson[dimensionId] = true;
+                    invertDimensionIds.push(dimensionId);
+                    invertDimensions.push(item);
+                }
+
+                allDimensionJson[dimensionId] = true;
+                allDimensionIds.push(dimensionId);
+                allDimensions.push(item);
+
+                if (searchValue && upperDimensionCode.indexOf(upperSearchValue) === -1) {
+                    return;
                 }
                 if(!dimensionInRegion[dimensionId]){
                     dimensionNoRegion.push(item);
@@ -54,90 +96,159 @@ class DimensionList extends Component {
         }
 
         const isShrinkNoRegion = shrinkKeys['noRegion'];
+
+        const isShowTools = selections && type == 'checkbox';
+        
         return (
-            <div className="v-scroll-container">
+            <div className="v-relative-container">
                 {
-                    regions && regions.map(region => {
-                        const regionId = region.get('id');
-                        const regionCode = region.get('name');
-                        const dimensionIds = region.get('dimensionIds');
-                        const isShrink = shrinkKeys[regionId];
-                        return <div>
-                            <div className="v-dimension-group-title" onClick={() => this.handleExpand(regionId)}>
-                                <div className="v-dimension-group-title-icon">
-                                    <FontAwesome type={isShrink ? "caret-up" : "caret-down"}/>
+                    isShowTools ? <div className={`v-toolbar ${toolsClassName}`} style={{paddingLeft: 10}}>
+                        <Button onClick={() => this.handleSelectAll(allDimensionJson,allDimensionIds,allDimensions)}>{lang.selectAll}</Button>
+                        <Button onClick={() => this.handleSelectInvert(invertDimensionJson,invertDimensionIds,invertDimensions)}>{lang.selectInvert}</Button>
+                    </div> : ''
+                }
+                <div className={ isShowTools ? 'v-dimension-list' : 'v-scroll-container'}>
+                    {
+                        regions && regions.map(region => {
+                            const regionKey = region.get('id');
+                            if(regionId && regionKey != regionId){
+                                return [];
+                            }
+                            const regionCode = region.get('name');
+                            const dimensionIds = region.get('dimensionIds');
+                            const isShrink = shrinkKeys[regionKey];
+                            return <div>
+                                <div className="v-dimension-group-title" onClick={() => this.handleExpand(regionKey)}>
+                                    <div className="v-dimension-group-title-icon">
+                                        <FontAwesome type={isShrink ? "caret-up" : "caret-down"}/>
+                                    </div>
+                                    {regionCode}
                                 </div>
-                                {regionCode}
+                                <ul className={isShrink && 'v-hide-container'}>
+                                    {
+                                        dimensionIds && dimensionIds.map(id => {
+                                            let selectedStyle = '';
+                                            const dimensionItem = dimensionJson[id];
+                                            if(!dimensionItem){
+                                                return [];
+                                            }
+                                            const {code,description} = dimensionItem;
+                                            let iconHtml = '';
+                                            if(type){
+                                                iconHtml = normalIcon;
+                                                if(selectedKeys[id]){
+                                                    iconHtml = selectedIcon;
+                                                }
+                                            }else{
+                                                if(selectedKeys[id]){
+                                                    selectedStyle = 'v-dimension-item-selected';
+                                                }
+                                            }
+                                            
+                                            return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle}`}
+                                                        onClick={() => this.handleListenItemSelect(dimensionItem,selectedDimensionIds,selectedDimensions)}>
+                                                        {iconHtml}
+                                                        {
+                                                            description ? <Popover content={description} placement="rightTop" trigger="hover">
+                                                                <span>{code}</span>
+                                                            </Popover> : code
+                                                        }
+                                                    </li>;
+                                        })
+                                    }
+                                </ul>
                             </div>
-                            <ul className={isShrink && 'v-hide-container'}>
+                        })
+                    }
+                    {
+                        !regionId && dimensionNoRegion.length ? <div>
+                            <div className="v-dimension-group-title" onClick={() => this.handleExpand('noRegion')}>
+                                <div className="v-dimension-group-title-icon">
+                                    <FontAwesome type={isShrinkNoRegion ? "caret-up" : "caret-down"}/>
+                                </div>
+                                {lang.pointsWithoutAnyRegion}
+                            </div>
+                            <ul className={isShrinkNoRegion && 'v-hide-container'}>
                                 {
-                                    dimensionIds && dimensionIds.map(id => {
+                                    dimensionNoRegion.map(item => {
                                         let selectedStyle = '';
-                                        const dimensionItem = dimensionJson[id];
-                                        if(!dimensionItem){
-                                            return [];
+                                        let iconHtml = '';
+                                        if(type){
+                                            iconHtml = normalIcon;
+                                            if(selectedKeys[item.id]){
+                                                iconHtml = selectedIcon;
+                                            }
+                                        }else{
+                                            if(selectedKeys[item.id]){
+                                                selectedStyle = 'v-dimension-item-selected';
+                                            }
                                         }
-                                        const {code,description} = dimensionItem;
-                                        if(id == selectedKey){
-                                            selectedStyle = 'v-dimension-item-selected';
-                                        }
-                                        return <li key={`${regionId}_${id}`} className={`v-dimension-item ${selectedStyle}`}
-                                                    onClick={() => this.handleListenItemSelect(id)}>
+                                        return <li key={item.id} className={`v-dimension-item ${selectedStyle}`}
+                                                    onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
+                                                    {iconHtml}
                                                     {
-                                                        description ? <Popover content={description} placement="rightTop" trigger="hover">
-                                                            <span>{code}</span>
-                                                        </Popover> : code
+                                                        item.description ? <Popover content={description} placement="rightTop" trigger="hover">
+                                                            {item.code}
+                                                        </Popover> : item.code
                                                     }
-                                                </li>;
+                                        </li>;
                                     })
                                 }
                             </ul>
-                        </div>
-                    })
-                }
-                {
-                    dimensionNoRegion.length ? <div>
-                        <div className="v-dimension-group-title" onClick={() => this.handleExpand('noRegion')}>
-                            <div className="v-dimension-group-title-icon">
-                                <FontAwesome type={isShrinkNoRegion ? "caret-up" : "caret-down"}/>
-                            </div>
-                            {lang.pointsWithoutAnyRegion}
-                        </div>
-                        <ul className={isShrinkNoRegion && 'v-hide-container'}>
-                            {
-                                dimensionNoRegion.map(item => {
-                                    let selectedStyle = '';
-                                    if(item.id == selectedKey){
-                                        selectedStyle = 'v-dimension-item-selected';
-                                    }
-                                    return <li key={item.id} className={`v-dimension-item ${selectedStyle}`}
-                                                onClick={() => this.handleListenItemSelect(item.id)}>
-                                                {
-                                                    item.description ? <Popover content={description} placement="rightTop" trigger="hover">
-                                                        {item.code}
-                                                    </Popover> : item.code
-                                                }
-                                    </li>;
-                                })
-                            }
-                        </ul>
-                    </div> : ''
-                }
+                        </div> : ''
+                    }
+                </div>
             </div>
         )
     }
 
     shouldComponentUpdate(nextProps,nextState){
         return nextProps.partId != this.props.partId || 
+               nextProps.regionId != this.props.regionId || 
                nextProps.searchValue != this.props.searchValue || 
-               nextProps.selectedKey != this.props.selectedKey ||
+               !objectUtility.isEqualObj(nextProps.selectedKeys,this.props.selectedKeys) ||
                !objectUtility.isEqualObj(nextState.shrinkKeys,this.state.shrinkKeys) ||
                nextProps.parts != this.props.parts;
     }
 
-    handleListenItemSelect(key){
-        const { onClick } = this.props;
-        onClick && onClick(key);
+    handleSelectAll(keys,dimensionIds,dimensions){
+        const { onSelect } = this.props;
+        onSelect && onSelect(keys,dimensionIds,dimensions);
+    }
+
+    handleSelectInvert(keys,dimensionIds,dimensions){
+        const { onSelect } = this.props;
+        onSelect && onSelect(keys,dimensionIds,dimensions);
+    }
+
+    handleListenItemSelect(item,dimensionIds,selectedDimensions){
+        const key = item.id;
+        const { onSelect, type, selectedKeys={} } = this.props;
+        let keys = {};
+        const isSelected = !selectedKeys[key];
+        if(!type || type == 'radio'){
+            keys[key] = isSelected;
+            dimensionIds = [];
+            selectedDimensions = [];
+        }else if(type == 'checkbox'){
+            keys = Object.assign({},selectedKeys);
+            if(isSelected){
+                keys[key] = isSelected;
+            }else{
+                keys.hasOwnProperty(key) && delete keys[key];
+            }
+        }
+        if(isSelected){
+            selectedDimensions.push(item);
+            dimensionIds.push(item.id);
+        }else{
+            const rowIndex = selectedDimensions.findIndex(dimension => dimension.id == item.id);
+            if(rowIndex != null){
+                selectedDimensions.splice(rowIndex,1);
+                dimensionIds.splice(rowIndex,1);
+            }
+        }
+        onSelect && onSelect(keys,dimensionIds,selectedDimensions);
     }
 
     handleExpand(key){

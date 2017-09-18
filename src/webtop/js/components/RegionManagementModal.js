@@ -25,22 +25,23 @@ class RegionManagementModal extends Component {
             pointList: [],
             regionName: null,
             monitoringCurrent:null,
-            points: null,
             dimensionObj: {}
         };
     }
 
     render(){
         let {lang,partId,regionVisible} = this.props;
-        let {points,regionsCurrent,monitoringCurrent,pointsVisible,regionList,pointList,regionName} = this.state;
-        if(points){
-            pointList = points;
-        }
+        let {regionsCurrent,monitoringCurrent,pointsVisible,regionList,pointList,regionName} = this.state;
+     
         const loopRegionsList = data => data.map((item) => {
             return <MenuItem key={item.id} >{item.name}</MenuItem>;
         });
-        const loopPoints = data => data.map((item) => {
-            return <MenuItem key={item.key} >{item.name}</MenuItem>;
+
+        const pointItems = [];
+        const dimensionIds = [];
+        pointList && pointList.forEach(item => {
+            dimensionIds.push(item.id);
+            pointItems.push(<MenuItem key={item.id} >{item.code}</MenuItem>);
         });
 
         return(
@@ -79,7 +80,7 @@ class RegionManagementModal extends Component {
                                         <Panel header={lang.monitoringName} key="1">
                                             <div className='v-region-mgr-menu'>
                                                 <Menu selectedKeys={[monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
-                                                    {loopPoints(pointList)}
+                                                    {pointItems}
                                                 </Menu>
                                             </div>
                                         </Panel>
@@ -89,7 +90,7 @@ class RegionManagementModal extends Component {
                                 <Col span='5' offset="1">
                                     <Row>
                                         <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm visible={pointsVisible} onShowModal={this.handleDisplayModal.bind(this)}
+                                        <SelectPointsForm visible={pointsVisible} value={dimensionIds} onCancel={this.handleDisplayModal.bind(this)}
                                                               partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'5px'}}>
@@ -104,26 +105,15 @@ class RegionManagementModal extends Component {
         )
     }
 
-    componentWillMount(){
-        const {dimensions} = this.props;
-        this.getDimensionData(dimensions);
-    }
-
     componentDidMount(){
         this.isMountedFlag = true;
         this.handlerGetRegionsAndPoints();
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.dimensions !== this.props.dimensions){
-            this.getDimensionData(nextProps.dimensions);
-        }
-    }
-
     componentDidUpdate(nextProps,nextState){
         const isUpadte = nextState.regionsCurrent != this.state.regionsCurrent ||
-            nextProps.dimensions != this.props.dimensions ||
-            nextProps.regions != this.props.regions;
+            nextProps.partId != this.props.partId ||
+            nextProps.parts != this.props.parts;
         if(isUpadte){
             this.handlerGetRegionsAndPoints();
         }
@@ -134,19 +124,17 @@ class RegionManagementModal extends Component {
     }
 
     handleSelectedPoints(selectedKeys,selectedPoints){
-        let {points,pointList} = this.state;
-        if(points){
-            pointList = points;
-        }
-        let list = [].concat(pointList);
+        const {pointList} = this.state;
+        const points = pointList ? [].concat(pointList) : [];
         selectedPoints.forEach(item => {
-            let index = this.handleGetPointsIndex(list,item.key);
+            let index = this.handleGetPointsIndex(points,item.id);
             if(index === -1){
-                list.push(item);
+                points.push(item);
             }
         });
         this.setState({
-            points: list
+            pointsVisible: false,
+            pointList: points
         });
     }
 
@@ -162,9 +150,9 @@ class RegionManagementModal extends Component {
         });
     }
 
-    handleDisplayModal(visible){
+    handleDisplayModal(){
         this.setState({
-            pointsVisible:visible
+            pointsVisible: false
         });
     }
 
@@ -172,40 +160,43 @@ class RegionManagementModal extends Component {
         this.setState({
             monitoringCurrent: '',
             regionsCurrent: '',
-            points: ''
+            pointList: ''
         });
     }
 
     handlerGetRegionsAndPoints(){
-        const {regionsCurrent,dimensionObj} = this.state;
-        const {dimensions,regions} = this.props;
+        const { parts, partId } = this.props;
+        const { regionsCurrent } = this.state;
+        const dimensionObj = this.getDimensionData();
+        const part = parts && partId && parts.getById(partId);
+        const regions = part && part.get('regions');
         let regionList = [];
         let pointList = [];
         let regionName = '';
-        if (dimensions&&regions) {
-            regions.forEach(region => {
-                let regionObj = {
-                    id:region.get('id'),
-                    name:region.get('name')
-                };
-                regionList.push(regionObj);
-                if(regionsCurrent == region.get('id')){
-                    regionName = region.get('name');
-                    let dimensionIdsOfRegion = region.get('dimensionIds');
-                    dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimensionId => {
-                        const currentDimension = dimensionObj['dimension_'+dimensionId];
-                        if (currentDimension) {
-                            let featureName = currentDimension.code;
-                            let pointObj = {
-                                name: featureName,
-                                key: dimensionId
-                            };
-                            pointList.push(pointObj);
-                        }
-                    });
-                }
-            });
-        }
+        
+        regions && regions.forEach(region => {
+            let regionObj = {
+                id:region.get('id'),
+                name:region.get('name')
+            };
+            regionList.push(regionObj);
+            if(regionsCurrent == region.get('id')){
+                regionName = region.get('code');
+                let dimensionIdsOfRegion = region.get('dimensionIds');
+                dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimensionId => {
+                    const currentDimension = dimensionObj['dimension_'+dimensionId];
+                    if (currentDimension) {
+                        let featureName = currentDimension.code;
+                        let pointObj = {
+                            code: featureName,
+                            id: dimensionId
+                        };
+                        pointList.push(pointObj);
+                    }
+                });
+            }
+        });
+        
         this.setState({
             regionList: regionList,
             pointList: pointList,
@@ -213,30 +204,30 @@ class RegionManagementModal extends Component {
         });
     }
 
-    getDimensionData(dimensions){
+    getDimensionData(){
+        const { parts, partId } = this.props;
+        const part = parts && partId && parts.getById(partId);
+        const dimensions = part && part.get('dimensions');
+     
         const dimensionObj = {};
         dimensions && dimensions.forEach(item => {
             dimensionObj['dimension_'+item.get('id')] = {
                 code: item.get('code')
             };
         });
-        this.setState({
-            dimensionObj: dimensionObj
-        });
+        return dimensionObj;
     }
 
     handlerSubmit(){
-        let {partId,lang} = this.props;
-        let {regionsCurrent,points,pointList,regionName} = this.state;
-        if(points){
-            pointList = points;
-        }
+        const { partId, lang, setError, getModelDetailRequest } = this.props;
+        const { regionsCurrent, pointList, regionName } = this.state;
+        const points = pointList ? [].concat(pointList) : [];
         let dimensionIds = [];
-        if(pointList){
-            pointList.forEach(point => {
-                dimensionIds.push(point.key);
-            });
-        }
+        
+        points && points.forEach(point => {
+            dimensionIds.push(point.id);
+        });
+        
         let region = {
             modelId: partId,
             code: regionName,
@@ -251,37 +242,34 @@ class RegionManagementModal extends Component {
                     message.success(lang.addSuccessfully);
                     this.setState({
                         regionsCurrent: body.region.id + ''
-                    },()=>{
-                        this.props.getModelDetailRequest({modelId:partId});
                     });
                 }
+            }).then(() => {
+                getModelDetailRequest({modelId:partId});
             }).catch(err => {
-                this.props.setError(err);
+                setError(err);
             });
         }else{
             region.id = regionsCurrent;
             editRegion({region: region,regionId: regionsCurrent}).then(({response, body}) => {
                 message.success(lang.editSuccessfully);
             }).then(() => {
-                this.props.getModelDetailRequest({modelId:partId});
+                getModelDetailRequest({modelId:partId});
             }).catch(err => {
-                this.props.setError(err);
+                setError(err);
             });
         }
     }
 
     handlerRemovePoint(){
-        let {monitoringCurrent,points,pointList} = this.state;
-        if(points){
-            pointList = points;
-        }
-        let exitPoints = [].concat(pointList);
+        const { monitoringCurrent, pointList } = this.state;
+        const exitPoints = pointList ? [].concat(pointList) : [];
         if(monitoringCurrent){
             let index = this.handleGetPointsIndex(exitPoints,monitoringCurrent);
             if(index !== -1){
                 exitPoints.splice(index,1);
                 this.setState({
-                    points: exitPoints
+                    pointList: exitPoints
                 });
             }
         }
@@ -290,7 +278,7 @@ class RegionManagementModal extends Component {
     handleGetPointsIndex(points,key){
         let len = points.length,i = 0;
         for(i;i < len;i++ ){
-            if(points[i].key == key) {
+            if(points[i].id == key) {
                 return i;
             }
         }
@@ -310,11 +298,11 @@ class RegionManagementModal extends Component {
                             this.setState({
                                 regionsCurrent:null,
                                 monitoringCurrent:null,
-                            },() => {
-                                let {partId} = this.props;
-                                this.props.getModelDetailRequest({modelId:partId});
                             });
                         }
+                    }).then(() => {
+                        let { partId, getModelDetailRequest } = this.props;
+                        getModelDetailRequest({modelId:partId});
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -335,7 +323,7 @@ class RegionManagementModal extends Component {
 
     handlerRegionsListSelect(e){
         this.setState({
-            points: '',
+            pointList: '',
             regionsCurrent: e.key
         });
     }
@@ -350,7 +338,8 @@ RegionManagementModal = createForm()(RegionManagementModal);
 export default reduxUtility.connectComponent({
     component: RegionManagementModal,
     stateProps: [
-        'lang'
+        'lang',
+        'parts'
     ],
     actionProps: [
         'setError',

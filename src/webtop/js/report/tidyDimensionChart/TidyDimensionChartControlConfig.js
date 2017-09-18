@@ -85,7 +85,10 @@ export function getTidyDimensionChartConfig(lang) {
         groupId: 3,
         label: lang.dimension,
         name: 'dimensionName',
-        controlType: 'string',
+        controlType: 'dimension',
+        controlProps: {
+            valuePropName: 'code'
+        },
         valueSource: 'specified',
         value: ''
     },{

@@ -123,8 +123,8 @@ class MathTypeModal extends Component {
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
                     </div>
                     <Table {...tableParams} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} pagination={false} style={{height: 240}}/>
-                    <SelectPointsForm partId={this.props.partId} visible={pointsVisible} radio={true}
-                                      onShowModal={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
+                    <SelectPointsForm partId={this.props.partId} visible={pointsVisible} type='radio'
+                                      onCancel={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
             </Modal>
         )
@@ -243,14 +243,14 @@ class MathTypeModal extends Component {
         });
     }
 
-    handleDisplayPointsModal(visible){
+    handleDisplayPointsModal(){
         this.setState({
-            pointsVisible: visible
+            pointsVisible: false
         });
     }
 
-    handleGetPoint(keys,points){
-        if(!points){
+    handleGetPoint(keys,rows){
+        if(!rows){
             return;
         }
         let {formulaData} = this.state;
@@ -263,11 +263,12 @@ class MathTypeModal extends Component {
         let {rowKey} = this.state;
         array.forEach(item => {
             if(item.name == rowKey){
-                item.pointId = points[0].key;
+                item.pointId = rows[0] && rows[0].id;
             }
         });
 
         this.setState({
+            pointsVisible: false,
             formulaData: {
                 equation: equation,
                 parameters: array

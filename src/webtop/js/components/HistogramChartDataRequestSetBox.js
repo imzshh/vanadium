@@ -35,8 +35,8 @@ class HistogramChartDataRequestSetBox extends Component {
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
-                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
-                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SelectPointsForm type='radio' visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
+                                      onCancel={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                 </li>
@@ -81,17 +81,17 @@ class HistogramChartDataRequestSetBox extends Component {
         }
     }
 
-    handleSelectedPointsOk(keys,row){
-        const dimensionObj = row[0] || {};
+    handleSelectedPointsOk(keys,rows=[]){
         this.setState({
-            dimensionName: dimensionObj.name,
+            selectPointsModalVisible: false,
+            dimensionName: rows[0] && rows[0].code,
             dimensionIds: keys
         })
     }
 
-    handleHideSelectPointsModal(visible){
+    handleHideSelectPointsModal(){
         this.setState({
-            selectPointsModalVisible: visible
+            selectPointsModalVisible: false
         });
     }
 

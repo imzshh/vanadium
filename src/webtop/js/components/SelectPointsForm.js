@@ -2,8 +2,10 @@
  * Created by benyue.liu on 2016/5/17.
  */
 import React, {Component} from 'react';
-import {Select, Input, Button, Table, Modal} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import DimensionList from './DimensionList';
+import {Select, Input, Button, Table, Modal} from 'antd';
 const Option = Select.Option;
 
 class SelectPointsForm extends Component {
@@ -11,85 +13,45 @@ class SelectPointsForm extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedRows: [],
-            selectedKeys:[],
-            Visible:false,
-            regionId:'',
-            featureValue: ''
+            selectedKeys: {},
+            Visible: false,
+            regionId: '',
+            searchValue: '',
+            selectedIds: null,
+            selectedRows: null
         }
     }
 
     render() {
-        let {lang,visible,radio,parts,partId} = this.props;
-        let {featureValue,selectedKeys,regionId} = this.state;
-        let dataSource = [],pageSize = 15,dimensions = [],regions = [];
+        let { lang, visible, type="checkbox", parts, partId } = this.props;
+        let { searchValue, selectedKeys, regionId } = this.state;
+
+        let regions = null;
         let model = parts && partId && parts.getById(partId);
         if(model){
-            dimensions = model.get('dimensions');
             regions = model.get('regions');
-        }
-        if(dimensions){
-            dataSource = this.handlerGetPoint(dimensions,regions,regionId);
-        }
-        if(featureValue){
-            let data = [];
-            dataSource.forEach(item => {
-                let name = (item.name).toUpperCase();
-                if(name.indexOf(featureValue.toUpperCase()) != -1){
-                    data.push(item);
-                }
-            });
-            dataSource = data;
         }
 
         let loopRegions = data => data.map((item) => {
             return <Option key={item.get('id')} value={item.get('id') + ''}>{item.get('name')}</Option>;
         });
-        const columns = [{
-            title:lang.monitoringName,
-            dataIndex:'name'
-        }];
-        const rowSelection = {
-            type: radio ? 'radio' : 'checkbox',
-            selectedRowKeys: selectedKeys,
-            onChange:(selectedKeys, selectedRows) => {
-                this.setState({
-                    selectedRows: selectedRows,
-                    selectedKeys:selectedKeys
-                });
-            }
-        };
-        let tableParams = {
-            columns: columns,
-            dataSource: []
-        };
-        if(dataSource && dataSource.length){
-            tableParams = {
-                columns: columns,
-                dataSource: dataSource,
-                pagination:{ pageSize: pageSize ,total:dataSource.length},
-                scroll: { y: 300},
-                bodyStyle: {height: 300}
-            };
-        }
+      
         return(
             <Modal maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
-                    <li>
-                        <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                    </li>
                     <li>
                         <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children"
                                 value={regionId ? regionId + '': undefined} placeholder={lang.pointRegion}
                                 onChange={this.handlerSelectRegion.bind(this)}>{regions ? loopRegions(regions) : []}</Select>
                     </li>
                     <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>
+                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={searchValue} onChange={this.handleChangeValue.bind(this)}/>
                     </li>
                 </ul>
-                <div className='v-table-no-border-bottom'>
-                    <Table rowSelection={rowSelection} {...tableParams} size="middle" style={{height:390}}/>
+                <div className='v-table-no-border-bottom' style={{height: 300}}>
+                    <DimensionList partId={partId} regionId={regionId} type={type} searchValue={searchValue} selectedKeys={selectedKeys}
+                        onSelect={this.handleSelectDimensionIds.bind(this)}/>
                 </div>
             </Modal>
         )
@@ -103,15 +65,12 @@ class SelectPointsForm extends Component {
         const {visible,value} = nextProps;
         if(visible != this.props.visible && visible){
             if(value && value != this.props.value){
-                const selectedData = this.trimDimensions(value);
                 this.setState({
-                    selectedRows: selectedData.dimensions || [],
-                    selectedKeys:selectedData.dimensionIds || [],
+                    selectedKeys: this.adjustValue(value),
                 });
             }else if(!value){
                 this.setState({
-                    selectedRows: [],
-                    selectedKeys: [],
+                    selectedKeys: {},
                 });
             }
         }
@@ -121,7 +80,7 @@ class SelectPointsForm extends Component {
     }
 
     initDimensionsList(nowProps){
-        const {parts,partId} = nowProps;
+        const { parts, partId } = nowProps;
         const {listPartsRequest} = this.props;
         if(parts){
             reduxUtility.getModelDetailsByModelId(partId,nowProps)
@@ -130,29 +89,17 @@ class SelectPointsForm extends Component {
         }
     }
 
-    trimDimensions(list){
-        if(!list || !list.length){
-            return {};
-        }
-        let dimensionIds = [],dimensions = [];
-        list.forEach(item => {
-            if(item.id || item.id === 0){
-                dimensionIds.push(item.id);
-                dimensions.push({key:item.id,name: item.name})
-            }
+    adjustValue(value){
+        let keys = {};
+        value && value.forEach(item => {
+            keys[item] = true;
         });
-        return {dimensionIds,dimensions};
+        return keys;
     }
 
     handleChangeValue(e){
         this.setState({
-            featureValue:e.target.value
-        });
-    }
-
-    handlerGetAllPoint(){
-        this.setState({
-            regionId:''
+            searchValue: e.target.value
         });
     }
 
@@ -162,65 +109,23 @@ class SelectPointsForm extends Component {
         });
     }
 
-    handlerGetPoint(dimensions,regions,regionId){
-        let dataSource = [];
-        const dimensionsInRegion = this.getDimensionDataInRegion(regions,regionId);
-        dimensions && dimensions.forEach(dimension => {
-            let featureName = dimension.get('code');
-            let obj = {
-                name: featureName,
-                key: dimension.get('id'),
-                tolerances: dimension.get('tolerances')
-            };
-            if(regionId){
-                dimensionsInRegion.indexOf(dimension.get('id')) > -1 && dataSource.push(obj);
-            }else{
-                dataSource.push(obj);
-            }
+    handleSelectDimensionIds(keys,ids,rows){
+        this.setState({
+            selectedKeys: keys,
+            selectedIds: ids,
+            selectedRows: rows
         });
-        return dataSource;
-    }
-
-    getDimensionDataInRegion(regions,regionId){
-        const dimensionsInRegion = [];
-        regions && regions.forEach(item => {
-            if(regionId != item.get('id')){
-                return;
-            }
-            let dimensionIdsOfRegion = item.get('dimensionIds');
-            dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimension => {
-                dimensionsInRegion.push(dimension);
-            });
-        });
-        return dimensionsInRegion;
     }
 
     handlerSelectPointsOk(){
-        const {onShowModal,onSelectRow,onSelect} = this.props;
-        const {selectedKeys,selectedRows} = this.state;
-        if(onSelect){
-            onSelect(selectedKeys,selectedRows);
-        }
-        if(onShowModal){
-            onShowModal(false);
-        }
-        if(onSelectRow){
-            let obj = null;
-            if(selectedRows[0]){
-                obj = {
-                    id: selectedRows[0].key,
-                    code: selectedRows[0].name
-                };
-            }
-            onSelectRow(obj);
-        }
+        const { onCancel, onSelect } = this.props;
+        const { selectedKeys={}, selectedIds, selectedRows } = this.state;
+        onSelect && onSelect(selectedIds,selectedRows);
     }
 
     handlerSelectPointsCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
-            onShowModal(false);
-        }
+        const { onCancel } = this.props;
+        onCancel && onCancel();
     }
 }
 export default reduxUtility.connectComponent({

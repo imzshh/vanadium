@@ -29,7 +29,6 @@ class AlarmEventsPage extends Component {
                 limit: limit || 50
             },
             pagedAlarmEvents: {},
-            selectedDimensionIdKeys: [],
             isLoading : false
         };
     }
@@ -37,7 +36,7 @@ class AlarmEventsPage extends Component {
     render(){
         const { lang } = this.props;
         const { partId, regionId } = this.props.params;
-        const { sampleParams, pagedAlarmEvents, selectedDimensionIdKeys, isLoading} = this.state;
+        const { sampleParams, pagedAlarmEvents, dimensionIds, isLoading} = this.state;
 
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
@@ -51,7 +50,7 @@ class AlarmEventsPage extends Component {
                     <SamplesSettingCard data={sampleParams} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
-                                              current={selectedDimensionIdKeys} partId={partId}
+                                              current={dimensionIds} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className="v-query-btn">
@@ -79,7 +78,6 @@ class AlarmEventsPage extends Component {
         if(isUpdate){
             this.setState({
                 pagedAlarmEvents: {},
-                selectedDimensionIdKeys: [],
                 dimensionIds: []
             },() => {
                 this.getAlarmEventsRequest(1);
@@ -103,18 +101,8 @@ class AlarmEventsPage extends Component {
     }
 
     getDimensionIds(values){
-        let keys = [];
-        if(values && values.length){
-            values.forEach(value => {
-                const dimensionList = value.split('_');
-                if(dimensionList[0] == 'dimension'){
-                    keys.push(dimensionList[1]);
-                }
-            });
-        }
         this.setState({
-            selectedDimensionIdKeys: values,
-            dimensionIds: keys
+            dimensionIds: values
         });
     }
 

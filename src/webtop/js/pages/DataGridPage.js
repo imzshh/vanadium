@@ -28,7 +28,6 @@ class DataGridPage extends Component {
             cycles: [],
             dimensions: null,
             dimensionIds: [],
-            selectedDimensionIdKeys: [],
             sampleVisible: false,
             metrics: [],
             isLoading : false
@@ -38,7 +37,7 @@ class DataGridPage extends Component {
     render(){
         const {lang} = this.props;
         const {partId, regionId} = this.props.params;
-        const {cycles, dimensions, metrics, sampleFormData, dimensionIds, selectedDimensionIdKeys, isLoading} = this.state;
+        const {cycles, dimensions, metrics, sampleFormData, dimensionIds, isLoading} = this.state;
 
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
@@ -51,14 +50,14 @@ class DataGridPage extends Component {
             exportUrl += `&dimensionIds=${dimensionIds}`;
         }
         exportUrl += `&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&limit=${sampleFormData.limit}&codes=${sampleFormData.codes}`;
-
+        
         return (
             <div className="v-normal-container">
                 <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
-                                              current={selectedDimensionIdKeys} partId={partId}
+                                              current={dimensionIds} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className="v-query-btn">
@@ -99,18 +98,8 @@ class DataGridPage extends Component {
     }
 
     getDimensionIds(values){
-        let keys = [];
-        if(values && values.length){
-            values.forEach(value => {
-                const dimensionList = value.split('_');
-                if(dimensionList[0] == 'dimension'){
-                    keys.push(dimensionList[1]);
-                }
-            });
-        }
         this.setState({
-            selectedDimensionIdKeys: values,
-            dimensionIds: keys
+            dimensionIds: values
         });
     }
 

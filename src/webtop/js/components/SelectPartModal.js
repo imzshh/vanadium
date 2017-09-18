@@ -12,7 +12,7 @@ class SelectPartModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            partId: null
+            partId: props.current || null
         }
     }
 
@@ -28,6 +28,14 @@ class SelectPartModal extends Component {
                 </div>
             </Modal>
         )
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.current != this.props.current && nextProps.current){
+            this.setState({
+                partId: nextProps.current
+            });
+        }
     }
 
     handleSelectedPartId(key){

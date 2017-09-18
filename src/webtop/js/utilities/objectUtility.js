@@ -153,18 +153,27 @@ export function isArray(array) {
 
 export function isEqualObj(obj1,obj2) {
     let isEqual = true;
-    if(obj1 && obj2){
-        Object.keys(obj1).forEach(key => {
-            if(isObject(obj1[key]) && isObject(obj2[key])){
-                isEqual = isEqualObj(obj1[key],obj2[key]);
-            }else{
-                if(obj1[key] != obj2[key]){
-                    isEqual = false;
+    if(isObject(obj1) && isObject(obj2)){
+        const keys1 = Object.keys(obj1);
+        const keys2 = Object.keys(obj2);
+        const len1 = keys1.length;
+        const len2 = keys2.length;
+        if(len1 != len2){
+            isEqual = false;
+        }else if(len1){
+            keys1.forEach(key => {
+                if(!isEqual){
+                    return;
                 }
-            }
-        });
-    }else if((!obj1 && obj2) || (obj1 && !obj2)){
-        isEqual = false;
+                if(isObject(obj1[key]) && isObject(obj2[key])){
+                    isEqual = isEqualObj(obj1[key],obj2[key]);
+                }else{
+                    isEqual = obj1[key] == obj2[key];
+                }
+            });
+        }
+    } else {
+        isEqual = obj1 == obj2;
     }
     return isEqual;
 }

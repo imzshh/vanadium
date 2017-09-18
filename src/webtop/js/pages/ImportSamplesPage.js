@@ -157,6 +157,10 @@ class ImportSamplesPage extends Component {
             isSubmitting: true
         },() => {
             window.__callback = (data) => {
+                if(data && data.error){
+                    message.error(data.error);
+                    return;
+                }
                 this.trimSamplesData(data && data.cycles);
             }
         });

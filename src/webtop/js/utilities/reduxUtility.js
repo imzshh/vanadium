@@ -26,12 +26,16 @@ export function connectComponent(options) {
   return connect(mapStateToProps, actionProps)(options.component);
 }
 
-export function getModelDetailsByModelId(modelId,props) {
+export function getModelDetailsByModelId(modelId,props,callback) {
     if(modelId){
         const {parts, getModelDetailRequest} = props || {};
         const model = parts && parts.getById(modelId);
         const dimensions = model && model.get('dimensions');
-        !dimensions && getModelDetailRequest({modelId});
+        if(dimensions){
+            callback && callback();
+        }else{
+            getModelDetailRequest({modelId},callback);
+        }
     }
 }
 

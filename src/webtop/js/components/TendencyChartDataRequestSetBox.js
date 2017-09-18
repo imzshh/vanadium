@@ -44,8 +44,8 @@ class TendencyChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetTendencyChartModalClick.bind(this)}>{lang.tendencyChartSet}</Button>
-                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
-                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SelectPointsForm type='radio' visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
+                                      onCancel={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <TendencyChartFormModal visible={tendencyChartFormModalVisible} onChange={this.handleGetTendencyChartSetFormData.bind(this)}
@@ -135,17 +135,18 @@ class TendencyChartDataRequestSetBox extends Component {
         });
     }
 
-    handleSelectedPointsOk(keys,rows){
+    handleSelectedPointsOk(keys,rows=[]){
         const dimensionObj = rows[0] || {};
         this.setState({
-            dimensionName: dimensionObj.name,
+            selectPointsModalVisible: false,
+            dimensionName: dimensionObj.code,
             dimensionIds: keys
         });
     }
 
-    handleHideSelectPointsModal(visible){
+    handleHideSelectPointsModal(){
         this.setState({
-            selectPointsModalVisible: visible
+            selectPointsModalVisible: false
         });
     }
 

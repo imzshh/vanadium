@@ -36,7 +36,7 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <SelectPointsForm visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
-                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                                      onCancel={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                 </li>
@@ -87,13 +87,14 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
 
     handleSelectedPointsOk(keys){
         this.setState({
+            selectPointsModalVisible: false,
             dimensionIds: keys
         });
     }
 
-    handleHideSelectPointsModal(visible){
+    handleHideSelectPointsModal(){
         this.setState({
-            selectPointsModalVisible: visible
+            selectPointsModalVisible: false
         });
     }
 

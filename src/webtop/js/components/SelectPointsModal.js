@@ -9,6 +9,7 @@ const MenuItemGroup = Menu.ItemGroup;
 const Option = Select.Option;
 
 import LoadingControl from 'LoadingControl';
+import DimensionList from './DimensionList';
 import PartsTree from '../components/PartsTree';
 
 class SelectPointsModal extends Component {
@@ -16,104 +17,56 @@ class SelectPointsModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedRows:[],
-            selectedKeys: [],
-            Visible:false,
-            regionId:undefined,
+            selectedRows: null,
+            selectedKeys: {},
+            selectedIds: null,
+            Visible: false,
+            regionId: undefined,
             partId: props.partId,
-            featureValue: '',
-            dimensionId: '',
-            dimensionName: '',
+            searchValue: '',
             isLoading: false
         }
     }
 
     render() {
-        let {lang,visible,multiple,expandAllTree=true,isInvert} = this.props;
-        let {featureValue,selectedRows,selectedKeys,partId,regionId,isLoading} = this.state;
-        let dataSource = [],pageSize = 15,dimensions = [],regions = null;
-        let model = this.getModel();
-        if(model){
-            dimensions = model.get('dimensions');
-            regions = model.get('regions');
-        }
-        if(dimensions){
-            dataSource = this.handlerGetPoint(dimensions,regions,regionId);
-        }
-        if(featureValue){
-            let data = [];
-            dataSource.forEach(item => {
-                let name = (item.name).toUpperCase();
-                if(name.indexOf(featureValue.toUpperCase()) != -1){
-                    data.push(item);
-                }
-            });
-            dataSource = data;
-        }
+        const { lang, visible, multiple, expandAllTree=true, parts } = this.props;
+        const { searchValue, selectedKeys, partId, regionId, isLoading } = this.state;
+
+        let part = parts && partId && parts.getById(partId);
+        let regions = part && part.get('regions');
+      
         const regionOptions = [];
         regions && regions.forEach(item => {
             regionOptions.push(<Option key={item.get('id')} value={item.get('id') + ''}>{item.get('name')}</Option>);
         });
-        const rowSelection = {
-            type: 'checkbox',
-            selectedRowKeys: selectedKeys,
-            onChange:(selectedKeys, selectedRows) => {
-                this.setState({
-                    selectedRows: selectedRows,
-                    selectedKeys:selectedKeys
-                });
-            },
-            selections: true
-        };
-        const columns = [{
-            title:lang.monitoringName,
-            dataIndex:'name'
-        }];
-        let tableParams = {
-            columns: columns,
-            dataSource: []
-        };
-        if(dataSource){
-            tableParams = {
-                columns: columns,
-                dataSource: dataSource,
-                scroll: { y: 470 },
-                bodyStyle: {height: 470},
-                pagination: false,
-                locale: {emptyText: ''}
-            };
-        }
+       
         return(
-            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
+            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} width={600} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
-                <ul className='v-top-tools'>
-                    <li>
-                        <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                    </li>
-                    <li>
-                        <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
-                                onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
-                    </li>
-                    <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} 
-                            onChange={this.handleChangeValue.bind(this)} onKeyDown={this.handleEnterDimensionQuery.bind(this)}/>
-                    </li>
-                </ul>
-
                 <div className='v-select-point-content-div clearfix'>
                     <div className='v-left-part-tree'>
-                        <PartsTree noShowLevel='region' defaultExpandAll={expandAllTree} partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
+                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
                     {
-                        isLoading ? <div className='v-right-point-table'>
-                            <LoadingControl isLoading={isLoading} style={{marginTop: 200}}/>
+                        isLoading ? <div className='v-right-points-container'>
+                            <LoadingControl isLoading={isLoading}/>
                         </div> :
-                        <div className='v-right-point-table'>
-                            {
-                                multiple ?
-                                    <Table rowSelection={rowSelection} size="middle" {...tableParams}/>:
-                                    <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
-                            }
+                        <div className='v-right-points-container'>
+                            <ul className='v-top-tools'>
+                                <li>
+                                    <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                                            onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
+                                </li>
+                                <li>
+                                    <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={searchValue} 
+                                        onChange={this.handleChangeValue.bind(this)} onKeyDown={this.handleEnterDimensionQuery.bind(this)}/>
+                                </li>
+                            </ul>
+                            <div className="v-right-points-list">
+                                <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} toolsClassName="v-dimension-modal-btn"
+                                            searchValue={searchValue} selectedKeys={selectedKeys}
+                                            onSelect={this.handleSelectDimensionIds.bind(this)}/>
+                            </div>
                         </div>
                     }
                 </div>
@@ -138,8 +91,7 @@ class SelectPointsModal extends Component {
         const {visible} = nextProps;
         if(visible != this.props.visible && visible){
             this.setState({
-                selectedRows: [],
-                selectedKeys: []
+                selectedKeys: {}
             });
         }
     }
@@ -177,28 +129,11 @@ class SelectPointsModal extends Component {
                 });
                 if(dimension){
                     const dimensionId = dimension.get('id');
-                    const {onSelectPoints,onSelect,multiple} = this.props;
-                    if(multiple){
-                        onSelect && onSelect([dimensionId]);
-                        return false;
-                    }
-                    onSelectPoints && onSelectPoints(dimensionId);
-                    onSelect && onSelect({
-                        dimensionId,
-                        dimensionName: dimension.get('code')
-                    });
+                    const { onSelect } = this.props;
+                    onSelect && onSelect([dimensionId],[{id:dimensionId,code: dimension.get('code')}]);
                 }
             }
         }
-    }
-
-    settingRowStyle(value){
-        const {dimensionId} = this.state;
-        let className = '';
-        if(dimensionId == value.key){
-            className = 'v-table-tr';
-        }
-        return className;
     }
 
     handleSelectedPartId(key){
@@ -224,90 +159,30 @@ class SelectPointsModal extends Component {
         }
     }
 
-    getModel() {
-        let modelId = this.state.partId;
-        if(!modelId){
-            return null;
-        }
-        const {parts} = this.props;
-        return parts.getById(modelId);
-    }
-
-    handleTableRowClick(data){
-        const {dimensionId} = this.state;
-        let key = data.key;
-        if(key == dimensionId){
-            key = '';
-        }
+    handleSelectDimensionIds(keys,ids,rows){
         this.setState({
-            dimensionId: key,
-            dimensionName: data.name
+            selectedKeys: keys,
+            selectedIds: ids,
+            selectedRows: rows
         });
     }
 
     handleChangeValue(e){
         this.setState({
-            featureValue:e.target.value
-        });
-    }
-
-    handlerGetAllPoint(){
-        this.setState({
-            regionId: undefined
+            searchValue: e.target.value
         });
     }
 
     handlerSelectRegion(key){
         this.setState({
-            regionId:key
+            regionId: key
         });
-    }
-
-    handlerGetPoint(dimensions,regions,regionId){
-        let dataSource = [];
-        const dimensionIds = this.getDimensionInRegions(regions,regionId);
-        dimensions.forEach(dimension => {
-            let featureName = dimension.get('code');
-            let obj = {
-                name: featureName,
-                key: dimension.get('id')
-            };
-            if(regionId){
-                if(dimensionIds.length && dimensionIds.indexOf(dimension.get('id')) > -1){
-                    dataSource.push(obj);
-                }
-            }else{
-                dataSource.push(obj);
-            }
-        });
-        return dataSource;
-    }
-
-    getDimensionInRegions(regions,regionId){
-        const dimensionIds = [];
-        regions && regions.forEach(region => {
-            if(regionId == region.get('id')){
-                let dimensionIdsOfRegion = region.get('dimensionIds');
-                dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(item => {
-                    dimensionIds.push(item);
-                });
-            }
-        });
-        return dimensionIds;
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onSelect,multiple} = this.props;
-        const {dimensionId,dimensionName,selectedKeys,selectedRows} = this.state;
-        if(multiple){
-            onSelect && onSelect(selectedKeys,selectedRows);
-            return false;
-        }
-        onSelectPoints && onSelectPoints(dimensionId);
-        onSelect && onSelect({
-            dimensionId,
-            dimensionName
-        });
+        const { onSelect } = this.props;
+        const { selectedIds, selectedRows } = this.state;
+        onSelect && onSelect(selectedIds,selectedRows);   
     }
 
     handlerSelectPointsCancel(){

@@ -158,7 +158,8 @@ class DimensionChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        const nextConfig = nextProps.chartConfig || {};
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || DataSourceName != nextConfig.DataSourceName;
         let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(!DataSourceName && isUpdateData){

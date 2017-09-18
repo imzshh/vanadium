@@ -68,10 +68,10 @@ class SelectDimensionsTable extends Component {
                     isDimensionsLoading ? <LoadingControl isLoading={isDimensionsLoading} style={{height: 244}}/> :
                         <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}/>
                 }
-                <SelectPointsForm visible={firstVisible} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
-                                  onSelectRow={this.handleSelectedFirstDimensions.bind(this)}/>
-                <SelectPointsForm visible={secondVisible} onShowModal={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
-                                  onSelectRow={this.handleSelectedSecondDimensions.bind(this)}/>
+                <SelectPointsForm visible={firstVisible} onCancel={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
+                                  onSelect={this.handleSelectedFirstDimensions.bind(this)}/>
+                <SelectPointsForm visible={secondVisible} onCancel={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
+                                  onSelect={this.handleSelectedSecondDimensions.bind(this)}/>
             </div>
         )
     }
@@ -164,7 +164,8 @@ class SelectDimensionsTable extends Component {
         }
     }
 
-    handleSelectedFirstDimensions(obj){
+    handleSelectedFirstDimensions(selectedKeys,rows=[]){
+        const obj = rows[0] || {};
         const {dimensions,firstIndex,selectedRowKeys} = this.state;
         if(dimensions && (firstIndex || firstIndex == 0)){
             const data = [].concat(dimensions),keysData = [].concat(selectedRowKeys);
@@ -187,6 +188,7 @@ class SelectDimensionsTable extends Component {
             data[firstIndex].key = key;
             data[firstIndex].firstDimensionCode = obj.code;
             this.setState({
+                firstVisible: false,
                 selectedRowKeys: keysData,
                 dimensions: data
             },() => {
@@ -199,7 +201,8 @@ class SelectDimensionsTable extends Component {
         }
     }
 
-    handleSelectedSecondDimensions(obj){
+    handleSelectedSecondDimensions(selectedKeys,rows=[]){
+        const obj = rows[0] || {};
         const {dimensions,secondIndex,selectedRowKeys} = this.state;
         if(dimensions && (secondIndex || secondIndex == 0)){
             const data = [].concat(dimensions),keysData = [].concat(selectedRowKeys);
@@ -222,6 +225,7 @@ class SelectDimensionsTable extends Component {
             data[secondIndex].key = key;
             data[secondIndex].secondDimensionCode = obj.code;
             this.setState({
+                secondVisible: false,
                 selectedRowKeys: keysData,
                 dimensions: data
             },() => {
@@ -248,15 +252,15 @@ class SelectDimensionsTable extends Component {
         });
     }
 
-    handleShowOrHideFirstModal(visible){
+    handleShowOrHideFirstModal(){
         this.setState({
-            firstVisible: visible
+            firstVisible: false
         });
     }
 
-    handleShowOrHideSecondModal(visible){
+    handleShowOrHideSecondModal(){
         this.setState({
-            secondVisible: visible
+            secondVisible: false
         });
     }
 

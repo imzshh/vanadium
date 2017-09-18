@@ -48,7 +48,6 @@ class CorrelationMatrixPage extends Component {
 
         const model = parts && partId && parts.getById(partId);
         const disabled = chartType == 'scatter';
-        const pointIds = dimensionIds || [];
 
         const cardTitleHtml = <div>
             <RadioGroup value={chartType} onChange={this.handleChartTypeChange.bind(this)}>
@@ -81,7 +80,7 @@ class CorrelationMatrixPage extends Component {
                     </SamplesSettingCard>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
-                                              model={model} current={pointIds} partId={partId}
+                                              model={model} current={dimensionIds} partId={partId}
                                               onPointIdChange={this.getTrendDimensionIds.bind(this)}>
                         </FeaturesMultipleTree>
                     </Card>
@@ -223,17 +222,7 @@ class CorrelationMatrixPage extends Component {
             message.error(lang.noPointSelect);
             return null;
         }
-        let pointIds = [],dimensionIdObj = {};
-        dimensionIds.forEach(dimensionId => {
-            if(typeof(dimensionId) == 'string'){
-                let id = (dimensionId.split('_'))[1];
-                let name = (dimensionId.split('_'))[0];
-                if(name == 'dimension' && !dimensionIdObj['dimension'+ id]){
-                    dimensionIdObj['dimension'+ id] = 1;
-                    pointIds.push(parseInt(id,10));
-                }
-            }
-        });
+        
         const { limit, timeFrom, timeTo, codes } = sampleParams || {};
         return {
             limit: limit,
@@ -241,15 +230,15 @@ class CorrelationMatrixPage extends Component {
             timeTo: timeTo,
             codes: codes,
             includeMetricSet: false,
-            dimensionIds: pointIds,
+            dimensionIds: dimensionIds,
             diligentMode : true,
             modelId: partId,
             regionId: regionId
         };
     }
 
-    listMetricsRequest(pointIds,sampleParams){
-        if(!pointIds && !sampleParams){
+    listMetricsRequest(dimensionIds,sampleParams){
+        if(!dimensionIds && !sampleParams){
             return;
         }
         const { limit, timeFrom, timeTo, codes } = sampleParams || {};
@@ -259,7 +248,7 @@ class CorrelationMatrixPage extends Component {
             timeTo: timeTo,
             codes: codes,
             includeMetricSet: false,
-            dimensionIds: pointIds,
+            dimensionIds: dimensionIds,
             diligentMode : true
         };
         this.setState({
@@ -287,19 +276,7 @@ class CorrelationMatrixPage extends Component {
     getExportData(){
         const {sampleParams,scatterDimensionIds,dimensionIds,chartType} = this.state;
         const {partId,regionId} = this.props.params;
-        let pointIds = [],dimensionIdObj = {};
-        if(dimensionIds){
-            dimensionIds.forEach(dimensionId => {
-                if(typeof(dimensionId) == 'string'){
-                    let id = (dimensionId.split('_'))[1];
-                    let name = (dimensionId.split('_'))[0];
-                    if(name == 'dimension' && !dimensionIdObj['dimension'+ id]){
-                        dimensionIdObj['dimension'+ id] = 1;
-                        pointIds.push(parseInt(id,10));
-                    }
-                }
-            });
-        }
+        let pointIds = dimensionIds;
         if(chartType == 'scatter'){
             pointIds = scatterDimensionIds;
         }
@@ -310,7 +287,7 @@ class CorrelationMatrixPage extends Component {
             "Limit" : limit,
             "TimeFrom" : timeFrom,
             "TimeTo" : timeTo,
-            "dimensionIds" : pointIds,
+            "dimensionIds" : dimensionIds,
             "regionId" : parseInt(regionId,10),
         });
     }
