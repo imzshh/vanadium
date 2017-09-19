@@ -122,3 +122,13 @@ html,body,div,span,ul,li,table,td,input,button,select {
     bottom: 0;
     z-index: 10;
 }
+
+.v-text-overflow-ellipsis {
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis;
+}
+
+.v-no-outline {
+    outline: 0;
+}

@@ -1,6 +1,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 import FontAwesome from 'FontAwesome';
 import { Popover, Button } from 'antd';
@@ -100,7 +101,9 @@ class DimensionList extends Component {
         const isShowTools = selections && type == 'checkbox';
         
         return (
-            <div className="v-relative-container">
+            <div className="v-relative-container v-no-outline" tabIndex="0"
+                        onBlur={this.handleListenDimensionListBlur.bind(this)}
+                        onFocus={this.handleListenDimensionListFocus.bind(this)}>
                 {
                     isShowTools ? <div className={`v-toolbar ${toolsClassName}`} style={{paddingLeft: 10}}>
                         <Button onClick={() => this.handleSelectAll(allDimensionJson,allDimensionIds,allDimensions)}>{lang.selectAll}</Button>
@@ -146,6 +149,7 @@ class DimensionList extends Component {
                                             }
                                             
                                             return <li key={`${regionKey}_${id}`} className={`v-dimension-item ${selectedStyle}`}
+                                                        onDoubleClick={() => this.handleListenItemDoubleSelect(dimensionItem)}
                                                         onClick={() => this.handleListenItemSelect(dimensionItem,selectedDimensionIds,selectedDimensions)}>
                                                         {iconHtml}
                                                         {
@@ -184,6 +188,7 @@ class DimensionList extends Component {
                                             }
                                         }
                                         return <li key={item.id} className={`v-dimension-item ${selectedStyle}`}
+                                                    onDoubleClick={() => this.handleListenItemDoubleSelect(item)}
                                                     onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
                                                     {iconHtml}
                                                     {
@@ -211,6 +216,24 @@ class DimensionList extends Component {
                nextProps.parts != this.props.parts;
     }
 
+    handleListenDimensionListFocus(ev){
+        ev = ev || window.event;
+        ev.preventDefault();
+        this.listenKeyDownEvent = (e) => {
+            if(e.keyCode == 13){
+                const { onEnter } = this.props;
+                onEnter && onEnter();
+            }
+        };
+        webtopUtility.addEventHandler('keydown',this.listenKeyDownEvent);
+    }
+
+    handleListenDimensionListBlur(e){
+        e = e || window.event;
+        e.preventDefault();
+        this.listenKeyDownEvent && webtopUtility.removeEventHandler('keydown',this.listenKeyDownEvent);
+    }
+
     handleSelectAll(keys,dimensionIds,dimensions){
         const { onSelect } = this.props;
         onSelect && onSelect(keys,dimensionIds,dimensions);
@@ -219,6 +242,13 @@ class DimensionList extends Component {
     handleSelectInvert(keys,dimensionIds,dimensions){
         const { onSelect } = this.props;
         onSelect && onSelect(keys,dimensionIds,dimensions);
+    }
+
+    handleListenItemDoubleSelect(item){
+        const { onDoubleSelect } = this.props;
+        const key = {};
+        key[item.id] = true;
+        onDoubleSelect && onDoubleSelect([key],[item.id],[item]);
     }
 
     handleListenItemSelect(item,dimensionIds,selectedDimensions){

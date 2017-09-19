@@ -65,6 +65,8 @@ class SelectPointsModal extends Component {
                             <div className="v-right-points-list">
                                 <DimensionList partId={partId} regionId={regionId} type={multiple ? 'checkbox' : 'radio'} toolsClassName="v-dimension-modal-btn"
                                             searchValue={searchValue} selectedKeys={selectedKeys}
+                                            onEnter={this.handleEnterSelectedDimensionIds.bind(this)}
+                                            onDoubleSelect={this.handleDoubleSelectDimensionIds.bind(this)}
                                             onSelect={this.handleSelectDimensionIds.bind(this)}/>
                             </div>
                         </div>
@@ -165,6 +167,17 @@ class SelectPointsModal extends Component {
             selectedIds: ids,
             selectedRows: rows
         });
+    }
+
+    handleDoubleSelectDimensionIds(keys,ids,rows){
+        const { onSelect } = this.props;
+        onSelect && onSelect(ids,rows);
+    }
+
+    handleEnterSelectedDimensionIds(){
+        const { onSelect } = this.props;
+        const { selectedIds, selectedRows } = this.state;
+        onSelect && onSelect(selectedIds,selectedRows);
     }
 
     handleChangeValue(e){

@@ -20,7 +20,7 @@ class PagesMenuControl extends Component {
                             const {attributes} = item;
                             const {value} = attributes && attributes.pageName || {};
                             const defaultPageName = lang.definePageName(key);
-                            const liClassName = index != pageIndex ? "v-page-name-menu-item" : 'v-page-name-menu-item v-page-name-menu-item-selected';
+                            const liClassName = index != pageIndex ? "v-page-name-menu-item v-text-overflow-ellipsis" : 'v-page-name-menu-item v-text-overflow-ellipsis v-page-name-menu-item-selected';
                             return <li className={liClassName} key={index} value={index} draggable={true}>{value || `< ${defaultPageName} >`}</li>
                         })
                     }
