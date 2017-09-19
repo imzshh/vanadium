@@ -11,7 +11,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'top',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 80
     },{
         groupName: lang.size,
         groupId: 1,
@@ -19,7 +19,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'left',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 80
     },{
         groupName: lang.size,
         groupId: 1,
@@ -27,7 +27,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 558
+        value: 670
     },{
         groupName: lang.size,
         groupId: 1,
@@ -35,7 +35,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 1020
+        value: 1030
     }
     // ,{
     //     groupName: lang.border,

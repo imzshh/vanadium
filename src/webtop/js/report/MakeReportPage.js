@@ -1811,9 +1811,9 @@ class MakeReportPage extends Component {
                 }
             }else{
                 if(item.name == 'top'){
-                    item.value = y ? y - top : 0;
+                    !item.value && (item.value = y ? y - top : 0);
                 }else if(item.name == 'left'){
-                    item.value = x ? x - left : 0;
+                    !item.value && (item.value = x ? x - left : 0);
                 }
             }
             if(item.name == "DataSourceName"){
