@@ -64,22 +64,21 @@
 
 .v-dimension-control-two {
   position: relative;
-  width: 120px;
-  height: 80px;
+  width: 138px;
+  height: 92px;
   cursor: move;
   border: 1px solid $report-border-color;
   color: $report-border-color;
   background-color: #FFFFFF;
   >li{
     display: block;
-    height: 10px;
-    font-size: 7px;
+    height: 15px;
     &:not(:last-child) {
       box-sizing: border-box;
       border-bottom: 1px solid $report-border-color;
     }
     &:nth-child(1) {
-      line-height: 10px;
+      line-height: 15px;
       text-align: center;
     }
     &:last-child {
@@ -87,18 +86,46 @@
     }
   }
 
+  .v-tidy-dimension-tol {
+    text-align: right;
+    transform: translateX(62px);
+    -webkit-transform: translateX(62px);
+    &-container {
+      height: 8px;
+      line-height: 8px;
+    }
+  }
+
+  .v-tidy-dimension-chart {
+    position: absolute;
+    top: 8px;
+    bottom: 0;
+    width: 100%;
+  }
+
+  // .v-dimension-chart-container {
+  //   width: 264px;
+  //   height: 100px;
+  //   transform: scale(0.5) translate(-126px,-50px);
+  //   -webkit-transform: scale(0.5) translate(-126px,-50px);
+  // }
+
   .v-dimension-control-header {
     height: 100%;
     >li {
       float: left;
-      line-height: 10px;
-      padding-left: 2px;
-      font-size: 6px;
       width: 50%;
       &:not(:last-child) {
         box-sizing: border-box;
         border-right: 1px solid $report-border-color;
       }
+    }
+
+    &-item {
+      height: 15px;
+      line-height: 15px;
+      transform: translateX(-16px);
+      -webkit-transform: translateX(-16px);
     }
   }
 }
@@ -241,9 +268,11 @@
 }
 
 .v-dimension-control-input {
-    display: block;
-    height: 100%;
-    width: 100%;
+    position: absolute;
+    top: -2px;
+    left: -24px;
+    height: 20px;
+    width: 184px;
     text-align: center;
     border: none;
 }
