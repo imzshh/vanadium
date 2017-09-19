@@ -789,7 +789,7 @@ class EditReportPage extends Component {
             pageComponents = pages[currentPageIndex].components;
         }
         if(pageComponents && (currentComponentIndex != null || selectedComponents)){
-            this.setReportTemplateVersionCaches(currentPage);
+            this.setReportTemplateVersionCaches();
             if(currentComponentIndex != null){
                 pageComponents = this.adjustPageComponentFieldValues(value,direction,pageComponents,currentComponentIndex);
             }

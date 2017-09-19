@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
+
+import FontSizeControl from '../FontSizeControl';
 import { Input } from "antd";
 
 class ProductQualityTable extends Component {
@@ -84,22 +86,24 @@ class ProductQualityTable extends Component {
                             }
                         }
                     }
-                    value = value && value > 0 ? `+${value}` : value;
+                    value = value != null && value > 0 ? `+${value}` : value === 0 ? `${value}` : value;
                 }
-                tdList.push(<td key={'value'+index} className={tdClassName}><div style={{fontSize: 7}}>{value}</div></td>);
+                tdList.push(<td key={'value'+index} className={tdClassName}><FontSizeControl size={9}>{value}</FontSizeControl></td>);
             });
             tableBodyTr.push(<tr key={key}>{tdList}</tr>);
         });
         columns && columns.forEach((column,index) => {
             const {title,dataIndex,width} = column || {};
             if(index < 11){
-                tableHeadTitleTd.push(<td key={'title'+index}><div style={{width:width}} className="v-table-font-size">{title}</div></td>);
+                tableHeadTitleTd.push(<td key={'title'+index}><div style={{width:width}}><FontSizeControl size={10}>{title}</FontSizeControl></div></td>);
             }else{
-                tableHeadTd.push(<td rowSpan={5} key={'td'+index} style={{textAlign: 'left'}}>
-                    <div style={{width:width,fontSize: 10}} className="v-sample-code-rotate-show v-table-font-size">{title}</div>
+                tableHeadTd.push(<td rowSpan={5} key={'td'+index}>
+                    <div style={{width:width,height: '100%'}} className={componentState == 'export' ? "v-td-border-left" : ''}>
+                        <div className={componentState == 'export' ? "v-sample-code-rotate-export" : 'v-sample-code-rotate'}>{title}</div>
+                    </div>
                 </td>);
-                tableFootReject.push(<td key={'reject'+index} className="v-td-bg-red"><div className="v-table-font-size">{footReject[dataIndex]}</div></td>);
-                tableFootSpec.push(<td key={'spec'+index} className="v-td-bg-yellow"><div className="v-table-font-size">{footSpec[dataIndex]}</div></td>);
+                tableFootReject.push(<td key={'reject'+index} className="v-td-bg-red"><FontSizeControl size={10}>{footReject[dataIndex]}</FontSizeControl></td>);
+                tableFootSpec.push(<td key={'spec'+index} className="v-td-bg-yellow"><FontSizeControl size={10}>{footSpec[dataIndex]}</FontSizeControl></td>);
             }
         });
 
@@ -127,8 +131,10 @@ class ProductQualityTable extends Component {
                                         componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
                                     }
                                      <div className="v-table-sample-time">
-                                        <span style={{marginRight: 20}}>{ firstSampleTime ? `Form: ${firstSampleTime}` : ''}</span>
-                                        <span>{ lastSampleTime ? `To: ${lastSampleTime}` : ''}</span>
+                                         <FontSizeControl size={8}>
+                                            <span style={{marginRight: 20}}>{ firstSampleTime ? `Form: ${firstSampleTime}` : ''}</span>
+                                            <span>{ lastSampleTime ? `To: ${lastSampleTime}` : ''}</span>
+                                         </FontSizeControl>
                                     </div> 
                                 </td>
                                 {tableHeadTd}
@@ -149,20 +155,18 @@ class ProductQualityTable extends Component {
                             <tfoot className="v-product-quality-table-tfoot">
                             <tr>
                                 <td colSpan={4}/>
-                                <td className="v-td-bg-yellow"><div className="v-table-font-size v-font-weight">B</div></td>
+                                <td className="v-td-bg-yellow"><FontSizeControl size={10}>B</FontSizeControl></td>
                                 <td className="v-td-bg-yellow" colSpan={6}>
-                                    <div className="v-table-font-size v-font-weight">
-                                        Number between 75% and tol for Each Sample from {dimensionCount} Functions {'>>>>'}
-                                    </div>
+                                    <FontSizeControl size={10}>Number between 75% and tol for Each Sample from {dimensionCount} Functions {'>>>>'}</FontSizeControl>
                                 </td>
                                 {tableFootSpec}
                             </tr>
                             <tr>
                                 <td colSpan={4}/>
-                                <td className="v-td-bg-red"><div className="v-table-font-size v-font-weight">C</div></td>
-                                <td className="v-td-bg-red" colSpan={6}><div className="v-table-font-size v-font-weight">
-                                    Number Out of Tol for Each Sample from {dimensionCount} Functions {'>>>>'}
-                                </div></td>
+                                <td className="v-td-bg-red"><FontSizeControl size={10}>C</FontSizeControl></td>
+                                <td className="v-td-bg-red" colSpan={6}>
+                                    <FontSizeControl size={10}>Number Out of Tol for Each Sample from {dimensionCount} Functions {'>>>>'}</FontSizeControl>
+                                </td>
                                 {tableFootReject}
                             </tr>
                             </tfoot> : []
@@ -286,7 +290,7 @@ class ProductQualityTable extends Component {
             let columnsItem = {
                 title:  cycle.code || cycle.name,
                 dataIndex: `cycle_${cycle.id}`,
-                width: 25
+                width: 32
             };
             columns.push(columnsItem);
             cycleObj['cycle_'+cycle.id] = true;
