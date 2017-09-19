@@ -184,24 +184,24 @@ class DimensionAttributeTable extends Component {
                     </li>
                     <li className="v-column-fifth v-table-ul-column">
                         <ul className="v-dimension-info-list">
-                            <li>No.1: {sampleOne}</li>
-                            <li>No.2: {sampleTwo}</li>
-                            <li>No.3: {sampleThree}</li>
-                            <li>No.4: {sampleFour}</li>
-                            <li>No.5: {sampleFive}</li>
-                            <li>No.6: {sampleSix}</li>
-                            <li>No.7: {sampleSeven}</li>
+                            <li><div className="v-dimension-info-list-item">No.1: {sampleOne}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.2: {sampleTwo}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.3: {sampleThree}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.4: {sampleFour}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.5: {sampleFive}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.6: {sampleSix}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.7: {sampleSeven}</div></li>
                         </ul>
                     </li>
                     <li className="v-column-sixth v-table-ul-column">
                         <ul className="v-dimension-info-list">
-                            <li>No.8: {sampleEight}</li>
-                            <li>No.9: {sampleNine}</li>
-                            <li>No.10: {sampleTen}</li>
-                            <li>No.11: {sampleEleven}</li>
-                            <li>No.12: {sampleTwelve}</li>
-                            <li>No.13: {sampleThirteen}</li>
-                            <li>No.14: {sampleFourteen}</li>
+                            <li><div className="v-dimension-info-list-item">No.8: {sampleEight}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.9: {sampleNine}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.10: {sampleTen}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.11: {sampleEleven}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.12: {sampleTwelve}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.13: {sampleThirteen}</div></li>
+                            <li><div className="v-dimension-info-list-item">No.14: {sampleFourteen}</div></li>
                         </ul>
                     </li>
                 </ul>

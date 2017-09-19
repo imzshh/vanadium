@@ -664,7 +664,7 @@ export function setDimensionChart(chartData,chartSet){
                 interval: yAxis.length < 15 ? 0 : 'auto',
                 margin: 6,
                 textStyle: {
-                    fontSize: 6,
+                    fontSize: state == "export" ? 12 : 6,
                     color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal',
                     fontFamily: 'Arial',
@@ -686,7 +686,7 @@ export function setDimensionChart(chartData,chartSet){
                 margin: 8,
                 interval: 2,
                 textStyle: {
-                    fontSize: state == "export" ? 12 : 4,
+                    fontSize: state == "export" ? 12 : 6,
                     color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal',
                     fontFamily: 'Arial',

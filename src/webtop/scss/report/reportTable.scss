@@ -192,9 +192,16 @@
     width: 20%;
   }
   .v-dimension-info-list {
-    font-size: 6px;
-    line-height: 6px;
-    padding-left: 2px;
+    height: 100%;
+    > li {
+      padding: 0 2px;
+    }
+    &-item {
+      font-size: 12px;
+      line-height: 8px;
+      transform: scale(0.5) translateX(-50%);
+      -webkit-transform: scale(0.5) translateX(-50%);
+    }
   }
 }
 
