@@ -219,7 +219,10 @@ class DimensionList extends Component {
     handleListenDimensionListFocus(ev){
         ev = ev || window.event;
         ev.preventDefault();
+        this.listenKeyDownEvent && webtopUtility.removeEventHandler('keydown',this.listenKeyDownEvent);
         this.listenKeyDownEvent = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             if(e.keyCode == 13){
                 const { onEnter } = this.props;
                 onEnter && onEnter();

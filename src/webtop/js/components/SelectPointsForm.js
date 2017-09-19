@@ -51,6 +51,8 @@ class SelectPointsForm extends Component {
                 </ul>
                 <div className='v-table-no-border-bottom' style={{height: 300}}>
                     <DimensionList partId={partId} regionId={regionId} type={type} searchValue={searchValue} selectedKeys={selectedKeys}
+                        onEnter={this.handleEnterSelectedDimensionIds.bind(this)}
+                        onDoubleSelect={this.handleDoubleSelectDimensionIds.bind(this)}
                         onSelect={this.handleSelectDimensionIds.bind(this)}/>
                 </div>
             </Modal>
@@ -117,9 +119,20 @@ class SelectPointsForm extends Component {
         });
     }
 
+    handleDoubleSelectDimensionIds(keys,ids,rows){
+        const { onSelect } = this.props;
+        onSelect && onSelect(ids,rows);
+    }
+
+    handleEnterSelectedDimensionIds(){
+        const { onSelect } = this.props;
+        const { selectedIds, selectedRows } = this.state;
+        onSelect && onSelect(selectedIds,selectedRows);
+    }
+
     handlerSelectPointsOk(){
-        const { onCancel, onSelect } = this.props;
-        const { selectedKeys={}, selectedIds, selectedRows } = this.state;
+        const { onSelect } = this.props;
+        const { selectedIds, selectedRows } = this.state;
         onSelect && onSelect(selectedIds,selectedRows);
     }
 
