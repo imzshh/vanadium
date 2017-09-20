@@ -534,7 +534,7 @@ export function setMetricChart(chartData,chartSet,activities){
 
 /*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
 export function setDimensionChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle, isShowTooltip} = chartSet || {};
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle, isShowTooltip, state} = chartSet || {};
     let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
     let maxValue = null,minValue = null;
     let specUpper = '';
@@ -624,30 +624,36 @@ export function setDimensionChart(chartData,chartSet){
     specLower = specLower || specLower === 0 ? specLower : '-';
     const option = {
         animation: false,
-        title: {
-            text: `Tol: ${specUpper}\\${specLower}`,
-            show: !noTitle,
-            right: 0,
-            top: -3,
-            textStyle: {
-                fontWeight: 'normal',
-                fontFamily: 'Arial',
-                fontSize: 4,
-                color: webtopUtility.getBlackColor()
-            }
-        },
         tooltip: {
             trigger: 'axis',
-            show: isShowTooltip !== false
+            textStyle: {
+                fontSize: 28
+            },
+            show: isShowTooltip !== false,
+            formatter: (params) => {
+                let tooltipHtml = "";
+                params && params.forEach((param,index) => {
+                    let { seriesType, seriesName, value, color, name } = param || {};
+                    value = value == "NaN" ? "0.00" : value;
+                    if(!tooltipHtml){
+                        const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color};`;
+                        tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+                    }else{
+                        const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;`;
+                        tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+                    }
+                });
+                return tooltipHtml;
+            }
         },
         grid: {
             show: true,
             borderColor: webtopUtility.getBlackColor(),
             borderWidth: 1,
-            top: !noTitle ? 10 : 5,
-            left: 20,
+            top: 5,
+            left: state == "export" ? 20 : 40,
             right: 1,
-            bottom: isShowXLabel ? 20 : 5,
+            bottom: isShowXLabel ? state == "export" ? 20 : 40 : 5,
             containLabel: false
         },
         xAxis: {
@@ -656,9 +662,9 @@ export function setDimensionChart(chartData,chartSet){
              axisLabel:{
                 rotate: 90,
                 interval: yAxis.length < 15 ? 0 : 'auto',
-                margin: 3,
+                margin: 6,
                 textStyle: {
-                    fontSize: 6,
+                    fontSize: state == "export" ? 12 : 6,
                     color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal',
                     fontFamily: 'Arial',
@@ -677,10 +683,10 @@ export function setDimensionChart(chartData,chartSet){
         yAxis: {
             type: 'value',
             axisLabel:{
-                margin: 4,
+                margin: 8,
                 interval: 2,
                 textStyle: {
-                    fontSize: 6,
+                    fontSize: state == "export" ? 12 : 6,
                     color: webtopUtility.getBlackColor(),
                     fontWeight: 'normal',
                     fontFamily: 'Arial',

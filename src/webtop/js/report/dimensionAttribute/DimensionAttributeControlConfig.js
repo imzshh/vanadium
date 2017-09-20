@@ -11,7 +11,7 @@ export function getDimensionAttributeConfig(lang) {
         name: 'top',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 693
     },{
         groupName: lang.size,
         groupId: 2,
@@ -19,7 +19,7 @@ export function getDimensionAttributeConfig(lang) {
         name: 'left',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 80
     },{
         groupName: lang.size,
         groupId: 2,
@@ -27,10 +27,10 @@ export function getDimensionAttributeConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 930
+        value: 1030
     },{
         name: 'height',
-        value: 60
+        value: 66.5
     }
     // ,{
     //     groupName: lang.border,

@@ -6,16 +6,8 @@ import {Input} from 'antd';
 
 class TextAttribute extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            textValue: props.dataSource
-        }
-    }
-
     render() {
-        const {componentState,params,selected,disabled} = this.props;
-        const {textValue} = this.state;
+        const {componentState,params,selected,disabled,dataSource} = this.props;
         const {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType} = params;
         let textStyle = {
@@ -45,7 +37,7 @@ class TextAttribute extends Component {
         }
      
         return <div className="v-relative-container">
-            <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"
+            <Input type="textarea" value={dataSource} style={textStyle} className="v-text-input"
                               onChange={this.handleTextChange.bind(this)}/>
             {
                 disabled || componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
@@ -69,15 +61,6 @@ class TextAttribute extends Component {
         }
     }
 
-    componentWillReceiveProps(nextProps,nextState){
-        const {dataSource} = nextProps;
-        if(dataSource != this.props.dataSource){
-            this.setState({
-                textValue: dataSource
-            });
-        }
-    }
-
     componentDidUpdate(nextProps,nextState){
         const {params,componentState,onLoaded,dataStatus} = this.props;
         const {DataSourceName} = params || {};
@@ -93,12 +76,8 @@ class TextAttribute extends Component {
         e.preventDefault();
         e.stopPropagation();
         let value = e.target.value;
-        this.setState({
-            textValue: value
-        },() => {
-            const {onTextChange} = this.props;
-            onTextChange(value);
-        });
+        const {onTextChange} = this.props;
+        onTextChange(value);
     }
 }
 

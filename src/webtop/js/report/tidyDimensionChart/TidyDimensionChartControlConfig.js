@@ -99,38 +99,40 @@ export function getTidyDimensionChartConfig(lang) {
         controlType: 'checkbox',
         valueSource: 'specified',
         value: false
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.chartType,
-        name: 'chartType',
-        controlType: 'radioGroup',
-        controlProps: {
-            children: [{
-                value: 'bar',
-                name: lang.bar
-            },{
-                value: 'line',
-                name: lang.line
-            }]
-        },
-        valueSource: 'specified',
-        value: 'bar',
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.showXAxisLabel,
-        name: 'isShowXLabel',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: true
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.showNullValues,
-        name: 'isShowNullValue',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: false
-    }];
+    }
+    // ,{
+    //     groupName: lang.basic,
+    //     groupId: 3,
+    //     label: lang.chartType,
+    //     name: 'chartType',
+    //     controlType: 'radioGroup',
+    //     controlProps: {
+    //         children: [{
+    //             value: 'bar',
+    //             name: lang.bar
+    //         },{
+    //             value: 'line',
+    //             name: lang.line
+    //         }]
+    //     },
+    //     valueSource: 'specified',
+    //     value: 'bar',
+    // },{
+    //     groupName: lang.basic,
+    //     groupId: 3,
+    //     label: lang.showXAxisLabel,
+    //     name: 'isShowXLabel',
+    //     controlType: 'checkbox',
+    //     valueSource: 'specified',
+    //     value: true
+    // },{
+    //     groupName: lang.basic,
+    //     groupId: 3,
+    //     label: lang.showNullValues,
+    //     name: 'isShowNullValue',
+    //     controlType: 'checkbox',
+    //     valueSource: 'specified',
+    //     value: false
+    // }
+];
 }

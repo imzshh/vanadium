@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+
+import FontSizeControl from '../FontSizeControl';
 import {Table} from 'antd';
 
 class PartSizeQualificationRateTable extends Component {
@@ -89,13 +91,13 @@ class PartSizeQualificationRateTable extends Component {
                     <li>Remark</li>
                     <li>Week</li>
                     <li style={{backgroundColor: webtopUtility.getRedColor()}}>
-                        <div className="v-font-size" >{'>100%Tol.'}</div>
+                        <FontSizeControl size={8}>{'>100%Tol.'}</FontSizeControl>
                     </li>
                     <li style={{backgroundColor: webtopUtility.getYellowColor()}}>
-                        <div className="v-font-size" >{'>75%Tol.'}</div>
+                        <FontSizeControl size={8}>{'>75%Tol.'}</FontSizeControl>
                     </li>
                     <li style={{backgroundColor: webtopUtility.getGreenColor()}}>
-                        <div className="v-font-size" >{'≤75%Tol.'}</div>
+                        <FontSizeControl size={8}>{'≤75%Tol.'}</FontSizeControl>
                     </li>
                 </ul>
                 <div className="v-report-table-content">

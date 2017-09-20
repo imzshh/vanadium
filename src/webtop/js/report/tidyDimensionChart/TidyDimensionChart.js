@@ -9,7 +9,10 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
+
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
+import FontSizeControl from '../FontSizeControl';
+import DimensionBarChart from './DimensionBarChart';
 import LoadingControl from '../LoadingControl';
 import { Modal } from "antd";
 const confirm = Modal.confirm;
@@ -26,7 +29,7 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo } = this.props;
+        const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo, isMoving } = this.props;
         const { isLoading, isInput, isExistDimension } = this.state;
         const { dimensionName } = params || {};
         const { borderColor, borderWidth, borderType, isFunction, DataSourceName } = chartConfig || {};
@@ -39,24 +42,37 @@ class DimensionChart extends Component {
         const { dimensions } = dataSource || {};
         let rangeValue = '-';
         let meanValue = '-';
+        let specUpper = '-';
+        let specLower = '-';
         let partId = '';
-        let titleStyle = null;
+        let titleStyle = {
+            position: 'relative'
+        };
         let dimensionId = '';
         if(isFunction){
             borderStyle.backgroundColor = "#e0e0e0";
             titleStyle = {
+                position: 'relative',
                 backgroundColor: "#80ffff"
             };
         }
         if(dimensions){
-            const {statistic,id,code,name,modelId} = dimensions[0] || {};
+            const {statistic,tolerances,id,code,name,modelId} = dimensions[0] || {};
             dimensionId = id;
             partId = modelId;
             const {range,average} = statistic || {};
+            let toleranceJson =  {};
+            if(tolerances){
+                tolerances.forEach(item => {
+                    toleranceJson[item.code] = item.value;
+                });
+            }
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
+            specUpper = toleranceJson.SpecUpper != null ? toleranceJson.SpecUpper > 0 ? '+' + toleranceJson.SpecUpper : toleranceJson.SpecUpper : '-';
+            specLower = toleranceJson.SpecLower != null ? toleranceJson.SpecLower > 0 ? '+' + toleranceJson.SpecLower : toleranceJson.SpecLower : '-';
         }
-        const chartClassName = isLoading || !dataSource || !dimensions[0] ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !dataSource || !dimensions[0] ? 'v-hide-div' : 'v-relative-container';
         let subTitle = '';
         if(!DataSourceName){
             subTitle = lang.unBindDataSource;
@@ -71,26 +87,42 @@ class DimensionChart extends Component {
         let dimensionNameHtml = dimensionName;
         if(isInput){
             dimensionNameHtml = <input className="v-dimension-control-input" value={dimensionName} 
+                                    onBlur={this.handleBulr.bind(this)}
                                     onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
         if(componentState == 'view' || componentState == 'export'){
             dimensionNameHtml = dimensionName && <Link className="v-dimension-control-title" 
                                 to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
         }
+       
+        dimensionNameHtml = <FontSizeControl size={9}>{dimensionNameHtml}</FontSizeControl>
 
         return (
             <ul className={controlTwoClassName} style={borderStyle}>
                 <li onDoubleClick={this.handleSwitchToInput.bind(this)} style={titleStyle}>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
-                        <li>Range:{rangeValue}</li>
-                        <li>Mean:{meanValue}</li>
+                        <li>
+                            <FontSizeControl size={8}><div className="v-dimension-control-header-item">Range:{rangeValue}</div></FontSizeControl>
+                        </li>
+                        <li>
+                            <FontSizeControl size={8}><div className="v-dimension-control-header-item">Mean:{meanValue}</div></FontSizeControl>
+                        </li>
                     </ul>
                 </li>
                 {
                     componentState == 'export' ?
                         <li>
-                            <div ref="dimensionChart" className='v-report-chart'/>
+                            <div className='v-relative-container'>
+                                <div className="v-tidy-dimension-tol-container">
+                                    <FontSizeControl size={6}>
+                                        <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
+                                    </FontSizeControl>
+                                </div>
+                                  <div className="v-tidy-dimension-chart">
+                                        <DimensionBarChart dataSource={dataSource} isTooltip={!isMoving} />
+                                </div> 
+                            </div>
                         </li> :
                         <li>
                             {
@@ -98,7 +130,16 @@ class DimensionChart extends Component {
                                 <DefaultContentPromptControl isShow={!dataSource || !dimensions[0]} title={lang.noDimension} 
                                     subTitle={subTitle} style={{color: webtopUtility.getRedColor()}}/>
                             }
-                            <div ref="dimensionChart" className={chartClassName}/>
+                            <div className={chartClassName}>
+                                <div className="v-tidy-dimension-tol-container">
+                                    <FontSizeControl size={6}>
+                                        <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
+                                    </FontSizeControl>
+                                </div>
+                                  <div className="v-tidy-dimension-chart">
+                                        <DimensionBarChart dataSource={dataSource} isTooltip={!isMoving} />
+                                </div> 
+                            </div>
                         </li>
                 }
             </ul>
@@ -107,14 +148,11 @@ class DimensionChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.dimensionChart);
         const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
         const {DataSourceName} = chartConfig || {};
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                this.setDimensionChart();
                 componentState  == "export" && onLoaded && onLoaded();
-                return;
             }
         }else{
             componentState  == "export" && onLoaded && onLoaded();
@@ -133,15 +171,6 @@ class DimensionChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextState.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(isUpdateChart){
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.dimensionChart);
-            }
-            this.setDimensionChart();
-        }
-        this.myChart && this.myChart.resize();
         if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
             onLoaded && onLoaded();
         }
@@ -157,19 +186,15 @@ class DimensionChart extends Component {
         });
     }
 
+    handleBulr(){
+        this.setState({
+            isInput: false
+        });
+    }
+
     handleDimensionNameSetting(e){
         const { onChange } = this.props;
         onChange && onChange(e.target.value);
-    }
-
-    setDimensionChart(){
-        const {lang,params,dataSource,chartConfig,isMoving} = this.props;
-        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
-        const option = chartUtility.setDimensionChart(dataSource,chartSet);
-        let myChart = this.myChart;
-        if(myChart){
-            myChart.setOption(option);
-        }
     }
 }
 export default reduxUtility.connectComponent({

@@ -68,6 +68,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                 </div>
             </div>
         }
+
         return (
             <div className="v-relative-wrapper v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
