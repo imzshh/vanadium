@@ -65,6 +65,7 @@ class MakeReportPage extends Component {
         this.cacheReportTemplateVersions = {};
         this.cacheReportTemplateInitInfo = null;
         this.boxSelectInitPositio = null;
+        this.IsPasteComponents = false;
     }
 
     render(){
@@ -149,6 +150,7 @@ class MakeReportPage extends Component {
                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                         onDragEnter={this.handleListenDragEnter.bind(this)} onDragLeave={this.handleListenDragLeave.bind(this)}
                                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)} 
+                                        onCopy={this.handleCopyCurrentComponent.bind(this)}
                                         onPaste={this.handleListenPaste.bind(this)}>
                                     <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
@@ -226,10 +228,17 @@ class MakeReportPage extends Component {
 
     handleListenPaste(e){
         if ( !(e.clipboardData && e.clipboardData.items) ) {
+            this.handlePasteCurrentComponent(e);
             return ;
         }
 
-        for (let i = 0, len = e.clipboardData.items.length; i < len; i++) {
+        if(this.IsPasteComponents){
+            this.handlePasteCurrentComponent(e);
+            return ;
+        }
+
+        const len = e.clipboardData.items.length;
+        for (let i = 0; i < len; i++) {
             const item = e.clipboardData.items[i];
             if (item.kind === "file") {
                 const pasteFile = item.getAsFile();
@@ -704,9 +713,11 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- current component setting start ---------------------------------*/
     handleCopyCurrentComponent(e){
+        // window.clipboardData.clearData();
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
+        this.IsPasteComponents = true;
         this.copyComponentsPosition = {
             top: e.pageY,
             left: e.pageX
@@ -761,10 +772,11 @@ class MakeReportPage extends Component {
         }else{
             pageComponents = pages[currentPageIndex].components;
         }
+        this.setReportTemplateVersionCaches();
         const copyComponents = this.copyComponents;
         const { top=0, left=0 } = this.copyComponentsPosition;
-        const leftDiff = e.pageX - left;
-        const topDiff = e.pageY - top;
+        const leftDiff = e.pageX - left || 10;
+        const topDiff = e.pageY - top || 10;
         copyComponents && copyComponents.forEach(item => {
             item.id = uuid.v1();
             const { top, left, beginX, beginY, endX, endY } = item.attributes || {};
@@ -775,7 +787,6 @@ class MakeReportPage extends Component {
             endX && (item.attributes.endX.value = endX.value + leftDiff);
             endY && (item.attributes.endY.value = endY.value + topDiff);
         });
-        this.setReportTemplateVersionCaches();
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = [].concat(pageComponents,copyComponents);
             tpl.mastPages = mastPages;
@@ -783,6 +794,7 @@ class MakeReportPage extends Component {
             pages[currentPageIndex].components = [].concat(pageComponents,copyComponents);
             tpl.pages = pages;
         }
+        this.IsPasteComponents = false;
         this.setState({
             reportTpl: tpl,
             rightClickSet: null
