@@ -533,6 +533,7 @@ class EditReportPage extends Component {
             currentPageVersion =  pageVersions[currentPageIndex] || [];
         }
         if(currentPage){
+            currentPage = objectUtility.deepCloneObject(currentPage);
             const len = currentPageVersion.length;
             currentPageVersion.unshift(currentPage);
             if(len >= 50){
@@ -961,6 +962,9 @@ class EditReportPage extends Component {
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
     handleListenComponentAttributeChange(item,key,currentIndex){
+        if(this.ctrlKeyBoardState){
+            return;
+        }
         const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
         const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
         const {pages,mastPages} = tpl || {};
