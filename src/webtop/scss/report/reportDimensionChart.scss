@@ -276,3 +276,19 @@
     text-align: center;
     border: none;
 }
+
+.v-custom-tooltip-container {
+    padding: 8px;
+    border-radius: 5px;
+    color: #FFFFFF;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.v-custom-tooltip-mark {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    margin-right: 5px;
+    margin-top: 8px;
+}
