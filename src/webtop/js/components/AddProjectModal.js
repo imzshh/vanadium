@@ -13,17 +13,20 @@ class AddProjectModal extends Component {
         super(props);
         const { projects, projectId } = props;
         const project = projects && projects.find(item => item.get('id') == projectId);
+        const detail = project && project.get('detail');
+        const extraAttributes = detail && detail.get('extraAttributes');
         this.state = {
             plantId: project && project.get('plantId') || '', 
             projectName: project && project.get('name') || '', 
             projectCode: project && project.get('code') || '', 
-            projectDescription: project && project.get('description') || ''
+            projectDescription: project && project.get('description') || '',
+            pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
         }
     }
 
     render(){
         const { lang, visible, loading=false, plants } = this.props;
-        const { plantId, projectName, projectCode, projectDescription } = this.state;
+        const { plantId, projectName, projectCode, projectDescription, pdfReportsLocation } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -55,6 +58,9 @@ class AddProjectModal extends Component {
                         <FormItem {...formItemLayout} label={lang.description}>
                             <Input type="textarea" value={projectDescription} onChange={this.handleListenDescriptionChange.bind(this)}/>
                         </FormItem>
+                        <FormItem {...formItemLayout} label={lang.pdfReportsLocation}>
+                            <Input value={pdfReportsLocation} onChange={this.handleListenPDFReportsLocationChange.bind(this)}/>
+                        </FormItem>
                         <FormItem {...btnLayout}>
                             <Button type="primary" loading={loading} disabled={loading} 
                                     onClick={this.handleOkProjectSetting.bind(this)}>{lang.save}</Button>
@@ -69,11 +75,14 @@ class AddProjectModal extends Component {
         const { projects, projectId } = nextProps;
         if(this.props.projectId != projectId){
             const project = projects && projects.find(item => item.get('id') == projectId);
+            const detail = project && project.get('detail');
+            const extraAttributes = detail && detail.get('extraAttributes');
             this.setState({
                 projectCode: project && project.get('code') || '',
                 projectName: project && project.get('name') || '',
                 projectDescription: project && project.get('description') || '',
                 plantId: project.get('plantId') || '',
+                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
             });
         }
     }
@@ -97,14 +106,20 @@ class AddProjectModal extends Component {
     }
 
     handleListenDescriptionChange(e){
-         this.setState({
+        this.setState({
             projectDescription: e.target.value
+        });
+    }
+
+    handleListenPDFReportsLocationChange(e){
+        this.setState({
+            pdfReportsLocation: e.target.value
         });
     }
 
     handleOkProjectSetting(){
         const { onSure } = this.props;
-        const { plantId, projectCode, projectName, projectDescription } = this.state;
+        const { plantId, projectCode, projectName, projectDescription, pdfReportsLocation } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -113,7 +128,7 @@ class AddProjectModal extends Component {
             message.error(lang.nameNotNull);
             return;
         }
-        onSure && onSure({ plantId, projectCode, projectName, projectDescription });
+        onSure && onSure({ plantId, projectCode, projectName, projectDescription, pdfReportsLocation });
     }
 
     handleCancelProjectModal(){
