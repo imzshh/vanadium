@@ -29,7 +29,7 @@ export function activateAccountRequest(options, callback) {
 export function signupRequest(options, callback) {
     return dispatch => {
         accountApi.signup(options).then(({response, body}) => {
-            webtopUtility.setAccessToken(body.accessToken);
+            webtopUtility.setAccessToken(body.accessToken, body.expiresInDays);
             
             let appState = {},currentUser = body.user;
             if (currentUser && currentUser.id) {
@@ -54,7 +54,7 @@ export function signupRequest(options, callback) {
 export function signinRequest(options, callback) {
     return dispatch => {
         accountApi.signin(options).then(({response, body}) => {
-            webtopUtility.setAccessToken(body.accessToken);
+            webtopUtility.setAccessToken(body.accessToken, body.expiresInDays);
             // dispatch({
             //     type: 'changeAppState',
             //     state: {currentUser: body.user}

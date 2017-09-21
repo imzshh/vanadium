@@ -6,8 +6,10 @@ export function getAccessToken() {
     return Cookies.get(COOKIES_KEY_ACCESS_TOKEN);
 }
 
-export function setAccessToken(accessToken) {
+export function setAccessToken(accessToken, expiresInDays) {
+    console.log(expiresInDays)
     Cookies.set(COOKIES_KEY_ACCESS_TOKEN, accessToken, {
+        expires: (expiresInDays || 0) * 24 * 3600,
         path: '/'
     });
 }
