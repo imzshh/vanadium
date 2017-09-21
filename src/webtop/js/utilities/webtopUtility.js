@@ -478,13 +478,13 @@ export function getPartsSubNav(data) {
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
-            id: 'details',
-            url: url + 'details',
-            name: lang.details
-        },{
             id: 'reports',
             url: isLite ? "" : url + 'reports',
             name: lang.reportNav
+        },{
+            id: 'details',
+            url: url + 'details',
+            name: lang.details
         },
         // {
         //     id: 'pointChart',
