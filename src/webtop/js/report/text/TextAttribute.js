@@ -2,12 +2,13 @@
  * Created by benyue.liu on 2017/5/25.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import {Input} from 'antd';
 
 class TextAttribute extends Component {
 
     render() {
-        const {componentState,params,selected,disabled,dataSource} = this.props;
+        const {componentState,params,selected,disabled,dataSource,isInput} = this.props;
         const {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType} = params;
         let textStyle = {
@@ -35,12 +36,19 @@ class TextAttribute extends Component {
                 textStyle.textDecoration = 'underline';
             }
         }
+
+        let shadeStyle = 'v-shade-container v-cursor-move';
+        if(componentState == 'view' || componentState == 'export'){
+            shadeStyle = 'v-shade-container';
+        }
      
         return <div className="v-relative-container">
-            <Input type="textarea" value={dataSource} style={textStyle} className="v-text-input"
+            <Input ref="textarea" type="textarea" value={dataSource} style={textStyle} className="v-text-input"
+                              onFocus={this.handleTextFocus.bind(this)}
+                              onBlur={this.handleTextBlur.bind(this)}
                               onChange={this.handleTextChange.bind(this)}/>
             {
-                disabled || componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
+                !isInput || disabled || componentState == 'view' || componentState == 'export' ? <div className={shadeStyle}></div> : ''
             }
         </div>;
     }
@@ -62,13 +70,28 @@ class TextAttribute extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {params,componentState,onLoaded,dataStatus} = this.props;
+        const {params,componentState,onLoaded,dataStatus,isInput} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
             if(dataStatus != nextProps.dataStatus && dataStatus!= 100 && componentState == 'export'){
                 onLoaded && onLoaded();
             }
         }
+        if(isInput != nextProps.isInput && isInput){
+            const $textarea = ReactDOM.findDOMNode(this.refs.textarea);
+            $textarea && $textarea.focus();
+        }
+    }
+
+    handleTextFocus(e){
+        e.stopPropagation();
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleTextBlur(e){
+        const { onBlur } = this.props;
+        onBlur && onBlur(e);
     }
 
     handleTextChange(e){

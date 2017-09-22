@@ -89,6 +89,8 @@ class PartSizeQualificationRateControl extends Component {
                     <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={qualificationRateData}
                                                     title={chartTitle || title} onChange={this.handleTextChange.bind(this)}
+                                                    onFocus={this.handleListenFocus.bind(this)}
+                                                    onBlur={this.handleListenBlur.bind(this)}
                                                     onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -116,6 +118,18 @@ class PartSizeQualificationRateControl extends Component {
         onComponentData && onComponentData({id,status,data});
     }
 
+    handleListenFocus(e){
+        this.isInputState = true;
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleListenBlur(e){
+        this.isInputState = false;
+        const { onInputBlur } = this.props;
+        onInputBlur && onInputBlur(e);
+    }
+
     handleTextChange(value){
         const {component,onChange,index} = this.props;
         const {attributes} = component || {};
@@ -130,11 +144,17 @@ class PartSizeQualificationRateControl extends Component {
     }
 
     handleMovePartSizeQualificationRateChart(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
     }
 
     handleSelectPartSizeQualificationRateChart(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);
     }

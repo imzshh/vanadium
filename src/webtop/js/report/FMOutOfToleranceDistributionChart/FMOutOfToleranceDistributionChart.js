@@ -76,6 +76,8 @@ class FMOutOfToleranceDistributionChart extends Component {
                 <div className={contentClassName}>
                     <div className="v-distribution-header">
                         <Input type="textarea" value={title} className="v-table-textarea v-text-input" autosize={{ minRows: 1,maxRows: 3 }}
+                                            onFocus={this.handleInputFocus.bind(this)}
+                                            onBlur={this.handleInputBlur.bind(this)}
                                             onChange={this.handleTitleChange.bind(this)}/>
                         {
                             componentState == 'view' && <div className="v-shade-container"></div>
@@ -145,6 +147,16 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleInputFocus(e){
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleInputBlur(e){
+        const { onBlur } = this.props;
+        onBlur && onBlur(e);
     }
 
     handleTitleChange(e){

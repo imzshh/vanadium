@@ -66,6 +66,7 @@ class MakeReportPage extends Component {
         this.cacheReportTemplateInitInfo = null;
         this.boxSelectInitPositio = null;
         this.IsPasteComponents = false;
+        this.isComponentInputState = false;
     }
 
     render(){
@@ -156,6 +157,8 @@ class MakeReportPage extends Component {
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
                                                                     isZooming={isZoomingComponent}
+                                                                    onInputFocus={this.handleListenComponentInputFocus.bind(this)}
+                                                                    onInputBlur={this.handleListenComponentInputBlur.bind(this)}
                                                                     onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
                                                                     onZoom={this.handleListenZoomComponent.bind(this)}
                                                                     onMove={this.handleListenMoveComponent.bind(this)}
@@ -224,6 +227,18 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleListenComponentInputFocus(e){
+        e.preventDefault();
+        e.stopPropagation();
+        this.isComponentInputState = true;
+    }
+
+    handleListenComponentInputBlur(e){
+        e.preventDefault();
+        e.stopPropagation();
+        this.isComponentInputState = false;
     }
 
     handleListenPaste(e){
@@ -715,6 +730,9 @@ class MakeReportPage extends Component {
     /*---------------------------------- current component setting start ---------------------------------*/
     handleCopyCurrentComponent(e){
         // window.clipboardData.clearData();
+        if(this.isComponentInputState){
+            return false;
+        }
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
@@ -1132,6 +1150,9 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select or switch start ---------------------------------*/
     handleListenMoveComponent(e,item,index){
+        if(this.isComponentInputState){
+            return false;
+        }
         const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
         e = e || window.event;
         e.stopPropagation();
@@ -1303,6 +1324,9 @@ class MakeReportPage extends Component {
     }
 
     handleSelectComponent(e,item,index){
+        if(this.isComponentInputState){
+            return;
+        }
         const {selectedComponents} = this.state;
         if(this.keyBoardType == 16){
             this.setMultipleComponentsInfo(item.id,index,this.currentComponentXY);
@@ -1327,12 +1351,18 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- drag or drop start ---------------------------------*/
     handleListenDragEnter(ev){
+        if(this.isComponentInputState){
+            return;
+        }
         ev = ev || window.event;
         ev.preventDefault();
         ev.stopPropagation();
     }
 
     handleListenDragOver(ev){
+        if(this.isComponentInputState){
+            return;
+        }
         ev = ev || window.event;
         ev.preventDefault();
         ev.stopPropagation();
@@ -1351,6 +1381,9 @@ class MakeReportPage extends Component {
     }
 
     handleListenDragLeave(ev){
+        if(this.isComponentInputState){
+            return;
+        }
         ev = ev || window.event;
         ev.preventDefault();
         ev.stopPropagation();
@@ -1358,6 +1391,9 @@ class MakeReportPage extends Component {
     }
 
     handleDragEnd(ev){
+        if(this.isComponentInputState){
+            return;
+        }
         ev = ev || window.event;
         ev.preventDefault();
         ev.stopPropagation();
@@ -1422,6 +1458,9 @@ class MakeReportPage extends Component {
                 });
             }
         }else{
+            if(this.isComponentInputState){
+                return;
+            }
             const updateState = {
                 rightClickSet: null
             };
@@ -1441,7 +1480,6 @@ class MakeReportPage extends Component {
 
     handleListenMouseMove(e){
         e = e || window.event;
-        e.preventDefault();
         if(e.button === 2){
             return false;
         }
@@ -1451,6 +1489,10 @@ class MakeReportPage extends Component {
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
         }
+        if(this.isComponentInputState){
+            return;
+        }
+        e.preventDefault();
         if(this.isComponentMove && !this.isStartMoveComponent){
             this.isStartMoveComponent = true;
             return true;
@@ -1463,12 +1505,15 @@ class MakeReportPage extends Component {
 
     handleListenMouseUp(e){
         e = e || window.event;
-        e.preventDefault();
         const {isUpdateFormParams,isMovingComponent,isZoomingComponent} = this.state;
         if((this.isComponentMove && isMovingComponent) || (this.zoomComponentType && isZoomingComponent)){
+            if(this.isComponentInputState){
+                return;
+            }
             const currentPage = this.cacheReportTemplateInitInfo;
             currentPage && this.setReportTemplateVersionCaches(currentPage);
         }
+        e.preventDefault();
         if(this.boxSelectInitPosition){
             this.handleConfirmBoxSelectedComponents(); 
         }

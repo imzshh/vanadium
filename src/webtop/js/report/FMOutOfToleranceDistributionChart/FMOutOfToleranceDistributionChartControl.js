@@ -69,6 +69,8 @@ class FMOutOfToleranceDistributionChartControl extends Component {
                     <FMOutOfToleranceDistributionChart componentState={componentState} params={params} chartConfig={config} title={title}
                                                     dataStatus={dataStatus} isMoving={isMoving} dataSource={chartData} dimensionsInPart={dimensionsInPart}
                                                     onChange={this.handleChartTitleChange.bind(this)}
+                                                    onFocus={this.handleListenInputFocus.bind(this)}
+                                                    onBlur={this.handleListenInputBlur.bind(this)}
                                                     onDataRequest={this.handleListenDistributionChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
@@ -103,6 +105,18 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         onChange && onChange(currentComponent,index);
     }
 
+    handleListenInputFocus(e){
+        this.isInputState = true;
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleListenInputBlur(e){
+        this.isInputState = false;
+        const { onInputBlur } = this.props;
+        onInputBlur && onInputBlur(e);
+    }
+
     handleListenDistributionChartDataRequest(data,status){
         const {component,onComponentData} = this.props;
         const {id} = component || {};
@@ -110,11 +124,17 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     }
 
     handleMoveFMOutOfToleranceDistributionChart(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
     }
 
     handleSelectFMOutOfToleranceDistributionChart(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);
     }
