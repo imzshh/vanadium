@@ -479,6 +479,72 @@
   cursor: pointer;
 }
 
+.v-three-dimensional-legend {
+   position: absolute;
+   top: 0;
+   right: 0;
+   background-color: rgba(0,0,0,0.5);
+
+   &-item {
+      padding: 5px 8px;
+      color: #ffffff;
+
+      .v-mark-six {
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        border-radius: 2.5px;
+        margin: 2px 7px;
+        background-color: #808080;
+      }
+
+      .v-mark-one {
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        border-radius: 2.5px;
+        margin: 2px 7px;
+        background-color: #00ff00;
+      }
+
+      .v-mark-two {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        margin: 1.5px 6.5px;
+        background-color: #ff0000;
+      }
+
+      .v-mark-three {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 3.5px;
+        margin: 1px 6px;
+        background-color: #ff0000;
+      }
+
+      .v-mark-four {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        margin: 0.5px 5.5px;
+        background-color: #ff0000;
+      }
+
+      .v-mark-five {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 4.5px;
+        margin: 0 5px;
+        background-color: #ff0000;
+      }
+   }
+}
+
 .v-primary-backgroundColor {
   background-color: $primary-color;
   color: #ffffff;
