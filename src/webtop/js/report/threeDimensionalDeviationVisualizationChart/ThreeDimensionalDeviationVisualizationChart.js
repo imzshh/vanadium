@@ -17,8 +17,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             y: 0
         };
 
-        this.colorGreen = 0x00b050;
-        this.colorOrange = 0xfac200;
+        this.colorGreen = 0x00ff00;
+        this.colorOrange = 0xffff00;
         this.colorRed = 0xff0000;
         this.colorGray = 0x808080;
 
@@ -264,6 +264,14 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
     initCanvas() {
         const that = this;
+        const pointsDistribution = {
+            levelOne: 0,
+            levelTwo: 0,
+            levelThree: 0,
+            levelFour: 0,
+            levelFive: 0,
+            levelSix: 0
+        };
         const canvas = ReactDom.findDOMNode(this.refs.cv);
         canvas.onmousedown = this.onDocumentMouseDown.bind(this);
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
@@ -348,12 +356,28 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                         feature.Z.deviation > feature.Z.upperTol
                     ) {
                         color = this.colorRed;
+                        switch(maxDeviation){
+                            case 0.03:
+                                ++pointsDistribution.levelTwo;
+                                break;
+                            case 0.035:
+                                ++pointsDistribution.levelThree;
+                                break;
+                            case 0.04:
+                                ++pointsDistribution.levelFour;
+                                break;
+                            case 0.045:
+                                ++pointsDistribution.levelFive;
+                                break;
+                        }
                     }else {
-                        maxDeviation = this.pointSize;
+                        maxDeviation = this.pointSize * 2;
+                        ++pointsDistribution.levelOne;
                     }
                 }else {
                     color = this.colorGray;
-                    maxDeviation = this.pointSize;
+                    maxDeviation = this.pointSize * 2;
+                    ++pointsDistribution.levelSix;
                 }
                 const pointX = feature.X.nominal - centerPos.x;
                 const pointY = feature.Y.nominal - centerPos.y;
@@ -382,6 +406,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
         this.renderer.render(scene, camera);
         
+        const { onLegend } =this.props;
+        onLegend && onLegend(pointsDistribution);
         //获取有效的偏差值
         function getValidDeviation(featureX, featureY, featureZ) {
             const deviations = [];
@@ -505,29 +531,25 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         if(specUpper != null && specUpper < deviation){
             const diffValue = deviation - specUpper;
             if(0 < diffValue && diffValue <= 0.5){
-                deviationLevelValue = 2 * pointSize;
+                deviationLevelValue = 3 * pointSize;
             }else if(0.5 < diffValue && diffValue <= 1){
-               deviationLevelValue = 3 * pointSize;
+               deviationLevelValue = 3.5 * pointSize;
             }else if(1 < diffValue && diffValue <= 1.5){
                 deviationLevelValue = 4 * pointSize;
-            }else if(1.5 < diffValue && diffValue <= 2){
-                deviationLevelValue = 5 * pointSize;
-            }else if(2 < diffValue){
-                deviationLevelValue = 6 * pointSize;
+            }else if(1.5 < diffValue){
+                deviationLevelValue = 4.5 * pointSize;
             }
         }else{
             if(specLower != null && specLower > deviation){
                 const diffValue = specLower - deviation;
                 if(0 < diffValue && diffValue <= 0.5){
-                    deviationLevelValue = 2 * pointSize;
-                }else if(0.5 < diffValue && diffValue <= 1){
                     deviationLevelValue = 3 * pointSize;
+                }else if(0.5 < diffValue && diffValue <= 1){
+                    deviationLevelValue = 3.5 * pointSize;
                 }else if(1 < diffValue && diffValue <= 1.5){
                     deviationLevelValue = 4 * pointSize;
-                }else if(1.5 < diffValue && diffValue <= 2){
-                    deviationLevelValue = 5 * pointSize;
-                }else if(2 < diffValue){
-                    deviationLevelValue = 6 * pointSize;
+                }else if(1.5 < diffValue){
+                    deviationLevelValue = 4.5 * pointSize;
                 }
             }
         }

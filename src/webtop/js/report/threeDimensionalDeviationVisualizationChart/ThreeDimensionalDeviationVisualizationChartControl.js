@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
 
 import FontAwesome from 'FontAwesome';
 import ThreeDimensionalDeviationVisualizationChart from './ThreeDimensionalDeviationVisualizationChart';
@@ -14,13 +15,14 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isEditSetting: false
+            isEditSetting: false,
+            legendData: null
         }
     }
 
     render(){
         const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
-        let {isEditSetting} = this.state;
+        let { isEditSetting, legendData } = this.state;
         const formConfig = getThreeDimensionalDeviationVisualizationChartConfig(lang);
         const {top, left, width, height, DataSourceName, borderColor, borderType,
             theta, phi, cameraDistance} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -39,7 +41,7 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
         if(componentState && componentState != 'edit'){
             isEditSetting = true;
         }
-        const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-div';
+        const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-container';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected && !isEditSetting){
             className = 'v-primary-border';
@@ -58,6 +60,9 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
 
         const editBtnStyle = isEditSetting ? 'v-three-dimensional-edit-btn v-primary-backgroundColor' : 'v-three-dimensional-edit-btn';
 
+        const legendStyle = legendData ? 'v-three-dimensional-legend' : 'v-hide-container';
+        const { levelOne=0, levelTwo=0, levelThree=0, levelFour=0, levelFive=0, levelSix=0 } = legendData || {};
+
         return (
             <div style={defaultStyle} className={className}>
                 <div className={editBtnStyle} onClick={this.handleTriggerEdit.bind(this)}>
@@ -68,8 +73,37 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
                     <ThreeDimensionalDeviationVisualizationChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
                                                                  isMoving={isMoving} selected={selected} dataStatus={dataStatus} isListenEvent={isEditSetting}
                                                                  onCameraPosition={this.handleListenCameraPosition.bind(this)}
+                                                                 onLegend={this.handleSetLegend.bind(this)}
                                                                  onLoaded={this.handleListenThreeModelDimensionChartMounted.bind(this)}/>
                 </div>
+                <ul className={legendStyle}>
+                    <li className="v-three-dimensional-legend-item">
+                        <span className="v-mark-one"></span>
+                        inTol : {levelOne}
+                    </li>
+                    <li className="v-three-dimensional-legend-item">
+                        <span className="v-mark-two"></span>
+                        0-0.5 : {levelTwo}
+                    </li>
+                    <li className="v-three-dimensional-legend-item">
+                        <span className="v-mark-three"></span>
+                        0.5-1 : {levelThree}
+                    </li>
+                    <li className="v-three-dimensional-legend-item">
+                        <span className="v-mark-four"></span>
+                        1-1.5 : {levelFour}
+                    </li>
+                    <li className="v-three-dimensional-legend-item">
+                        <span className="v-mark-five"></span>
+                        {` > 1 : ${levelFive}`}
+                    </li>
+                    {
+                        levelSix && <li className="v-three-dimensional-legend-item">
+                            <span className="v-mark-six"></span>
+                            {lang.others} : {levelSix}
+                        </li>
+                    }
+                </ul>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'nw',position)}></div>
                     <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomThreeModelDimensionChart(e,'n',position)}></div>
@@ -87,6 +121,12 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
     handleTriggerEdit(){
         this.setState({
             isEditSetting: !this.state.isEditSetting
+        });
+    }
+
+    handleSetLegend(legend){
+        this.setState({
+            legendData: legend
         });
     }
 
