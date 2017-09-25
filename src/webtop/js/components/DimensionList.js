@@ -192,7 +192,7 @@ class DimensionList extends Component {
                                                     onClick={() => this.handleListenItemSelect(item,selectedDimensionIds,selectedDimensions)}>
                                                     {iconHtml}
                                                     {
-                                                        item.description ? <Popover content={description} placement="rightTop" trigger="hover">
+                                                        item.description ? <Popover content={item.description} placement="rightTop" trigger="hover">
                                                             {item.code}
                                                         </Popover> : item.code
                                                     }
