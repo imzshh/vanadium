@@ -8,7 +8,7 @@ import {message,Table} from 'antd';
 class CrossCorrelationPartsTable extends Component {
 
     render(){
-        const {columns,dataSource} = this.trimData();
+        const {columns=[],dataSource=[]} = this.trimData();
 
         let tableStyle = {
             height: 'calc((100vh - 390px)/2)',
@@ -45,7 +45,7 @@ class CrossCorrelationPartsTable extends Component {
         let columns = [],dataSource = [];
         if(data){
             const {dimensions,cycles,metrics} = data;
-            if(!cycles.length || !metrics.length){
+            if(!cycles.length){
                 return;
             }
             columns = this.getCycleData(cycles);
