@@ -97,111 +97,113 @@ class ViewIssueDetailPage extends Component {
             }
         }
         return (
-            <div style={{paddingTop: '10px'}} className="v-ps-form-content">
-                <Form horizontal>
-                    <FormItem required {...formItemLayout} label={lang.title}>
+            <div className="v-scroll-container">
+                <div style={{paddingTop: '10px'}} className="v-ps-form-content">
+                    <Form horizontal>
+                        <FormItem required {...formItemLayout} label={lang.title}>
+                            {
+                                currentStep == 0 ?
+                                    <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/> :
+                                    issueTitle
+                            }
+                        </FormItem>
                         {
-                            currentStep == 0 ?
-                                <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/> :
-                                issueTitle
+                            rejectTime ?
+                                <FormItem {...formItemLayout} label={lang.returnTime}>
+                                    {rejectTime}
+                                </FormItem> : ''
                         }
-                    </FormItem>
+                        {
+                            rejectReason && rejectReason.sections && rejectReason.sections.length ?
+                                <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                    <IssueDescriptionBox isEdit={false} style={{backgroundColor: '#FFFFE7'}}
+                                                        data={rejectReason}/>
+                                </FormItem> : ''
+                        }
+                    </Form>
+                    <Steps direction="vertical" current={currentStep}>
+                        {
+                            currentStep >= 0 ?
+                                <Step title={<span style={spanStyle}
+                                                onClick={this.handleShowOrHideRaiseIssueFormClick.bind(this)}>
+                                                    {lang.raiseIssue}<Icon
+                                    type={isShowRaiseIssueFormFlag ? "caret-down" : "caret-right"}
+                                    style={iconStyle}/></span>}
+                                    description={isShowRaiseIssueFormFlag ?
+                                        <RaiseIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 0)}
+                                                        onChange={this.handleCreateRaiseIssue.bind(this)}
+                                                        onSave={this.handleSaveRaiseIssueDraft.bind(this)}/> : ''}>
+                                </Step> : []
+                        }
+                        {
+                            currentStep >= 1 ?
+                                <Step title={<span style={spanStyle}
+                                                onClick={this.handleShowOrHideDistributeIssueFormClick.bind(this)}>
+                                                    {lang.distributeIssue}<Icon
+                                    type={isShowDistributeIssueFormFlag ? "caret-down" : "caret-right"}
+                                    style={iconStyle}/></span>}
+                                    description={isShowDistributeIssueFormFlag ?
+                                        <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 1)}
+                                                        onChange={this.handleCreateDistributeIssue.bind(this)}
+                                                        onReturn={this.handleReturnDistributeIssue.bind(this)}
+                                                        onSave={this.handleSaveDistributeIssueDraft.bind(this)}/> : ''}>
+                                </Step> : []
+                        }
+                        {
+                            currentStep >= 2 ?
+                                <Step title={<span style={spanStyle}
+                                                onClick={this.handleShowOrHideAnalyzeIssueFormClick.bind(this)}>
+                                                    {lang.analyzeIssue}<Icon
+                                    type={isShowAnalyzeIssueFormFlag ? "caret-down" : "caret-right"}
+                                    style={iconStyle}/></span>}
+                                    description={isShowAnalyzeIssueFormFlag ?
+                                        <AnalyzeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 2)}
+                                                        onChange={this.handleCreateAnalyzeIssue.bind(this)}
+                                                        onReturn={this.handleReturnAnalyzeIssue.bind(this)}
+                                                        onSave={this.handleSaveAnalyzeIssueDraft.bind(this)}/> : ''}>
+                                </Step> : []
+                        }
+                        {
+                            currentStep >= 3 ?
+                                <Step title={<span style={spanStyle}
+                                                onClick={this.handleShowOrHideSolveIssueFormClick.bind(this)}>
+                                                    {lang.solveIssue}<Icon
+                                    type={isShowSolveIssueFormFlag ? "caret-down" : "caret-right"}
+                                    style={iconStyle}/></span>}
+                                    description={isShowSolveIssueFormFlag ?
+                                        <SolveIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 3)}
+                                                        onChange={this.handleCreateSolveIssue.bind(this)}
+                                                        onReturn={this.handleReturnSolveIssue.bind(this)}
+                                                        onSave={this.handleSaveSolveIssueDraft.bind(this)}/> : ''}>
+                                </Step> : []
+                        }
+                        {
+                            currentStep >= 4 ?
+                                <Step title={<span style={spanStyle}
+                                                onClick={this.handleShowOrHideVerifyIssueFormClick.bind(this)}>
+                                                    {lang.verifyIssue}<Icon
+                                    type={isShowVerifyIssueFormFlag ? "caret-down" : "caret-right"}
+                                    style={iconStyle}/></span>}
+                                    description={isShowVerifyIssueFormFlag ?
+                                        <VerifyIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 4)}
+                                                        onChange={this.handleCreateVerifyIssue.bind(this)}
+                                                        onReturn={this.handleReturnVerifyIssue.bind(this)}
+                                                        onSave={this.handleSaveVerifyIssueDraft.bind(this)}/> : ''}>
+                                </Step> : []
+                        }
+                    </Steps>
                     {
-                        rejectTime ?
-                            <FormItem {...formItemLayout} label={lang.returnTime}>
-                                {rejectTime}
-                            </FormItem> : ''
+                        cancelPermission ?
+                            <Form horizontal>
+                                <FormItem {...formItemLayoutNotLabel}>
+                                    <Button className="v-cancel-process-btn" onClick={this.handleCancelCurrentIssueProcess.bind(this)}>{lang.cancelProcess}</Button>
+                                </FormItem>
+                            </Form> : ''
                     }
-                    {
-                        rejectReason && rejectReason.sections && rejectReason.sections.length ?
-                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
-                                <IssueDescriptionBox isEdit={false} style={{backgroundColor: '#FFFFE7'}}
-                                                     data={rejectReason}/>
-                            </FormItem> : ''
-                    }
-                </Form>
-                <Steps direction="vertical" current={currentStep}>
-                    {
-                        currentStep >= 0 ?
-                            <Step title={<span style={spanStyle}
-                                               onClick={this.handleShowOrHideRaiseIssueFormClick.bind(this)}>
-                                                {lang.raiseIssue}<Icon
-                                type={isShowRaiseIssueFormFlag ? "caret-down" : "caret-right"}
-                                style={iconStyle}/></span>}
-                                  description={isShowRaiseIssueFormFlag ?
-                                      <RaiseIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 0)}
-                                                     onChange={this.handleCreateRaiseIssue.bind(this)}
-                                                     onSave={this.handleSaveRaiseIssueDraft.bind(this)}/> : ''}>
-                            </Step> : []
-                    }
-                    {
-                        currentStep >= 1 ?
-                            <Step title={<span style={spanStyle}
-                                               onClick={this.handleShowOrHideDistributeIssueFormClick.bind(this)}>
-                                                {lang.distributeIssue}<Icon
-                                type={isShowDistributeIssueFormFlag ? "caret-down" : "caret-right"}
-                                style={iconStyle}/></span>}
-                                  description={isShowDistributeIssueFormFlag ?
-                                      <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 1)}
-                                                       onChange={this.handleCreateDistributeIssue.bind(this)}
-                                                       onReturn={this.handleReturnDistributeIssue.bind(this)}
-                                                       onSave={this.handleSaveDistributeIssueDraft.bind(this)}/> : ''}>
-                            </Step> : []
-                    }
-                    {
-                        currentStep >= 2 ?
-                            <Step title={<span style={spanStyle}
-                                               onClick={this.handleShowOrHideAnalyzeIssueFormClick.bind(this)}>
-                                                {lang.analyzeIssue}<Icon
-                                type={isShowAnalyzeIssueFormFlag ? "caret-down" : "caret-right"}
-                                style={iconStyle}/></span>}
-                                  description={isShowAnalyzeIssueFormFlag ?
-                                      <AnalyzeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 2)}
-                                                       onChange={this.handleCreateAnalyzeIssue.bind(this)}
-                                                       onReturn={this.handleReturnAnalyzeIssue.bind(this)}
-                                                       onSave={this.handleSaveAnalyzeIssueDraft.bind(this)}/> : ''}>
-                            </Step> : []
-                    }
-                    {
-                        currentStep >= 3 ?
-                            <Step title={<span style={spanStyle}
-                                               onClick={this.handleShowOrHideSolveIssueFormClick.bind(this)}>
-                                                {lang.solveIssue}<Icon
-                                type={isShowSolveIssueFormFlag ? "caret-down" : "caret-right"}
-                                style={iconStyle}/></span>}
-                                  description={isShowSolveIssueFormFlag ?
-                                      <SolveIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 3)}
-                                                     onChange={this.handleCreateSolveIssue.bind(this)}
-                                                     onReturn={this.handleReturnSolveIssue.bind(this)}
-                                                     onSave={this.handleSaveSolveIssueDraft.bind(this)}/> : ''}>
-                            </Step> : []
-                    }
-                    {
-                        currentStep >= 4 ?
-                            <Step title={<span style={spanStyle}
-                                               onClick={this.handleShowOrHideVerifyIssueFormClick.bind(this)}>
-                                                {lang.verifyIssue}<Icon
-                                type={isShowVerifyIssueFormFlag ? "caret-down" : "caret-right"}
-                                style={iconStyle}/></span>}
-                                  description={isShowVerifyIssueFormFlag ?
-                                      <VerifyIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 4)}
-                                                      onChange={this.handleCreateVerifyIssue.bind(this)}
-                                                      onReturn={this.handleReturnVerifyIssue.bind(this)}
-                                                      onSave={this.handleSaveVerifyIssueDraft.bind(this)}/> : ''}>
-                            </Step> : []
-                    }
-                </Steps>
-                {
-                    cancelPermission ?
-                        <Form horizontal>
-                            <FormItem {...formItemLayoutNotLabel}>
-                                <Button className="v-cancel-process-btn" onClick={this.handleCancelCurrentIssueProcess.bind(this)}>{lang.cancelProcess}</Button>
-                            </FormItem>
-                        </Form> : ''
-                }
-                <IssueDescriptionFormModal visible={reasonSetModalVisible}
-                                           onChange={this.handleIssueRejectReasonSet.bind(this)}
-                                           onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                    <IssueDescriptionFormModal visible={reasonSetModalVisible}
+                                            onChange={this.handleIssueRejectReasonSet.bind(this)}
+                                            onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                </div>
             </div>
         )
     }
