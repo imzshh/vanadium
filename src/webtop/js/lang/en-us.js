@@ -688,6 +688,7 @@ export default {
     passwordResetSuccessfully:'Your password has been reset successfully, please sign in again',
     paste: 'Paste',
     pcs: 'pcs',
+    pdfReportsLocation: 'PDF报告共享文件夹',
     pending: 'Pending',
     pendingProcess: 'Pending process',
     percentage: 'Percentage',

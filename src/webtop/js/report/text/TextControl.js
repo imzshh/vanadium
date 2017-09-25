@@ -10,8 +10,16 @@ import {getTextConfig} from './TextControlConfig';
 
 class TextControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            isInput: false
+        };
+    }
+
     render() {
         const {componentState,dataSource,selected,component,isZoom,lang} = this.props;
+        const { isInput } = this.state;
         const formConfig = getTextConfig(lang);
         const {attributes} = component;
         const {top,left,width,height,fontColor,fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
@@ -24,7 +32,7 @@ class TextControl extends Component {
             height,
         };
         let zoomClassName = 'v-hide-div';
-        if(isZoom){
+        if(isZoom || isInput){
             zoomClassName = '';
         }
         let disabled = false;
@@ -67,16 +75,20 @@ class TextControl extends Component {
             }
         }
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
+        if(selected || isInput){
             className = 'v-primary-border';
         }
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
         return <div style={divStyle} className={className}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden"
+                 onDoubleClick={this.handleSwitchToEditState.bind(this)}
                  onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
-                               dataStatus={dataStatus} disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
+                               dataStatus={dataStatus} disabled={disabled} isInput={isInput}
+                               onTextChange={this.handleTextChange.bind(this)}
+                               onFocus={this.handleInputFocus.bind(this)}
+                               onBlur={this.handleInputBlur.bind(this)}
                                onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
             </div>
             <div className={zoomClassName}>
@@ -108,12 +120,40 @@ class TextControl extends Component {
         onChange && onChange(currentComponent,index);
     }
 
+    handleInputFocus(e){
+        this.isInputState = true;
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleInputBlur(e){
+        this.isInputState = false;
+        this.setState({
+            isInput: false
+        },() => {
+            const { onInputBlur } = this.props;
+            onInputBlur && onInputBlur(e);
+        });
+    }
+
+    handleSwitchToEditState(){
+        this.setState({
+            isInput: true
+        });
+    }
+
     handleMoveTextComponent(e){
+        if(this.isInputState){
+            return;
+        }
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
     }
 
     handleSelectTextComponent(e){
+        if(this.isInputState){
+            return;
+        }
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);
     }

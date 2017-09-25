@@ -58,6 +58,8 @@ class ProductQualityReportControl extends Component {
                      onClick={this.handleSelectProductQuality.bind(this)}>
                     <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
                                            dataSource={tableData} dataStatus={dataStatus} title={title}
+                                           onFocus={this.handleListenInputFocus.bind(this)}
+                                           onBlur={this.handleListenInputBlur.bind(this)}
                                            onChange={this.handleTitleTextChange.bind(this)}
                                            onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}/>
                 </div>
@@ -99,12 +101,30 @@ class ProductQualityReportControl extends Component {
         onComponentData && onComponentData({id,status,data});
     }
 
+    handleListenInputFocus(e){
+        this.isInputState = true;
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleListenInputBlur(e){
+        this.isInputState = false;
+        const { onInputBlur } = this.props;
+        onInputBlur && onInputBlur(e);
+    }
+
     handleMoveProductQuality(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
     }
 
     handleSelectProductQuality(e) {
+        if(this.isInputState){
+            return;
+        }
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);
     }

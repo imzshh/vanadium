@@ -35,17 +35,19 @@ class InitiatingProcessPage extends Component {
             wrapperCol: { span: 20}
         };
         return (
-            <div style={{paddingTop: '10px'}} className="v-ps-form-content">
-                <Form form={this.props.form} horizontal>
-                    <FormItem required {...formItemLayout} label={lang.title}>
-                        <Input value={issueTitle} placeholder={lang.title} onChange={this.handleSetIssueTitleChange.bind(this)}/>
-                    </FormItem>
-                </Form>
-                <Steps direction="vertical" current={0}>
-                    <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={true} onChange={this.handleCreateRaiseIssue.bind(this)}
-                                                                              onSave={this.handleSaveIssueDraft.bind(this)}/>}>
-                    </Step>
-                </Steps>
+            <div className="v-scroll-container">
+                <div style={{paddingTop: '10px'}} className="v-ps-form-content">
+                    <Form form={this.props.form} horizontal>
+                        <FormItem required {...formItemLayout} label={lang.title}>
+                            <Input value={issueTitle} placeholder={lang.title} onChange={this.handleSetIssueTitleChange.bind(this)}/>
+                        </FormItem>
+                    </Form>
+                    <Steps direction="vertical" current={0}>
+                        <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={true} onChange={this.handleCreateRaiseIssue.bind(this)}
+                                                                                onSave={this.handleSaveIssueDraft.bind(this)}/>}>
+                        </Step>
+                    </Steps>
+                </div>
             </div>
         )
     }

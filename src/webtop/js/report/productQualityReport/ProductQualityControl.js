@@ -50,7 +50,8 @@ class ProductQualityControl extends Component {
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
-                    <ProductQualityTable data={dataSource} title={title} componentState={componentState} onChange={this.handleTableTitleChange.bind(this)}/>
+                    <ProductQualityTable data={dataSource} title={title} componentState={componentState} onChange={this.handleTableTitleChange.bind(this)}
+                                    onFocus={this.handleComponentFocus.bind(this)} onBlur={this.handleComponentBlur.bind(this)}/>
                 </div>
             </div>
         )
@@ -94,6 +95,16 @@ class ProductQualityControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleComponentFocus(e){
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleComponentBlur(e){
+        const { onBlur } = this.props;
+        onBlur && onBlur(e);
     }
 
     handleTableTitleChange(value){

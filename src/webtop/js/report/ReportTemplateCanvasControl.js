@@ -46,6 +46,8 @@ class ReportTemplateCanvasControl extends Component {
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
                                           isMoving={isMoving} isZoom={isZoomComponent}
+                                          onInputFocus={this.handleListenInputFocus.bind(this)}
+                                          onInputBlur={this.handleListenInputBlur.bind(this)}
                                           onChange={this.handleListenAttributeChange.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}
                                           onSelect={this.handleSureSelectComponent.bind(this)}
@@ -129,6 +131,16 @@ class ReportTemplateCanvasControl extends Component {
             const {onPageLoaded} = this.props;
             onPageLoaded && onPageLoaded();
         }
+    }
+
+    handleListenInputFocus(e){
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleListenInputBlur(e){
+        const { onInputBlur } = this.props;
+        onInputBlur && onInputBlur(e);
     }
 
     handleListenMastComponentDataRequest(componentData){

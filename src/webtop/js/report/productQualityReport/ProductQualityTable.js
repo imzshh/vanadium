@@ -126,6 +126,8 @@ class ProductQualityTable extends Component {
                             <tr>
                                 <td colSpan={11} rowSpan={4} className="v-relative-wrapper">
                                     <Input type="textarea" value={title} className="v-table-textarea v-text-center v-text-input" autosize={{ maxRows: 2 }}
+                                        onFocus={this.handleInputFocus.bind(this)}
+                                        onBlur={this.handleInputBlur.bind(this)}
                                         onChange={this.handleTitleChange.bind(this)}/>
                                     {
                                         componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
@@ -178,6 +180,16 @@ class ProductQualityTable extends Component {
 
     shouldComponentUpdate(nextProps,nextState){
         return nextProps.data != this.props.data || nextProps.title != this.props.title;
+    }
+
+    handleInputFocus(e){
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleInputBlur(e){
+        const { onBlur } = this.props;
+        onBlur && onBlur(e);
     }
 
     handleTitleChange(e){

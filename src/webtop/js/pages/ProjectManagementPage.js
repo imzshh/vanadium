@@ -40,16 +40,22 @@ class ProjectManagementPage extends Component{
         },{
             title: lang.name,
             dataIndex: 'name'
+        },{
+            title: lang.pdfReportsLocation,
+            dataIndex: 'pdfReportsLocation'
         }];
 
         const projectDataSource = [];
         projects && projects.forEach(item => {
+            const detail = item.get('detail');
+            const extraAttributes = detail && detail.get('extraAttributes');
             const plant = plants && plants.find(el => el.get('id') == item.get('plantId'));
             projectDataSource.push({
                 key: item.get('id'),
                 name: item.get('name'),
                 code: item.get('code'),
-                plant: plant && plant.get('name')
+                plant: plant && plant.get('name'),
+                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation')
             });
         });
 
@@ -103,7 +109,7 @@ class ProjectManagementPage extends Component{
         const { projectId } = this.state;
         if(!projectId){
             const { lang } = this.props;
-            message.error(lang.selectDeleteProject);
+            message.error(lang.noSelectedProject);
             return;
         }
         this.setState({
@@ -192,7 +198,7 @@ class ProjectManagementPage extends Component{
     handleSureSaveProject(data){
         const {lang} = this.props;
         const { projectId, isSubmitting, modalStatus } = this.state;
-        const { plantId, projectCode, projectName, projectDescription } = data || {};
+        const { plantId, projectCode, projectName, projectDescription, pdfReportsLocation } = data || {};
         if(isSubmitting){
             return;
         }
@@ -205,7 +211,12 @@ class ProjectManagementPage extends Component{
                     name: projectName,
                     category: "Vehicle",
                     plantId: plantId,
-                    description: projectDescription
+                    description: projectDescription,
+                    detail: {
+                        extraAttributes: {
+                            pdfReportsLocation: pdfReportsLocation
+                        }
+                    }
                 }
             };
             if(modalStatus == "update"){

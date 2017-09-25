@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/19.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import {Link} from 'react-router';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
@@ -86,7 +87,8 @@ class DimensionChart extends Component {
         }
         let dimensionNameHtml = dimensionName;
         if(isInput){
-            dimensionNameHtml = <input className="v-dimension-control-input" value={dimensionName} 
+            dimensionNameHtml = <input ref="input" className="v-dimension-control-input" value={dimensionName} 
+                                    onFocus={this.handleFocus.bind(this)}
                                     onBlur={this.handleBulr.bind(this)}
                                     onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
@@ -181,18 +183,35 @@ class DimensionChart extends Component {
     }
 
     handleSwitchToInput(){
+        const isInput = !this.state.isInput;
         this.setState({
-            isInput: !this.state.isInput
+            isInput: isInput
+        },() => {
+            if(!isInput){
+                return;
+            }
+            const $input = ReactDOM.findDOMNode(this.refs.input);
+            $input && $input.focus();
         });
     }
 
-    handleBulr(){
+    handleFocus(e){
+        e.stopPropagation();
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleBulr(e){
         this.setState({
             isInput: false
+        },() => {
+            const { onBlur } = this.props;
+            onBlur && onBlur(e);
         });
     }
 
     handleDimensionNameSetting(e){
+        e.stopPropagation();
         const { onChange } = this.props;
         onChange && onChange(e.target.value);
     }

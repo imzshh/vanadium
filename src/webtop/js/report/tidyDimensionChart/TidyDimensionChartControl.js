@@ -9,6 +9,11 @@ import {getTidyDimensionChartConfig} from './TidyDimensionChartControlConfig';
 
 class DimensionChartControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.isInputState = false;
+    }
+
     render(){
         const {selected,componentState,component,dataSource,isMoving,lang} = this.props;
         const formConfig = getTidyDimensionChartConfig(lang);
@@ -59,6 +64,8 @@ class DimensionChartControl extends Component {
                                     isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
                                     onChange={this.handleSettingDimensionChange.bind(this)}
                                     onDataRequest={this.handleListenTidyDimensionChartDataRequest.bind(this)}
+                                    onFocus={this.handleInputFocus.bind(this)}
+                                    onBlur={this.handleInputBlur.bind(this)}
                                     onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
@@ -75,13 +82,31 @@ class DimensionChartControl extends Component {
         onComponentData && onComponentData({id,status,data});
     }
 
+    handleInputFocus(e){
+        this.isInputState = true;
+        const { onInputFocus } = this.props;
+        onInputFocus && onInputFocus(e);
+    }
+
+    handleInputBlur(e){
+        this.isInputState = false;
+        const { onInputBlur } = this.props;
+        onInputBlur && onInputBlur(e);
+    }
+
     handleMoveTidyDimensionChart(e){
+        if(this.isInputState){
+            return;
+        }
         e = e || window.event;
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
     }
 
     handleSelectTidyDimensionChart(e){
+        if(this.isInputState){
+            return;
+        }
         e = e || window.event;
         const {onSelect,component,index} = this.props;
         onSelect && onSelect(e,component,index);

@@ -115,6 +115,8 @@ class PartSizeQualificationRateChart extends Component {
                         </div>
                         <div className="v-PartSizeQualificationRate-header-title">
                             <Input type="textarea" value={title} className={`v-textarea v-text-input`} autosize={{ maxRows: 3 }}
+                                onFocus={this.handleTitleFocus.bind(this)}
+                                onBlur={this.handleTitleBlur.bind(this)}
                                 onChange={this.handleTitleChange.bind(this)}/>
                             {
                                 componentState == 'view' && <div className="v-shade-container"></div>
@@ -204,6 +206,18 @@ class PartSizeQualificationRateChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleTitleFocus(e){
+        e.stopPropagation();
+        const { onFocus } = this.props;
+        onFocus && onFocus(e);
+    }
+
+    handleTitleBlur(e){
+        e.stopPropagation();
+        const { onBlur } = this.props;
+        onBlur && onBlur(e);
     }
 
     handleTitleChange(e){
