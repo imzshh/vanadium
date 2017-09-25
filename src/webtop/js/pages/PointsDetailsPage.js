@@ -120,7 +120,7 @@ class PointsDetailsPage extends Component {
         }
         const dimensions = model.get('dimensions');
         const regions = model.get('regions');
-        let dimensionId = '';
+        let dimensionId = parseInt(pointId,10) || '';
         regions && regions.forEach(region => {
             const dimensionIds = region.get('dimensionIds');
             if(!dimensionId && dimensionIds){
@@ -133,18 +133,18 @@ class PointsDetailsPage extends Component {
             dimensionId = dimension && dimension.get('id');
         }
 
-        if(!dimensionId){
-            this.context.router.push(`/parts/${partId}/points${search}`);
-            return;
+        let url = `/parts/${partId}/points`;
+        if(dimensionId){
+            url = `/parts/${partId}/points/${dimensionId}`;
         }
 
         const navNode = this.navMenu.find(item => item.id == pointId);
         if(navNode){
-            let url = `/parts/${partId}/points/${dimensionId}/${navNode.id}${search}`;
-            this.context.router.push(url);
-            return;
+            url = `${url}/${navNode.id}${search}`;
+        }else{
+            url = `${url}${search}`;
         }
-        this.handleFeatureSelect(["dimension_" + dimensionId]);
+        this.context.router.push(url);
     }
 
     handleFeatureSelect(key){
