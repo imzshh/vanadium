@@ -134,6 +134,10 @@ class LeadDimensionsMessage extends Component {
         )
     }
 
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
     componentWillReceiveProps(nextProps){
         if(nextProps.visible != this.props.visible && nextProps.visible){
             this.setState({
@@ -144,14 +148,20 @@ class LeadDimensionsMessage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleSubmitDimensionsFile(){
         window.__callback = (data) => {
-            if(data && data.error){
-                message.error(data.error);
-                return;
-            }
-            if(data){
-               this.trimDimensionsData(data.dimensions);
+            if(this.isMountedFlag){
+                if(data && data.error){
+                    message.error(data.error,5);
+                    return;
+                }
+                if(data){
+                    this.trimDimensionsData(data.dimensions);
+                }
             }
         }
     }

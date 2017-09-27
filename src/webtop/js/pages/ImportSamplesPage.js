@@ -157,11 +157,16 @@ class ImportSamplesPage extends Component {
             isSubmitting: true
         },() => {
             window.__callback = (data) => {
-                if(data && data.error){
-                    message.error(data.error);
-                    return;
+                if(this.isMountdPageFlag){
+                    if(data && data.error){
+                        this.setState({
+                            isSubmitting: false
+                        });
+                        message.error(data.error,5);
+                        return;
+                    }
+                    this.trimSamplesData(data && data.cycles);
                 }
-                this.trimSamplesData(data && data.cycles);
             }
         });
     }

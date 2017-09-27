@@ -61,7 +61,7 @@ class CrossCorrelationPartsChart extends Component {
             const dimensions2 = metricSet2.dimensions;
             const cycles2 = metricSet2.cycles;
             const metrics2 = metricSet2.metrics;
-            if(!cycles.length || !metrics.length){
+            if(!cycles.length){
                 return;
             }
             const cycleObj = this.getCycleData(cycles,cycles2);

@@ -135,7 +135,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",
-        value: ''
+        value: 14
     },{
         groupName: lang.productionTrend,
         groupId: 3,

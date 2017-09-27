@@ -200,7 +200,7 @@ export function getQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
         relevanceFields: 'cycle',
-        value: ''
+        value: 14
     },{
         groupName: lang.date,
         groupId: 9,
