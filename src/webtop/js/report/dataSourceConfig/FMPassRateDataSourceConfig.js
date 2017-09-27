@@ -46,7 +46,7 @@ export function getFMPassRateConfig(lang) {
             min: 0
         },
         valueSource: 'specified',
-        value: ''
+        value: 14
     },{
         label: 'Trend',
         name: 'isTrendSelected',
