@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import * as THREE from 'three';
+// import * as THREE from 'three';
 
 class ThreeDimensionalDeviationVisualizationChart extends Component {
 
@@ -277,16 +277,6 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
         canvas.onmouseup = this.onDocumentMouseUp.bind(this);
         canvas.onmousewheel = this.onDocumentMouseWheel.bind(this);
-        if ( this.hasWebGLRenderingContext(canvas) ) {
-            this.renderer = new THREE.WebGLRenderer({
-                canvas: canvas
-            });
-        } else {
-            this.renderer = new THREE.CanvasRenderer({
-                canvas: canvas
-            });
-        }
-        this.renderer.setClearColor(0xffffff); // white
 
         this.scene = new THREE.Scene();
         const scene = this.scene;
@@ -394,16 +384,29 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             }
         }
 
-        var floor = new THREE.Mesh(
-            new THREE.PlaneGeometry(20, 20, 20, 20),
-            new THREE.MeshLambertMaterial({ color: 0xcccccc, wireframe: false })
-        );
-        floor.position.y = minPos.y * this.ratio;
-        floor.rotation.x = Math.PI * 0.5;
+        // var floor = new THREE.Mesh(
+        //     new THREE.PlaneGeometry(20, 20, 20, 20),
+        //     new THREE.MeshLambertMaterial({ color: 0xcccccc, wireframe: false })
+        // );
+        // floor.position.y = minPos.y * this.ratio;
+        // floor.rotation.x = Math.PI * 0.5;
 
         var axisHelper = new THREE.AxisHelper();
         scene.add(axisHelper);
 
+        if ( this.hasWebGLRenderingContext(canvas) ) {
+            console.log('WebGL');
+            this.renderer = new THREE.WebGLRenderer({
+                canvas: canvas
+            });
+        } else {
+            console.log('Canvas');
+            scene.background = new THREE.Color(0xffffff);
+            this.renderer = new THREE.CanvasRenderer({
+                canvas: canvas
+            });
+        }
+        this.renderer.setClearColor(0xffffff); // white
         this.renderer.render(scene, camera);
         
         const { onLegend } =this.props;
