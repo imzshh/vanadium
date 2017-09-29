@@ -1,6 +1,7 @@
 /**
  * Created by benyue.liu on 2017/6/21.
  */
+import BoxPlotChartControl from './boxPlotChart/BoxPlotChartControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -25,6 +26,7 @@ import ThreeDimensionalDeviationVisualizationChartControl from './threeDimension
 import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartControl';
 
 export default {
+    'boxPlotChart': BoxPlotChartControl,
     'controlChart': ControlChartControl,
     'ciiChart': CIIChartControl,
     'cpOrPpChart': CpOrPpChartControl,

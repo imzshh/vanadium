@@ -126,6 +126,7 @@ export default {
     borderType: '边框类型',
     borderWidth: '边框宽度',
     bottom: 'Bottom',
+    boxPlot: '箱线图',
     bySample: '按样本',
     byTime: '按时间',
     cacheTemplate: '缓存模板',

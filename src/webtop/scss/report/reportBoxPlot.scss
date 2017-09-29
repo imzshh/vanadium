@@ -1,0 +1,36 @@
+@import "../_variables.scss";
+
+.v-boxplot-container {
+    position: relative;
+    width: 140px;
+    height: 100px;
+    color: #000;
+    background-color: #fff;
+}
+
+.v-boxplot-header {
+    height: 15px;
+    margin-left: 20px;
+    border: 1px solid #000;
+}
+
+.v-boxplot-title {
+    height: 100%;
+    line-height: 15px;
+    width: 80px;
+    font-size: 12px;
+}
+
+.v-boxplot-tol {
+    float: right;
+    height: 100%;
+    line-height: 15px;
+    width: 40px;
+}
+
+.v-boxplot-chart {
+    position: absolute;
+    top: 15px;
+    bottom: 0;
+    width: 100%;
+}
