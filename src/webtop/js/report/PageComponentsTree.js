@@ -50,6 +50,9 @@ class PageComponentsTree extends Component {
         const {lang} = this.props;
         let componentName = '';
         switch (type){
+            case 'boxPlotChart':
+                componentName = lang.boxPlot;
+                break;
             case 'controlChart':
                 componentName = lang.controlChart;
                 break;

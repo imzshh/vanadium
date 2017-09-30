@@ -53,6 +53,12 @@ class ReportComponentListControl extends Component {
                                     <FontAwesome type="plus"/>
                                 </div>
                             </li>
+                            <li onDragEnd={() => {this.handleSetReportBox('boxPlotChart')}} draggable={true}>
+                                <FontAwesome type="square-o"/><span>{lang.boxPlot}</span>
+                                <div className="v-add-multiple-btn" onClick={this.handleAddMultipleBoxPlots.bind(this)}>
+                                    <FontAwesome type="plus"/>
+                                </div>
+                            </li>
                             <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
                                 <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                             </li>
@@ -103,6 +109,12 @@ class ReportComponentListControl extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
                             <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
                             <div className="v-add-multiple-btn" onClick={this.handleAddMultipleTidyDimensions.bind(this)}>
+                                <FontAwesome type="plus"/>
+                            </div>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('boxPlotChart')}} draggable={true}>
+                            <FontAwesome type="square-o"/><span>{lang.boxPlot}</span>
+                            <div className="v-add-multiple-btn" onClick={this.handleAddMultipleBoxPlots.bind(this)}>
                                 <FontAwesome type="plus"/>
                             </div>
                         </li>
@@ -192,6 +204,13 @@ class ReportComponentListControl extends Component {
         this.setState({
             dimensionSelectModalVisible: true,
             componentType: 'tidyDimensionChart'
+        });
+    }
+
+    handleAddMultipleBoxPlots(){
+        this.setState({
+            dimensionSelectModalVisible: true,
+            componentType: 'boxPlotChart'
         });
     }
 

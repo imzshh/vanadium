@@ -129,6 +129,7 @@ export default {
     borderType: 'Border type',
     borderWidth: 'border width',
     bottom: 'Bottom',
+    boxPlot: 'Box plot',
     bySample: 'By sample',
     byTime: 'By time',
     cacheTemplate: 'Cache template',

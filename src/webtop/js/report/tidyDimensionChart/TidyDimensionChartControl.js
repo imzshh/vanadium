@@ -7,7 +7,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 import TidyDimensionChart from './TidyDimensionChart';
 import {getTidyDimensionChartConfig} from './TidyDimensionChartControlConfig';
 
-class DimensionChartControl extends Component {
+class TidyDimensionChartControl extends Component {
 
     constructor(props){
         super(props);
@@ -125,7 +125,7 @@ class DimensionChartControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DimensionChartControl,
+    component: TidyDimensionChartControl,
     stateProps: [
         'lang'
     ],

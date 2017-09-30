@@ -67,6 +67,7 @@ class MakeReportPage extends Component {
         this.boxSelectInitPositio = null;
         this.IsPasteComponents = false;
         this.isComponentInputState = false;
+        this.copyComponentsPageIndex = null; 
     }
 
     render(){
@@ -755,6 +756,7 @@ class MakeReportPage extends Component {
                 component = objectUtility.deepCloneObject(component);
                 component.id = uuid.v1();
                 this.copyComponents = [component];
+                this.copyComponentsPageIndex = currentPageIndex;
             }
         }
         
@@ -769,6 +771,7 @@ class MakeReportPage extends Component {
                 }
             });
             this.copyComponents = components;
+            this.copyComponentsPageIndex = currentPageIndex;
         }
         this.setState({
             rightClickSet: null
@@ -783,6 +786,7 @@ class MakeReportPage extends Component {
             return;
         }
         const {reportTpl,currentPageIndex,currentComponentIndex,pageType} = this.state;
+        const isEqualPage = this.copyComponentsPageIndex == currentPageIndex;
         const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
@@ -794,8 +798,8 @@ class MakeReportPage extends Component {
         this.setReportTemplateVersionCaches();
         const copyComponents = this.copyComponents;
         const { top=0, left=0 } = this.copyComponentsPosition;
-        const leftDiff = e.pageX - left || 10;
-        const topDiff = e.pageY - top || 10;
+        const leftDiff = e.pageX - left || isEqualPage ? 10 : 0;
+        const topDiff = e.pageY - top || isEqualPage ? 10 : 0;
         copyComponents && copyComponents.forEach(item => {
             item.id = uuid.v1();
             const { top, left, beginX, beginY, endX, endY } = item.attributes || {};

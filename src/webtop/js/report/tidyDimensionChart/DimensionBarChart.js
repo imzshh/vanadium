@@ -8,9 +8,13 @@ class XAxisTick extends Component {
   render () {
     const {x, y, stroke, payload} = this.props;
     const blackColor = webtopUtility.getBlackColor();
+    const fontStyle = {
+        fontSize: 12, 
+        fontFamily: 'Arial',
+    };
    	return (
     	<g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={4} textAnchor="end" fill={blackColor} transform="rotate(270) scale(0.5)" style={{ fontSize: 12, fontFamily: 'Arial' }}>{payload.value}</text>
+        <text x={0} y={0} dy={4} textAnchor="end" fill={blackColor} transform="rotate(270) scale(0.5)" style={fontStyle}>{payload.value}</text>
       </g>
     );
   }
@@ -20,9 +24,13 @@ class YAxisTick extends Component {
   render () {
     const {x, y, stroke, payload} = this.props;
     const blackColor = webtopUtility.getBlackColor();
+    const fontStyle = {
+        fontSize: 12, 
+        fontFamily: 'Arial',
+    };
    	return (
     	<g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={{ fontSize: 12, fontFamily: 'Arial' }}>{payload.value}</text>
+        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={fontStyle}>{payload.value}</text>
       </g>
     );
   }
@@ -32,7 +40,6 @@ class CustomTooltip extends Component {
 
   render() {
     const { active, title } = this.props;
-
     if (active) {
       const { payload, label } = this.props;
       const subPayload = payload[0] && payload[0].payload;

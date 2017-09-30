@@ -125,19 +125,21 @@ class ProductQualityTable extends Component {
                             <thead className="v-product-quality-table-thead v-table-border-bottom">
                             <tr>
                                 <td colSpan={11} rowSpan={4} className="v-relative-wrapper">
-                                    <Input type="textarea" value={title} className="v-table-textarea v-text-center v-text-input" autosize={{ maxRows: 2 }}
-                                        onFocus={this.handleInputFocus.bind(this)}
-                                        onBlur={this.handleInputBlur.bind(this)}
-                                        onChange={this.handleTitleChange.bind(this)}/>
-                                    {
-                                        componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
-                                    }
-                                     <div className="v-table-sample-time">
-                                         <FontSizeControl size={8}>
-                                            <span style={{marginRight: 20}}>{ firstSampleTime ? `Form: ${firstSampleTime}` : ''}</span>
-                                            <span>{ lastSampleTime ? `To: ${lastSampleTime}` : ''}</span>
-                                         </FontSizeControl>
-                                    </div> 
+                                    <div className="v-relative-container">
+                                        <Input type="textarea" value={title} className="v-table-textarea v-text-center v-text-input v-produce-input-layout" autosize={{ maxRows: 1 }}
+                                            onFocus={this.handleInputFocus.bind(this)}
+                                            onBlur={this.handleInputBlur.bind(this)}
+                                            onChange={this.handleTitleChange.bind(this)}/>
+                                        {
+                                            componentState == 'view' || componentState == 'export' ? <div className="v-shade-container"></div> : ''
+                                        }
+                                        <div className="v-table-sample-time">
+                                            <FontSizeControl size={8}>
+                                                <span style={{marginRight: 20}}>{ firstSampleTime ? `Form: ${firstSampleTime}` : ''}</span>
+                                                <span>{ lastSampleTime ? `To: ${lastSampleTime}` : ''}</span>
+                                            </FontSizeControl>
+                                        </div> 
+                                    </div>
                                 </td>
                                 {tableHeadTd}
                             </tr>
