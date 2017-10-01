@@ -1758,7 +1758,10 @@ class EditReportPage extends Component {
                     item.value = y ? y - top : 0;
                     componentPositionStyle.beginY = item.value;
                 }else if(item.name == 'endX'){
-                    item.value = x ? x - left + 20 : 0;
+                    item.value = x ? x - left : 0;
+                    if(isDrag){
+                        item.value = x ? x - left + 20 : 0;
+                    }
                     componentPositionStyle.endX = item.value;
                 }else if(item.name == 'endY'){
                     item.value = y ? y - top : 0;
