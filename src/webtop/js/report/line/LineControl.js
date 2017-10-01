@@ -21,6 +21,7 @@ class LineControl extends Component {
             width: Math.abs(beginX - endX) + lineWidth + 5,
             height: Math.abs(beginY - endY) + lineWidth + 5
         };
+        
         const componentStyle = {beginX,beginY,endX,endY};
         let zoomClassName = 'v-hide-div';
         let linePointClassName = 'v-line-pointer';
@@ -46,6 +47,9 @@ class LineControl extends Component {
             stroke: lineColor,
             strokeWidth: lineWidth || 2
         };
+        if(selected && !isZoom){
+            lineStyle.stroke = '#28489e';
+        }
         if(lineType == 'dashed'){
             lineStyle.strokeDasharray = "5,5";
         }

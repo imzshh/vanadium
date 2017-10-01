@@ -1433,6 +1433,10 @@ class EditReportPage extends Component {
 
     /*---------------------------------- box select setting start ---------------------------------*/
     handleBoxSelectingComponents(e){
+        const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+        $div && ($div.onselectstart = function () {
+            return false;
+        });
         const pageX = e.pageX; 
         const pageY = e.pageY;
         const container = this.boxCoordinate || {}
@@ -1491,6 +1495,8 @@ class EditReportPage extends Component {
                 });
             }
         }); 
+        const $div = ReactDOM.findDOMNode(this.refs['make_report']);
+        $div && ($div.onselectstart = null);
         selectedComponentList.length && this.setState({
             currentComponentKey: null,
             currentComponentIndex: null,
@@ -1855,6 +1861,7 @@ class EditReportPage extends Component {
         }
         if(currentComponentIndex != null){
             const component = objectUtility.deepCloneObject(pageComponents[currentComponentIndex] || {});
+            pageComponents[currentComponentIndex] = this.adjustDimensionComponent(pageComponents[currentComponentIndex]);
             component.id = uuid.v1();
             pageComponents.push(component);
         }
@@ -1863,6 +1870,7 @@ class EditReportPage extends Component {
                 let component = pageComponents.find(pageComponent => pageComponent.id == item.id);
                 if(component){
                     let newComponent = objectUtility.deepCloneObject(component);
+                    component = this.adjustDimensionComponent(component);
                     newComponent.id = uuid.v1();
                     pageComponents.push(newComponent);
                 }
@@ -1874,6 +1882,32 @@ class EditReportPage extends Component {
             tpl.pages[currentPageIndex].components = pageComponents;
         }
         return tpl;
+    }
+
+    adjustDimensionComponent(component){
+        const { attributes, type } = component;
+        if(type == 'tidyDimensionChart'){
+            const dimensionNameValue = attributes && attributes.dimensionName && attributes.dimensionName.value;
+            if(dimensionNameValue){
+                const valueUpper = dimensionNameValue.toUpperCase();
+                const currentDimensionDir = valueUpper.slice(-3);
+                const direction = ['[X]','[Y]','[Z]'];
+                const dirIndex = direction.indexOf(currentDimensionDir);
+                const newDimensionName = objectUtility.deepCloneObject(attributes.dimensionName);
+                switch(dirIndex){
+                    case 0:
+                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[x\]/i,'[Y]')});
+                        break;
+                    case 1:
+                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[y\]/i,'[Z]')});
+                        break;
+                    case 2:
+                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[z\]/i,'[X]')});
+                        break;
+                }
+            }
+        }
+        return component;
     }
 
     adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl){
