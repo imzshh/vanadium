@@ -47,7 +47,8 @@ class MakeReportPage extends Component {
             isUpdateFormParams: false,
             selectedComponents: null,
             updateCurrentPage: false,
-            selectBoxPosition: null
+            selectBoxPosition: null,
+            componentItemType: ''
         };
         this.reportDataSources = [];
         this.initComponentMoveXY = null;
@@ -72,7 +73,7 @@ class MakeReportPage extends Component {
 
     render(){
         const { lang, params } = this.props;
-        const { ReportParamsSetBox, currentPageIndex, reportTpl, isUpdateFormParams, isMovingComponent, pageType, selectedComponents,
+        const { ReportParamsSetBox, currentPageIndex, reportTpl, isUpdateFormParams, isMovingComponent, pageType, selectedComponents,componentItemType,
             rightClickSet, currentReportName, currentPageInfo, currentComponentKey, isZoomingComponent, selectBoxPosition, currentComponentIndex } = this.state;
         const reportDataSources = this.reportDataSources;
         const { attributes, dataSources, pages, mastPages } = reportTpl || {};
@@ -120,8 +121,9 @@ class MakeReportPage extends Component {
             <div className="v-relative-container" id="make_report_in_part">
                 <div className='v-make-report-page'>
                     <div className="v-make-report-tool">
-                        <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
-                                            onSelectComponent={this.handleDragAndCreateReportComponent.bind(this)}
+                        <MakeReportToolBox reportTpl={reportTpl} selectedComponentKey={componentItemType} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
+                                            onSelectComponent={this.handleSelectAddComponent.bind(this)}
+                                            onDragComponent={this.handleDragAndCreateReportComponent.bind(this)}
                                             onCreateMultiple={this.handleCreateMultipleReportComponents.bind(this)}
                                             onOpenPage={this.handleOpenSelectedPage.bind(this)}
                                             onSortPage={this.handleSortPages.bind(this)}
@@ -1468,14 +1470,30 @@ class MakeReportPage extends Component {
             const updateState = {
                 rightClickSet: null
             };
+            if(this.componentItem && this.state.componentItemType){
+                const { type, attributes } = this.componentItem || {};
+                this.dragOrDropInitXY = {
+                    x: e.pageX,
+                    y: e.pageY
+                };
+                if(type == 'line'){
+                    this.zoomComponentType = 'right';
+                    this.zoomComponentXY = {
+                        zoomX: e.pageX,
+                        zoomY: e.pageY,
+                    };
+                }
+                this.handleDragAndCreateReportComponent(this.componentItem,false);
+                return;
+            }
             if(!this.isComponentMove && !this.zoomComponentType){
                 updateState.currentComponentKey = null;
                 updateState.currentComponentIndex = null;
                 updateState.selectedComponents = null;
-                this.boxSelectInitPosition = {
+                !this.componentItem && (this.boxSelectInitPosition = {
                     top: e.pageY,
                     left: e.pageX
-                };
+                });
             }
             this.setState(updateState);
         }
@@ -1634,7 +1652,7 @@ class MakeReportPage extends Component {
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
         const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
-        const {zoomX,zoomY} = this.zoomComponentXY || {};
+        const {zoomX=0,zoomY=0} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
         if(!zoomType || !currentComponentKey || currentPageIndex == null){
             return;
@@ -1843,7 +1861,14 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleDragAndCreateReportComponent(component){
+    handleSelectAddComponent(component){
+        this.componentItem = component;
+        this.setState({
+            componentItemType: component.type
+        });
+    }
+
+    handleDragAndCreateReportComponent(component,isDrag=true){
         if(!component || !this.dragOrDropInitXY){
             return null;
         }
@@ -1863,16 +1888,21 @@ class MakeReportPage extends Component {
         let componentsLength = pageComponents && pageComponents.length || 0;
         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
         const newAttributes = {};
+        const componentPositionStyle = component.type == 'line' ? {} : null;
         attributes && attributes.forEach(item => {
             if(component.type == 'line'){
                 if(item.name == 'beginX'){
                     item.value = x ? x - left : 0;
+                    componentPositionStyle.beginX = item.value;
                 }else if(item.name == 'beginY'){
                     item.value = y ? y - top : 0;
+                    componentPositionStyle.beginY = item.value;
                 }else if(item.name == 'endX'){
                     item.value = x ? x - left + 20 : 0;
+                    componentPositionStyle.endX = item.value;
                 }else if(item.name == 'endY'){
                     item.value = y ? y - top : 0;
+                    componentPositionStyle.endY = item.value;
                 }
             }else{
                 if(item.name == 'top'){
@@ -1903,12 +1933,16 @@ class MakeReportPage extends Component {
             pages[currentPageIndex].components = pageComponents;
             tpl.pages = pages;
         }
-        this.setState({
+        this.componentItem = null;
+        const updateState = {
             reportTpl: tpl,
             currentComponentKey: "_"+component.id,
             currentComponentIndex: componentsLength,
             selectedComponents: null,
-        },() => {
+            componentItemType: ''
+        }
+        !isDrag && (updateState.currentComponentStyle = componentPositionStyle);
+        this.setState(updateState,() => {
             const $div = ReactDOM.findDOMNode(this.refs['make_report']);
             $div && $div.focus();
             this.cacheTemplateInNew(tpl);

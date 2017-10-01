@@ -21,7 +21,7 @@ class ReportComponentListControl extends Component {
     }
 
     render(){
-        const {lang,partId} = this.props;
+        const {lang,partId,selectedKey} = this.props;
         const {dimensionSelectModalVisible} = this.state;
 
         const { from } = apiUtility.getParams() || {};
@@ -31,41 +31,58 @@ class ReportComponentListControl extends Component {
                 <div>
                     <GroupControl title={lang.basic}>
                         <ul className="v-tool-list v-tool-margin v-tools-padding">
-                            <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "text" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'text')}}
+                                onClick={(e) => this.handleSelectComponent(e,'text')}>
                                 <FontAwesome type="file-text-o"/><span>{lang.text}</span>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "image" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'image')}} 
+                                onClick={(e) => this.handleSelectComponent(e,'image')}>
                                 <FontAwesome type="picture-o"/><span>{lang.image}</span>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "line" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'line')}}
+                                onClick={(e) => this.handleSelectComponent(e,'line')}>
                                 <FontAwesome type="minus"/><span>{lang.straightLine}</span>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('pagination')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "pagination" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'pagination')}}
+                                onClick={(e) => this.handleSelectComponent(e,'pagination')}>
                                 <FontAwesome type="paperclip"/><span>{lang.pagination}</span>
                             </li>
                         </ul>
                     </GroupControl>
                     <GroupControl title={lang.quality}>
                         <ul className="v-tool-list v-tool-margin v-tools-padding">
-                            <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "tidyDimensionChart" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'tidyDimensionChart')}}
+                                onClick={(e) => this.handleSelectComponent(e,'tidyDimensionChart')}>
                                 <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
                                 <div className="v-add-multiple-btn" onClick={this.handleAddMultipleTidyDimensions.bind(this)}>
                                     <FontAwesome type="plus"/>
                                 </div>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('boxPlotChart')}} draggable={true}>
+                            {/*<li onDragEnd={(e) => {this.handleSetReportBox(e,'boxPlotChart')}} draggable={true}
+                                onClick={(e) => this.handleSelectComponent(e,'boxPlotChart')}>
                                 <FontAwesome type="square-o"/><span>{lang.boxPlot}</span>
                                 <div className="v-add-multiple-btn" onClick={this.handleAddMultipleBoxPlots.bind(this)}>
                                     <FontAwesome type="plus"/>
                                 </div>
-                            </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
+                            </li>*/}
+                            <li draggable={true} className={selectedKey == "partSizeQualificationRate" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'partSizeQualificationRate')}}
+                                onClick={(e) => this.handleSelectComponent(e,'partSizeQualificationRate')}>
                                 <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "dimensionAttribute" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'dimensionAttribute')}}
+                                onClick={(e) => this.handleSelectComponent(e,'dimensionAttribute')}>
                                 <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                             </li>
-                            <li onDragEnd={() => {this.handleSetReportBox('FMOutOfToleranceDistributionChart')}} draggable={true}>
+                            <li draggable={true} className={selectedKey == "FMOutOfToleranceDistributionChart" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'FMOutOfToleranceDistributionChart')}}
+                                onClick={(e) => this.handleSelectComponent(e,'FMOutOfToleranceDistributionChart')}>
                                 <FontAwesome type="info"/><span>{lang.FMOutOfToleranceDistributionChart}</span>
                             </li>
                         </ul>
@@ -81,87 +98,128 @@ class ReportComponentListControl extends Component {
             <div>
                 <GroupControl title={lang.basic}>
                     <ul className="v-tool-list v-tool-margin v-tools-padding">
-                        <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "text" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'text')}}
+                            onClick={(e) => this.handleSelectComponent(e,'text')}>
                             <FontAwesome type="file-text-o"/><span>{lang.text}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "image" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'image')}}
+                            onClick={(e) => this.handleSelectComponent(e,'image')}>
                             <FontAwesome type="picture-o"/><span>{lang.image}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "line" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'line')}}
+                            onClick={(e) => this.handleSelectComponent(e,'line')}>
                             <FontAwesome type="minus"/><span>{lang.straightLine}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('pagination')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "pagination" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'pagination')}}
+                            onClick={(e) => this.handleSelectComponent(e,'pagination')}>
                             <FontAwesome type="paperclip"/><span>{lang.pagination}</span>
                         </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.quality}>
                     <ul className="v-tool-list v-tool-margin v-tools-padding">
-                        <li onDragEnd={() => {this.handleSetReportBox('tendencyChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "tendencyChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'tendencyChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'tendencyChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.tendencyChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('histogramChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "histogramChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'histogramChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'histogramChart')}>
                             <FontAwesome type="bar-chart"/><span>{lang.histogramChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "controlChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'controlChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'controlChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.controlChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "tidyDimensionChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'tidyDimensionChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'tidyDimensionChart')}>
                             <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
                             <div className="v-add-multiple-btn" onClick={this.handleAddMultipleTidyDimensions.bind(this)}>
                                 <FontAwesome type="plus"/>
                             </div>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('boxPlotChart')}} draggable={true}>
+                        {/*<li onDragEnd={(e) => {this.handleSetReportBox(e,'boxPlotChart')}} draggable={true}
+                            onClick={(e) => this.handleSelectComponent(e,'boxPlotChart')}>
                             <FontAwesome type="square-o"/><span>{lang.boxPlot}</span>
                             <div className="v-add-multiple-btn" onClick={this.handleAddMultipleBoxPlots.bind(this)}>
                                 <FontAwesome type="plus"/>
                             </div>
-                        </li>
-                        {/* <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
+                        </li>*/}
+                        {/* <li onDragEnd={(e) => {this.handleSetReportBox(e,'dimensionChart')}} draggable={true}
+                            onClick={(e) => this.handleSelectComponent(e,'dimensionChart')}>
                             <FontAwesome type="square-o"/><span>{lang.dimensionInfoBox}</span>
                             <div className="v-add-multiple-btn" onClick={this.handleAddMultipleDimensions.bind(this)}>
                                 <FontAwesome type="plus"/>
                             </div>
                         </li> */}
-                        <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "cpOrPpChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'cpOrPpChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'cpOrPpChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.cpCpkReport}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('sixSigmaChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "sixSigmaChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'sixSigmaChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'sixSigmaChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.sixSigmaReport}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('ciiChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "ciiChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'ciiChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'ciiChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.ciiReport}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "paretoChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'paretoChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'paretoChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.paretoChart}</span>
                         </li>
-                        {/* <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
+                        {/* <li onDragEnd={(e) => {this.handleSetReportBox(e,'skeletonChart')}} draggable={true}
+                            onClick={(e) => this.handleSelectComponent(e,'skeletonChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.skeletonChart}</span>
                         </li> */}
-                        <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "qualificationRateChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'qualificationRateChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'qualificationRateChart')}>
                             <FontAwesome type="line-chart"/><span>{lang.qualificationRateChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "partSizeQualificationRate" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'partSizeQualificationRate')}}
+                            onClick={(e) => this.handleSelectComponent(e,'partSizeQualificationRate')}>
                             <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "productQualityReport" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'productQualityReport')}}
+                            onClick={(e) => this.handleSelectComponent(e,'productQualityReport')}>
                             <FontAwesome type="table"/><span>{lang.dimensionQualityDataGrid}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "dimensionAttribute" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'dimensionAttribute')}}
+                            onClick={(e) => this.handleSelectComponent(e,'dimensionAttribute')}>
                             <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('measuredValueInfo')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "measuredValueInfo" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'measuredValueInfo')}}
+                            onClick={(e) => this.handleSelectComponent(e,'measuredValueInfo')}>
                             <FontAwesome type="info"/><span>{lang.measuringValueInfo}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('FMOutOfToleranceDistributionChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "FMOutOfToleranceDistributionChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'FMOutOfToleranceDistributionChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'FMOutOfToleranceDistributionChart')}>
                             <FontAwesome type="info"/><span>{lang.FMOutOfToleranceDistributionChart}</span>
                         </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.threeDimensionalModel}>
                     <ul className="v-tool-list v-tool-margin v-tools-padding">
-                        <li onDragEnd={() => {this.handleSetReportBox('threeDimensionalDeviationVisualizationChart')}} draggable={true}>
+                        <li draggable={true} className={selectedKey == "threeDimensionalDeviationVisualizationChart" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'threeDimensionalDeviationVisualizationChart')}}
+                            onClick={(e) => this.handleSelectComponent(e,'threeDimensionalDeviationVisualizationChart')}>
                             <FontAwesome type="info"/><span>{lang.vehicleModel}</span>
                         </li>
                     </ul>
@@ -173,25 +231,43 @@ class ReportComponentListControl extends Component {
         )
     }
 
-    handleSetReportBox(type){
+    handleSelectComponent(e,type){
         const {onSelect,lang} = this.props;
         if(type){
-            const componentAttributes = getFormConfig(lang,type);
-            let attributes = [];
-            componentAttributes && componentAttributes.forEach(item => {
-                const {value,name,valueSource,sourceFieldName,controlProps} = item;
-                if(sourceFieldName){
-                    attributes.push({name,valueSource,sourceFieldName,controlProps});
-                }else{
-                    attributes.push({value,name,valueSource,controlProps});
-                }
-            });
+            let attributes = this.adjustComponentConfig(type);
             onSelect && onSelect({
                 type: type,
                 id: uuid.v1(),
                 attributes: attributes
             });
         }
+    }
+
+    handleSetReportBox(e,type){
+        const {onDrag,lang} = this.props;
+        if(type){
+            let attributes = this.adjustComponentConfig(type);
+            onDrag && onDrag({
+                type: type,
+                id: uuid.v1(),
+                attributes: attributes
+            });
+        }
+    }
+
+    adjustComponentConfig(type){
+        const { lang } = this.props;
+        const componentAttributes = getFormConfig(lang,type);
+        let attributes = [];
+        componentAttributes && componentAttributes.forEach(item => {
+            const {value,name,valueSource,sourceFieldName,controlProps} = item;
+            if(sourceFieldName){
+                attributes.push({name,valueSource,sourceFieldName,controlProps});
+            }else{
+                attributes.push({value,name,valueSource,controlProps});
+            }
+        });
+        return attributes;
     }
 
     handleHideSelectDimensionModal(){

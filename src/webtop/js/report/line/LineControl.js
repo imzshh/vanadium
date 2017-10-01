@@ -56,10 +56,20 @@ class LineControl extends Component {
         let y1 = beginY - defaultStyle.top;
         let y2 = endY - defaultStyle.top;
 
+        const lineAfter = {
+            position: 'absolute',
+            zIndex: 1,
+            cursor: 'pointer',
+            stroke: 'transparent',
+            strokeWidth: 20
+        }
+
         return (
             <div style={defaultStyle}>
                 <svg width={`${itemWidth}px`} height={`${itemHeight}px`} className="v-svg-line">
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
+                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
+                    <line x1={x1} y1={y1 - 5} x2={x2} y2={y2-5} style={lineAfter}
                           onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
                 </svg>
                 <div className={linePointClassName} style={lineRightPointStyle}></div>

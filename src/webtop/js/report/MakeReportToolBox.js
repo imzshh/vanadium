@@ -19,7 +19,7 @@ class MakeReportToolBox extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex,pageType,partId} = this.props;
+        const {lang,reportTpl,pageIndex,pageType,partId,selectedComponentKey} = this.props;
         const {mastPages,pages} = reportTpl || {};
         const {selectedTabKey} = this.state;
         if(pageType == "mastPage"){
@@ -27,7 +27,9 @@ class MakeReportToolBox extends Component {
                 <div className="v-report-tool-content v-report-tool-wrapper">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                         <TabPane key="components" tab={lang.component}>
-                            <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)}
+                            <ReportComponentListControl partId={partId} selectedKey={selectedComponentKey}
+                                            onSelect={this.handleSelectComponent.bind(this)}
+                                            onDrag={this.handleDragComponent.bind(this)}
                                             onCreateMultiple={this.handleCreateMultipleComponents.bind(this)}/>
                         </TabPane>
                         <TabPane key="mastPages" tab={lang.master}>
@@ -42,7 +44,10 @@ class MakeReportToolBox extends Component {
             <div className="v-report-tool-content v-report-tool-wrapper">
                 <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="components" tab={lang.component}>
-                        <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)} onCreateMultiple={this.handleCreateMultipleComponents.bind(this)}/>
+                        <ReportComponentListControl partId={partId} selectedKey={selectedComponentKey}
+                                            onSelect={this.handleSelectComponent.bind(this)} 
+                                            onDrag={this.handleDragComponent.bind(this)}
+                                            onCreateMultiple={this.handleCreateMultipleComponents.bind(this)}/>
                     </TabPane>
                     <TabPane key="pages" tab={lang.page}>
                         <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}
@@ -86,6 +91,11 @@ class MakeReportToolBox extends Component {
     handleSelectComponent(component){
         const {onSelectComponent} = this.props;
         onSelectComponent && onSelectComponent(component);
+    }
+
+    handleDragComponent(component){
+        const {onDragComponent} = this.props;
+        onDragComponent && onDragComponent(component);
     }
 
     handleSwitchSettingTab(key){
