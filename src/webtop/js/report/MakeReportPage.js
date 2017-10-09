@@ -2044,11 +2044,8 @@ class MakeReportPage extends Component {
                     if(dimensionIndex > -1){
                         const newDimensionName = objectUtility.deepCloneObject(attributes.dimensionName);
                         const nextDimension = dimensions[dimensionIndex + 1];
-                        if(nextDimension && nextDimension.code.toUpperCase().indexOf(currentDimension) != -1){
+                        if(nextDimension){
                             component.attributes.dimensionName = Object.assign({},newDimensionName,{value: nextDimension.code});
-                        }else if(dimensionNameValue.indexOf(']') != -1){
-                            let firstDimension = dimensions && dimensions.find(item => item.code && (item.code.toUpperCase().indexOf(currentDimension) != -1)) || {};
-                            component.attributes.dimensionName = Object.assign({},newDimensionName,{value: firstDimension.code});
                         }
                     }
                 }
