@@ -2029,24 +2029,28 @@ class MakeReportPage extends Component {
 
     adjustDimensionComponent(component){
         const { attributes, type } = component;
+        const dataSources = this.reportDataSources;
         if(type == 'tidyDimensionChart'){
             const dimensionNameValue = attributes && attributes.dimensionName && attributes.dimensionName.value;
             if(dimensionNameValue){
+                const dimensionNameLength = dimensionNameValue.length;
                 const valueUpper = dimensionNameValue.toUpperCase();
-                const currentDimensionDir = valueUpper.slice(-3);
-                const direction = ['[X]','[Y]','[Z]'];
-                const dirIndex = direction.indexOf(currentDimensionDir);
-                const newDimensionName = objectUtility.deepCloneObject(attributes.dimensionName);
-                switch(dirIndex){
-                    case 0:
-                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[x\]/i,'[Y]')});
-                        break;
-                    case 1:
-                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[y\]/i,'[Z]')});
-                        break;
-                    case 2:
-                        component.attributes.dimensionName = Object.assign({},newDimensionName,{value: dimensionNameValue.replace(/\[z\]/i,'[X]')});
-                        break;
+                const currentDimension = valueUpper.slice(0,dimensionNameLength - 3);
+                const dataSourceName = attributes && attributes.DataSourceName && attributes.DataSourceName.value;
+                const { data } = dataSources && dataSources.find(item => item.name == dataSourceName) || {};
+                if(data){
+                    const dimensions = data.dimensions;
+                    let dimensionIndex = dimensions && dimensions.findIndex(item => item.code && (item.code.toUpperCase() == valueUpper));
+                    if(dimensionIndex > -1){
+                        const newDimensionName = objectUtility.deepCloneObject(attributes.dimensionName);
+                        const nextDimension = dimensions[dimensionIndex + 1];
+                        if(nextDimension && nextDimension.code.toUpperCase().indexOf(currentDimension) != -1){
+                            component.attributes.dimensionName = Object.assign({},newDimensionName,{value: nextDimension.code});
+                        }else if(dimensionNameValue.indexOf(']') != -1){
+                            let firstDimension = dimensions && dimensions.find(item => item.code && (item.code.toUpperCase().indexOf(currentDimension) != -1)) || {};
+                            component.attributes.dimensionName = Object.assign({},newDimensionName,{value: firstDimension.code});
+                        }
+                    }
                 }
             }
         }

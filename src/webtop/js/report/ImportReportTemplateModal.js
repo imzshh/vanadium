@@ -32,7 +32,7 @@ class ImportReportTemplateModal extends Component {
         const actionUrl = `/import/report?name=${reportName}&targetId=${partId}&targetType=part&category=PartReport&callback=parent.__callback`;
 
         return (
-            <Modal visible={visible} title={lang.archivesStrategy} footer={false}
+            <Modal visible={visible} title={lang.importReport} footer={false}
                    onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-import-report-container">
                     <FormItem {...formItemLayout} label={lang.selectFile}>
