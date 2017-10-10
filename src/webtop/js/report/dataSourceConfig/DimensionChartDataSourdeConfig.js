@@ -62,7 +62,7 @@ export function getDimensionChartConfig(lang,isDefaultDataSource,partId) {
             controlProps: {
                 min: 0
             },
-            value: 50
+            value: 14
         }];
     }
     return [{
