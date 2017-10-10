@@ -701,6 +701,7 @@ class EditReportPage extends Component {
             title: lang.sureDeleteDataSource(name),
             onOk: () => {
                 const {reportTpl,isUpdateFormParams} = this.state;
+                this.setReportTemplateVersionCaches();
                 const {dataSources} = reportTpl || {};
                 let newDataSources = {};
                 if(dataSources){
@@ -721,13 +722,15 @@ class EditReportPage extends Component {
 
     handleDataSourcesFormChange(dataSource){
         const {reportTpl,isUpdateFormParams} = this.state;
+        this.setReportTemplateVersionCaches();
         const {dataSources} = reportTpl || {};
         let newDataSources = {};
         if(dataSources){
             newDataSources = objectUtility.deepCloneObject(dataSources);
         }
         newDataSources["_"+dataSource.id] = dataSource;
-        const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
+        let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
         this.setState({
             reportTpl: tpl,
             currentComponentKey: "_" + dataSource.id,
@@ -836,8 +839,10 @@ class EditReportPage extends Component {
         const {pages,dataSources,mastPages} = tpl || {};
         let style = {};
         if(tabKey == 'dataSources' && currentComponentKey){
-            dataSources[currentComponentKey].attributes = attrs;
-            tpl.dataSources = Object.assign({},dataSources);
+            this.setReportTemplateVersionCaches();
+            const newDataSources = dataSources && objectUtility.deepCloneObject(dataSources);
+            newDataSources && (newDataSources[currentComponentKey].attributes = attrs);
+            tpl.dataSources = newDataSources;
         }
         if(tabKey == 'components' && currentComponentKey){
             this.setReportTemplateVersionCaches();
