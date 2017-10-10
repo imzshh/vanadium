@@ -139,7 +139,7 @@ class ReportHeaderToolControl extends Component {
                 </li>
                 <li className="v-header-tool-li" onClick={this.handleCopyCurrentReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.copyReportPage}>
-                        <span><FontAwesome type="clone"/></span>
+                        <span><FontAwesome type="files-o"/></span>
                     </Tooltip>
                 </li>
                 <li className={pageCount == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDeleteReportPage.bind(this)}>
@@ -156,7 +156,7 @@ class ReportHeaderToolControl extends Component {
                     <div className="v-component-level-menu">
                         <Menu mode="horizontal" className='v-navMenu-li-border' selectedKeys={[]}
                               onSelect={this.handleMoveComponentLevel.bind(this)}>
-                            <SubMenu title={<FontAwesome type="files-o"/>}>
+                            <SubMenu title={<FontAwesome type="clone"/>}>
                                 <Menu.Item key="asc">
                                     {lang.moveUpOneLevel}
                                 </Menu.Item>
@@ -321,8 +321,8 @@ class ReportHeaderToolControl extends Component {
         onSave && onSave(options);
     }
 
-    parseReportTpl(reportTpl){
-        const tpl = Object.assign({},reportTpl);
+    parseReportTpl(reportTpl={}){
+        const tpl = objectUtility.deepCloneObject(reportTpl);
         let report = {};
         if(tpl){
             const {pages,attributes,dataSources,mastPages} = tpl;
@@ -541,7 +541,7 @@ class ReportHeaderToolControl extends Component {
 
     handleAddReportPage(){
         const {reportTpl,pageType,lang} = this.props;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         let id = uuid.v1();
         let total = 1;
@@ -585,13 +585,13 @@ class ReportHeaderToolControl extends Component {
 
     handleCopyCurrentReportPage(){
         const { reportTpl, pageType, lang, pageIndex } = this.props;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         let { pages, mastPages } = tpl;
         let page = null;
         if (pageType == 'mastPage') {
             page = objectUtility.deepCloneObject(mastPages[pageIndex]);
         } else {
-            page =  objectUtility.deepCloneObject(pages[pageIndex]);
+            page = objectUtility.deepCloneObject(pages[pageIndex]);
         }
         if(page){
             const components = page.components || [];
@@ -622,7 +622,7 @@ class ReportHeaderToolControl extends Component {
 
     handleDeleteReportPage(){
         const {lang,reportTpl,pageIndex,pageType,onDeletePage} = this.props;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
         confirm({
             title: lang.sureDeleteReportPage,
@@ -639,7 +639,7 @@ class ReportHeaderToolControl extends Component {
                         total = pages.length;
                         tpl.pages = pages;
                     }
-                    if(total > 1){
+                    if(total > 0){
                         if(pageIndex >= total){
                             nextIndex = total - 1;
                         }
