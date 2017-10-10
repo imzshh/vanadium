@@ -8,6 +8,7 @@ import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import DataSourceCollectionControl from './DataSourceCollectionControl';
+import FontAwesome from 'FontAwesome';
 import LoadingControl from './LoadingControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
@@ -27,7 +28,8 @@ class ViewReportPage extends Component {
             pageInfo: null,
             isLoading: false,
             updatePage: false,
-            currentDataSourceKey: null
+            currentDataSourceKey: null,
+            isHideSettingContainer: false
         };
         this.reportDataSources = [];
     }
@@ -35,7 +37,7 @@ class ViewReportPage extends Component {
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey} = this.state;
+        const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey,isHideSettingContainer} = this.state;
         const reportDataSources = this.reportDataSources;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
@@ -68,7 +70,7 @@ class ViewReportPage extends Component {
    
         return (
             <div className="v-relative-container">
-                <div className="v-view-report">
+                <div className={isHideSettingContainer ? "v-view-report v-hide-setting-container" : "v-view-report"}>
                     <div className="v-report-header">
                         <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
                                                     router={this.context.router} name={reportName} state='view'
@@ -96,6 +98,9 @@ class ViewReportPage extends Component {
                                             onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
                                             onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
+                    <div className="v-hide-setting-btn" onClick={this.handleShowOrHideSetting.bind(this)}>
+                        <FontAwesome type={isHideSettingContainer ? "angle-double-left" : "angle-double-right"}/>
+                    </div>
                 </div>
                 <div className="v-hide-container">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={reportAttributes} report={reportTpl} state="view"
@@ -116,6 +121,14 @@ class ViewReportPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportFlag = false;
+    }
+
+    handleShowOrHideSetting(e){
+        e.preventDefault();
+        e.stopPropagation();
+        this.setState({
+            isHideSettingContainer: !this.state.isHideSettingContainer
+        });
     }
 
     handleListenDataSourceChange(dataSource){

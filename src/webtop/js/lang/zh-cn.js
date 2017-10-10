@@ -589,6 +589,7 @@ export default {
     node: '节点',
     noDepartment: '无部门',
     noDimension: '测点不存在',
+    noDimensionInfo: '测点信息不存在',
     noDisplay: '不显示',
     noFinishedAllTask: '未完成所有任务',
     noFixturesData: '暂无基准数据',

@@ -157,13 +157,41 @@
 
 .v-view-report {
   .v-make-report-content {
-    position: absolute;
-    top: 40px;
     left: 0;
-    right: 300px;
-    bottom: 0;
-    background-color: #eeeeee;
-    overflow: auto;
+  }
+}
+
+.v-hide-setting-btn {
+  position: absolute;
+  z-index: 100;
+  top: 50%;
+  right: 300px;
+  margin-top: -10px;
+  margin-right: -5px;
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover {
+    color: $primary-color;
+  }
+}
+
+.v-hide-setting-container {
+
+  .v-report-header {
+    right: 0;
+  }
+
+  .v-make-report-content {
+    right: 0;
+  }
+
+  .v-make-report-set {
+    display: none;
+  }
+
+  .v-hide-setting-btn {
+    right: 0;
   }
 }
 
