@@ -14,6 +14,7 @@ import {getMastPageInitConfig} from './mastPageFormInitConfig';
 import {getPageInitConfig} from './pageFormInitConfig';
 
 import DataSourceCollectionControl from './DataSourceCollectionControl';
+import FontAwesome from 'FontAwesome';
 import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
@@ -46,7 +47,8 @@ class EditReportPage extends Component {
             selectedComponents: null,
             updateCurrentPage: false,
             selectBoxPosition: null,
-            componentItemType: ''
+            componentItemType: '',
+            isHideSettingContainer: false
         };
         this.reportDataSources = [];
         this.initComponentMoveXY = null;
@@ -72,7 +74,8 @@ class EditReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents, componentItemType,
-            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition,currentComponentIndex} = this.state;
+            rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition,currentComponentIndex,
+            isHideSettingContainer } = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
@@ -117,7 +120,7 @@ class EditReportPage extends Component {
         
         return (
             <div className="v-relative-container" id="make_report_in_part">
-                <div className='v-make-report-page'>
+                <div className={isHideSettingContainer ? 'v-make-report-page v-hide-setting-container' : 'v-make-report-page'}>
                     <div className="v-make-report-tool">
                         <MakeReportToolBox reportTpl={reportTpl} selectedComponentKey={componentItemType} pageIndex={currentPageIndex} pageType={pageType} partId={partId} 
                                             onSelectComponent={this.handleSelectAddComponent.bind(this)}
@@ -190,6 +193,9 @@ class EditReportPage extends Component {
                                             onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
                                             onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                     </div>
+                    <div className="v-hide-setting-btn" onClick={this.handleShowOrHideSetting.bind(this)}>
+                        <FontAwesome type={isHideSettingContainer ? "angle-double-left" : "angle-double-right"}/>
+                    </div>
                 </div>
                 <div className="v-hide-container">
                     <DataSourceCollectionControl dataSourceAttributes={dataSources} reportAttributes={attributes}
@@ -230,6 +236,16 @@ class EditReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleShowOrHideSetting(e){
+        e.preventDefault();
+        e.stopPropagation();
+        this.setState({
+            isHideSettingContainer: !this.state.isHideSettingContainer
+        },() => {
+            this.setInitCoordinateOfComponent();
+        });
     }
 
     handleListenComponentInputFocus(e){

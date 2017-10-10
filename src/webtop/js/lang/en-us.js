@@ -592,6 +592,7 @@ export default {
     node: 'Node',
     noDepartment: 'No department',
     noDimension: 'No dimension',
+    noDimensionInfo: 'No dimension info',
     noDisplay: 'No display',
     noFinishedAllTask: 'Did not complete all tasks',
     noFixturesData: 'No benchmark data',
