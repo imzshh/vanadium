@@ -215,6 +215,7 @@ export default {
     content:'内容',
     continuous: '连续',
     contrast:'对比',
+    contrastInfo:'对比信息',
     centreLine:"中心线",
     centreLineAlarm:"中心线报警",
     chartSwitch: '图表切换',

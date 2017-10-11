@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import {getDataSourceConfig} from './dataSourceConfig/configIndex';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from '../components/ModalControl';
 import {Modal,Select,Input,Form,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -27,7 +29,7 @@ class AddDataSourceFormModal extends Component {
             wrapperCol: {span: 16},
         };
         return (
-            <Modal visible={visible} title={lang.data} onOk={this.handleSureSelectDataSource.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl visible={visible} title={lang.data} onOk={this.handleSureSelectDataSource.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Form horizontal style={{marginTop: 8}}>
                     <FormItem {...formItemLayout} label={lang.dataSourceName} required={true}>
                         <Input value={dataSourceName} onChange={this.handleDataSourceNameChange.bind(this)}/>
@@ -39,7 +41,7 @@ class AddDataSourceFormModal extends Component {
                         </Select>
                     </FormItem>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

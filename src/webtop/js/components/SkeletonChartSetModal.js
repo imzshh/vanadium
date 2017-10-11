@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';
 import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
+import ModalControl from './ModalControl';
 import SkeletonChart from '../components/SkeletonChart';
 import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
 import uuid from 'node-uuid';
@@ -122,7 +123,7 @@ class SkeletonChartSetModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible}
+            <ModalControl maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible}
                    onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
@@ -177,7 +178,7 @@ class SkeletonChartSetModal extends Component {
                         </ul>
                     </div>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

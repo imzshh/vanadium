@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Form, Modal, InputNumber, Input, DatePicker, message} from 'antd';
 import moment from "moment";
 
@@ -27,7 +29,7 @@ class CalibrationFormModal extends Component {
             wrapperCol: { span: 12}
         };
         return (
-            <Modal maskClosable={false} title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.operator}>
@@ -57,7 +59,7 @@ class CalibrationFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Card,message,Modal,InputNumber,Tag,Input,Alert,Form} from 'antd';
 
+import {Button,Card,message,Modal,InputNumber,Tag,Input,Alert,Form} from 'antd';
+import ModalControl from './ModalControl';
 
 class LimitSettingCard extends Component {
 
@@ -21,29 +22,29 @@ class LimitSettingCard extends Component {
         const {lang} = this.props;
         const {sixSigmaSpec,sixSigmaReject} = this.state;
        
-
         return (
-        <div className="v-sixSigma-limit-btn">
-        <Button onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
-        <Modal maskClosable={false} title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
-        <Form horizontal>
-        <Form.Item>
-              <div className='sixSigmaLimit-form1'><div className="sixSigmaLimit-form-green"></div>
-           <InputNumber step={0.01} value={sixSigmaSpec} onChange={this.getChangeValueSpec.bind(this)}/> 
-           > 6σ</div>
-        </Form.Item>
-<Form.Item>
-          <div className="sixSigmaLimit-form2"><div className="sixSigmaLimit-form-orange">
-          </div>  {sixSigmaReject} >6σ ≥ {sixSigmaSpec}</div>
-         </Form.Item> 
-<Form.Item>     
-          <div className="sixSigmaLimit-form3"> <div className="sixSigmaLimit-form-red"></div>
-            6σ ≥
-           <InputNumber className="sixSigmaLimit-form3-input" step={0.01} value={sixSigmaReject} onChange={this.getChangeValueReject.bind(this)} /></div>
-       </Form.Item> 
-        </Form>
-        </Modal>
-        </div>
+            <div className="v-sixSigma-limit-btn">
+                <Button onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
+                <ModalControl maskClosable={false} title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
+                    <Form horizontal>
+                        <Form.Item>
+                            <div className='sixSigmaLimit-form1'><div className="sixSigmaLimit-form-green"></div>
+                                <InputNumber step={0.01} value={sixSigmaSpec} onChange={this.getChangeValueSpec.bind(this)}/> 
+                                > 6σ
+                            </div>
+                        </Form.Item>
+                        <Form.Item>
+                                <div className="sixSigmaLimit-form2"><div className="sixSigmaLimit-form-orange">
+                                </div>  {sixSigmaReject} >6σ ≥ {sixSigmaSpec}</div>
+                        </Form.Item> 
+                        <Form.Item>     
+                                <div className="sixSigmaLimit-form3"> <div className="sixSigmaLimit-form-red"></div>
+                                    6σ ≥
+                            <InputNumber className="sixSigmaLimit-form3-input" step={0.01} value={sixSigmaReject} onChange={this.getChangeValueReject.bind(this)} /></div>
+                        </Form.Item> 
+                    </Form>
+                </ModalControl>
+            </div>
         )
     }
     getChangeValueSpec(value){
@@ -57,7 +58,6 @@ class LimitSettingCard extends Component {
         });
     }
     handleHideModalCancel(visible){
-        
         this.setState({
             modalVisible: visible
         });

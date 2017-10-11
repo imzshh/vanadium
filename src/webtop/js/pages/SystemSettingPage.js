@@ -3,8 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {saveSystemSettings, testSmsSetting, testEmailSetting} from '../apis/systemSettingApi';
+
+import ModalControl from '../components/ModalControl';
 import {Button,Form,Input,Collapse,Switch,Upload,message,Modal} from 'antd';
-import {saveSystemSettings, testSmsSetting, testEmailSetting} from '../apis/systemSettingApi'
 const Panel = Collapse.Panel;
 const createForm = Form.create;
 const FormItem = Form.Item;
@@ -46,12 +48,14 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smtpSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal maskClosable={false} title={lang.testEmailRecipients} visible={this.state.emailVisible}
+                            <ModalControl maskClosable={false} title={lang.testEmailRecipients} visible={this.state.emailVisible}
                                    onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
-                                {getFieldDecorator('emailTest', {
-                                    initialValue:''
-                                })(<Input  type="text"/>)}
-                            </Modal>
+                                <div className="v-modal-body-padding">
+                                    {getFieldDecorator('emailTest', {
+                                        initialValue:''
+                                    })(<Input  type="text"/>)}
+                                </div>
+                            </ModalControl>
                         </div>
                     </div>
                     <FormItem label={lang.smtpServer} {...formItemLayout}>
@@ -95,12 +99,14 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smsSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal maskClosable={false} title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
+                            <ModalControl maskClosable={false} title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
                                    onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
-                                {getFieldDecorator('mesTest', {
-                                    initialValue:''
-                                })(<Input  type="email"/>)}
-                            </Modal>
+                                <div className="v-modal-body-padding">
+                                    {getFieldDecorator('mesTest', {
+                                        initialValue:''
+                                    })(<Input  type="email"/>)}
+                                </div>
+                            </ModalControl>
                         </div>
                     </div>
                     <FormItem label={lang.smsPort} {...formItemLayout}>

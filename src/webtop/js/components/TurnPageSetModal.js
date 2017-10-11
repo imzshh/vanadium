@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message,Form,InputNumber,Checkbox,Modal,Table} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Button,message,Form,InputNumber,Checkbox,Modal,Table} from 'antd';
 const FormItem = Form.Item;
 
 class TurnPageSetModal extends Component {
@@ -17,7 +18,7 @@ class TurnPageSetModal extends Component {
         };
         const { getFieldDecorator } = this.props.form;
         return (
-            <Modal maskClosable={false} title={lang.turnPageSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.turnPageSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.autoTurnPage}>
                         {getFieldDecorator('isAuto',{valuePropName: 'checked',initialValue: isAuto})(<Checkbox></Checkbox>)}
@@ -28,7 +29,7 @@ class TurnPageSetModal extends Component {
                         )}
                     </FormItem>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

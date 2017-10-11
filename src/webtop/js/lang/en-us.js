@@ -218,6 +218,7 @@ export default {
     content:'Content',
     continuous: 'Continuous',
     contrast:'Contrast',
+    contrastInfo:'Contrast information',
     centreLine:"Centre line",
     centreLineAlarm:"Centre line alarm",
     chartSwitch: 'Chart switch',

@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,Radio,Checkbox,InputNumber,Input,message} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Button,Form,Modal,Radio,Checkbox,InputNumber,Input,message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
@@ -55,7 +56,7 @@ class ParetoChartFormModal extends Component {
             lineHeight: '30px'
         };
         return (
-            <Modal maskClosable={false} title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.statisticType}>
@@ -85,7 +86,7 @@ class ParetoChartFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

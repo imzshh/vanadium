@@ -3,11 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
 import {addDimensions,editDimensions} from '../apis/dimensionsApi';
-import MathTypeModal from '../components/MathTypeModal';
 import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
+import ModalControl from './ModalControl';
+import MathTypeModal from '../components/MathTypeModal';
+import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -438,11 +439,11 @@ class FunctionSizeModal extends Component {
         }
 
         return (
-            <Modal maskClosable={false} title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={title} visible={functionSizeVisible} footer={null} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <FunctionSizeForm partId={partId} isCreateDimension={isCreateDimension} data={feature} model={model} lang={lang} onShowModal={onShowModal} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

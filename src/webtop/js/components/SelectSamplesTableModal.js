@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {message,Table,Modal} from 'antd';
 
 class SelectSamplesTableModal extends Component {
@@ -51,9 +53,9 @@ class SelectSamplesTableModal extends Component {
             };
         }
         return(
-            <Modal maskClosable={false} title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Table {...tableParams} rowSelection={rowSelection} size='middle' pagination={false} style={{height: 340}}/>
-            </Modal>
+            </ModalControl>
         )
     }
 

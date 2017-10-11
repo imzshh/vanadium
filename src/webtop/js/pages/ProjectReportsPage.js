@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from '../components/ModalControl';
 import FontAwesome from "FontAwesome";
 import LoadingControl from "LoadingControl";
 import MenuTreeEditBox from "../components/MenuTreeEditBox";
@@ -76,7 +77,7 @@ class ProjectReportsPage extends Component {
                                                      onEdit={this.handleUpdateGroup.bind(this)}
                                                      onDelete={this.handleDeleteGroup.bind(this)}
                                                      onSelect={this.handleGroupIdChange.bind(this)}/>
-                    <Modal visible={groupModalVisible} title={lang.name} onOk={this.handleSureGroupSetting.bind(this)} 
+                    <ModalControl visible={groupModalVisible} title={lang.name} onOk={this.handleSureGroupSetting.bind(this)} 
                             onCancel={this.handleCancelGroupModal.bind(this)}>
                         <Form className="v-report-group-container">
                             <Form.Item label={lang.name} {...formItemLayout} required>
@@ -86,7 +87,7 @@ class ProjectReportsPage extends Component {
                                 <InputNumber value={groupOrder} onChange={this.handleGroupOrderChange.bind(this)}/>
                             </Form.Item>
                         </Form>
-                    </Modal>
+                    </ModalControl>
                 </div>
                 <div className="v-project-reportCatalog-content v-reportCatalog-container">
                     <Button type="primary" disabled={!groupId} onClick={this.handleShowReportModal.bind(this)}>{lang.add}</Button>

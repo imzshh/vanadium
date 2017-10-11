@@ -5,6 +5,8 @@ import React, {Component} from 'react';
 import VColor from '../utilities/VColor';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as fontUtility from '../utilities/fontUtility';
+
+import ModalControl from './ModalControl';
 import {Modal,Select,Checkbox,Form} from 'antd';
 const Option = Select.Option;
 const fontFamilyList = fontUtility.fontFamilies;
@@ -71,7 +73,7 @@ class FontTypeModal extends Component {
             fontStyleValue = 2;
         }
         return(
-            <Modal maskClosable={false} title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.fontColor}>
@@ -109,7 +111,7 @@ class FontTypeModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

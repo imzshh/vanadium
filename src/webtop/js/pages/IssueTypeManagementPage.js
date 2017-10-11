@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Form,Input,Table,message,Modal} from 'antd';
 import {lists,addListItem,editListItem,deleteListItem} from '../apis/listApi';
 
+import ModalControl from '../components/ModalControl';
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
 
@@ -44,7 +45,7 @@ class IssueTypeManagementPage extends Component {
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
-                    <Modal maskClosable={false} title={modelTitle} visible={visible}
+                    <ModalControl maskClosable={false} title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                         <div className="v-modal-body-padding">
                             <Form horizontal >
@@ -53,7 +54,7 @@ class IssueTypeManagementPage extends Component {
                                 </FormItem>
                             </Form>
                         </div>
-                    </Modal>
+                    </ModalControl>
                 </div>
                 <div className='v-table'>
                     <div className="v-table-width">

@@ -168,6 +168,13 @@ class StationsPage extends Component {
     }
 
     handleEditStation(){
+        const { lang } = this.props;
+        const { stationId } = this.props.params;
+        const { stationObj } = this.state;
+        if(!stationId && !stationObj){
+            message.error(lang.noSelectedStation);
+            return;
+        }
         this.setState({
             stationModalVisible: true,
             isAddStationFlag: false
@@ -177,6 +184,10 @@ class StationsPage extends Component {
     handleDeleteStation(){
         const {lang} = this.props;
         const {stationId} = this.props.params;
+        if(!stationId){
+            message.error(lang.noSelectedStation);
+            return;
+        }
         Modal.confirm({
             title: lang.sureDeleteCurrentStation,
             onOk: () => {

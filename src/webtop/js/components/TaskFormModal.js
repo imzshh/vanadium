@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Modal,Input,Button,Form,DatePicker,Select,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -39,7 +41,7 @@ class TaskFormModal extends Component {
         }
         const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
-            <Modal maskClosable={false} title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
+            <ModalControl maskClosable={false} title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>
@@ -58,7 +60,7 @@ class TaskFormModal extends Component {
                         </FormItem>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

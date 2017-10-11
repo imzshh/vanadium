@@ -8,6 +8,7 @@ import {Button,Input,Modal,Form,DatePicker,Spin,InputNumber} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
+import ModalControl from './ModalControl';
 import SkeletonChart from '../components/SkeletonChart';
 import * as metricSetApi from '../apis/metricSetApi';
 import moment from "moment";
@@ -83,7 +84,7 @@ class SkeletonChartViewAndEditBox extends Component {
                         <li><Input value={skeletonName} disabled={true}/></li>
                         <li className='v-toolbar'>
                             <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                            <Modal maskClosable={false} visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
+                            <ModalControl maskClosable={false} visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
                                 <div className="v-modal-body-padding">
                                     <Form horizontal>
                                         <FormItem {...formItemLayout} label={lang.startTime}>
@@ -102,7 +103,7 @@ class SkeletonChartViewAndEditBox extends Component {
                                         </FormItem>
                                     </Form>
                                 </div>
-                            </Modal>
+                            </ModalControl>
                         </li>
                     </ul>
                 </div>

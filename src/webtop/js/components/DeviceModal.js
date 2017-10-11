@@ -3,11 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message,Tree,Modal,Menu} from 'antd';
 import {addFixture,deleteFixture} from '../apis/dimensionsApi';
 import * as stationApi from '../apis/stationApi';
 import * as fixtureApi from "../apis/fixtureApi";
 
+import ModalControl from './ModalControl';
+import {Button,message,Tree,Modal,Menu} from 'antd';
 const confirm = Modal.confirm;
 const TreeNode = Tree.TreeNode;
 const MenuItem = Menu.Item;
@@ -36,12 +37,13 @@ class DeviceModal extends Component {
         
 
         return (
-            <Modal maskClosable={false} title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
-                   footer={[]} onCancel={this.handleCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
+                   footer={null} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-toolbar v-btn-list-padding v-div-border-bottom">
                     <Button type="primary" onClick={this.handleAddDeviceClick.bind(this)}>{lang.addDevice}</Button>
                     <Button onClick={this.handleDeleteDeviceClick.bind(this)}>{lang.deleteDevice}</Button>
-                    <Modal maskClosable={false} style={{display:"InlineBlock"}}  title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
+                    <ModalControl maskClosable={false} style={{display:"InlineBlock"}}  title={lang.selectDevice} visible={visible} 
+                                onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
                         <div className="stations-menu">
                             <Menu  selectedKeys={[currentStation]} onClick={this.handleStationSelect.bind(this)}>
                                 {loopMenu(stations)}
@@ -52,14 +54,14 @@ class DeviceModal extends Component {
                                 {loopMenu(fixturesOfStation)}
                             </Menu>
                         </div> 
-                    </Modal>
+                    </ModalControl>
                 </div>
                 <div>
                     <Menu className="fixtures-menu" selectedKeys={[currentFixtures]} onClick={this.handleDeviceSelect.bind(this)}>
                         {loopMenu(fixtures)}
                     </Menu>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

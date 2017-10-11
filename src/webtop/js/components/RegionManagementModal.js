@@ -3,10 +3,11 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
 import {editRegion,addRegion,deleteRegion} from '../apis/regionsApi';
-import SelectPointsForm from '../components/SelectPointsForm';
 
+import ModalControl from './ModalControl';
+import SelectPointsForm from '../components/SelectPointsForm';
+import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
 const createForm = Form.create;
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
@@ -45,8 +46,8 @@ class RegionManagementModal extends Component {
         });
 
         return(
-            <Modal maskClosable={false} title={lang.regionManagement} visible={regionVisible} width='600px'
-                   footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.regionManagement} visible={regionVisible} width='600px'
+                   footer={null} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                 <Form horizontal>
                     <div className="v-toolbar v-btn-list-padding ">
                         <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
@@ -101,7 +102,7 @@ class RegionManagementModal extends Component {
                         </Col>
                     </Row>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

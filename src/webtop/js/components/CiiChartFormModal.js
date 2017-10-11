@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Button,Form,Modal,Radio,DatePicker,InputNumber} from 'antd';
 import moment from "moment";
 
@@ -30,7 +32,7 @@ class CiiChartFormModal extends Component {
         };
         const dateFormat = 'YYYY/MM/DD HH:mm:ss';
         return (
-            <Modal maskClosable={false} title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.reportType}>
@@ -57,7 +59,7 @@ class CiiChartFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

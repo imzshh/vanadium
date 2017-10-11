@@ -3,8 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Input,message,Modal,Table} from 'antd';
+
+import ModalControl from './ModalControl';
 import SelectPointsForm from '../components/SelectPointsForm';
+import {Button,Row,Col,Input,message,Modal,Table} from 'antd';
 
 class MathTypeModal extends Component {
 
@@ -89,7 +91,7 @@ class MathTypeModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} title={lang.mathType} visible={mathTypeVisible} width={700}
+            <ModalControl maskClosable={false} title={lang.mathType} visible={mathTypeVisible} width={700}
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <div className="v-form-group">
@@ -126,7 +128,7 @@ class MathTypeModal extends Component {
                     <SelectPointsForm partId={this.props.partId} visible={pointsVisible} type='radio'
                                       onCancel={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

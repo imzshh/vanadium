@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from './ModalControl';
 import {Modal,Button,Form,Select,Input,message} from 'antd';
 const Option = Select.Option;
 
@@ -46,7 +47,7 @@ class AddPartSetModal extends Component {
         });
 
         return (
-            <Modal maskClosable={false} title={lang.partMessage} visible={visible} footer={null} 
+            <ModalControl maskClosable={false} title={lang.partMessage} visible={visible} footer={null} 
                                     onCancel={this.handleCancelPartModal.bind(this)}>
                 <Form horizontal style={{padding: '10px 0'}}>
                     <Form.Item {...formItemLayout} label={lang.plant} required>
@@ -83,7 +84,7 @@ class AddPartSetModal extends Component {
                         </div>
                     </Form.Item>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

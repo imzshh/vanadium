@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Modal,Button,Form,Input,Select,message} from 'antd';
 const Option = Select.Option;
 
@@ -36,7 +38,7 @@ class SettingFixtureNameModal extends Component {
             fixtureList.push(<Option key={id} value={id + ''}>{fixture.get('name')}</Option>);
         });
         return (
-            <Modal maskClosable={false} title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.station}>
@@ -49,7 +51,7 @@ class SettingFixtureNameModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

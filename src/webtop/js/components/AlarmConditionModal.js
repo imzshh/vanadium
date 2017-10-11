@@ -10,6 +10,7 @@ const TabPane = Tabs.TabPane;
 
 import DeviationFormBox from '../components/DeviationFormBox';
 import DistributionFormBox from '../components/DistributionFormBox';
+import ModalControl from './ModalControl';
 import SigmaFormBox from '../components/SigmaFormBox';
 import SixSigmaFormBox from '../components/SixSigmaFormBox';
 import CentreLineFormBox from '../components/CentreLineFormBox';
@@ -28,7 +29,7 @@ class AlarmConditionModal extends Component {
         const {lang,visible,data} = this.props;
         const {alarmItemValue} = this.state;
         return (
-            <Modal maskClosable={false} title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
+            <ModalControl maskClosable={false} title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
                 <div className="v-modal-body-padding">
                     <Tabs activeKey={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
                         <TabPane tab={lang.deviationAlarm} key="deviation">
@@ -58,7 +59,7 @@ class AlarmConditionModal extends Component {
                         </TabPane>
                     </Tabs>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

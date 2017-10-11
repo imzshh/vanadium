@@ -1,6 +1,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from './ModalControl';
 import {Button, Menu, message, Modal, Form, Input, Select, Table} from 'antd';
 const FormItem = Form.Item;
 const MenuItem = Menu.Item;
@@ -37,7 +38,7 @@ class AddProjectModal extends Component {
         };
 
         return (
-            <Modal title={lang.project} visible={visible} footer={null} onCancel={this.handleCancelProjectModal.bind(this)}>
+            <ModalControl title={lang.project} visible={visible} footer={null} onCancel={this.handleCancelProjectModal.bind(this)}>
                  <div className="v-form-container-sm" style={{padding: '10px 0'}}>
                     <Form>
                         <FormItem {...formItemLayout} label={lang.plant} required>
@@ -67,7 +68,7 @@ class AddProjectModal extends Component {
                         </FormItem>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

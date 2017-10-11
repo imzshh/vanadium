@@ -5,6 +5,8 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal, Form, Input} from 'antd';
 
+import ModalControl from './ModalControl';
+
 class AddFixtureModal extends Component {
 
     constructor(props){
@@ -29,7 +31,8 @@ class AddFixtureModal extends Component {
             fixtures = model ? model.get('fixtures') : null;
         }
         return (
-            <Modal maskClosable={false} title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.addStation} visible={visible} 
+                    onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.station}>
@@ -40,7 +43,7 @@ class AddFixtureModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

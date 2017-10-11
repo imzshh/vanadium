@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Modal,Radio,Checkbox} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Form,Modal,Radio,Checkbox} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const CheckboxGroup = Checkbox.Group;
@@ -30,7 +31,7 @@ class CpCpkChartFormModal extends Component {
             wrapperCol: { span: 12}
         };
         return (
-            <Modal maskClosable={false} title={lang.cpCpkSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.cpCpkSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.arguments}>
@@ -57,7 +58,7 @@ class CpCpkChartFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility'
 
+import ModalControl from '../components/ModalControl';
 import VForm from '../components/VForm';
 import SystemFunctionTree from '../components/SystemFunctionTree';
 import LoadingControl from 'LoadingControl';
@@ -189,7 +190,7 @@ class UserManagementPage extends Component {
                     <Button type="primary" onClick={ this.handlerAddClick.bind(this) }> { lang.add } </Button>
                     <Button onClick={ this.handlerResetPwdClick.bind(this) }> { lang.changePassword } </Button>
                     <Button loading={isDeleting} disabled={isDeleting} onClick={ this.handleDeleteUser.bind(this) }> { lang.delete } </Button>
-                    <Modal maskClosable={ false } title={ lang.setPassword } visible={ setPwdVisible }
+                    <ModalControl maskClosable={ false } title={ lang.setPassword } visible={ setPwdVisible }
                            onOk={ this.handlerResetPwdSureClick.bind(this) }
                            onCancel={ this.handlerResetPwdCancel.bind(this) }>
                         <div className="v-modal-body-padding">
@@ -206,7 +207,7 @@ class UserManagementPage extends Component {
                                 </Col >
                             </Row>
                         </div>
-                    </Modal>
+                    </ModalControl>
                 </div>
                 {
                     isUsersLoading ? < div className="v-setting-left-nav">

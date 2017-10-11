@@ -3,9 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Modal,Input,message, Icon, Button} from 'antd';
 import * as accountApi from  '../apis/accountApi';
 
+import ModalControl from './ModalControl';
+import {Form,Modal,Input,message, Icon, Button} from 'antd';
 const FormItem = Form.Item;
 let uuid = 0;
 class InvitationModal extends Component {
@@ -77,7 +78,7 @@ class InvitationModal extends Component {
             );
         });
         return (
-            <Modal maskClosable={false} title={lang.invitation} visible={visible} onOk={this.handleSureFormData.bind(this)}
+            <ModalControl maskClosable={false} title={lang.invitation} visible={visible} onOk={this.handleSureFormData.bind(this)}
              onCancel={this.handleCancelModal.bind(this)} okText={lang.sendInviteEmail} confirmLoading={isLoading}>
                 <Form horizontal className="v-margin-top">
                     {formItems}
@@ -87,7 +88,7 @@ class InvitationModal extends Component {
                     </Button>
                     </FormItem>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

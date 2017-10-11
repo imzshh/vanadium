@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from '../components/ModalControl';
 import {Button,Form,Input,Table,message,Modal} from 'antd';
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
@@ -45,14 +46,14 @@ class MonitoringLevelManagementPage extends Component {
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
-                    <Modal maskClosable={false} title={lang.monitoringLevel} visible={visible}
+                    <ModalControl maskClosable={false} title={lang.monitoringLevel} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Form horizontal >
+                        <Form horizontal style={{marginTop: 8}}>
                             <FormItem label={lang.monitoringLevel} {...formItemLayout}>
                                 <Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/>
                             </FormItem>
                         </Form>
-                    </Modal>
+                    </ModalControl>
                 </div>
                 <div className='v-table'>
                     <div className="v-table-width">

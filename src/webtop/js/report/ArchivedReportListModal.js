@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 
+import ModalControl from '../components/ModalControl';
 import DefaultContentPromptControl from './DefaultContentPromptControl';
 import LoadingControl from './LoadingControl';
 import {Link} from 'react-router';
@@ -73,7 +74,7 @@ class ArchivedReportListModal extends Component {
         }
 
         return (
-            <Modal visible={visible} title={lang.archivedReport} footer={false}
+            <ModalControl visible={visible} title={lang.archivedReport} footer={false}
                    onCancel={this.handleCancelArchivedReportListModal.bind(this)}>
                 <div className="v-report-archives-list">
                     <LoadingControl isLoading={isLoading}/>
@@ -83,7 +84,7 @@ class ArchivedReportListModal extends Component {
                                                 bodyStyle={{minHeight: 300}} onRowClick={this.handleSwitchArchivePage.bind(this)}/>
                     }
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

@@ -7,6 +7,7 @@ import {Icon,Modal,DatePicker,Select,Slider,Switch,Form,Input,InputNumber,messag
 const FormItem = Form.Item;
 const Option = Select.Option;
 import moment from 'moment';
+import ModalControl from '../components/ModalControl';
 import ColorFormControl from './formItem/ColorFormControl';
 
 class AddFormItemModal extends Component {
@@ -114,7 +115,7 @@ class AddFormItemModal extends Component {
             }
         }
         return (
-            <Modal visible={visible} title={lang.formItem} onOk={this.handleSureFormItemSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl visible={visible} title={lang.formItem} onOk={this.handleSureFormItemSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Form horizontal style={{marginTop: 8}}>
                     <FormItem {...formItemLayout} label={lang.title} required={true}>
                         <Input value={label} onChange={this.handleLabelChange.bind(this)}/>
@@ -147,7 +148,7 @@ class AddFormItemModal extends Component {
                         <Switch checked={editableInViewMode} onChange={this.handleEditableInViewModeChange.bind(this)} />
                     </FormItem>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

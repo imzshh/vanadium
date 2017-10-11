@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Form,Modal,Input,message} from 'antd';
 
 class EditStationModal extends Component {
@@ -22,13 +24,13 @@ class EditStationModal extends Component {
             wrapperCol: { span: 12}
         };
         return (
-            <Modal maskClosable={false} title={lang.setStation} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Form style={{marginTop: "10px"}}>
+            <ModalControl maskClosable={false} title={lang.setStation} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <Form style={{padding: "10px 0"}}>
                     <Form.Item {...formItemLayout} label={lang.station}>
                         <Input value={stationName} onChange={this.handleSetStationNameChange.bind(this)}/>
                     </Form.Item>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

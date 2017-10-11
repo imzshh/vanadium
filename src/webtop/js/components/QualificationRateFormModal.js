@@ -3,9 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Modal,Radio,Checkbox,DatePicker} from 'antd';
 import moment from "moment";
 
+import ModalControl from './ModalControl';
+import {Form,Modal,Radio,Checkbox,DatePicker} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
@@ -39,7 +40,7 @@ class QualificationRateFormModal extends Component {
             lineHeight: '30px'
         };
         return (
-            <Modal maskClosable={false} title={lang.percentageOfPassSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.percentageOfPassSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.queryMode}>
@@ -83,7 +84,7 @@ class QualificationRateFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

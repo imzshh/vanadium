@@ -7,10 +7,19 @@ import {Form,DatePicker,InputNumber,Input,Modal} from 'antd';
 
 import moment from 'moment';
 
+import FontAwesome from 'FontAwesome';
+import ModalControl from './ModalControl';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
 class SamplesSettingModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            modalPosition: null
+        }
+    }
 
     render(){
         const {lang,visible,title,data,showContent} = this.props;
@@ -27,7 +36,7 @@ class SamplesSettingModal extends Component {
         return (
             <div>
                 {sampleContent}
-                <Modal maskClosable={false} visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
+                <ModalControl isMove={true} maskClosable={false} visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <div className="v-modal-body-padding">
                         <Form horizontal>
                             <FormItem {...formItemLayout} label={lang.startTime}>
@@ -54,7 +63,7 @@ class SamplesSettingModal extends Component {
                             </FormItem>
                         </Form>
                     </div>
-                </Modal>
+                </ModalControl>
             </div>
         )
     }
