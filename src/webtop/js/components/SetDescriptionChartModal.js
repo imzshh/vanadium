@@ -7,6 +7,7 @@ import {Modal,Button,Form,Select,Checkbox,InputNumber,Radio,Input,message} from 
 
 const Option = Select.Option;
 
+import ModalControl from './ModalControl';
 import ChartDescriptionBox from './ChartDescriptionBox';
 import TendencyChartDataRequestSetBox from './TendencyChartDataRequestSetBox';
 import HistogramChartDataRequestSetBox from './HistogramChartDataRequestSetBox';
@@ -131,7 +132,7 @@ class SetDescriptionChartModal extends Component {
             <li>
                 {
                     isEdit ?
-                        <Input value={title} placeholder={lang.title} onChange={this.handleSetChartTitleChange.bind(this)}/> : title
+                        <Input style={{position: 'relative',zIndex: 1}} value={title} placeholder={lang.title} onChange={this.handleSetChartTitleChange.bind(this)}/> : title
                 }
             </li>
         </ul>;
@@ -142,7 +143,7 @@ class SetDescriptionChartModal extends Component {
         </div>;
 
         return (
-            <Modal maskClosable={false} title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
                 {
                     isEdit ?
                         <div style={{paddingLeft: '16px'}}>
@@ -150,7 +151,7 @@ class SetDescriptionChartModal extends Component {
                         </div> : ''
                 }
                 <ChartDescriptionBox data={{chartData}} chartSet={chartSet} animation={false}/>
-            </Modal>
+            </ModalControl>
         )
     }
 

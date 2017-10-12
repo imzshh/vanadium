@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime'
+
+import ModalControl from './ModalControl';
 import {Form,Modal,Radio,Select,DatePicker} from 'antd';
 import moment from "moment";
 
@@ -34,7 +36,7 @@ class TimeConditionSetFormModal extends Component {
         };
         const dateFormat = "YYYY-MM-DD";
         return (
-            <Modal maskClosable={false} title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.reportType}>
@@ -76,7 +78,7 @@ class TimeConditionSetFormModal extends Component {
                         }
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

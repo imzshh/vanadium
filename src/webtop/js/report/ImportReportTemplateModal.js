@@ -1,6 +1,8 @@
 import React, {Component} from 'react';
 import ReactDOM from "react-dom";
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from '../components/ModalControl';
 import { Modal, Button, Input, Form, message } from 'antd';
 const FormItem = Form.Item;
 
@@ -32,7 +34,7 @@ class ImportReportTemplateModal extends Component {
         const actionUrl = `/import/report?name=${reportName}&targetId=${partId}&targetType=part&category=PartReport&callback=parent.__callback`;
 
         return (
-            <Modal visible={visible} title={lang.importReport} footer={false}
+            <ModalControl visible={visible} title={lang.importReport} footer={false}
                    onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-import-report-container">
                     <FormItem {...formItemLayout} label={lang.selectFile}>
@@ -51,7 +53,7 @@ class ImportReportTemplateModal extends Component {
                         <Button type="primary" loading={isImporting} disabled={isImporting || !hasFile} onClick={this.handleImportReportTemplate.bind(this)}>{lang.lead}</Button>
                     </FormItem>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

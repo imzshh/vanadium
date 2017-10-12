@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+
+import ModalControl from './ModalControl';
 import {Modal,Tree} from 'antd';
 const TreeNode = Tree.TreeNode;
 
@@ -67,7 +69,7 @@ class SelectPartOrRegionModal extends Component {
         };
 
         return (
-            <Modal maskClosable={false} title={lang.selectPartOrRegion} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.selectPartOrRegion} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
                 <div style={treeStyle}>
                     {
                         nodes && nodes.length ?
@@ -76,7 +78,7 @@ class SelectPartOrRegionModal extends Component {
                             </Tree> : ''
                     }
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

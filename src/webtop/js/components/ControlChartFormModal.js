@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Select,message} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Button,Form,Modal,InputNumber,Select,message} from 'antd';
 const Option = Select.Option;
 
 class ControlChartFormModal extends Component {
@@ -25,7 +26,7 @@ class ControlChartFormModal extends Component {
             wrapperCol: { span: 12,offset: 1}
         };
         return (
-            <Modal maskClosable={false} title={lang.controlChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.controlChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.controlChartModel}>
@@ -40,7 +41,7 @@ class ControlChartFormModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from './ModalControl';
 import LoadingControl from 'LoadingControl';
 import { Modal, Table, Input, Icon } from 'antd';
 const Search = Input.Search;
@@ -82,7 +83,7 @@ class SelectUsersModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
+            <ModalControl maskClosable={false} onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
                 <div className="" style={{padding: '5px 10px'}}>
                     <Input placeholder={lang.search} style={{width: 200}} addonAfter={<Icon type="search"/>} 
                         onChange={this.handleSearchValueChange.bind(this)}/>
@@ -93,7 +94,7 @@ class SelectUsersModal extends Component {
                                     <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}} onRowClick={this.handleSelectRow.bind(this)}/>
                     }
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

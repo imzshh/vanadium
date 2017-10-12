@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from '../components/ModalControl';
 import {Modal, Radio, TimePicker, Switch, Select, Form} from 'antd';
 import moment from 'moment';
 const FormItem = Form.Item;
@@ -42,7 +44,7 @@ class ArchiveStrategySettingModal extends Component {
 
         const timeFormat = 'HH:mm';
         return (
-            <Modal visible={visible} title={lang.archivesStrategy} onOk={this.handleSureFormSetting.bind(this)}
+            <ModalControl visible={visible} title={lang.archivesStrategy} onOk={this.handleSureFormSetting.bind(this)}
                    onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-archives-strategy-setting">
                     <Form>
@@ -104,7 +106,7 @@ class ArchiveStrategySettingModal extends Component {
                         </FormItem>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

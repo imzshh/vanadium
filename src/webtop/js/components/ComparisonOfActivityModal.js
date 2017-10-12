@@ -8,8 +8,9 @@ import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Table,Card,InputNumber,Modal,Spin,message} from 'antd';
 import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityApi';
 
-import ComparisonOfActivityChart from '../components/ComparisonOfActivityChart';
-import ActivityModal from '../components/ActivityModal';
+import ComparisonOfActivityChart from './ComparisonOfActivityChart';
+import ActivityModal from './ActivityModal';
+import ModalControl from './ModalControl';
 
 class ComparisonOfActivityModal extends Component {
 
@@ -235,7 +236,7 @@ class ComparisonOfActivityModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
+            <ModalControl maskClosable={false} footer={null} title={lang.contrastInfo} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-activity-ul'>
                     <li>{lang.samplesCount}:</li>
                     <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}/></li>
@@ -260,7 +261,7 @@ class ComparisonOfActivityModal extends Component {
                 <div className={tableStyle}>
                     <Table {...tableParams} onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)} size="middle"/>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

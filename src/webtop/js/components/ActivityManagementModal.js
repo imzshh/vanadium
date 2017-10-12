@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button, DatePicker, message, Modal} from 'antd';
 import * as activityApi from '../apis/activityApi';
 import ActivityTargetsFormControl from '../components/ActivityTargetsFormControl';
+import ModalControl from '../components/ModalControl';
 import VForm from '../components/VForm';
 import moment from "moment";
 
@@ -66,14 +67,14 @@ class ActivityManagementModal extends Component {
         ];
 
         return (
-            <Modal maskClosable={false} title={formTitle} visible={visible} footer={[]}
+            <ModalControl maskClosable={false} title={formTitle} visible={visible} footer={null}
                    onCancel={this.handleCancelModal.bind(this)}>
                 <div className='v-form-container-sm'>
                     <div className="v-modal-body-padding">
                         <VForm items={items} actions={actions} data={formData} onSubmitData={this.handleSave.bind(this)}/>
                     </div>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import {Button,Icon,Modal,Table} from 'antd';
+import ModalControl from '../../components/ModalControl';
 import SkeletonChartDimensionSelectModal from '../../components/SkeletonChartDimensionSelectModal';
 
 class FeaturesSettingFormControl extends Component {
@@ -77,7 +78,7 @@ class FeaturesSettingFormControl extends Component {
         }
         return (
             <div className="v-display-inline">
-                <Modal title={lang.monitoring} visible={modalVisible} onOk={this.handleSureDimensionSetting.bind(this)} onCancel={this.handleCloseSettingModal.bind(this)}>
+                <ModalControl title={lang.monitoring} visible={modalVisible} onOk={this.handleSureDimensionSetting.bind(this)} onCancel={this.handleCloseSettingModal.bind(this)}>
                     <div>
                         <div className="v-toolbar" style={{padding: '5px 8px'}}>
                             <Button onClick={this.handleAddDimensionItem.bind(this)}>{lang.add}</Button>
@@ -93,7 +94,7 @@ class FeaturesSettingFormControl extends Component {
                                    rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectDimensionRowData.bind(this)}/>
                         </div>
                     </div>
-                </Modal>
+                </ModalControl>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>

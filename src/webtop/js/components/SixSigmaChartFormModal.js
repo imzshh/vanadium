@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Modal,InputNumber,Radio} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Form,Modal,InputNumber,Radio} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
@@ -30,7 +31,7 @@ class SixSigmaChartFormModal extends Component {
             wrapperCol: { span: 12,offset: 8}
         };
         return (
-            <Modal maskClosable={false} title={lang.sixSigmaSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.sixSigmaSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.threshold}>
@@ -58,7 +59,7 @@ class SixSigmaChartFormModal extends Component {
                         }
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

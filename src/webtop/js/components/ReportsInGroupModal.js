@@ -1,6 +1,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from './ModalControl';
 import LoadingControl from "LoadingControl";
 import { Menu, message, Modal, Table } from "antd";
 
@@ -42,7 +43,7 @@ class ReportsInGroupModal extends Component {
         };
 
         return (
-            <Modal visible={visible} title={lang.selectReport} onOk={this.handleSureSelectReport.bind(this)}
+            <ModalControl visible={visible} title={lang.selectReport} onOk={this.handleSureSelectReport.bind(this)}
                     onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-reportsInGroup-modal clearfix">
                     <div className="v-reportsInGroup-modal-nav">
@@ -65,7 +66,7 @@ class ReportsInGroupModal extends Component {
                                 locale={{emptyText: ''}} bodyStyle={{height: 355}} loading={isReportsLoading}/>
                     </div>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

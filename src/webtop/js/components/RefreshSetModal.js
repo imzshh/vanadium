@@ -3,8 +3,9 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,InputNumber,Checkbox,Modal} from 'antd';
 
+import ModalControl from './ModalControl';
+import {Form,InputNumber,Checkbox,Modal} from 'antd';
 const FormItem = Form.Item;
 
 class RefreshSetModal extends Component {
@@ -17,7 +18,7 @@ class RefreshSetModal extends Component {
         };
         const { getFieldDecorator } = this.props.form;
         return (
-            <Modal maskClosable={false} title={lang.refreshSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.refreshSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.autoRefresh}>
                         {getFieldDecorator('isAuto',{valuePropName: 'checked',initialValue: isAuto})(<Checkbox></Checkbox>)}
@@ -26,7 +27,7 @@ class RefreshSetModal extends Component {
                         {getFieldDecorator('second',{initialValue: second})(<InputNumber min={0} ></InputNumber>)}
                     </FormItem>
                 </Form>
-            </Modal>
+            </ModalControl>
         )
     }
 

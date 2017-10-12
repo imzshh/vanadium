@@ -276,7 +276,9 @@ class ReportComponentListControl extends Component {
         });
     }
 
-    handleAddMultipleTidyDimensions(){
+    handleAddMultipleTidyDimensions(e){
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({
             dimensionSelectModalVisible: true,
             componentType: 'tidyDimensionChart'

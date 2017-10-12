@@ -6,6 +6,7 @@ import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
+import ModalControl from '../components/ModalControl';
 import ControlChart from '../components/ControlChart';
 import ControlChartSetBox from '../components/ControlChartSetBox';
 import LoadingControl from 'LoadingControl';
@@ -106,7 +107,7 @@ class ControlChartPage extends Component {
                     }
                 </div>
 
-                <Modal maskClosable={false} title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
+                <ModalControl maskClosable={false} title={<div style={{height: 22}}></div>} footer={null} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
                     <div className="v-control-chart-modal">
                         <ul>
                             <li>
@@ -121,7 +122,7 @@ class ControlChartPage extends Component {
                         </ul>
                     </div>
                     <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="middle" />
-                </Modal>
+                </ModalControl>
             </div>
         )
     }

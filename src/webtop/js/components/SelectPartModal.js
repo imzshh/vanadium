@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal} from 'antd';
 
+import ModalControl from './ModalControl';
 import PartsTree from '../components/PartsTree';
 
 class SelectPartModal extends Component {
@@ -21,12 +22,12 @@ class SelectPartModal extends Component {
         const {partId} = this.state;
 
         return (
-            <Modal maskClosable={false} title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
+            <ModalControl maskClosable={false} title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
                 <div style={{height: 360,width: '100%'}}>
                     <PartsTree onlyPart={true} partId={partId} noShowLevel='region' prompt={lang.searchPart}
                                 onSelect={this.handleSelectedPartId.bind(this)}/>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

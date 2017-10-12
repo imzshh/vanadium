@@ -368,18 +368,21 @@ function parseComponentsToJson(components){
 
 export function deepCloneObject(obj) {
     let result = {};
-    for(let key in obj){
-        let item = obj[key];
-        if(isObject(item)){
-            item = Object.assign({},item);
-            result[key] = deepCloneObject(item);
-        }else if(isArray(item)){
-            result[key] = deepCloneArray(item);
-        }else{
-            result[key] = obj[key];
+    if(isObject(obj)){
+        for(let key in obj){
+            let item = obj[key];
+            if(isObject(item)){
+                item = Object.assign({},item);
+                result[key] = deepCloneObject(item);
+            }else if(isArray(item)){
+                result[key] = deepCloneArray(item);
+            }else{
+                result[key] = item;
+            }
         }
+        return result;
     }
-    return result;
+    return obj;
 }
 
 export function deepCloneArray(array) {

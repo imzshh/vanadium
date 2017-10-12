@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import DimensionList from './DimensionList';
+import ModalControl from './ModalControl';
 import {Select, Input, Button, Table, Modal} from 'antd';
 const Option = Select.Option;
 
@@ -37,7 +38,7 @@ class SelectPointsForm extends Component {
         });
       
         return(
-            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
+            <ModalControl maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
                     <li>
@@ -55,7 +56,7 @@ class SelectPointsForm extends Component {
                         onDoubleSelect={this.handleDoubleSelectDimensionIds.bind(this)}
                         onSelect={this.handleSelectDimensionIds.bind(this)}/>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

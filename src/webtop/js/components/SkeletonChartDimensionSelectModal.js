@@ -3,8 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Radio,InputNumber,Card,message,Modal} from 'antd';
+
+import ModalControl from './ModalControl';
 import SelectPointsForm from '../components/SelectPointsForm';
+import {Button,Radio,InputNumber,Card,message,Modal} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
@@ -56,7 +58,7 @@ class SkeletonChartDimensionSelectModal extends Component {
             verticalBtnTitle = verticalDimension.name;
         }
         return (
-            <Modal maskClosable={false} width="300px" title={lang.pointSelect} visible={visible} onOk={this.handleSureSet.bind(this)} onCancel={this.handleCancelSet.bind(this)}>
+            <ModalControl maskClosable={false} width="300px" title={lang.pointSelect} visible={visible} onOk={this.handleSureSet.bind(this)} onCancel={this.handleCancelSet.bind(this)}>
                 <div style={titleStyle}>
                     {lang.horizontal}
                     <RadioGroup value={horizontalSetType} style={radioStyle}
@@ -101,7 +103,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                 </Card>
                 <SelectPointsForm type='radio' visible={dimensionModalVisible} onCancel={this.handleShowOrHideDimensionModal.bind(this)}
                                   partId={params.partId} onSelect={this.handleSelectedDimension.bind(this)}/>
-            </Modal>
+            </ModalControl>
         )
     }
 

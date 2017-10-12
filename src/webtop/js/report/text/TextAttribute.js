@@ -41,7 +41,7 @@ class TextAttribute extends Component {
         if(componentState == 'view' || componentState == 'export'){
             shadeStyle = 'v-shade-container';
         }
-     
+
         return <div className="v-relative-container">
             <Input ref="textarea" type="textarea" value={dataSource} style={textStyle} className="v-text-input"
                               onFocus={this.handleTextFocus.bind(this)}
@@ -84,7 +84,6 @@ class TextAttribute extends Component {
     }
 
     handleTextFocus(e){
-        e.stopPropagation();
         const { onFocus } = this.props;
         onFocus && onFocus(e);
     }

@@ -3,6 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Modal,Table} from 'antd';
 
 class StatisticParamsModal extends Component {
@@ -60,11 +62,11 @@ class StatisticParamsModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} title={lang.statisticParams} visible={visible}
+            <ModalControl maskClosable={false} title={lang.statisticParams} visible={visible}
                    onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Table rowSelection={rowSelection} {...tableParams} showHeader={false} pagination={false}
                        onRowClick={this.handlerRowClick.bind(this)}/>
-            </Modal>
+            </ModalControl>
         )
     }
 

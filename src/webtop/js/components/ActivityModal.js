@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Form,Input,Modal,Radio,message} from 'antd';
 
+import ModalControl from './ModalControl';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 
@@ -27,7 +28,8 @@ class ActivityModal extends Component {
             occurredAt = DateTime.parse(occurredAt).toString();
         }
         return (
-            <Modal maskClosable={false} title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
+            <ModalControl maskClosable={false} title={lang.viewActivity} visible={visible} footer={null}
+                        onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <FormItem {...formItemLayout} label={lang.title}>
@@ -59,7 +61,7 @@ class ActivityModal extends Component {
                         </FormItem>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

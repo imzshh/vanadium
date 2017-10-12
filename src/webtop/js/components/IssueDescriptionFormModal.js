@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Card,Modal,Input,Button,Select,Icon,message} from 'antd';
 
 import IssueDescriptionBox from './IssueDescriptionBox';
+import ModalControl from './ModalControl';
 
 class IssueDescriptionFormModal extends Component {
 
@@ -20,9 +21,9 @@ class IssueDescriptionFormModal extends Component {
         const {lang,visible} = this.props;
         const {sections} = this.state;
         return (
-            <Modal maskClosable={false} title={lang.returnReason} visible={visible} onOk={this.handleSureReturnReasonSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.returnReason} visible={visible} onOk={this.handleSureReturnReasonSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <IssueDescriptionBox onChange={this.handleSetIssueDescriptionChange.bind(this)} isEdit={true} data={{sections}} style={{height: '500px',overflow: 'auto'}} textStyle="v-p-content-noForm"/>
-            </Modal>
+            </ModalControl>
         )
     }
 

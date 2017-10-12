@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 
+import ModalControl from './ModalControl';
 import LoadingControl from 'LoadingControl';
 import {message,Table,Modal} from 'antd';
 
@@ -60,8 +61,8 @@ class DeletedMonitoringTable extends Component {
             };
         }
         return(
-            <Modal maskClosable={false} title={lang.deletedMonitoring} visible={visible}
-                   footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.deletedMonitoring} visible={visible}
+                   footer={null} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
                 {
                     isLoading ? <div style={{height: 340}}>
                         <LoadingControl isLoading={isLoading}/>
@@ -69,7 +70,7 @@ class DeletedMonitoringTable extends Component {
                         :
                     <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
                 }
-            </Modal>
+            </ModalControl>
         )
     }
 

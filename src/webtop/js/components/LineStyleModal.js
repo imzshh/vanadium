@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import VColor from '../utilities/VColor';
 import * as reduxUtility from '../utilities/reduxUtility';
+
+import ModalControl from './ModalControl';
 import {Form,Select,InputNumber,Modal} from 'antd';
 const Option = Select.Option;
 
@@ -43,7 +45,7 @@ class LineStyleModal extends Component {
             lineStyle.strokeDasharray = "5,5";
         }
         return (
-            <Modal maskClosable={false} title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.color}>
@@ -65,7 +67,7 @@ class LineStyleModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

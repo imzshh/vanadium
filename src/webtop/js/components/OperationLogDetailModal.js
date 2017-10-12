@@ -3,10 +3,11 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,Input,Modal,Radio,Table,Row,Col,Collapse,Menu,message} from 'antd';
 import * as jsonUtility from '../utilities/jsonUtility.js';
 import * as dimensionsApi from '../apis/dimensionsApi'
 
+import ModalControl from './ModalControl';
+import {Form,Input,Modal,Radio,Table,Row,Col,Collapse,Menu,message} from 'antd';
 const Panel = Collapse.Panel;
 const MenuItem = Menu.Item;
 
@@ -46,9 +47,9 @@ class OperationLogDetailModal extends Component {
         
         let dataSource = this.getDataSourceByOperationLogDetail(operationLogDetail);
         return (
-            <Modal maskClosable={false} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
+            <ModalControl maskClosable={false} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
                 <Table dataSource={dataSource} columns={columns} pagination={false}/>
-            </Modal>
+            </ModalControl>
         )
     }
 

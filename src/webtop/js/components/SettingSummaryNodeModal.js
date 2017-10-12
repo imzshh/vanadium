@@ -7,6 +7,7 @@ import {Modal,Button,Form,Input,Checkbox,Radio,Select} from 'antd';
 const Option = Select.Option;
 const RadioGroup = Radio.Group;
 
+import ModalControl from './ModalControl';
 import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 
 class SettingSummaryNodeModal extends Component {
@@ -71,7 +72,7 @@ class SettingSummaryNodeModal extends Component {
         };
         const currentName = this.getPartOrRegionName(currentSelected);
         return (
-            <Modal maskClosable={false} title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl maskClosable={false} title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.summaryType}>
@@ -114,7 +115,7 @@ class SettingSummaryNodeModal extends Component {
                         </Form.Item>
                     </Form>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

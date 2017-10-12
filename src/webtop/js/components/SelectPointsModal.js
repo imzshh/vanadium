@@ -2,14 +2,15 @@
  * Created by Administrator on 2016-7-27.
  */
 import React, {Component} from 'react';
-import {Row,Col,Select,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Row,Col,Select,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
 const SubMenu = Menu.SubMenu;
 const MenuItemGroup = Menu.ItemGroup;
 const Option = Select.Option;
 
 import LoadingControl from 'LoadingControl';
 import DimensionList from './DimensionList';
+import ModalControl from './ModalControl';
 import PartsTree from '../components/PartsTree';
 
 class SelectPointsModal extends Component {
@@ -41,7 +42,7 @@ class SelectPointsModal extends Component {
         });
        
         return(
-            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} width={600} onOk={this.handlerSelectPointsOk.bind(this)}
+            <ModalControl maskClosable={false} title={lang.pointSelect} visible={visible} width={600} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <div className='v-select-point-content-div clearfix'>
                     <div className='v-left-part-tree'>
@@ -72,7 +73,7 @@ class SelectPointsModal extends Component {
                         </div>
                     }
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

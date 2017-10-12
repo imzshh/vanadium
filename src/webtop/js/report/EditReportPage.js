@@ -63,7 +63,7 @@ class EditReportPage extends Component {
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
         this.keyBoardType = null;
-        this.cacheReportTemplateVersions = {};  //监听报告版本，用于ctrl+z的回退事件
+        this.cacheReportTemplateVersions = [];  //监听报告版本，用于ctrl+z的回退事件
         this.cacheReportTemplateInitInfo = null;  //缓存报告的初始版本
         this.boxSelectInitPositio = null;
         this.IsPasteComponents = false;
@@ -332,29 +332,12 @@ class EditReportPage extends Component {
     }
 
     listenBackReportEdit(){
-        const {reportTpl,pageType,currentPageIndex,isUpdateFormParams} = this.state;
-        const reportTemplateVersions = this.cacheReportTemplateVersions;
-        let pageVersions = [];
-        if(pageType == 'mastPage'){
-            pageVersions = reportTemplateVersions && reportTemplateVersions.mastPageVersions && reportTemplateVersions.mastPageVersions[currentPageIndex];
-        }else {
-            pageVersions = reportTemplateVersions && reportTemplateVersions.pageVersions && reportTemplateVersions.pageVersions[currentPageIndex];
-        }
-        if(pageVersions && pageVersions.length){
-            const page = pageVersions.shift();
-            const tpl = objectUtility.deepCloneObject(reportTpl);
-            if(pageType == 'mastPage'){
-                tpl && tpl.mastPages && (tpl.mastPages[currentPageIndex] = page);
-                reportTemplateVersions.mastPageVersions[currentPageIndex] = pageVersions;
-            }else {
-                tpl && tpl.pages && (tpl.pages[currentPageIndex] = page);
-                reportTemplateVersions.pageVersions[currentPageIndex] = pageVersions;
-            }
+        const reportTemplateVersions = this.cacheReportTemplateVersions || [];
+        if(reportTemplateVersions && reportTemplateVersions.length){
+            const lastState = reportTemplateVersions.shift();
+            const tpl = lastState && lastState.reportTpl;
             this.cacheReportTemplateVersions = reportTemplateVersions;
-            this.setState({
-                reportTpl: tpl,
-                isUpdateFormParams: !isUpdateFormParams,
-            });
+            this.setState(lastState);
         }
     }
 
@@ -370,6 +353,8 @@ class EditReportPage extends Component {
                 return;
             }
             if(e.keyCode == 90 && this.ctrlKeyBoardState){
+                e.preventDefault();
+                e.stopPropagation();
                 this.listenBackReportEdit();
                 return;
             }
@@ -508,7 +493,7 @@ class EditReportPage extends Component {
         const {isUpdateFormParams} = this.state;
         const {pages} = reportTpl || {};
         const total = pages && pages.length;
-        this.resetSortReportTemplateVersionCaches(pageIndex,oldIndex);
+        this.setReportTemplateVersionCaches();
         this.setState({
             currentPageIndex: pageIndex,
             currentPageInfo: {pageNum: pageIndex+1,total: total || 1},
@@ -527,6 +512,7 @@ class EditReportPage extends Component {
         if(info){
             updateState.currentPageInfo = info;
         }
+        this.setReportTemplateVersionCaches();
         this.setState(updateState);
     }
 
@@ -539,7 +525,7 @@ class EditReportPage extends Component {
         if(info){
             updateState.currentPageInfo = info;
         }
-        this.deleteReportTemplateVersionCacheByPageIndex(oldIndex);
+        this.setReportTemplateVersionCaches();
         this.setState(updateState);
     }
     /*---------------------------------- page setting end ---------------------------------*/
@@ -554,73 +540,14 @@ class EditReportPage extends Component {
     /*---------------------------------- init report setting end ---------------------------------*/
 
     /*---------------------------------- operation back setting start ---------------------------------*/
-    setReportTemplateVersionCaches(currentPage){
-         const { reportTpl, currentPageIndex, pageType } = this.state;
-        const { pages, mastPages } = objectUtility.deepCloneObject(reportTpl) || {};
-        const { pageVersions={}, mastPageVersions={} } = this.cacheReportTemplateVersions || {};
-        let currentPageVersion = null;
-        if(pageType == 'mastPage'){
-            !currentPage && (currentPage = mastPages && mastPages[currentPageIndex]);
-            currentPageVersion =  mastPageVersions[currentPageIndex] || [];
-        }else if(pageType == 'page'){
-            !currentPage && (currentPage = pages && pages[currentPageIndex]);
-            currentPageVersion =  pageVersions[currentPageIndex] || [];
+    setReportTemplateVersionCaches(currentState){
+        const cacheTplVersions = this.cacheReportTemplateVersions || [];
+        const cacheState = objectUtility.deepCloneObject(currentState || this.state);
+        cacheTplVersions.unshift(cacheState);
+        if(cacheTplVersions.length >= 50){
+            cacheTplVersions.pop();
         }
-        if(currentPage){
-            currentPage = objectUtility.deepCloneObject(currentPage);
-            const len = currentPageVersion.length;
-            currentPageVersion.unshift(currentPage);
-            if(len >= 50){
-                currentPageVersion.pop();
-            }
-            if(pageType == 'mastPage'){
-                mastPageVersions[currentPageIndex] = currentPageVersion;
-            }else if(pageType == 'page'){
-                pageVersions[currentPageIndex] = currentPageVersion;
-            }
-            this.cacheReportTemplateVersions = {
-                pageVersions: pageVersions,
-                mastPageVersions: mastPageVersions
-            };
-        }
-    }
-
-    resetSortReportTemplateVersionCaches(index,oldIndex){
-         const {pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        const { mastPageVersions, pageVersions } = reportTplVersions;
-        if(pageType == 'mastPage'){
-            if(reportTplVersions && mastPageVersions){
-                const currentPageVersions =  reportTplVersions.mastPageVersions[oldIndex] || [];
-                const nextPageVersions = reportTplVersions.mastPageVersions[index] || [];
-                reportTplVersions.mastPageVersions[index] = currentPageVersions;
-                reportTplVersions.mastPageVersions[oldIndex] = nextPageVersions;
-            }
-        }else if(pageType == 'page'){
-            if(reportTplVersions && pageVersions){
-                const currentPageVersions =  reportTplVersions.pageVersions[oldIndex] || [];
-                const nextPageVersions = reportTplVersions.pageVersions[index] || [];
-                reportTplVersions.pageVersions[index] = currentPageVersions;
-                reportTplVersions.pageVersions[oldIndex] = nextPageVersions;
-            }
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
-    }
-
-    deleteReportTemplateVersionCacheByPageIndex(pageIndex){
-         const {pageType} = this.state;
-        const reportTplVersions = this.cacheReportTemplateVersions || {};
-        const { mastPageVersions, pageVersions } = reportTplVersions;
-        if(pageType == 'mastPage'){
-            if(mastPageVersions && mastPageVersions.length > pageIndex){
-                reportTplVersions.mastPageVersions.splice(pageIndex,1);
-            }
-        }else if(pageType == 'page'){
-            if(pageVersions && pageVersions.length > pageIndex){
-                reportTplVersions.pageVersions.splice(pageIndex,1);
-            }
-        }
-        this.cacheReportTemplateVersions = reportTplVersions;
+        this.cacheReportTemplateVersions = cacheTplVersions;
     }
     /*---------------------------------- operation back setting end ---------------------------------*/
 
@@ -774,13 +701,15 @@ class EditReportPage extends Component {
             title: lang.sureDeleteDataSource(name),
             onOk: () => {
                 const {reportTpl,isUpdateFormParams} = this.state;
+                this.setReportTemplateVersionCaches();
                 const {dataSources} = reportTpl || {};
                 let newDataSources = {};
                 if(dataSources){
                     newDataSources = objectUtility.deepCloneObject(dataSources);
                 }
                 delete newDataSources[key];
-                const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
+                let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+                tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
                 this.setState({
                     reportTpl: tpl,
                     currentComponentKey: null,
@@ -793,13 +722,15 @@ class EditReportPage extends Component {
 
     handleDataSourcesFormChange(dataSource){
         const {reportTpl,isUpdateFormParams} = this.state;
+        this.setReportTemplateVersionCaches();
         const {dataSources} = reportTpl || {};
         let newDataSources = {};
         if(dataSources){
             newDataSources = objectUtility.deepCloneObject(dataSources);
         }
         newDataSources["_"+dataSource.id] = dataSource;
-        const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
+        let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
         this.setState({
             reportTpl: tpl,
             currentComponentKey: "_" + dataSource.id,
@@ -908,8 +839,10 @@ class EditReportPage extends Component {
         const {pages,dataSources,mastPages} = tpl || {};
         let style = {};
         if(tabKey == 'dataSources' && currentComponentKey){
-            dataSources[currentComponentKey].attributes = attrs;
-            tpl.dataSources = Object.assign({},dataSources);
+            this.setReportTemplateVersionCaches();
+            const newDataSources = dataSources && objectUtility.deepCloneObject(dataSources);
+            newDataSources && (newDataSources[currentComponentKey].attributes = attrs);
+            tpl.dataSources = newDataSources;
         }
         if(tabKey == 'components' && currentComponentKey){
             this.setReportTemplateVersionCaches();
@@ -981,12 +914,7 @@ class EditReportPage extends Component {
     handleListenZoomComponent(e,type,style){
         e = e || window.event;
         this.zoomComponentType = type;
-        const {reportTpl,currentPageIndex,pageType} = this.state;
-        if(pageType == 'mastPage'){
-            this.cacheReportTemplateInitInfo = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-        }else{
-            this.cacheReportTemplateInitInfo = reportTpl.pages && reportTpl.pages[currentPageIndex];
-        }
+        this.cacheReportTemplateInitInfo = this.state;
         if(e.button === 2){
             return false;
         }
@@ -1038,15 +966,11 @@ class EditReportPage extends Component {
         if(this.isComponentInputState){
             return false;
         }
-        const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
+        const {selectedComponents} = this.state;
         e = e || window.event;
         e.stopPropagation();
         this.isComponentMove = true;
-        if(pageType == 'mastPage'){
-            this.cacheReportTemplateInitInfo = reportTpl.mastPages && reportTpl.mastPages[currentPageIndex];
-        }else{
-            this.cacheReportTemplateInitInfo = reportTpl.pages && reportTpl.pages[currentPageIndex];
-        }
+        this.cacheReportTemplateInitInfo = this.state;
         if(e.button === 2){
             this.rightClickObj = "component";
             this.setRightClickEvent(e,item,index);
@@ -1411,8 +1335,8 @@ class EditReportPage extends Component {
             if(this.isComponentInputState){
                 return;
             }
-            const currentPage = this.cacheReportTemplateInitInfo;
-            currentPage && this.setReportTemplateVersionCaches(currentPage);
+            const currentState = this.cacheReportTemplateInitInfo;
+            currentState && this.setReportTemplateVersionCaches(currentState);
         }
         e.preventDefault();
          if(this.boxSelectInitPosition){
@@ -2072,7 +1996,7 @@ class EditReportPage extends Component {
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
-                this.cacheReportTemplateVersions = {};
+                this.cacheReportTemplateVersions = [];
                 message.success(lang.editSuccessfully);
             }
         }).then(() => {

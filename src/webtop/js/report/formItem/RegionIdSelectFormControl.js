@@ -4,8 +4,9 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
-import {Button,Icon,Modal,Tree} from 'antd';
 
+import ModalControl from '../../components/ModalControl';
+import {Button,Icon,Modal,Tree} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class RegionIdSelectFormControl extends Component {
@@ -63,14 +64,14 @@ class RegionIdSelectFormControl extends Component {
         }
         return (
             <div className="v-display-inline">
-                <Modal maskClosable={false} title={lang.selectRegion} visible={modalVisible}
+                <ModalControl maskClosable={false} title={lang.selectRegion} visible={modalVisible}
                        onCancel={this.handleHideModal.bind(this)} onOk={this.handleSureSelectedRegion.bind(this)}>
                        <div className="v-normal-modal">
                             <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
                                 {nodes}
                             </Tree>
                        </div>
-                </Modal>
+                </ModalControl>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>

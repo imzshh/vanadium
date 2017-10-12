@@ -7,6 +7,8 @@ import {Button,message,Input,Modal,Table} from 'antd';
 
 import {importDimensions} from '../apis/dimensionsApi';
 
+import ModalControl from './ModalControl';
+
 class LeadDimensionsMessage extends Component {
 
     constructor(props){
@@ -109,7 +111,7 @@ class LeadDimensionsMessage extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
+            <ModalControl maskClosable={false} title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
                     onCancel={this.handleLeadDimensionsMessageCancel.bind(this)}>
                 <div className="v-lead-dimension-modal">
                     <ul className="v-select-lead-file">
@@ -130,7 +132,7 @@ class LeadDimensionsMessage extends Component {
                         <Table {...tableParams} size='middle'/>
                     </div>
                 </div>
-            </Modal>
+            </ModalControl>
         )
     }
 

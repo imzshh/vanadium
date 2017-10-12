@@ -58,19 +58,9 @@ class PartSizeQualificationRateControl extends Component {
         if(modelId){
             const part = parts && parts.find(item => item.get('id') == modelId);
             if(part){
-                let regionCode = '';
-                if(regionIdOfPart){
-                    const regions = part.get('regions');
-                    const region = regions.find(item => item.get('id') == regionIdOfPart);
-                    region && (regionCode = region.get('code')); 
-                }
                 const project = projects.find(item => item.get('id') == part.get('projectId'));
                 const plant = plants.find(item => item.get('id') == part.get('plantId'));
-                if(regionCode){
-                    title = `${project.get('code')} ${part.get('code')} ${regionCode} 合格率_${plant.get('code')}\n${regionCode} Pass Rate Chart of ${project.get('code')} ${part.get('code')}_${plant.get('code')}`;
-                }else{
-                    title = `${part.get('code')} ${regionCode} 合格率_${plant.get('code')}\nPass Rate Chart of ${project.get('code')} ${part.get('code')}_${plant.get('code')}`;
-                }
+                title = `${project.get('code')} ${part.get('name')} 常规尺寸/功能尺寸合格率_${plant.get('name')}\nPMP/FM PassRate Chart of ${project.get('code')} ${part.get('name')}_${plant.get('code')}`;
             }
         }
 
