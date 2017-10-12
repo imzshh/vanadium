@@ -6,7 +6,7 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import LoadingControl from 'LoadingControl';
-import {Button, Menu, message, Modal, Form, Input, Select} from 'antd';
+import {Button, Menu, message, Modal, Form, Input, InputNumber, Select} from 'antd';
 const FormItem = Form.Item;
 const MenuItem = Menu.Item;
 const confirm = Modal.confirm;
@@ -31,7 +31,7 @@ class PlantManagementPage extends Component{
     render(){
         const {lang, plants} = this.props;
         const {plantId} = this.props.params;
-        const {plantCode, plantName, plantCategory, isSubmitting, isDeleting, isPlantsLoading} = this.state;
+        const {plantCode, plantName, plantOrder, plantCategory, isSubmitting, isDeleting, isPlantsLoading} = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -84,6 +84,9 @@ class PlantManagementPage extends Component{
                             <FormItem {...formItemLayout} label={lang.name} required>
                                 <Input value={plantName} onChange={this.handleListenNameChange.bind(this)}/>
                             </FormItem>
+                            <FormItem {...formItemLayout} label={lang.order} required>
+                                <InputNumber value={plantOrder} onChange={this.handleListenOrderChange.bind(this)}/>
+                            </FormItem>
                             <FormItem {...btnLayout}>
                                 <Button type="primary" loading={isSubmitting} disabled={isSubmitting} onClick={this.handlerSavePlantSetting.bind(this)}>{lang.save}</Button>
                             </FormItem>
@@ -133,6 +136,7 @@ class PlantManagementPage extends Component{
             this.setState({
                 plantCode: plant.get('code'),
                 plantName: plant.get('name'),
+                plantOrder: plant.get('order'),
                 plantCategory: plant.get('category') || 'MotorFactory',
             });
         }
@@ -157,6 +161,12 @@ class PlantManagementPage extends Component{
     handleListenNameChange(e){
         this.setState({
             plantName: e.target.value,
+        });
+    }
+
+    handleListenOrderChange(value){
+        this.setState({
+            plantOrder: value,
         });
     }
 
@@ -207,6 +217,7 @@ class PlantManagementPage extends Component{
                 this.setState({
                     plantCode: null,
                     plantName: null,
+                    plantOrder: 0,
                     plantCategory: null,
                     isDeleting: false
                 });
@@ -228,7 +239,7 @@ class PlantManagementPage extends Component{
     handlerSavePlantSetting(){
         const {lang} = this.props;
         const {plantId} = this.props.params;
-        const {plantCode, plantName, plantCategory, isSubmitting} = this.state;
+        const {plantCode, plantName, plantOrder, plantCategory, isSubmitting} = this.state;
         if(!plantCategory){
             message.error(lang.noSettingType);
             return;
@@ -244,6 +255,7 @@ class PlantManagementPage extends Component{
         const plant = {
             code: plantCode,
             name: plantName,
+            order: plantOrder,
             category: plantCategory,
         };
         const options = {
