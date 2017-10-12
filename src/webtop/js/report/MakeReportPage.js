@@ -1105,6 +1105,9 @@ class MakeReportPage extends Component {
         }
         const {selectedComponents} = this.state;
         e = e || window.event;
+        if(this.keyBoardType == 16){
+            e.preventDefault();
+        }
         e.stopPropagation();
         this.isComponentMove = true;
         this.cacheReportTemplateInitInfo = this.state;
