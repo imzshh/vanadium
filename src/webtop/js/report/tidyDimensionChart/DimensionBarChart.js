@@ -122,7 +122,7 @@ class DimensionBarChart extends Component {
                 }
                 metrics && metrics.forEach((metric) => {
                     if (metric.dimensionId == dimension.id) {
-                        let value = metric.deviation || 8;
+                        let value = metric.deviation || 0;
                         if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                             let barColor = webtopUtility.getGreenColor();
                             if(chartUtility.isSpecToleranceSet(tolerance) && value > tolerance.SpecUpper){
@@ -159,7 +159,7 @@ class DimensionBarChart extends Component {
                     for(let i=0; i < 14 - dataLength; i++){
                         chartData.push({
                             name: '',
-                            deviation: -4,
+                            deviation: '',
                             barColor: null,
                             overTolerance: 0
                         });
