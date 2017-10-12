@@ -129,3 +129,37 @@
 .v-attribute-icon-wrapper {
   margin-left: 20px;
 }
+
+.v-import-report-page-modal {
+    
+  .v-modal-tools {
+     height: 40px;
+     line-height: 40px;
+     padding: 0 8px;
+     border: 1px solid $border-color;
+  }
+
+  .v-report-page-list {
+     height: 200px;
+     overflow: auto;
+
+     &-item {
+       font-size: 12px;
+       line-height: 1.5;
+       padding: 5px 8px;
+       cursor: pointer;
+
+       &-icon {
+          margin: 0 10px;
+          font-size: 14px;
+          &-selected {
+            color: $primary-color;
+          }
+       }
+
+       &:hover {
+         background-color: $selected-background-color;
+       }
+     }
+  }
+}

@@ -10,6 +10,7 @@ const SubMenu = Menu.SubMenu;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import FontAwesome from '../components/FontAwesome';
+import SelectOtherReportPageModal from './SelectOtherReportPageModal';
 import {getMastPageInitConfig} from './mastPageFormInitConfig';
 import {getPageInitConfig} from './pageFormInitConfig';
 
@@ -19,14 +20,15 @@ class ReportHeaderToolControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            reportName: props.name || ''
+            reportName: props.name || '',
+            selectReportPageModalVisible: false
         };
     }
 
     render(){
         const {lang,reportTpl,pageIndex,state,parts,appState,pageType,pageComponents} = this.props;
         const {partId} = this.props.params;
-        const {reportName} = this.state;
+        const { reportName, selectReportPageModalVisible } = this.state;
         const {pages,mastPages} = reportTpl || {};
         let pageCount = 1;
         let pageNum = 1;
@@ -142,6 +144,14 @@ class ReportHeaderToolControl extends Component {
                         <span><FontAwesome type="files-o"/></span>
                     </Tooltip>
                 </li>
+                <li className="v-header-tool-li" onClick={this.handleImportReportPages.bind(this)}>
+                    <Tooltip placement="top" title={lang.importReportPage}>
+                        <span><FontAwesome type="paste"/></span>
+                    </Tooltip>
+                    <SelectOtherReportPageModal visible={selectReportPageModalVisible} pageType={pageType}
+                                onCancel={this.handleCancelSelectReportPageModal.bind(this)} 
+                                onConfirm={this.handleSelectReportPage.bind(this)}/>
+                </li>
                 <li className={pageCount == 1 ? "v-header-tool-li v-handle-not-allowed" : 'v-header-tool-li'} onClick={this.handleDeleteReportPage.bind(this)}>
                     <Tooltip placement="top" title={pageCount == 1 ? lang.lastPage : lang.deleteReportPage}>
                         <span><FontAwesome type="trash-o"/></span>
@@ -191,6 +201,41 @@ class ReportHeaderToolControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleImportReportPages(){
+        this.setState({
+            selectReportPageModalVisible: true
+        });
+    }
+
+    handleSelectReportPage(addPages,addMastPages){
+        this.setState({
+            selectReportPageModalVisible: false
+        },() => {
+            const {reportTpl,pageType,lang,pageIndex} = this.props;
+            const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+            const {pages,mastPages} = tpl;
+            let id = uuid.v1();
+            let total = 1;
+            if(addMastPages && addMastPages.length){
+                const currentMastPages = [].concat(mastPages,addMastPages);
+                total = currentMastPages && currentMastPages.length;
+                tpl.mastPages = currentMastPages;
+            }
+            if(pageType != 'mastPage' && addPages && addPages.length){
+                const currentPages = [].concat(pages,addPages);
+                total = currentPages && currentPages.length;
+                tpl.pages = currentPages;
+            }
+            this.handleChangeReport(tpl,pageIndex+1,{total:total,pageNum:pageIndex+2});
+        });
+    }
+
+    handleCancelSelectReportPageModal(){
+        this.setState({
+            selectReportPageModalVisible: false
+        });
     }
 
     handleMoveComponentLevel(item){
