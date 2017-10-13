@@ -7,10 +7,11 @@ export function getParams() {
     const theRequest = {};
     if (url.indexOf("?") != -1) {
         const str = url.split('?');
-        const strs = str[1].split("&");
-        for(let i = 0; i < strs.length; i ++) {
-            if(strs[i].split("=")[0] != '_k'){
-                theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+        const nameValuePairs = str[1].split("&");
+        for(let i = 0; i < nameValuePairs.length; i ++) {
+            let nameValueParts = nameValuePairs[i].split("=");
+            if(nameValueParts[0] != '_k'){
+                theRequest[decodeURIComponent(nameValueParts[0])] = decodeURIComponent(nameValueParts[1]);
             }
         }
     }
