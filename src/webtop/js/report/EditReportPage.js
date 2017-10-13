@@ -968,6 +968,9 @@ class EditReportPage extends Component {
         }
         const {selectedComponents} = this.state;
         e = e || window.event;
+        if(this.keyBoardType == 16){
+            e.preventDefault();
+        }
         e.stopPropagation();
         this.isComponentMove = true;
         this.cacheReportTemplateInitInfo = this.state;
@@ -1657,11 +1660,13 @@ class EditReportPage extends Component {
                 pages[currentPageIndex].components = pageComponents;
                 tpl.pages = pages;
             }
+            this.componentItem = null;
             this.setState({
                 reportTpl: tpl,
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
+                componentItemType: ''
             });
         }
     }

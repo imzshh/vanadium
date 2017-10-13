@@ -1799,11 +1799,13 @@ class MakeReportPage extends Component {
                 pages[currentPageIndex].components = pageComponents;
                 tpl.pages = pages;
             }
+            this.componentItem = null;
             this.setState({
                 reportTpl: tpl,
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
+                componentItemType: ''
             },() => {
                 this.cacheTemplateInNew(tpl);
             });
