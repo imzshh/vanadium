@@ -218,7 +218,7 @@ class ReportHeaderToolControl extends Component {
             const {pages,mastPages} = tpl;
             let id = uuid.v1();
             let total = 1;
-            if(addMastPages && addMastPages.length){
+            if(pageType == 'mastPage' && addMastPages && addMastPages.length){
                 const currentMastPages = [].concat(mastPages,addMastPages);
                 total = currentMastPages && currentMastPages.length;
                 tpl.mastPages = currentMastPages;

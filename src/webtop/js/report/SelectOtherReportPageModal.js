@@ -29,14 +29,18 @@ class SelectOtherReportPageModal extends Component {
     render() {
         const { lang, visible, pageType } = this.props;
         const { partValue, allReports={}, reportValue, selectedReportPages } = this.state;
-        const reportsInPart = partValue && allReports[partValue] || [];
+        const partKeys = partValue && partValue.split('_') || [];
+        let reportsInPart = [];
+        if(partKeys[0] == 'part' && partKeys[1]){
+            reportsInPart = allReports[partKeys[1]] || [];
+        }
 
         const partDataSources = this.parseParts();
 
         let reportPages = [];
         if(reportValue && reportsInPart){
             const report = reportsInPart.find(item => item.id == reportValue);
-            let detail = report.detail;
+            let detail = report && report.detail || {};
             if (report && typeUtility.isString(detail)) {
                 detail = jsonUtility.parse(detail);
             }
@@ -46,23 +50,27 @@ class SelectOtherReportPageModal extends Component {
                 reportPages = detail.pages || [];
             }
         }
-
+     
         return (
             <ModalControl visible={visible} title={lang.importReportPage}
                         onOk={this.handleConfirmSelectedPage.bind(this)}
                         onCancel={this.handleCancelSelectedPage.bind(this)}>
                 <div className="v-import-report-page-modal">
                     <div className="v-modal-tools">
-                        <TreeSelect allowClear={true} treeData={partDataSources} value={partValue || undefined} treeDefaultExpandAll
-                            placeholder={lang.selectPart} style={{ width: 200 }} dropdownStyle={{ maxHeight: 300, overflow: 'auto' }}
-                            treeNodeFilterProp="label" showSearch={true} onSelect={this.handleSelectPartChange.bind(this)} />
-                        <Select value={reportValue} onChange={this.handleSelectReport.bind(this)} style={{width: 200,marginLeft: 10}}>
-                            {
-                                reportsInPart.map(item => {
-                                    return <Option value={item.id} key={item.id}>{item.name}</Option>;
-                                })
-                            }
-                        </Select>
+                        <span>
+                            {lang.part}: <TreeSelect allowClear={true} treeData={partDataSources} value={partValue || undefined} treeDefaultExpandAll
+                                    placeholder={lang.selectPart} style={{ width: 200,marginRight: 10 }} dropdownStyle={{ maxHeight: 300, overflow: 'auto' }}
+                                    treeNodeFilterProp="label" showSearch={true} onSelect={this.handleSelectPartChange.bind(this)} />
+                        </span>
+                        <span>
+                            {lang.report}: <Select value={reportValue} placeholder={lang.selectReport} onChange={this.handleSelectReport.bind(this)} style={{width: 200}}>
+                                {
+                                    reportsInPart.map(item => {
+                                        return <Option value={item.id} key={item.id}>{item.name}</Option>;
+                                    })
+                                }
+                            </Select>
+                        </span>
                     </div>
                     <ul className="v-report-page-list">
                         {
@@ -102,11 +110,14 @@ class SelectOtherReportPageModal extends Component {
         this.isMountedComponent = false;
     }
 
-    handleSelectPartChange(partValue){
+    handleSelectPartChange(value,node){
         this.setState({
-            partValue: partValue
+            partValue: value
         },() => {
-            partValue && this.getReportList(partValue);
+            const keys = value.split('_');
+            if(keys[0] == 'part'){
+                keys[1] && this.getReportList(parseInt(keys[1],10));
+            }
         });
     }
 
@@ -133,11 +144,14 @@ class SelectOtherReportPageModal extends Component {
     handleConfirmSelectedPage(){
         const { onConfirm } = this.props;
         const { partValue, allReports={}, reportValue, selectedReportPages } = this.state;
-        const reportsInPart = partValue && allReports[partValue] || [];
+        const partKeys = partValue && partValue.split('_') || [];
         let selectedInfo = {};
-        if(reportValue && reportsInPart){
-            const report = reportsInPart.find(item => item.id == reportValue);
-            report.detail && (selectedInfo = this.adjustReportTemplates(report.detail));
+        if(partKeys[0] == 'part' && partKeys[1]){
+            const reportsInPart = allReports[partKeys[1]] || [];
+            if(reportValue && reportsInPart){
+                const report = reportsInPart.find(item => item.id == reportValue);
+                report.detail && (selectedInfo = this.adjustReportTemplates(report.detail));
+            }
         }
         onConfirm && onConfirm(selectedInfo.selectedPages || [],selectedInfo.selectedMastPages || []);
     }
@@ -178,14 +192,15 @@ class SelectOtherReportPageModal extends Component {
         }else{
             pages && pages.forEach(page => {
                 if(selectedReportPages && selectedReportPages.indexOf(page.id) != -1){
-                    selectedPages.push(page);
                     const { attributes={} } = page || {};
-                    const masterValue = attributes.master && attributes.master.value;
-                    if(masterValue){
-                        const masterPage = mastPages && mastPages.find(item => item.id == masterValue);
-                        const selectedMastPage = selectedMastPages.find(item => item.id == masterValue);
-                        !selectedMastPage && masterPage && selectedMastPages.push(masterPage);
-                    }
+                    attributes.master && (attributes.master.value = '');
+                    selectedPages.push(page);
+                    // const masterValue = attributes.master && attributes.master.value;
+                    // if(masterValue){
+                    //     const masterPage = mastPages && mastPages.find(item => item.id == masterValue);
+                    //     const selectedMastPage = selectedMastPages.find(item => item.id == masterValue);
+                    //     !selectedMastPage && masterPage && selectedMastPages.push(masterPage);
+                    // }
                 }
             });
         }
@@ -204,7 +219,7 @@ class SelectOtherReportPageModal extends Component {
             const partId = part.get('id');
             partsInProject.push({
                 label: partName,
-                value: partId,
+                value: "part_" + partId,
                 key: partId
             });
             projectObj[projectKey] = partsInProject;
@@ -219,7 +234,7 @@ class SelectOtherReportPageModal extends Component {
             projectsInPlant.push({
                 label: project.get('name'),
                 key: projectId,
-                value: projectId,
+                value: "project_" + projectId,
                 children: partsInProject,
                 disabled: true
             });
@@ -234,7 +249,7 @@ class SelectOtherReportPageModal extends Component {
             plantList.push({
                 label: plantName,
                 key: plantId,
-                value: plantId,
+                value: "plant_" + plantId,
                 children: projectsInPlant,
                 disabled: true
             });
