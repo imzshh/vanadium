@@ -266,8 +266,8 @@ class ReportHeaderToolControl extends Component {
             });
             if(topIndex != null && currentIndex != null && currentIndex != topIndex){
                 const currentComponent = newComponents[currentIndex];
-                newComponents[currentIndex] = newComponents[topIndex];
-                newComponents[topIndex] = currentComponent;
+                newComponents.splice(currentIndex,1);
+                newComponents.push(currentComponent);
                 onSort && onSort(newComponents,topIndex);
             }
         }
@@ -287,8 +287,8 @@ class ReportHeaderToolControl extends Component {
             });
             if(bottomIndex != null && currentIndex != null && currentIndex != bottomIndex){
                 const currentComponent = newComponents[currentIndex];
-                newComponents[currentIndex] = newComponents[bottomIndex];
-                newComponents[bottomIndex] = currentComponent;
+                newComponents.splice(currentIndex,1);
+                newComponents.unshift(currentComponent);
                 onSort && onSort(newComponents,bottomIndex);
             }
         }
