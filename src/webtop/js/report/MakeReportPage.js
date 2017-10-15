@@ -834,6 +834,12 @@ class MakeReportPage extends Component {
                 if(dataSources){
                     newDataSources = objectUtility.deepCloneObject(dataSources);
                 }
+                const reportDataSources = this.reportDataSources;
+                const deleteIndex = reportDataSources && reportDataSources.findIndex(source => key == "_"+source.id && name == source.name);
+                if(deleteIndex != -1){
+                    reportDataSources.splice(deleteIndex,1);
+                    this.reportDataSources = reportDataSources;
+                }
                 delete newDataSources[key];
                 let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
                 tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
