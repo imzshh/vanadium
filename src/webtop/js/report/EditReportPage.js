@@ -707,6 +707,12 @@ class EditReportPage extends Component {
                 if(dataSources){
                     newDataSources = objectUtility.deepCloneObject(dataSources);
                 }
+                const reportDataSources = this.reportDataSources;
+                const deleteIndex = reportDataSources && reportDataSources.findIndex(source => key == "_"+source.id && name == source.name);
+                if(deleteIndex != -1){
+                    reportDataSources.splice(deleteIndex,1);
+                    this.reportDataSources = reportDataSources;
+                }
                 delete newDataSources[key];
                 let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
                 tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
@@ -968,6 +974,9 @@ class EditReportPage extends Component {
         }
         const {selectedComponents} = this.state;
         e = e || window.event;
+        if(this.keyBoardType == 16){
+            e.preventDefault();
+        }
         e.stopPropagation();
         this.isComponentMove = true;
         this.cacheReportTemplateInitInfo = this.state;
@@ -1657,11 +1666,13 @@ class EditReportPage extends Component {
                 pages[currentPageIndex].components = pageComponents;
                 tpl.pages = pages;
             }
+            this.componentItem = null;
             this.setState({
                 reportTpl: tpl,
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
+                componentItemType: ''
             });
         }
     }

@@ -28,9 +28,12 @@ class YAxisTick extends Component {
         fontSize: 12, 
         fontFamily: 'Arial',
     };
+
+    const value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
+
    	return (
     	<g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={fontStyle}>{payload.value}</text>
+        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={fontStyle}>{value}</text>
       </g>
     );
   }
@@ -44,9 +47,10 @@ class CustomTooltip extends Component {
       const { payload, label } = this.props;
       const subPayload = payload[0] && payload[0].payload;
       const color = subPayload && subPayload.barColor;
+      const overTolerance = subPayload && subPayload.overTolerance;
       return (
         <div className="custom-tooltip v-custom-tooltip-container" >
-            <span className="v-custom-tooltip-mark" style={{backgroundColor: color}}></span>{`${title} : ${payload[0].value}`}
+            <span className="v-custom-tooltip-mark" style={{backgroundColor: color}}></span>{`${title} : ${overTolerance}`}
         </div>
       );
     }
@@ -76,7 +80,7 @@ class DimensionBarChart extends Component {
             <BarChart width={132} height={50} data={chartData} margin={{top: 2}}>
                 <XAxis dataKey='name' tick={<XAxisTick/>} height={20} interval={interval} tickSize={3}/>
                 <YAxis domain={[minValue,maxValue]} tick={<YAxisTick/>} width={20} tickSize={3} interval={0}/>
-                {isTooltip && <Tooltip wrapperStyle={{top: -30}} content={<CustomTooltip title={lang.deviation}/>}/>}
+                {isTooltip && <Tooltip wrapperStyle={{top: -30}} content={<CustomTooltip title={lang.overTolerance}/>}/>}
                 {maxValue && <ReferenceLine y={maxValue} stroke={blackColor}/>}
                 <ReferenceLine y={centerLine} stroke={blackColor}/>
                 <ReferenceLine y={specUpper} stroke={redColor} strokeDasharray="3 3" />
@@ -116,7 +120,7 @@ class DimensionBarChart extends Component {
                     specLower = tolerance.SpecLower || 0;
                     centerLine = (specUpper + specLower) / 2;
                 }
-                metrics && metrics.forEach(function (metric) {
+                metrics && metrics.forEach((metric) => {
                     if (metric.dimensionId == dimension.id) {
                         let value = metric.deviation || 0;
                         if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
@@ -130,19 +134,21 @@ class DimensionBarChart extends Component {
                             if(metric.flag == 4 || metric.flag == 8){
                                 barColor = webtopUtility.getGrayColor();
                             }
-                            const xValue = value && value > 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
                             chartData.push({
                                 name: xValue,
-                                deviation: value,
-                                barColor: barColor
+                                deviation: this.adjustDeviationValue(value,maxValue,minValue),
+                                barColor: barColor,
+                                overTolerance: this.parseOverTolerance(value,specLower,specUpper)
                             });
                             barColors.push(barColor);
                         }else{
-                            const xValue = value && value > 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
                             chartData.push({
                                 name: xValue,
-                                deviation: value,
-                                barColor: webtopUtility.getGrayColor()
+                                deviation: this.adjustDeviationValue(value,maxValue,minValue),
+                                barColor: webtopUtility.getGrayColor(),
+                                overTolerance: this.parseOverTolerance(value,specLower,specUpper)
                             });
                             barColors.push(webtopUtility.getGrayColor());
                         }
@@ -154,7 +160,8 @@ class DimensionBarChart extends Component {
                         chartData.push({
                             name: '',
                             deviation: '',
-                            barColor: null
+                            barColor: null,
+                            overTolerance: 0
                         });
                         barColors.push(webtopUtility.getGrayColor());
                     }
@@ -162,6 +169,32 @@ class DimensionBarChart extends Component {
             });
         }
         return {specUpper,specLower,barColors,chartData,maxValue,minValue,centerLine};
+    }
+
+    adjustDeviationValue(deviation,maxValue,minValue){
+        if(!deviation){
+            return deviation;
+        }
+        let adjustDeviation = deviation;
+        if(maxValue != null && deviation > 0 && deviation > maxValue){
+            adjustDeviation = maxValue;
+        }else if(minValue != null && deviation < 0 && deviation < minValue){
+            adjustDeviation = minValue;
+        }
+        return adjustDeviation;
+    }
+
+    parseOverTolerance(value,specLower=0,specUpper=0){
+        if(!value){
+            return 0;
+        }
+        if(value > 0 && (value - specUpper > 0)){
+            return (value - specUpper).toFixed(2);
+        }else if(value < 0 && (value - specLower < 0)){
+            return (specLower - value).toFixed(2);
+        }else{
+            return 0;
+        }
     }
 }
 

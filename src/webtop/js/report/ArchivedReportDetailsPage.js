@@ -50,10 +50,10 @@ class ArchivedReportDetailsPage extends Component {
         const reportNameItems = [];
         const pageLength = pages && pages.length || 1;
         pages && pages.forEach((page,index) => {
-            const pageAttributes = page.attributes && Object.assign({},page.attributes);
+            const pageAttributes = page.attributes && Object.assign({},page.attributes) || {};
 
             if(pageListVisible){
-                const pageName = page.pageName && page.pageName.value;
+                const pageName = pageAttributes.pageName && pageAttributes.pageName.value;
                 const itemClassName = index == pageIndex ? "v-archive-page-menu-item v-archive-page-menu-item-selected" : "v-archive-page-menu-item";
                 reportNameItems.push(<div className={itemClassName} onClick={() => this.handleSwitchPageNum(index)}>
                     {pageName || lang.definePageName(index + 1)}
