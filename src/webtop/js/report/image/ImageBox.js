@@ -28,10 +28,11 @@ class ImageBox extends Component {
         };
         let imageWidth = width && width - 2 * (1 + borderWidth);
         let imageHeight = height && height - 2 * (1 + borderWidth);
+
         return (
             <div className="v-background-color-white v-report-chart" style={imageStyle}>
                 {
-                    imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={imageWidth}
+                    imageData && typeUtility.isString(imageData) && <img ref="imageElement" src={imageData} alt="No image selected" width={imageWidth}
                                      height={imageHeight} className={imgClassName} style={imageStyle}/>
                 }
                 <LoadingControl isLoading={loadingImage} title={lang.uploading}/>
@@ -43,7 +44,7 @@ class ImageBox extends Component {
     componentDidMount(){
         this.isMountedImageFlag = true;
         const {componentState,onLoaded,params,repositories,listRepositories} = this.props;
-        if(!repositories){
+        if(!repositories && componentState != "export"){
             listRepositories();
         }
         const {imageData} = params || {};
@@ -54,9 +55,7 @@ class ImageBox extends Component {
                 this.uploadImageRequest(imageData);
             });
         }else{
-            if(componentState == "export"){
-                onLoaded && onLoaded();
-            }
+            this.listenImageLoaded();
         }
     }
 
@@ -72,15 +71,32 @@ class ImageBox extends Component {
                     this.uploadImageRequest(imageData);
                 });
             }else{
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
+                this.listenImageLoaded();
             }
         }
     }
 
     componentWillUnmount(){
         this.isMountedImageFlag = false;
+    }
+
+    listenImageLoaded(){
+        const {onLoaded,componentState} = this.props;
+        if(componentState == "export"){
+            const $image = this.refs.imageElement;
+            if(!$image){
+                onLoaded && onLoaded();
+                return;
+            }
+            this.imageLoadInterval = setInterval(() => {
+                if($image.complete){
+                    setTimeout(function() {
+                        onLoaded && onLoaded();
+                    }, 1000);
+                    clearInterval(this.imageLoadInterval);
+                }
+            },1000);
+        }
     }
 
     uploadImageRequest(file){

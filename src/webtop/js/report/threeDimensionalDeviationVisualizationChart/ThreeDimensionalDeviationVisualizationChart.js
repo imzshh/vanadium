@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
-// import * as THREE from 'three';
+import * as THREE from 'three';
 
 class ThreeDimensionalDeviationVisualizationChart extends Component {
 
@@ -49,8 +49,9 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                dataSource && this.initCanvas();
-                if(componentState == "export"){
+                if(componentState != "export"){
+                    dataSource && this.initCanvas();
+                }else{
                     onLoaded && onLoaded();
                 }
             }
@@ -72,14 +73,17 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const {dataSource,dataStatus,componentState,onLoaded,chartConfig} = this.props;
         const nextConfig = nextProps.chartConfig || {};
         if(nextProps.dataStatus != dataStatus && dataStatus != 100){
-            dataSource && this.initCanvas();
-            if(componentState == "export"){
+            if(componentState != "export"){
+                dataSource && this.initCanvas();
+            }else{
                 onLoaded && onLoaded();
             }
         }
         if(chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height){
             // this.initCanvas();
-            this.reRenderCanvas();
+            if(componentState != "export"){
+                this.reRenderCanvas();
+            }
         }
     }
 

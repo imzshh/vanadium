@@ -138,7 +138,7 @@ class DimensionAttributeTable extends Component {
                 <ul className={tableContentClassName} style={borderStyle}>
                     <li className="v-column-first v-table-ul-column">
                         {
-                            imageData && typeUtility.isString(imageData)? <img src={imageData} alt="No image selected" width={"100%"}
+                            imageData && typeUtility.isString(imageData)? <img ref="imageLogo" src={imageData} alt="No image selected" width={"100%"}
                                                 height={'100%'}/> :
                                 <div style={{width: "100%",height: "100%"}}>{lang.noSelectedImage}</div>
                         }
@@ -211,9 +211,9 @@ class DimensionAttributeTable extends Component {
 
     componentDidMount(){
         this.isMountedImageFlag = true;
-        const {repositories,listRepositories,componentState,onLoaded} = this.props;
+        const {repositories,listRepositories,componentState} = this.props;
         const {DataSourceName,imageData} = this.props.params || {};
-        if(!repositories){
+        if(!repositories && componentState != "export"){
             listRepositories();
         }
         if(imageData && typeUtility.isNormalObject(imageData)){
@@ -226,9 +226,7 @@ class DimensionAttributeTable extends Component {
         if(DataSourceName){
             this.initDataSourceSetting();
         }else{
-            if(componentState == "export"){
-                onLoaded && onLoaded();
-            }
+            this.listenImageLoaded();
         }
     }
 
@@ -244,11 +242,11 @@ class DimensionAttributeTable extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {params,componentState,dataStatus,onLoaded} = this.props;
+        const {params,dataStatus} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataStatus != nextProps.dataStatus && dataStatus != 100 && componentState == 'export'){
-                onLoaded && onLoaded();
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                this.listenImageLoaded();
             }
         }
         const {imageData} = this.props.params || {};
@@ -269,7 +267,7 @@ class DimensionAttributeTable extends Component {
     }
 
     initDataSourceSetting(){
-        const {componentState,onLoaded,dataStatus} = this.props;
+        const {dataStatus} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName && dataStatus != null){
             if(dataStatus == 100){
@@ -277,9 +275,7 @@ class DimensionAttributeTable extends Component {
                     isLoading: true
                 });
             }else{
-                if(componentState == "export"){
-                    onLoaded && onLoaded();
-                }
+                this.listenImageLoaded();
             }
         }
     }
@@ -294,6 +290,25 @@ class DimensionAttributeTable extends Component {
             };
         });
         return partObj;
+    }
+
+    listenImageLoaded(){
+        const {onLoaded,componentState} = this.props;
+        if(componentState == "export"){
+            const $image = this.refs.imageLogo;
+            if(!$image){
+                onLoaded && onLoaded();
+                return;
+            }
+            this.imageLogoLoadInterval = setInterval(() => {
+                if($image.complete){
+                    setTimeout(function() {
+                        onLoaded && onLoaded();
+                    }, 1000);
+                    clearInterval(this.imageLogoLoadInterval);
+                }
+            },1000);
+        }
     }
 
     uploadImageRequest(file){
