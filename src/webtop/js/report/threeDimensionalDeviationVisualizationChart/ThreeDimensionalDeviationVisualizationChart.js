@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
-// import * as THREE from 'three';
+import * as THREE from 'three';
 
 class ThreeDimensionalDeviationVisualizationChart extends Component {
 

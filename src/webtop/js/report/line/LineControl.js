@@ -10,7 +10,7 @@ import {getLineConfig} from './LineControlConfig';
 class LineControl extends Component {
 
     render() {
-        const {selected,isZoom,lang} = this.props;
+        const {selected,isZoom,lang,componentState} = this.props;
         const formConfig = getLineConfig(lang);
         let {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let halfLineWidth = lineWidth/2; 
@@ -73,8 +73,10 @@ class LineControl extends Component {
                 <svg width={`${itemWidth}px`} height={`${itemHeight}px`} className="v-svg-line">
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
                           onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
-                    <line x1={x1} y1={y1 - 5} x2={x2} y2={y2-5} style={lineAfter}
-                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
+                    {
+                        componentState != 'export' ? <line x1={x1} y1={y1 - 5} x2={x2} y2={y2-5} style={lineAfter}
+                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/> : []
+                    }
                 </svg>
                 <div className={linePointClassName} style={lineRightPointStyle}></div>
                 <div className={zoomClassName}>
