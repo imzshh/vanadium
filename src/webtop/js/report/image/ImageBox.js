@@ -84,6 +84,10 @@ class ImageBox extends Component {
         const {onLoaded,componentState} = this.props;
         if(componentState == "export"){
             const $image = this.refs.imageElement;
+            if(!$image){
+                onLoaded && onLoaded();
+                return;
+            }
             this.imageLoadInterval = setInterval(() => {
                 if($image.complete){
                     setTimeout(function() {
