@@ -876,6 +876,7 @@ export default {
     selectImage: '选择图片',
     selectInvert: '反选',
     selectLeftNode: '请先选择左侧节点',
+    selectMasterPage: '选择母版',
     selectOption: '选项',
     selectPart: '选择零件',
     selectPartOrRegion: '选择零件/区域',

@@ -214,6 +214,7 @@ class ArchivedReportDetailsPage extends Component {
 
     handleDownloadCurrentArchiveReport(){
         const {reportArchiveId} = this.props.params;
+        const {reportName} = this.state;
         const protocol = location.protocol;
         const host = location.host;
         let reportUrl = `/app/#/exportReports/reportArchive/${reportArchiveId}`;
@@ -223,7 +224,7 @@ class ArchivedReportDetailsPage extends Component {
                 reportUrl = `${protocol}//` + reportUrl;
             }
         }
-        let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}`;
+        let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
         if(host){
             exportPdfUrl = `${host}` + exportPdfUrl;
             if(protocol){

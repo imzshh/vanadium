@@ -66,23 +66,28 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const {dataStatus,isListenEvent,chartConfig = {}} = this.props;
         const nextConfig = nextProps.chartConfig || {};
         return dataStatus != nextProps.dataStatus || isListenEvent != nextProps.isListenEvent ||
-            chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height;
+            chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height ||
+            chartConfig.regionId != nextConfig.regionId;
     }
 
     componentDidUpdate(nextProps){
-        const {dataSource,dataStatus,componentState,onLoaded,chartConfig} = this.props;
+        const {dataSource,dataStatus,componentState,onLoaded,chartConfig,params} = this.props;
         const nextConfig = nextProps.chartConfig || {};
+        const isRerender = chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height;
+        const isUpdateData = chartConfig.regionId != nextConfig.regionId || params.DataSourceName != nextProps.params.DataSourceName;
         if(nextProps.dataStatus != dataStatus && dataStatus != 100){
             if(componentState != "export"){
                 dataSource && this.initCanvas();
             }else{
                 onLoaded && onLoaded();
             }
-        }
-        if(chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height){
-            // this.initCanvas();
+        }else{
             if(componentState != "export"){
-                this.reRenderCanvas();
+                if(isUpdateData){
+                    dataSource && this.initCanvas();
+                }else{
+                    isRerender && this.reRenderCanvas();
+                }
             }
         }
     }
@@ -206,6 +211,129 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         scene.add(cube);
     }
 
+    //获取有效的偏差值
+    getValidDeviation(featureX, featureY, featureZ) {
+        const deviations = [];
+        if(featureX && featureX.deviation) {
+            const deviationX = this.setDeviationLevel(featureX.deviation,featureX.upperTol,featureX.lowerTol);
+            deviations.push(Math.abs(deviationX));
+        }
+        if(featureY && featureY.deviation){
+            const deviationY = this.setDeviationLevel(featureY.deviation,featureY.upperTol,featureY.lowerTol);
+            deviations.push(Math.abs(deviationY));
+        }
+        if(featureZ && featureZ.deviation){
+            const deviationZ = this.setDeviationLevel(featureZ.deviation,featureZ.upperTol,featureZ.lowerTol);
+            deviations.push(Math.abs(deviationZ));
+        }
+        let validDeviation;
+        if(deviations.length){
+            validDeviation = Math.max.apply(this,deviations);
+        }
+        return validDeviation;
+    }
+
+    addCubes(){
+        this.scene.remove();
+        const pointsDistribution = {
+            levelOne: 0,
+            levelTwo: 0,
+            levelThree: 0,
+            levelFour: 0,
+            levelFive: 0,
+            levelSix: 0
+        };
+        let features = this.getFeaturesToRender();
+
+        var minPos = { x: 0, y: 0, z: 0 };
+        var maxPos = { x: 0, y: 0, z: 0 };
+        for (var featureCode in features) {
+            let feature = features[featureCode];
+            if (feature.X && feature.Y && feature.Z) {
+                if (feature.X.nominal < minPos.x) {
+                    minPos.x = feature.X.nominal;
+                }
+                if (feature.Y.nominal < minPos.y) {
+                    minPos.y = feature.Y.nominal;
+                }
+                if (feature.Z.nominal < minPos.z) {
+                    minPos.z = feature.Z.nominal;
+                }
+
+                if (feature.X.nominal > maxPos.x) {
+                    maxPos.x = feature.X.nominal;
+                }
+                if (feature.Y.nominal > maxPos.y) {
+                    maxPos.y = feature.Y.nominal;
+                }
+                if (feature.Z.nominal > maxPos.z) {
+                    maxPos.z = feature.Z.nominal;
+                }
+            }
+        }
+
+        var centerPos = {
+            x: (maxPos.x + minPos.x) / 2,
+            y: (maxPos.y + minPos.y) / 2,
+            z: (maxPos.z + minPos.z) / 2
+        };
+
+        for (let featureCode in features) {
+            let feature = features[featureCode];
+            if (feature.X && feature.Y && feature.Z) {
+                let color = this.colorGreen;
+
+                let maxDeviation = this.getValidDeviation(feature.X, feature.Y, feature.Z);
+                if(maxDeviation != null){
+                    if (
+                        feature.X.deviation < feature.X.lowerTol ||
+                        feature.X.deviation > feature.X.upperTol ||
+                        feature.Y.deviation < feature.Y.lowerTol ||
+                        feature.Y.deviation > feature.Y.upperTol ||
+                        feature.Z.deviation < feature.Z.lowerTol ||
+                        feature.Z.deviation > feature.Z.upperTol
+                    ) {
+                        color = this.colorRed;
+                        switch(maxDeviation){
+                            case 0.03:
+                                ++pointsDistribution.levelTwo;
+                                break;
+                            case 0.035:
+                                ++pointsDistribution.levelThree;
+                                break;
+                            case 0.04:
+                                ++pointsDistribution.levelFour;
+                                break;
+                            case 0.045:
+                                ++pointsDistribution.levelFive;
+                                break;
+                        }
+                    }else {
+                        maxDeviation = this.pointSize * 2;
+                        ++pointsDistribution.levelOne;
+                    }
+                }else {
+                    color = this.colorGray;
+                    maxDeviation = this.pointSize * 2;
+                    ++pointsDistribution.levelSix;
+                }
+                const pointX = feature.X.nominal - centerPos.x;
+                const pointY = feature.Y.nominal - centerPos.y;
+                const pointZ = feature.Z.nominal - centerPos.z;
+                this.addPoint(
+                    this.scene, {
+                        x: pointX,
+                        y: pointY,
+                        z: pointZ
+                    },
+                    maxDeviation,
+                    color
+                );
+            }
+        }
+        return pointsDistribution;
+    }
+
     extractDimensionCode(dimensionCode) {
         const pos = dimensionCode.indexOf("[");
         const featureCode = dimensionCode.substr(0, pos);
@@ -268,14 +396,6 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
     initCanvas() {
         const that = this;
-        const pointsDistribution = {
-            levelOne: 0,
-            levelTwo: 0,
-            levelThree: 0,
-            levelFour: 0,
-            levelFive: 0,
-            levelSix: 0
-        };
         const canvas = ReactDom.findDOMNode(this.refs.cv);
         canvas.onmousedown = this.onDocumentMouseDown.bind(this);
         canvas.onmousemove = this.onDocumentMouseMove.bind(this);
@@ -299,94 +419,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.camera = camera;
         scene.add(camera);
 
-        let features = this.getFeaturesToRender();
-
-        var minPos = { x: 0, y: 0, z: 0 };
-        var maxPos = { x: 0, y: 0, z: 0 };
-        for (var featureCode in features) {
-            let feature = features[featureCode];
-            if (feature.X && feature.Y && feature.Z) {
-                if (feature.X.nominal < minPos.x) {
-                    minPos.x = feature.X.nominal;
-                }
-                if (feature.Y.nominal < minPos.y) {
-                    minPos.y = feature.Y.nominal;
-                }
-                if (feature.Z.nominal < minPos.z) {
-                    minPos.z = feature.Z.nominal;
-                }
-
-                if (feature.X.nominal > maxPos.x) {
-                    maxPos.x = feature.X.nominal;
-                }
-                if (feature.Y.nominal > maxPos.y) {
-                    maxPos.y = feature.Y.nominal;
-                }
-                if (feature.Z.nominal > maxPos.z) {
-                    maxPos.z = feature.Z.nominal;
-                }
-            }
-        }
-
-        var centerPos = {
-            x: (maxPos.x + minPos.x) / 2,
-            y: (maxPos.y + minPos.y) / 2,
-            z: (maxPos.z + minPos.z) / 2
-        };
-
-        for (let featureCode in features) {
-            let feature = features[featureCode];
-            if (feature.X && feature.Y && feature.Z) {
-                let color = this.colorGreen;
-
-                let maxDeviation = getValidDeviation(feature.X, feature.Y, feature.Z);
-                if(maxDeviation != null){
-                    if (
-                        feature.X.deviation < feature.X.lowerTol ||
-                        feature.X.deviation > feature.X.upperTol ||
-                        feature.Y.deviation < feature.Y.lowerTol ||
-                        feature.Y.deviation > feature.Y.upperTol ||
-                        feature.Z.deviation < feature.Z.lowerTol ||
-                        feature.Z.deviation > feature.Z.upperTol
-                    ) {
-                        color = this.colorRed;
-                        switch(maxDeviation){
-                            case 0.03:
-                                ++pointsDistribution.levelTwo;
-                                break;
-                            case 0.035:
-                                ++pointsDistribution.levelThree;
-                                break;
-                            case 0.04:
-                                ++pointsDistribution.levelFour;
-                                break;
-                            case 0.045:
-                                ++pointsDistribution.levelFive;
-                                break;
-                        }
-                    }else {
-                        maxDeviation = this.pointSize * 2;
-                        ++pointsDistribution.levelOne;
-                    }
-                }else {
-                    color = this.colorGray;
-                    maxDeviation = this.pointSize * 2;
-                    ++pointsDistribution.levelSix;
-                }
-                const pointX = feature.X.nominal - centerPos.x;
-                const pointY = feature.Y.nominal - centerPos.y;
-                const pointZ = feature.Z.nominal - centerPos.z;
-                this.addPoint(
-                    scene, {
-                        x: pointX,
-                        y: pointY,
-                        z: pointZ
-                    },
-                    maxDeviation,
-                    color
-                );
-            }
-        }
+        const pointsDistribution = this.addCubes();
 
         // var floor = new THREE.Mesh(
         //     new THREE.PlaneGeometry(20, 20, 20, 20),
@@ -399,12 +432,10 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         scene.add(axisHelper);
 
         if ( this.hasWebGLRenderingContext(canvas) ) {
-            console.log('WebGL');
             this.renderer = new THREE.WebGLRenderer({
                 canvas: canvas
             });
         } else {
-            console.log('Canvas');
             scene.background = new THREE.Color(0xffffff);
             this.renderer = new THREE.CanvasRenderer({
                 canvas: canvas
@@ -415,27 +446,6 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         
         const { onLegend } =this.props;
         onLegend && onLegend(pointsDistribution);
-        //获取有效的偏差值
-        function getValidDeviation(featureX, featureY, featureZ) {
-            const deviations = [];
-            if(featureX && featureX.deviation) {
-                const deviationX = that.setDeviationLevel(featureX.deviation,featureX.upperTol,featureX.lowerTol);
-                deviations.push(Math.abs(deviationX));
-            }
-            if(featureY && featureY.deviation){
-                const deviationY = that.setDeviationLevel(featureY.deviation,featureY.upperTol,featureY.lowerTol);
-                deviations.push(Math.abs(deviationY));
-            }
-            if(featureZ && featureZ.deviation){
-                const deviationZ = that.setDeviationLevel(featureZ.deviation,featureZ.upperTol,featureZ.lowerTol);
-                deviations.push(Math.abs(deviationZ));
-            }
-            let validDeviation;
-            if(deviations.length){
-                validDeviation = Math.max.apply(this,deviations);
-            }
-            return validDeviation;
-        }
 
         // 缩放一个对象
         function scale(obj, rate) {

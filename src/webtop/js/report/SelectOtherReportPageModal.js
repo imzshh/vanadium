@@ -9,7 +9,7 @@ import {getPageInitConfig} from './pageFormInitConfig';
 
 import FontAwesome from "FontAwesome";
 import ModalControl from '../components/ModalControl';
-import { Select, TreeSelect, message } from 'antd';
+import { Select, Input, Button, TreeSelect, message } from 'antd';
 const Option = Select.Option;
 
 import * as reportApi from '../apis/reportApi';
@@ -21,14 +21,15 @@ class SelectOtherReportPageModal extends Component {
         this.state = {
             allReports: {},
             selectedReportPages: null,
-            reportValue: '',
-            partValue: ''
+            reportValue: undefined,
+            partValue: undefined,
+            masterValue: undefined
         }
     }
 
     render() {
         const { lang, visible, pageType } = this.props;
-        const { partValue, allReports={}, reportValue, selectedReportPages } = this.state;
+        const { partValue, allReports={}, reportValue, selectedReportPages, masterValue } = this.state;
         const partKeys = partValue && partValue.split('_') || [];
         let reportsInPart = [];
         if(partKeys[0] == 'part' && partKeys[1]){
@@ -38,23 +39,47 @@ class SelectOtherReportPageModal extends Component {
         const partDataSources = this.parseParts();
 
         let reportPages = [];
+        let mastPages = [];
         if(reportValue && reportsInPart){
             const report = reportsInPart.find(item => item.id == reportValue);
             let detail = report && report.detail || {};
             if (report && typeUtility.isString(detail)) {
                 detail = jsonUtility.parse(detail);
             }
+            mastPages = detail.mastPages || [];
             if(pageType == "mastPage"){
                 reportPages = detail.mastPages || [];
             }else{
                 reportPages = detail.pages || [];
             }
         }
+
+        const footerDOM = <div>
+            {
+                pageType != "mastPage" && <span style={{float: 'left'}}>
+                    <Select placeholder={lang.selectMasterPage} style={{width: 200}} value={masterValue} onChange={this.handleSelectMaster.bind(this)}>
+                        {
+                            mastPages && mastPages.map((item,index) => {
+                                const { id, attributes } = item;
+                                const attribute = attributes && attributes.find(attr => attr.name == "mastPageName");
+                                const title = attribute.value || lang.defineMastPageName(index + 1);
+                                return <Option key={id} value={id}>{title}</Option>;
+                            })
+                        }
+                    </Select>
+                </span>
+            }
+            <Button onClick={this.handleCancelSelectedPage.bind(this)}>
+                {lang.cancel}
+            </Button>
+            <Button type="primary" onClick={this.handleConfirmSelectedPage.bind(this)}>
+                {lang.confirm}
+            </Button>
+        </div>
      
         return (
-            <ModalControl visible={visible} title={lang.importReportPage}
-                        onOk={this.handleConfirmSelectedPage.bind(this)}
-                        onCancel={this.handleCancelSelectedPage.bind(this)}>
+            <ModalControl visible={visible} title={lang.importReportPage} footer={footerDOM}
+                onCancel={this.handleCancelSelectedPage.bind(this)}>
                 <div className="v-import-report-page-modal">
                     <div className="v-modal-tools">
                         <span>
@@ -108,6 +133,12 @@ class SelectOtherReportPageModal extends Component {
 
     componentWillUnmount(){
         this.isMountedComponent = false;
+    }
+
+    handleSelectMaster(value){
+        this.setState({
+            masterValue: value
+        });
     }
 
     handleSelectPartChange(value,node){
@@ -166,7 +197,7 @@ class SelectOtherReportPageModal extends Component {
             detail = jsonUtility.parse(detail);
         }
         const { lang, pageType } = this.props;
-        const { selectedReportPages } = this.state;
+        const { selectedReportPages=[], masterValue } = this.state;
         const mastPageConfig = getMastPageInitConfig(lang);
         const mastPageAttributes = {};
         mastPageConfig.forEach(config => {
@@ -190,6 +221,10 @@ class SelectOtherReportPageModal extends Component {
                 }
             });
         }else{
+            if(masterValue){
+                const mastPage = mastPages && mastPages.find(page => page.id == masterValue);
+                mastPage && selectedMastPages.push(mastPage);
+            }
             pages && pages.forEach(page => {
                 if(selectedReportPages && selectedReportPages.indexOf(page.id) != -1){
                     const { attributes={} } = page || {};

@@ -49,6 +49,7 @@ class LineControl extends Component {
         };
         if(selected && !isZoom){
             lineStyle.stroke = '#28489e';
+            lineRightPointStyle.backgroundColor = '#28489e';
         }
         if(lineType == 'dashed'){
             lineStyle.strokeDasharray = "5,5";
@@ -78,7 +79,7 @@ class LineControl extends Component {
                           onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/> : []
                     }
                 </svg>
-                <div className={linePointClassName} style={lineRightPointStyle}></div>
+                <div className={linePointClassName} style={lineRightPointStyle} onClick={this.handleSelectLine.bind(this)}></div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftStyle}
                         onMouseDown={(e) => this.handleZoomLineComponent(e,'left',componentStyle)}></div>

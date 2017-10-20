@@ -11,7 +11,7 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
         name: 'top',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 80
     },{
         groupName: lang.size,
         groupId: 1,
@@ -19,7 +19,7 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
         name: 'left',
         controlType: 'number',
         valueSource: 'specified',
-        value: 0
+        value: 140
     },{
         groupName: lang.size,
         groupId: 1,
@@ -27,7 +27,7 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 300
+        value: 690
     },{
         groupName: lang.size,
         groupId: 1,
@@ -35,7 +35,7 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 400
+        value: 920
     },
     //     {
     //     groupName: lang.border,
@@ -87,6 +87,14 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
             allowClear: true,
             type: 'dimensionChart'
         },
+        value: ''
+    },{
+        groupName: lang.region,
+        groupId: 7,
+        label: lang.region,
+        name: 'regionId',
+        controlType: 'region',
+        valueSource: 'specified',
         value: ''
     },{
         name: 'theta',
