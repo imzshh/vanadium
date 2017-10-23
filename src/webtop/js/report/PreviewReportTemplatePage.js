@@ -27,11 +27,13 @@ class PreviewReportTemplatePage extends Component {
     }
 
     render(){
+        const { isArchive } = this.props.params;
         const {reportTpl,isLoading} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
         const reportAttributes = attributes && Object.assign({},attributes);
+        const reportState = isArchive == 'true' ? 'archived' : 'export';
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
                 const reportItem = reportAttributes[reportItemKey];
@@ -60,16 +62,28 @@ class PreviewReportTemplatePage extends Component {
             const reportDataSources = this.reportDataSources;
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
-                                                          index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}
+                                                          index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             reportItems.push(<div className="v-report-canvas-placeholder"></div>);
         });
+
+        if(isArchive == 'true'){
+            return (
+                <div>
+                    {reportItems}
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state={reportState} urlParams={urlParams}
+                                                 reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                </div>
+            )
+        }
+
         if(isLoading){
             return (<div className="v-canvas-component-container">
                 <LoadingControl isLoading={isLoading}/>
             </div>)
         }
+        
         return (
             <div className="v-export-report">
                 {reportItems}

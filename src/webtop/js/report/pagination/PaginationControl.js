@@ -10,6 +10,11 @@ class PaginationControl extends Component {
 
     render() {
         const {selected,pageSetting,componentState,lang,isZoom} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+        
         const formConfig = getPaginationConfig(lang);
         const {top,left,width=50,fontSize,paginationType,horizontalAlignment,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const defaultStyle = {
@@ -64,7 +69,7 @@ class PaginationControl extends Component {
 
     componentDidMount(){
         const {onComponentLoaded,componentState} = this.props;
-        if(componentState == "export"){
+        if(componentState == "export" || componentState == "archived"){
             onComponentLoaded && onComponentLoaded();
         }
     }

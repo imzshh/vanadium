@@ -9,9 +9,7 @@ import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 class PartSizeQualificationRateDataSource extends Component {
 
     render(){
-        return (
-            <div></div>
-        )
+        return null
     }
 
     componentDidMount(){

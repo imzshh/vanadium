@@ -12,7 +12,6 @@ import {getHistogramChartConfig} from './histogramChart/HistogramChartControlCon
 import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
 import {getMeasuredValueInfoConfig} from './measuredValueInfo/MeasuredValueInfoControlConfig';
-import {getNodeConfig} from './node/NodeControlConfig';
 import {getPaginationConfig} from './pagination/PaginationControlConfig';
 import {getParetoChartConfig} from './paretoChart/ParetoChartControlConfig';
 import {getPartSizeQualificationRateChartConfig} from './partSizeQualificationRate/PartSizeQualificationRateControlConfig';
@@ -41,7 +40,6 @@ export function getFormConfig(lang,type) {
         'image': getImageConfig(lang),
         'line': getLineConfig(lang),
         'measuredValueInfo': getMeasuredValueInfoConfig(lang),
-        'node': getNodeConfig(lang),
         'pagination': getPaginationConfig(lang),
         'paretoChart': getParetoChartConfig(lang),
         'partSizeQualificationRate': getPartSizeQualificationRateChartConfig(lang),

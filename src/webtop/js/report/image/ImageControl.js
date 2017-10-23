@@ -21,6 +21,16 @@ class ImageControl extends Component {
         const {selected,componentState,isZoom,lang} = this.props;
         const formConfig = getImageConfig(lang);
         const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        
+        const imageParams = {width,height,imageData,borderColor,borderWidth,borderType};
+
+        if(componentState == 'archived'){
+            return (
+                <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
+                              onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
+            )
+        }
+
         const defaultStyle = {
             position: 'absolute',
             top: top,
@@ -29,6 +39,7 @@ class ImageControl extends Component {
             height: height,
             border: '1px solid #ffffff'
         };
+        
         let zoomClassName = 'v-hide-div';
         let componentClassName = '';
         if(selected){
@@ -37,7 +48,7 @@ class ImageControl extends Component {
         if(isZoom){
             zoomClassName = '';
         }
-        const imageParams = {width,height,imageData,borderColor,borderWidth,borderType};
+
         return (
             <div style={defaultStyle} className={componentClassName}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>

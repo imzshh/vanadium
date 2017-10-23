@@ -36,6 +36,11 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     render(){
+
+        if(this.props.componentState == 'archived'){
+            return null;
+        }
+
         const {width=400,height=300} = this.props.chartConfig || {};
         return (
             <canvas ref="cv" width={width} height={height}>
@@ -49,14 +54,14 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                if(componentState != "export"){
+                if(componentState != "export" && componentState != 'archived'){
                     dataSource && this.initCanvas();
                 }else{
                     onLoaded && onLoaded();
                 }
             }
         }else{
-            if(componentState == "export"){
+            if(componentState == "export" || componentState == 'archived'){
                 onLoaded && onLoaded();
             }
         }
@@ -76,13 +81,13 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const isRerender = chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height;
         const isUpdateData = chartConfig.regionId != nextConfig.regionId || params.DataSourceName != nextProps.params.DataSourceName;
         if(nextProps.dataStatus != dataStatus && dataStatus != 100){
-            if(componentState != "export"){
+            if(componentState != "export" && componentState != 'archived'){
                 dataSource && this.initCanvas();
             }else{
                 onLoaded && onLoaded();
             }
         }else{
-            if(componentState != "export"){
+            if(componentState != "export" && componentState != 'archived'){
                 if(isUpdateData){
                     dataSource && this.initCanvas();
                 }else{

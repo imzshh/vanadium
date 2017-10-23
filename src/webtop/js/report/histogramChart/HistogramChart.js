@@ -21,6 +21,11 @@ class HistogramChart extends Component {
 
     render() {
         const {componentState,lang,params,config,dataSource} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
@@ -44,6 +49,7 @@ class HistogramChart extends Component {
         if(componentState == 'export'){
             return <div ref="histogramChart" className='v-report-chart v-background-color-white' style={borderStyle}/>;
         }
+
         return (
             <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -55,19 +61,28 @@ class HistogramChart extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.histogramChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+        if(componentState != 'archived'){
+            this.myChart = echarts.init(this.refs.histogramChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setHistogramChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setHistogramChart();
+            }
+             
+            if(componentState  == "export" || componentState  == "archived"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getHistogramData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -83,19 +98,25 @@ class HistogramChart extends Component {
     componentDidUpdate(nextProps,nextState) {
         const {onLoaded,componentState,params,isMoving,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.histogramChart);
-        }
         if(isUpdateData){
             this.getHistogramData();
         }
-        if(isUpdateChart){
-            this.setHistogramChart();
+
+        if(componentState != 'archived'){
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.histogramChart);
+            }
+            if(isUpdateChart){
+                this.setHistogramChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

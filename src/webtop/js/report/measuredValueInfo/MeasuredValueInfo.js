@@ -10,7 +10,12 @@ import * as webtopUtility from '../../utilities/webtopUtility';
 class MeasuredValueInfo extends Component {
 
     render() {
-        const {dataSource,config,lang,selected,isMoving} = this.props;
+        const {dataSource,config,lang,selected,isMoving,componentState} = this.props;
+
+        if(componentState == "archived"){
+            return null;
+        }
+
         let actualValue = '';
         let deviationValue = '';
         let usValue = '';
@@ -109,12 +114,12 @@ class MeasuredValueInfo extends Component {
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                if(componentState == "export"){
+                if(componentState == "export" || componentState == 'archived'){
                     onLoaded && onLoaded();
                 }
             }
         }else{
-            if(componentState == "export"){
+            if(componentState == "export" || componentState == 'archived'){
                 onLoaded && onLoaded();
             }
         }
@@ -124,8 +129,10 @@ class MeasuredValueInfo extends Component {
         const {params,componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataStatus != nextProps.dataStatus && dataStatus != 100 && componentState == 'export'){
-                onLoaded && onLoaded();
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                if(componentState == 'export' || componentState == 'archived'){
+                    onLoaded && onLoaded();
+                }
             }
         }
     }

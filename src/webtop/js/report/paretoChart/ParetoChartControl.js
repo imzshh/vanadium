@@ -17,19 +17,6 @@ class ParetoChartControl extends Component {
         const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
         const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine,borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -40,6 +27,21 @@ class ParetoChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig}
+                             dataSource={chartData} dataStatus={dataStatus}
+                             onDataRequest={this.handleListenParetoChartDataRequest.bind(this)}
+                             onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig}
@@ -48,6 +50,13 @@ class ParetoChartControl extends Component {
                              onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveParetoChart.bind(this)} onClick={this.handleSelectParetoChart.bind(this)}>

@@ -16,20 +16,7 @@ class HistogramChartControl extends Component {
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {dimensionId,timeFrom,timeTo,codes,limit};
         const config = {borderColor,borderWidth,borderType};
-
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if (selected) {
-            className = 'v-primary-border';
-        }
-
+        
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -40,6 +27,23 @@ class HistogramChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <HistogramChart componentState={componentState} params={params} config={config}
+                                dataSource={chartData} dataStatus={dataStatus}
+                                onDataRequest={this.handleListenHistogramChartDataRequest.bind(this)}
+                                onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <HistogramChart componentState={componentState} params={params} config={config}
@@ -48,6 +52,13 @@ class HistogramChartControl extends Component {
                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if (selected) {
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveHistogramChart.bind(this)} onClick={this.handleSelectHistogramChart.bind(this)}>

@@ -30,6 +30,11 @@ class BoxPlotChart extends Component {
 
     render(){
         const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo, isMoving } = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const { isLoading, isInput, isExistDimension } = this.state;
         const { dimensionName } = params || {};
         const { borderColor, borderWidth, borderType, DataSourceName } = chartConfig || {};
@@ -112,16 +117,20 @@ class BoxPlotChart extends Component {
         this.setBoxPlotChart();
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                componentState  == "export" && onLoaded && onLoaded();
+                if(componentState  == "export" || componentState  == "archived"){
+                    onLoaded && onLoaded();
+                }
             }
         }else{
-            componentState  == "export" && onLoaded && onLoaded();
+            if(componentState  == "export" || componentState  == "archived"){
+                onLoaded && onLoaded();
+            }
         }
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState  != "archived" && dataStatus != this.props.dataStatus){
             this.setState({
                 isLoading: dataStatus == 100
             });
@@ -131,8 +140,10 @@ class BoxPlotChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,chartConfig,isMoving} = this.props;
         const {DataSourceName} = chartConfig || {};
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        if(componentState == "export" || componentState  == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

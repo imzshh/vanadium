@@ -17,19 +17,6 @@ class TendencyChartControl extends Component {
         const params = {dimensionId,timeFrom,timeTo,limit,codes};
         const config = {chartType,valueType,isShowNullValue,borderColor,borderWidth,borderType,DataSourceName};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let metricSet = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -54,6 +41,23 @@ class TendencyChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <TendencyChart componentState={componentState} params={params} chartConfig={config}
+                               dataSource={metricSet} dataStatus={dataStatus}
+                               onDataRequest={this.handleListenTendencyChartDataRequest.bind(this)}
+                               onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <TendencyChart componentState={componentState} params={params} chartConfig={config}
@@ -62,6 +66,13 @@ class TendencyChartControl extends Component {
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleMoveTendencyChart.bind(this)} onClick={this.handleSelectTendencyChart.bind(this)}>

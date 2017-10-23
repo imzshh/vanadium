@@ -18,19 +18,6 @@ class PartSizeQualificationRateControl extends Component {
             isUndeterminedSelected,timeFrom,timeTo,codes,limit};
         const config = {showFormatter,borderColor,borderWidth,borderType,DataSourceName};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if (selected) {
-            className = 'v-primary-border';
-        }
-
         let modelId = '';
         let regionIdOfPart = '';
         let title = '';
@@ -64,6 +51,23 @@ class PartSizeQualificationRateControl extends Component {
             }
         }
 
+        if(componentState == 'archived'){
+            return (
+                <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
+                                                dataStatus={dataStatus} dataSource={qualificationRateData} title={chartTitle || title}
+                                                onDataRequest={this.handleListenFMPassOfRateDataRequest.bind(this)}
+                                                onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
@@ -72,6 +76,13 @@ class PartSizeQualificationRateControl extends Component {
                                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if (selected) {
+            className = 'v-primary-border';
+        }
+        
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMovePartSizeQualificationRateChart.bind(this)}

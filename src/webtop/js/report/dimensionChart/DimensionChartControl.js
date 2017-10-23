@@ -17,12 +17,6 @@ class DimensionChartControl extends Component {
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit};
         const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType,statisticParams,DataSourceName};
 
-        const defaultStyle = {position: 'absolute',top,left};
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let metricSet = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -46,6 +40,21 @@ class DimensionChartControl extends Component {
                 }
             }
         });
+
+        if(componentState == 'archived'){
+            return (
+                <DimensionChart selected={selected} componentState={componentState} chartConfig={chartConfig} params={chartParams}
+                                dataStatus={dataStatus} isMoving={isMoving} dataSource={metricSet}
+                                onDataRequest={this.handleListenDimensionChartDataRequest.bind(this)}
+                                onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {position: 'absolute',top,left};
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
 
         return (
             <div style={defaultStyle} className={className} onMouseDown={this.handleMoveDimensionChart.bind(this)}

@@ -18,19 +18,6 @@ class DimensionAttributeControl extends Component {
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum,operator,client};
         const config = {borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            height: width * (1/15.5),
-            width
-        };
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-        const zoomClassName = isZoom ? "" : "v-hide-div";
-
         let tableData = null;
         let dataStatus = null;
         if(DataSourceName){
@@ -40,6 +27,38 @@ class DimensionAttributeControl extends Component {
                     tableData = item.data || {};
                 }
             });
+        }
+
+        if(componentState  == "archived"){
+            return (
+                <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
+                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
+                                         onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            height: width * (1/15.5),
+            width
+        };
+
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        const zoomClassName = isZoom ? "" : "v-hide-div";
+
+        if(componentState == "export"){
+            return (
+                <div style={defaultStyle} className={className}>
+                    <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
+                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
+                                         onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
+                </div>
+            )
         }
 
         return <div style={defaultStyle} className={className}>

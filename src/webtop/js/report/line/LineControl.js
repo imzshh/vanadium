@@ -11,6 +11,11 @@ class LineControl extends Component {
 
     render() {
         const {selected,isZoom,lang,componentState} = this.props;
+
+        if(componentState == "archived"){
+            return null;
+        }
+
         const formConfig = getLineConfig(lang);
         let {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor} = objectUtility.integratedReportComponentData(this.props,formConfig);
         let halfLineWidth = lineWidth/2; 
@@ -92,7 +97,7 @@ class LineControl extends Component {
 
     componentDidMount(){
         const {componentState,onComponentLoaded} = this.props;
-        if(componentState == "export"){
+        if(componentState == "export" || componentState == "archived"){
             onComponentLoaded && onComponentLoaded();
         }
     }

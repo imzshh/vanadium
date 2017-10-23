@@ -21,6 +21,11 @@ class SkeletonChart extends Component {
 
     render(){
         const {params,config,features,componentState,lang,dataSource} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
@@ -44,6 +49,7 @@ class SkeletonChart extends Component {
         if(componentState == 'export'){
             return <div ref="skeletonChart" className='v-report-chart' style={borderStyle}></div>
         }
+
         return (
             <div className='v-report-chart' style={borderStyle}>
                 <LoadingControl isLoading={isLoading} isOpacity={true}/>
@@ -56,19 +62,29 @@ class SkeletonChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.skeletonChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+
+        if(componentState != 'archived'){
+            this.myChart = echarts.init(this.refs.skeletonChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setSkeletonChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setSkeletonChart();
+            }
+            
+            if(componentState == "export" || componentState == "archived"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getSkeletonChartDataRequest();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != "archived" && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -84,20 +100,27 @@ class SkeletonChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,config,isMoving,dataSource,dataStatus,features} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualFeatures(features,nextProps.features);
-        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(config,nextProps.config);
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.skeletonChart);
-        }
+        
         if(isUpdateData){
             this.getSkeletonChartDataRequest();
         }
-        if(isUpdateChart){
-            this.setSkeletonChart();
+
+        if(componentState != 'archived'){
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(config,nextProps.config);
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.skeletonChart);
+            }
+            if(isUpdateChart){
+                this.setSkeletonChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

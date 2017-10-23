@@ -29,22 +29,9 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
         const chartParams = {DataSourceName};
         const chartConfig = {width, height, theta, phi, cameraDistance, regionId};
         const position = {top, left, width, height};
-
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width: width + 2,
-            height: height + 2,
-            border: `1px ${borderType} ${borderColor}`
-        };
+ 
         if(componentState && componentState != 'edit'){
             isEditSetting = true;
-        }
-        const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-container';
-        let className = componentState != 'view' && 'v-cursor-move';
-        if(selected && !isEditSetting){
-            className = 'v-primary-border';
         }
 
         let metricSet = null;
@@ -58,9 +45,33 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
             }
         });
 
-        const editBtnStyle = isEditSetting ? 'v-three-dimensional-edit-btn v-primary-backgroundColor' : 'v-three-dimensional-edit-btn';
+        if(componentState == 'archived'){
+            return (
+                <ThreeDimensionalDeviationVisualizationChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
+                                                                 isMoving={isMoving} selected={selected} dataStatus={dataStatus} isListenEvent={isEditSetting}
+                                                                 onCameraPosition={this.handleListenCameraPosition.bind(this)}
+                                                                 onLegend={this.handleSetLegend.bind(this)}
+                                                                 onLoaded={this.handleListenThreeModelDimensionChartMounted.bind(this)}/>
+            )
+        }
 
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width: width + 2,
+            height: height + 2,
+            border: `1px ${borderType} ${borderColor}`
+        };
+
+        const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-container';
+        let className = componentState != 'view' && 'v-cursor-move';
+        if(selected && !isEditSetting){
+            className = 'v-primary-border';
+        }
+        const editBtnStyle = isEditSetting ? 'v-three-dimensional-edit-btn v-primary-backgroundColor' : 'v-three-dimensional-edit-btn';
         const legendStyle = legendData ? 'v-three-dimensional-legend' : 'v-hide-container';
+        
         const { levelOne=0, levelTwo=0, levelThree=0, levelFour=0, levelFive=0, levelSix=0 } = legendData || {};
     
         return (

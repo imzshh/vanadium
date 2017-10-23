@@ -25,6 +25,11 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     render() {
         const {params,chartConfig,componentState,lang,dataSource,dimensionsInPart,title} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading,sampleCode} = this.state;
         const {partId} = params || {};
 
@@ -101,20 +106,28 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.distributionChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+        if(componentState != "archived"){
+            this.myChart = echarts.init(this.refs.distributionChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.deviationOfDimensions = this.parseDataSources();
-            this.setDistributionChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setDistributionChart();
+            }
+            
+            if(componentState == "export" || componentState == "archived"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getDistributionChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != "archived" && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -130,18 +143,23 @@ class FMOutOfToleranceDistributionChart extends Component {
     componentDidUpdate(nextProps,nextState) {
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving,dimensionsInPart} = this.props;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = dimensionsInPart != nextProps.dimensionsInPart || dataSource != nextProps.dataSource ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getDistributionChartData();
         }
-        if(isUpdateChart){
-            this.deviationOfDimensions = this.parseDataSources();
-            this.setDistributionChart();
+
+        if(componentState != "archived"){
+            let isUpdateChart = dimensionsInPart != nextProps.dimensionsInPart || dataSource != nextProps.dataSource ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isUpdateChart){
+                this.setDistributionChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 
@@ -363,6 +381,7 @@ class FMOutOfToleranceDistributionChart extends Component {
     }
 
     setDistributionChart() {
+        this.deviationOfDimensions = this.parseDataSources();
         const {lang,params,chartConfig,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const chartData = this.getCurrentPartData();

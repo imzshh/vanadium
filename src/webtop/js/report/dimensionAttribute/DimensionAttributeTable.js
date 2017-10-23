@@ -20,6 +20,11 @@ class DimensionAttributeTable extends Component {
 
     render() {
         const { lang, dataSource, params, config, selected, componentState, parts, plants, projects } = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const { isLoading } = this.state;
         const { imageData, total, pageNum, client, operator } = params || {};
         const { borderColor, borderWidth, borderType } = config || {};
@@ -213,7 +218,7 @@ class DimensionAttributeTable extends Component {
         this.isMountedImageFlag = true;
         const {repositories,listRepositories,componentState} = this.props;
         const {DataSourceName,imageData} = this.props.params || {};
-        if(!repositories && componentState != "export"){
+        if(!repositories && componentState != "export" && componentState != 'archived'){
             listRepositories();
         }
         if(imageData && typeUtility.isNormalObject(imageData)){
@@ -231,9 +236,9 @@ class DimensionAttributeTable extends Component {
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {params,dataStatus} = nextProps;
+        const {params,dataStatus,componentState} = nextProps;
         const {DataSourceName} = params || {};
-        if(DataSourceName && dataStatus != this.props.dataStatus){
+        if(componentState != 'archived' && DataSourceName && dataStatus != this.props.dataStatus){
             let isLoading = dataStatus == 100;
             this.setState({
                 isLoading: isLoading
@@ -294,6 +299,10 @@ class DimensionAttributeTable extends Component {
 
     listenImageLoaded(){
         const {onLoaded,componentState} = this.props;
+        if(componentState == "archived"){
+             onLoaded && onLoaded();
+             return;
+        }
         if(componentState == "export"){
             const $image = this.refs.imageLogo;
             if(!$image){

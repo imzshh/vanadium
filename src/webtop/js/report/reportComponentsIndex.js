@@ -12,7 +12,6 @@ import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
 import MeasuredValueInfoControl from './measuredValueInfo/MeasuredValueInfoControl';
-import NodeControl from './node/NodeControl';
 import PaginationControl from './pagination/PaginationControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
 import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
@@ -37,7 +36,6 @@ export default {
     'image': ImageControl,
     'line': LineControl,
     'measuredValueInfo': MeasuredValueInfoControl,
-    'node': NodeControl,
     'pagination': PaginationControl,
     'paretoChart': ParetoChartControl,
     'partSizeQualificationRate': PartSizeQualificationRateControl,

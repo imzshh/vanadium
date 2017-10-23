@@ -9,9 +9,7 @@ import * as metricSetApi from  '../../apis/metricSetApi';
 class DimensionChartDataSource extends Component {
 
     render(){
-        return (
-            <div></div>
-        )
+        return null;
     }
 
     componentDidMount(){

@@ -29,6 +29,11 @@ class PartSizeQualificationRateChart extends Component {
 
     render() {
         const {params,chartConfig,componentState,lang,dataSource,title} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading,barLabels} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,codes} = params || {};
@@ -152,13 +157,22 @@ class PartSizeQualificationRateChart extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.partSizeQRChart);
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
+        if(componentState != 'archived'){
+            this.myChart = echarts.init(this.refs.partSizeQRChart);
+        }
+        
         const {DataSourceName} = chartConfig || {};
         if(dataStatus != null && dataStatus != 100){
-            this.setQualificationRateChart();
-            this.setChartLineLabel();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setQualificationRateChart();
+                this.setChartLineLabel();
+            }
+            
+            if(componentState == 'archived' || componentState == 'export'){
+                onLoaded && onLoaded();
+            }
             return;
         }
         if(!DataSourceName){
@@ -167,8 +181,8 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -186,21 +200,28 @@ class PartSizeQualificationRateChart extends Component {
         const {DataSourceName} = chartConfig || {};
         const nextConfig = nextProps.chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || DataSourceName != nextConfig.DataSourceName;
-        let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.partSizeQRChart);
-        }
+        
         if(!DataSourceName && isUpdateData){
             this.getQualificationRateChartData();
         }
-        if(isUpdateChart){
-            this.setQualificationRateChart();
+
+        if(componentState != 'archived'){
+            let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.partSizeQRChart);
+            }
+            if(isUpdateChart){
+                this.setQualificationRateChart();
+            }
+            this.setChartLineLabel();
+            this.myChart && this.myChart.resize();
         }
-        this.setChartLineLabel();
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

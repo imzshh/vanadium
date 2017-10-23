@@ -18,19 +18,6 @@ class SixSigmaChartControl extends Component {
         const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
         const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -41,6 +28,23 @@ class SixSigmaChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}
+                               dataSource={chartData} dataStatus={dataStatus}
+                               onDataRequest={this.handleListenSixSigmaChartDataRequest.bind(this)}
+                               onLoaded={this.handleListenSixSigmaChartMounted.bind(this)}/>
+            );
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}
@@ -49,6 +53,13 @@ class SixSigmaChartControl extends Component {
                                onLoaded={this.handleListenSixSigmaChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveSixSigmaChart.bind(this)} onClick={this.handleSelectSixSigmaChart.bind(this)}>

@@ -9,6 +9,10 @@ class TextAttribute extends Component {
 
     render() {
         const {componentState,params,selected,disabled,dataSource,isInput} = this.props;
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType} = params;
         let textStyle = {
@@ -58,12 +62,12 @@ class TextAttribute extends Component {
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
             if(dataStatus != null && dataStatus != 100){
-                if(componentState == "export"){
+                if(componentState == "export" || componentState == "archived"){
                     onLoaded && onLoaded();
                 }
             }
         }else{
-            if(componentState == "export"){
+            if(componentState == "export" || componentState == "archived"){
                 onLoaded && onLoaded();
             }
         }
@@ -73,8 +77,10 @@ class TextAttribute extends Component {
         const {params,componentState,onLoaded,dataStatus,isInput} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataStatus != nextProps.dataStatus && dataStatus!= 100 && componentState == 'export'){
-                onLoaded && onLoaded();
+            if(dataStatus != nextProps.dataStatus && dataStatus!= 100){
+                if(componentState == 'export' || componentState == "archived"){
+                    onLoaded && onLoaded();
+                }
             }
         }
         if(isInput != nextProps.isInput && isInput){

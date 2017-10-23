@@ -21,6 +21,11 @@ class ParetoChart extends Component {
 
     render(){
         const {params,chartConfig,componentState,lang,dataSource} = this.props;
+
+        if(componentState == "archived"){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {partId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
@@ -44,6 +49,7 @@ class ParetoChart extends Component {
         if(componentState == 'export'){
             return <div ref="paretoChart" className='v-report-chart v-background-color-white' style={borderStyle}/>
         }
+        
         return (
             <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -55,19 +61,28 @@ class ParetoChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.paretoChart = echarts.init(this.refs.paretoChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+        if(componentState != 'archived'){
+            this.paretoChart = echarts.init(this.refs.paretoChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setParetoChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setParetoChart();
+            }
+            
+            if(componentState == 'archived' || componentState == 'export'){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getParetoChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -83,18 +98,24 @@ class ParetoChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getParetoChartData();
         }
-        if(isUpdateChart){
-            this.paretoChart = echarts.init(this.refs.paretoChart);
-            this.setParetoChart();
+
+        if(componentState != 'archived'){
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                        !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isUpdateChart){
+                this.paretoChart = echarts.init(this.refs.paretoChart);
+                this.setParetoChart();
+            }
+            this.paretoChart && this.paretoChart.resize();
         }
-        this.paretoChart && this.paretoChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

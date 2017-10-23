@@ -54,7 +54,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
             dataStatus = componentDataStatus + dataSourceStatus;
         }
      
-        if(componentState == 'export'){
+        if(componentState == 'export' || componentState == 'archived'){
             return <div style={defaultStyle}>
                 <FMOutOfToleranceDistributionChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
                                                 dataStatus={dataStatus} dataSource={chartData} dimensionsInPart={dimensionsInPart} title={title}

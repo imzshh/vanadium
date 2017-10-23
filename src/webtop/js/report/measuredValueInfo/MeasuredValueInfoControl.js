@@ -13,7 +13,7 @@ class MeasuredValueInfoControl extends Component {
         const {selected,dataSource,componentState,isMoving,lang} = this.props;
         const formConfig = getMeasuredValueInfoConfig(lang);
         const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        let defaultStyle = {position: 'absolute',top,left};
+        
         const infoConfig = {labelType,position,top,left,isShowLabelName,isShowDimensionName};
         let currentDimension = null;
         let dataStatus = null;
@@ -31,6 +31,16 @@ class MeasuredValueInfoControl extends Component {
                 }
             });
         }
+
+        if(componentState == 'archived'){
+            return (
+                <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
+                               dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
+            )
+        }
+
+        let defaultStyle = {position: 'absolute',top,left};
+        
         return <div style={defaultStyle} onMouseDown={this.handleMoveMeasuredValueInfo.bind(this)} onClick={this.handleSelectMeasuredValueInfo.bind(this)}>
             <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
                                dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>

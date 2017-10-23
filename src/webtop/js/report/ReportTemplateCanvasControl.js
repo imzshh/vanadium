@@ -55,6 +55,23 @@ class ReportTemplateCanvasControl extends Component {
                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                           onComponentLoaded={() => this.handleListenComponentLoadingCount(type)}/>);
         });
+
+        if(state == 'archived'){
+            return (
+                <div>
+                    {
+                        isBindMastPage ?
+                            <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
+                                                state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}
+                                                onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
+                                                onPageLoaded={() => this.handleListenMasterLoaded('mast')}/> : ''
+                            
+                    }
+                    {pageItems}
+                </div>
+            )
+        }
+
         let className = "v-canvas-normal";
         if (!state || state === "edit") {
             className += " v-canvas-with-dot-bg";
