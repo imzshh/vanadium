@@ -85,7 +85,7 @@ class ProductQualityReportControl extends Component {
     handleTitleTextChange(value){
         const {component,onChange,index} = this.props;
         const {attributes} = component || {};
-        let attributesJson = attributes && Object.assign({},attributes);
+        let attributesJson = attributes && objectUtility.deepCloneObject(attributes);
         if(attributesJson.title){
             attributesJson.title.value = value;
         }else{
