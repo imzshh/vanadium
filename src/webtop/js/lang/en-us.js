@@ -878,6 +878,7 @@ export default {
     selectImage: 'Select image',
     selectInvert: 'Select invert',
     selectLeftNode: 'Please first select the left node',
+    selectMasterPage: 'Select master page',
     selectOption: 'Option',
     selectPart: 'Select part',
     selectPartOrRegion: 'Select part/region',

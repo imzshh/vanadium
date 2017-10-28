@@ -24,17 +24,7 @@ class TextControl extends Component {
         const {attributes} = component;
         const {top,left,width,height,fontColor,fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
             underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const divStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height,
-        };
-        let zoomClassName = 'v-hide-div';
-        if(isZoom || isInput){
-            zoomClassName = '';
-        }
+        
         let disabled = false;
         const textAttribute = attributes && attributes.text;
         if(textAttribute){
@@ -74,12 +64,38 @@ class TextControl extends Component {
                 }
             }
         }
+        
+        const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
+
+        if(componentState == 'archived'){
+            return (
+                <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
+                               dataStatus={dataStatus} disabled={disabled} isInput={isInput}
+                               onTextChange={this.handleTextChange.bind(this)}
+                               onFocus={this.handleInputFocus.bind(this)}
+                               onBlur={this.handleInputBlur.bind(this)}
+                               onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
+            )
+        }   
+
+        const divStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+        };
+
+        let zoomClassName = 'v-hide-div';
+        if(isZoom || isInput){
+            zoomClassName = '';
+        }
         let className = componentState != 'view' && 'v-normal-border v-cursor-move';
         if(selected || isInput){
             className = 'v-primary-border';
         }
-        const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
-            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
+
         return <div style={divStyle} className={className}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden"
                  onDoubleClick={this.handleSwitchToEditState.bind(this)}
@@ -137,6 +153,10 @@ class TextControl extends Component {
     }
 
     handleSwitchToEditState(){
+        const {componentState} = this.props;
+        if(componentState == 'export' || componentState == 'view'){
+            return;
+        }
         this.setState({
             isInput: true
         });

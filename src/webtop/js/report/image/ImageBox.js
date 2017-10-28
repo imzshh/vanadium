@@ -20,6 +20,11 @@ class ImageBox extends Component {
 
     render() {
         const {params,componentState,lang} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {loadingImage} = this.state;
         const {width,height,imageData,borderColor,borderWidth=0,borderType} = params || {};
         const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
@@ -44,7 +49,7 @@ class ImageBox extends Component {
     componentDidMount(){
         this.isMountedImageFlag = true;
         const {componentState,onLoaded,params,repositories,listRepositories} = this.props;
-        if(!repositories && componentState != "export"){
+        if(!repositories && componentState != "export" && componentState != "archived"){
             listRepositories();
         }
         const {imageData} = params || {};
@@ -82,6 +87,10 @@ class ImageBox extends Component {
 
     listenImageLoaded(){
         const {onLoaded,componentState} = this.props;
+        if(componentState == "archived"){
+            onLoaded && onLoaded();
+            return;
+        }
         if(componentState == "export"){
             const $image = this.refs.imageElement;
             if(!$image){

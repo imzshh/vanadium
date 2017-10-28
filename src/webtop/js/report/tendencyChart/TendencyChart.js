@@ -21,6 +21,11 @@ class TendencyChart extends Component {
 
     render(){
         const {params,chartConfig,componentState,dataSource,lang} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
@@ -44,6 +49,7 @@ class TendencyChart extends Component {
         if(componentState == 'export'){
             return <div ref="tendencyChart" className='v-report-chart v-background-color-white' style={borderStyle}></div>
         }
+
         return (
             <div className='v-report-chart v-background-color-white' style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -55,20 +61,29 @@ class TendencyChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.tendencyChart);
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
+
+        if(componentState != 'archived'){
+            this.myChart = echarts.init(this.refs.tendencyChart);
+        }
+        
         const {DataSourceName} = chartConfig || {};
         if(dataStatus != null && dataStatus != 100){
-            this.setTendencyChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setTendencyChart();
+            }
+            if(componentState == 'archived' || componentState  == "export"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         !DataSourceName && this.listMetricsRequest();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -86,20 +101,26 @@ class TendencyChart extends Component {
         const {DataSourceName} = chartConfig || {};
         const nextConfig = nextProps.chartConfig || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || DataSourceName != nextConfig.DataSourceName;
-        let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.tendencyChart);
-        }
         if(!DataSourceName && isUpdateData){
             this.listMetricsRequest();
         }
-        if(isUpdateChart){
-            this.setTendencyChart();
+
+        if(componentState != 'archived'){
+            let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.tendencyChart);
+            }
+            if(isUpdateChart){
+                this.setTendencyChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == 'archived'){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

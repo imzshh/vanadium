@@ -17,19 +17,6 @@ class ControlChartControl extends Component {
         const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
         const config = {borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -40,6 +27,23 @@ class ControlChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <ControlChart componentState={componentState} params={controlParams} config={config}
+                              dataSource={chartData} dataStatus={dataStatus}
+                              onDataRequest={this.handleListenControlChartDataRequest.bind(this)}
+                              onLoaded={this.handleListenControlChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ControlChart componentState={componentState} params={controlParams} config={config}
@@ -48,6 +52,13 @@ class ControlChartControl extends Component {
                               onLoaded={this.handleListenControlChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveControlChart.bind(this)}

@@ -21,6 +21,11 @@ class ControlChart extends Component {
 
     render(){
         const {params,config,componentState,lang,dataSource} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+        
         const {isLoading} = this.state;
         const {dimensionId,limit,codes,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-control-chart';
@@ -59,20 +64,29 @@ class ControlChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.topChart = echarts.init(this.refs.controlChartTop);
-        this.bottomChart = echarts.init(this.refs.controlChartBottom);
         const {onLoaded,componentState,dataStatus} = this.props;
+
+        if(componentState  != "archived"){
+            this.topChart = echarts.init(this.refs.controlChartTop);
+            this.bottomChart = echarts.init(this.refs.controlChartBottom);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setControlChart();
-            componentState  == "export" && onLoaded && onLoaded();
+            if(componentState  != "archived"){
+                this.setControlChart();
+            }
+            
+            if(componentState  == "archived" || componentState  == "export"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getControlChartsData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState  != "archived" && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -88,21 +102,27 @@ class ControlChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,dataSource,dataStatus,isMoving} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
         if(isUpdateData){
             this.getControlChartsData();
         }
-        if(isUpdateChart){
-            if(isMoving != nextProps.isMoving){
-                this.topChart = echarts.init(this.refs.controlChartTop);
-                this.bottomChart = echarts.init(this.refs.controlChartBottom);
+
+        if(componentState  != "archived"){
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
+            if(isUpdateChart){
+                if(isMoving != nextProps.isMoving){
+                    this.topChart = echarts.init(this.refs.controlChartTop);
+                    this.bottomChart = echarts.init(this.refs.controlChartBottom);
+                }
+                this.setControlChart();
             }
-            this.setControlChart();
+            this.topChart && this.topChart.resize();
+            this.bottomChart && this.bottomChart.resize();
         }
-        this.topChart && this.topChart.resize();
-        this.bottomChart && this.bottomChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+
+        if(componentState  == "archived" || componentState == "export"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

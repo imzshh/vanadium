@@ -18,19 +18,6 @@ class QualificationRateChartControl extends Component {
             timeFrom,timeTo,codes,limit,reportGroupType,beginTime,reportDurationType};
         const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if (selected) {
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -41,6 +28,23 @@ class QualificationRateChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
+                                        dataSource={chartData} dataStatus={dataStatus}
+                                        onDataRequest={this.handleListenPassOfRateDataRequest.bind(this)}
+                                        onLoaded={this.handleListenPassRateChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
@@ -49,6 +53,13 @@ class QualificationRateChartControl extends Component {
                                         onLoaded={this.handleListenPassRateChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if (selected) {
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveQualificationRateChart.bind(this)} onClick={this.handleSelectQualificationRateChart.bind(this)}>

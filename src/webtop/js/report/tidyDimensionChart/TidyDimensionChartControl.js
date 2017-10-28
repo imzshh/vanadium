@@ -22,12 +22,6 @@ class TidyDimensionChartControl extends Component {
         const chartParams = { dimensionName };
         const chartConfig = { chartType, isShowNullValue, isShowXLabel, isFunction, borderColor, borderWidth, borderType, DataSourceName };
 
-        const defaultStyle = {position: 'absolute',top,left};
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let metricSet = null;
         let dataStatus = null;
         let dimensionsInfo = null;
@@ -56,6 +50,24 @@ class TidyDimensionChartControl extends Component {
                 }
             }
         });
+
+        if(componentState == 'archived'){
+            return (
+                <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
+                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
+                                    onChange={this.handleSettingDimensionChange.bind(this)}
+                                    onDataRequest={this.handleListenTidyDimensionChartDataRequest.bind(this)}
+                                    onFocus={this.handleInputFocus.bind(this)}
+                                    onBlur={this.handleInputBlur.bind(this)}
+                                    onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {position: 'absolute',top,left};
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
 
         return (
             <div style={defaultStyle} className={className} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)}

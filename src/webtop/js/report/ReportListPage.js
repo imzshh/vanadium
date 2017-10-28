@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import {Link} from 'react-router';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 
@@ -155,10 +156,14 @@ class ReportListPage extends Component {
     }
 
     handleAddReportTemplateClick(){
+        const { isTree } = apiUtility.getParams() || {};
         const {partId} = this.props.params;
         let newReportUrl = `reports/new`;
         if(partId){
             newReportUrl = `parts/${partId}/reports/new`;
+        }
+        if(isTree == "true"){
+            newReportUrl = `${newReportUrl}?isTree=true`;
         }
         this.context.router.push(newReportUrl);
     }

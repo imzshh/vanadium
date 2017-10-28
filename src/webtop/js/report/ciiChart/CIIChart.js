@@ -21,6 +21,11 @@ class CIIChart extends Component {
 
     render(){
         const {componentState,lang,params,dataSource,chartConfig} = this.props;
+        
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-chart';
@@ -44,6 +49,7 @@ class CIIChart extends Component {
         if(componentState == 'export'){
             return <div ref="ciiChart" className='v-report-chart v-background-color-white' style={chartBorder}/>;
         }
+
         return (
             <div className="v-report-chart v-background-color-white" style={chartBorder}>
                 <LoadingControl isLoading={isLoading}/>
@@ -55,19 +61,27 @@ class CIIChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.ciiChart = echarts.init(this.refs.ciiChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+        if(componentState != 'archived'){
+            this.ciiChart = echarts.init(this.refs.ciiChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setCIIChart();
-            componentState  == "export" && onLoaded && onLoaded();
+            if(componentState != 'archived'){
+                this.setCIIChart();
+            }
+            
+            if(componentState  == "archived" || componentState  == "export"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getCIIChartData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -83,20 +97,26 @@ class CIIChart extends Component {
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getCIIChartData();
         }
-        if(isUpdateChart){
-            if(isMoving != nextProps.isMoving){
-                this.ciiChart = echarts.init(this.refs.ciiChart);
+
+        if(componentState != 'archived'){
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isUpdateChart){
+                if(isMoving != nextProps.isMoving){
+                    this.ciiChart = echarts.init(this.refs.ciiChart);
+                }
+                this.setCIIChart();
             }
-            this.setCIIChart();
+            this.ciiChart && this.ciiChart.resize();
         }
-        this.ciiChart && this.ciiChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == 'archived' || componentState == "export"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

@@ -22,10 +22,19 @@ class MastPageCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState="export" index={index} dataSource={dataSource} params={params}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
                                           onComponentLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
+
+        if(state == 'archived'){
+            return (
+                <div>
+                    {pageItems}
+                </div>
+            )
+        }
+
         const componentData = {
             params,
             reportAttributes,

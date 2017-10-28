@@ -21,19 +21,6 @@ class ProductQualityReportControl extends Component {
             dimensionIdList = dimensionIdList.concat(dimensionIds);
         }
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if (selected) {
-            className = 'v-primary-border';
-        }
-
         let tableData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -44,6 +31,23 @@ class ProductQualityReportControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                                       dataSource={tableData} dataStatus={dataStatus} title={title}
+                                       onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}
+                                       onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
@@ -52,6 +56,13 @@ class ProductQualityReportControl extends Component {
                                        onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if (selected) {
+            className = 'v-primary-border';
+        }
+        
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
@@ -85,7 +96,7 @@ class ProductQualityReportControl extends Component {
     handleTitleTextChange(value){
         const {component,onChange,index} = this.props;
         const {attributes} = component || {};
-        let attributesJson = attributes && Object.assign({},attributes);
+        let attributesJson = attributes && objectUtility.deepCloneObject(attributes);
         if(attributesJson.title){
             attributesJson.title.value = value;
         }else{

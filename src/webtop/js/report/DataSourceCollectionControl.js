@@ -9,7 +9,7 @@ import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQua
 class DataSourceCollectionControl extends Component {
 
     render(){
-        const {dataSourceAttributes,urlParams} = this.props;
+        const {dataSourceAttributes,urlParams,state} = this.props;
         let dataSourceComponents = [];
         dataSourceAttributes && Object.keys(dataSourceAttributes).forEach((key,index) => {
             const dataSourceAttribute = dataSourceAttributes[key];
@@ -39,6 +39,11 @@ class DataSourceCollectionControl extends Component {
             dataSourceComponents.push(<DataSourceControl key={index} options={options} 
                             onUpdate={(data,id,dataSourceName,status,options) => this.updateDataSourceData(data,id,dataSourceName,status,type,options)}/>);
         });
+
+        if(state == 'archived'){
+            return <div>{dataSourceComponents}</div>;
+        }
+
         return (
             <div className="v-report-data-source-container">
                 {dataSourceComponents}
@@ -58,7 +63,7 @@ class DataSourceCollectionControl extends Component {
             const {name,value,valueSource,sourceFieldName} = reportAttributes[fieldName];
             if(name == fieldName){
                 reportParamValue = value;
-                if(valueSource == 'queryString' && state == 'export'){
+                if(valueSource == 'queryString' && (state == 'export' || state == 'archived')){
                     reportParamValue = urlParams && urlParams[sourceFieldName];
                 }
             }

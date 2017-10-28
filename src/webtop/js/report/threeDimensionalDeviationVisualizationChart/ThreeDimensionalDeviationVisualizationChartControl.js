@@ -25,10 +25,35 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
         let { isEditSetting, legendData } = this.state;
         const formConfig = getThreeDimensionalDeviationVisualizationChartConfig(lang);
         const {top, left, width, height, DataSourceName, borderColor, borderType,
-            theta, phi, cameraDistance} = objectUtility.integratedReportComponentData(this.props,formConfig);
+            theta, phi, cameraDistance, regionId} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const chartParams = {DataSourceName};
-        const chartConfig = {width, height, theta, phi, cameraDistance};
+        const chartConfig = {width, height, theta, phi, cameraDistance, regionId};
         const position = {top, left, width, height};
+ 
+        if(componentState && componentState != 'edit'){
+            isEditSetting = true;
+        }
+
+        let metricSet = null;
+        let dataStatus = null;
+        dataSource && dataSource.forEach(item => {
+            const {data,name,status} = item;
+            if(DataSourceName == name){
+                const {dimensions} = data || {};
+                metricSet = this.getAdjustedMetrics(dimensions,regionId);
+                dataStatus = status;
+            }
+        });
+
+        if(componentState == 'archived'){
+            return (
+                <ThreeDimensionalDeviationVisualizationChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
+                                                                 isMoving={isMoving} selected={selected} dataStatus={dataStatus} isListenEvent={isEditSetting}
+                                                                 onCameraPosition={this.handleListenCameraPosition.bind(this)}
+                                                                 onLegend={this.handleSetLegend.bind(this)}
+                                                                 onLoaded={this.handleListenThreeModelDimensionChartMounted.bind(this)}/>
+            )
+        }
 
         const defaultStyle = {
             position: 'absolute',
@@ -38,31 +63,17 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
             height: height + 2,
             border: `1px ${borderType} ${borderColor}`
         };
-        if(componentState && componentState != 'edit'){
-            isEditSetting = true;
-        }
+
         const zoomClassName = isZoom && !isEditSetting ? '' : 'v-hide-container';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected && !isEditSetting){
             className = 'v-primary-border';
         }
-
-        let metricSet = null;
-        let dataStatus = null;
-        dataSource && dataSource.forEach(item => {
-            const {data,name,status} = item;
-            if(DataSourceName == name){
-                const {dimensions} = data || {};
-                metricSet = this.getAdjustedMetrics(dimensions);
-                dataStatus = status;
-            }
-        });
-
         const editBtnStyle = isEditSetting ? 'v-three-dimensional-edit-btn v-primary-backgroundColor' : 'v-three-dimensional-edit-btn';
-
         const legendStyle = legendData ? 'v-three-dimensional-legend' : 'v-hide-container';
+        
         const { levelOne=0, levelTwo=0, levelThree=0, levelFour=0, levelFive=0, levelSix=0 } = legendData || {};
-
+    
         return (
             <div style={defaultStyle} className={className}>
                 <div className={editBtnStyle} onClick={this.handleTriggerEdit.bind(this)}>
@@ -183,11 +194,27 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
         onZoom && onZoom(e,type,style);
     }
 
-    getAdjustedMetrics(dimensions){
+    getAdjustedMetrics(dimensions,regionId){
         const adjustedMetrics = [];
-        if(dimensions){
+        if(dimensions && dimensions.length){
+            let dimensionIdsInRegion = null;
+            if(regionId){
+                const { parts } = this.props;
+                const partId = dimensions[0].modelId;
+                const part = parts && parts.getById(partId);
+                const regions = part && part.get('regions');
+                const region = regions && regions.find(item => item.get('id') == regionId);
+                dimensionIdsInRegion = region && region.get('dimensionIds');
+            }
+            
             dimensions.forEach(item => {
-                const {metrics,lowerTol,upperTol,code,nominal} = item;
+                const {metrics,lowerTol,upperTol,code,nominal,isFunctional,id} = item;
+                if(isFunctional){
+                    return;
+                }
+                if(regionId && dimensionIdsInRegion && dimensionIdsInRegion.indexOf(id) == -1){
+                    return;
+                }
                 const dimension = {
                     lowerTol,
                     upperTol,
@@ -212,7 +239,8 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
 export default reduxUtility.connectComponent({
     component: ThreeDimensionalDeviationVisualizationChartControl,
     stateProps: [
-        'lang'
+        'lang',
+        'parts'
     ],
     actionProps: [
         

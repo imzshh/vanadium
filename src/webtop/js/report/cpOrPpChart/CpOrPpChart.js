@@ -21,6 +21,11 @@ class CpOrPpChart extends Component {
 
     render(){
         const {params,chartConfig,componentState,lang,dataSource} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {chartData} = dataSource || {};
         const {isLoading} = this.state;
         const {partId,timeFrom,timeTo} = params || {};
@@ -45,6 +50,7 @@ class CpOrPpChart extends Component {
         if(componentState == 'export'){
             return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white' style={borderStyle}></div>
         }
+
         return (
             <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -56,19 +62,28 @@ class CpOrPpChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.cpOrPpChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+        if(componentState != "archived"){
+            this.myChart = echarts.init(this.refs.cpOrPpChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setCpOrPpChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != "archived"){
+                this.setCpOrPpChart();
+            }
+
+            if(componentState  == "export" || componentState  == "archived"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.requestCpPpReport();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -87,25 +102,33 @@ class CpOrPpChart extends Component {
         const nextDataSource = nextProps.dataSource || {};
         const {periodType} = params || {};
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDirectionSelected(directionSelected,nextProps.directionSelected);
-        const isUpdateChart = chartData != nextDataSource.chartData || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.cpOrPpChart);
-        }
         if(isUpdateData){
             this.requestCpPpReport();
         }
-        let period = periodType ? parseInt(periodType,10) : periodType;
-        if(period == 16){
-            isUpdateChart && this.setCpOrPpChart();
-        }else{
-            isUpdateSubChart && this.setCpOrPpChart();
+
+        if(componentState != "archived"){
+            const isUpdateChart = chartData != nextDataSource.chartData || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.cpOrPpChart);
+            }
+            
+            let period = periodType ? parseInt(periodType,10) : periodType;
+            if(period == 16){
+                isUpdateChart && this.setCpOrPpChart();
+            }else{
+                isUpdateSubChart && this.setCpOrPpChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

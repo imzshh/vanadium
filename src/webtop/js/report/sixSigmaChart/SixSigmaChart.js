@@ -21,6 +21,11 @@ class SixSigmaChartControl extends Component {
 
     render(){
         const {params,chartConfig,componentState,dataSource,lang} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+        
         const {isLoading} = this.state;
         const {chartData} = dataSource || {};
         const {partId,timeFrom,timeTo} = params || {};
@@ -45,6 +50,7 @@ class SixSigmaChartControl extends Component {
         if(componentState == 'export'){
             return <div ref="sixSigmaChart" className='v-report-chart v-background-color-white' style={borderStyle}/>
         }
+
         return (
             <div className="v-report-chart v-background-color-white" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -56,19 +62,29 @@ class SixSigmaChartControl extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.myChart = echarts.init(this.refs.sixSigmaChart);
         const {onLoaded,componentState,dataStatus} = this.props;
+
+        if(componentState != 'archived'){
+            this.myChart = echarts.init(this.refs.sixSigmaChart);
+        }
+        
         if(dataStatus != null && dataStatus != 100){
-            this.setSixSigmaChart();
-            componentState  == "export" && onLoaded && onLoaded();
+
+            if(componentState != 'archived'){
+                this.setSixSigmaChart();
+            }
+            
+            if(componentState == 'archived' || componentState  == "export"){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.requestSixSigmaReport();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -90,24 +106,30 @@ class SixSigmaChartControl extends Component {
         const {chartData,subChartData} = dataSource || {};
         const nextDataSource = nextProps.dataSource || {};
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = chartData != nextDataSource.chartData || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
-            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        if(isMoving != nextProps.isMoving){
-            this.myChart = echarts.init(this.refs.sixSigmaChart);
-        }
         if(isUpdateData){
             this.requestSixSigmaReport();
         }
-        if(periodType == 16){
-            isUpdateChart && this.setSixSigmaChart();
-        }else{
-            isUpdateSubChart && this.setSixSigmaChart();
+
+        if(componentState != "archived"){
+            const isUpdateChart = chartData != nextDataSource.chartData || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.sixSigmaChart);
+            }
+            if(periodType == 16){
+                isUpdateChart && this.setSixSigmaChart();
+            }else{
+                isUpdateSubChart && this.setSixSigmaChart();
+            }
+            this.myChart && this.myChart.resize();
         }
-        this.myChart && this.myChart.resize();
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        
+        if(componentState == "export" || componentState == "archived"){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

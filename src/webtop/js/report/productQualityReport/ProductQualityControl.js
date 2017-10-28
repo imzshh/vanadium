@@ -20,6 +20,11 @@ class ProductQualityControl extends Component {
 
     render(){
         const {params,config,componentState,lang,dimensionIds,dataSource,title} = this.props;
+
+        if(componentState == 'archived'){
+            return null;
+        }
+
         const {isLoading} = this.state;
         const {timeFrom,timeTo,limit,codes,partId,regionId} = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
@@ -45,6 +50,7 @@ class ProductQualityControl extends Component {
                 <ProductQualityTable data={dataSource} title={title} componentState={componentState}/>
             </div>
         }
+
         return (
             <div className="v-report-chart" style={borderStyle}>
                 <LoadingControl isLoading={isLoading}/>
@@ -61,15 +67,17 @@ class ProductQualityControl extends Component {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
         if(dataStatus != null && dataStatus != 100){
-            componentState  == "export" && onLoaded && onLoaded();
+            if(componentState == "export" || componentState == 'archived'){
+                onLoaded && onLoaded();
+            }
             return;
         }
         this.getProductQualityReportData();
     }
 
     componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus} = nextProps;
-        if(dataStatus != this.props.dataStatus){
+        const {dataStatus,componentState} = nextProps;
+        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
             if(dataStatus == 100){
                 this.setState({
                     isLoading: true
@@ -88,8 +96,10 @@ class ProductQualityControl extends Component {
         if(isUpdateData){
             this.getProductQualityReportData();
         }
-        if(componentState == "export" && dataStatus != nextProps.dataStatus && dataStatus != 100){
-            onLoaded && onLoaded();
+        if(componentState == "export" || componentState == 'archived'){
+            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                onLoaded && onLoaded();
+            }
         }
     }
 

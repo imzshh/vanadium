@@ -22,12 +22,6 @@ class BoxPlotChartControl extends Component {
         const chartParams = { dimensionName };
         const chartConfig = { borderColor, borderWidth, borderType, DataSourceName };
 
-        const defaultStyle = {position: 'absolute',top,left};
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let metricSet = null;
         let dataStatus = null;
         let dimensionsInfo = null;
@@ -57,6 +51,23 @@ class BoxPlotChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <BoxPlotChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
+                                isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
+                                onChange={this.handleSettingDimensionChange.bind(this)}
+                                onFocus={this.handleInputFocus.bind(this)}
+                                onBlur={this.handleInputBlur.bind(this)}
+                                onLoaded={this.handleListenBoxPlotMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {position: 'absolute',top,left};
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        
         return (
             <div style={defaultStyle} className={className} onMouseDown={this.handleMoveBoxPlotChart.bind(this)}
                  onClick={this.handleSelectBoxPlotChart.bind(this)}>

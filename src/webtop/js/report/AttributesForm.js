@@ -178,10 +178,12 @@ class AttributesForm extends Component {
             const items = {};
             formItems && Object.keys(formItems).forEach(key => {
                 const {valueSource,sourceFieldName,value,name} = formItems[key];
-                if(valueSource == "specified"){
-                    items[key] = {valueSource,value,name}
+                if(!valueSource){
+                    items[key] = {value,name};
+                }else if(valueSource == "specified"){
+                    items[key] = {valueSource,value,name};
                 }else{
-                    items[key] = {valueSource,sourceFieldName,name}
+                    items[key] = {valueSource,sourceFieldName,name};
                 }
             });
             onChange && onChange(items);

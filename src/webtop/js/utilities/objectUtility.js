@@ -212,11 +212,11 @@ export function integratedReportComponentData(props,componentFormConfig) {
     const componentConfig = {};
     let formFieldsJson = attributes && Object.keys(attributes);
     if(componentFormConfig){
-        formFieldsJson = componentFormConfig;
+        formFieldsJson = deepCloneArray(componentFormConfig);
     }
     formFieldsJson && formFieldsJson.forEach(key => {
         let item = attributes[key] || {};
-        if(componentFormConfig){
+        if(isObject(key)){
             const attribute = attributes[key.name] || {};
             item = Object.assign({},key || {},attribute || {});
         }

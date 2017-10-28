@@ -11,7 +11,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         name: 'top',
         controlType: 'number',
         valueSource: 'specified',
-        value: 80
+        value: 30
     },{
         groupName: lang.size,
         groupId: 1,
@@ -19,7 +19,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         name: 'left',
         controlType: 'number',
         valueSource: 'specified',
-        value: 80
+        value: 30
     },{
         groupName: lang.size,
         groupId: 1,
@@ -27,7 +27,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 670
+        value: 720
     },{
         groupName: lang.size,
         groupId: 1,
@@ -35,7 +35,7 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 1030
+        value: 1130
     },{
         groupName: lang.border,
         groupId: 9,

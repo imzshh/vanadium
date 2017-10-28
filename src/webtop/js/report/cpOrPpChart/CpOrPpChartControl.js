@@ -18,19 +18,6 @@ class CpOrPpChartControl extends Component {
         const cpOrPpParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
         const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -41,7 +28,24 @@ class CpOrPpChartControl extends Component {
             }
         });
 
-        if(componentState == 'export'){
+        if(componentState == 'archived'){
+            return (
+                <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
+                             dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                             onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}
+                             onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
+        if(componentState == 'archived' || componentState == 'export'){
             return <div style={defaultStyle}>
                 <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
                              dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
@@ -49,6 +53,13 @@ class CpOrPpChartControl extends Component {
                              onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveCpOrPpChart.bind(this)}

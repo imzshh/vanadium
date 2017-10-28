@@ -17,19 +17,6 @@ class SkeletonChartControl extends Component {
         const params = {timeFrom,timeTo,limit,codes};
         const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
 
-        const defaultStyle = {
-            position: 'absolute',
-            top,
-            left,
-            width,
-            height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -40,6 +27,23 @@ class SkeletonChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <SkeletonChart componentState={componentState} params={params} config={chartConfig}
+                               dataSource={chartData} dataStatus={dataStatus} features={features}
+                               onDataRequest={this.handleListenSkeletonChartDataRequest.bind(this)}
+                               onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <SkeletonChart componentState={componentState} params={params} config={chartConfig}
@@ -48,6 +52,13 @@ class SkeletonChartControl extends Component {
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleMoveSkeletonChart.bind(this)} onClick={this.handleSelectSkeletonChart.bind(this)}>

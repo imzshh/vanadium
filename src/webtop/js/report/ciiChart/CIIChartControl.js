@@ -17,19 +17,6 @@ class CIIChartControl extends Component {
         const params = {partId,timeFrom,timeTo,statisticPeriodType};
         const config = {targetLineValue,borderColor,borderWidth,borderType};
 
-        let defaultStyle = {
-            position: 'absolute',
-            top: top,
-            left: left,
-            width: width,
-            height: height
-        };
-        const zoomClassName = isZoom ? '' : 'v-hide-div';
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
-        if(selected){
-            className = 'v-primary-border';
-        }
-
         let chartData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
@@ -40,6 +27,23 @@ class CIIChartControl extends Component {
             }
         });
 
+        if(componentState == 'archived'){
+            return (
+                <CIIChart componentState={componentState} params={params} chartConfig={config}
+                          dataSource={chartData} dataStatus={dataStatus}
+                          onDataRequest={this.handleListenChartDataRequest.bind(this)}
+                          onLoaded={this.handleListenChartMounted.bind(this)}/>
+            )
+        }
+
+        let defaultStyle = {
+            position: 'absolute',
+            top: top,
+            left: left,
+            width: width,
+            height: height
+        };
+
         if(componentState == 'export'){
             return <div style={defaultStyle}>
                 <CIIChart componentState={componentState} params={params} chartConfig={config}
@@ -48,6 +52,13 @@ class CIIChartControl extends Component {
                           onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
+
+        const zoomClassName = isZoom ? '' : 'v-hide-div';
+        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        if(selected){
+            className = 'v-primary-border';
+        }
+        
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleMoveCIIChart.bind(this)}
