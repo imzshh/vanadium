@@ -21,11 +21,16 @@ class ExportReportTemplatePage extends Component {
     }
 
     render(){
-        const {reportTpl} = this.state;
+        let {reportTpl} = this.state;
+        if (!reportTpl) {
+            reportTpl = {}
+        }
+
         const reportDataSources = this.reportDataSources;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSources,mastPages} = reportTpl || {};
+        const {attributes,dataSources,mastPages} = reportTpl || {};
+        let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -37,7 +42,20 @@ class ExportReportTemplatePage extends Component {
             });
         }
         const reportItems = [];
-        pages && pages.forEach((page,index) => {
+
+        var pagesParam = urlParams.pages || "";
+        var pagesParamParts = pagesParam.split("-");
+        var pageNumBegin = parseInt(pagesParamParts[0], 10);
+        if (!pageNumBegin || pageNumBegin < 0) {
+            pageNumBegin = 1;
+        }
+        var pageNumEnd = parseInt(pagesParamParts[1], 10);
+        if (!pageNumEnd || pageNumEnd > pages.length) {
+            pageNumEnd = pages.length;
+        }
+
+        for(var index = pageNumBegin - 1; index < pageNumEnd; index++) {
+            var page = pages[index];
             const pageInfo = {pageNum: index+1,total: pages.length};
             const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
@@ -54,7 +72,8 @@ class ExportReportTemplatePage extends Component {
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-        });
+        }
+
         return (
             <div className="v-export-report">
                 {reportItems}
@@ -102,8 +121,14 @@ class ExportReportTemplatePage extends Component {
 
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
+
+        let loadedPagesCount = this.loadedPagesCount || 0;
+        this.loadedPagesCount = loadedPagesCount + 1;
+        console.log(loadedPagesCount + "pages loaded.")
+
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
+            console.log('All pages loaded.');
         }
     }
 
@@ -122,6 +147,24 @@ class ExportReportTemplatePage extends Component {
                     }else{
                         window.dataLoadOverFlag = true;
                     }
+
+                    let urlParams = apiUtility.getParams() || {};
+                    var pagesParam = urlParams.pages || "";
+                    var pagesParamParts = pagesParam.split("-");
+                    var pageNumBegin = parseInt(pagesParamParts[0], 10);
+                    if (!pageNumBegin || pageNumBegin < 0) {
+                        pageNumBegin = 1;
+                    }
+                    var pageNumEnd = parseInt(pagesParamParts[1], 10);
+                    if (!pageNumEnd || pageNumEnd > pages.length) {
+                        pageNumEnd = pages.length;
+                    }
+
+                    let pageCountToRender = pageNumEnd - pageNumBegin + 1;
+                    if (pageCountToRender < this.pageDataLoadCount) {
+                        this.pageDataLoadCount = pageCountToRender;
+                    }
+
                     this.setState({
                         reportTpl: reportTpl,
                     });
