@@ -29,18 +29,16 @@ class TidyDimensionChartControl extends Component {
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){
-                const {dimensions} = data || {};
+                const {dimensions,cycles} = data || {};
                 if(name == DataSourceName){
                     dimensionsInfo = dimensions;
                     dataStatus = status;
-                    let dimensionsList = [];
-                    dimensions && dimensions.forEach(item => {
+                    const currentDimension = dimensions && dimensions.find(item => {
                         const lowerCode = item.code && item.code.toUpperCase();
-                        if(lowerCode == currentLowerCode){
-                            dimensionsList.push(item);
-                        }
+                        return lowerCode == currentLowerCode;
                     });
-                    metricSet = {dimensions:dimensionsList};
+                    let dimensionsList = currentDimension ? [currentDimension] : [];
+                    metricSet = {dimensions:dimensionsList,cycles:cycles};
                 }
             }else{
                 const lowerCode = component.code && component.code.toUpperCase();

@@ -65,7 +65,7 @@ class DimensionBarChart extends Component {
         const { dataSource, isTooltip=true, lang } = this.props;
 
         const { specUpper, specLower, barColors, chartData, maxValue, minValue, centerLine } = this.parseDimensionData();
-    
+
         const dataLength = chartData.length;
         if(!dataLength){
             return null;
@@ -106,7 +106,7 @@ class DimensionBarChart extends Component {
         let specUpper = null;
         let specLower = null;
         if(dataSource){
-            let {dimensions} = dataSource;
+            let {dimensions,cycles} = dataSource;
             dimensions && dimensions.forEach((dimension,dimensionIndex) => {
                 const {tolerances,metrics} = dimension;
                 let tolerance =  {};
@@ -120,6 +120,7 @@ class DimensionBarChart extends Component {
                     specLower = tolerance.SpecLower || 0;
                     centerLine = (specUpper + specLower) / 2;
                 }
+                const cyclesJSON = {};
                 metrics && metrics.forEach((metric) => {
                     if (metric.dimensionId == dimension.id) {
                         let value = metric.deviation || 0;
@@ -139,28 +140,35 @@ class DimensionBarChart extends Component {
                                 barColor = webtopUtility.getGrayColor();
                             }
                             const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
-                            chartData.push({
-                                name: xValue,
-                                deviation: this.adjustDeviationValue(value,maxValue,minValue),
-                                barColor: barColor,
-                                overTolerance: this.parseOverTolerance(value,specLower,specUpper)
-                            });
-                            barColors.push(barColor);
+                            cyclesJSON[metric.cycleId] = {
+                                data: {
+                                    name: xValue,
+                                    deviation: this.adjustDeviationValue(value,maxValue,minValue),
+                                    barColor: barColor,
+                                    overTolerance: this.parseOverTolerance(value,specLower,specUpper)
+                                },
+                                barColor: barColor
+                            };
                         }else{
                             const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
-                            chartData.push({
-                                name: xValue,
-                                deviation: this.adjustDeviationValue(value,maxValue,minValue),
-                                barColor: webtopUtility.getGrayColor(),
-                                overTolerance: this.parseOverTolerance(value,specLower,specUpper)
-                            });
-                            barColors.push(webtopUtility.getGrayColor());
+                            cyclesJSON[metric.cycleId] = {
+                                data: {
+                                    name: xValue,
+                                    deviation: this.adjustDeviationValue(value,maxValue,minValue),
+                                    barColor: webtopUtility.getGrayColor(),
+                                    overTolerance: this.parseOverTolerance(value,specLower,specUpper)
+                                },
+                                barColor: webtopUtility.getGrayColor()
+                            };
                         }
                     }
                 });
-                const dataLength = chartData.length;
-                if(dataLength < 14){
-                    for(let i=0; i < 14 - dataLength; i++){
+                cycles && cycles.forEach(cycle => {
+                    const cycleJSON = cyclesJSON[cycle.id];
+                    if(cycleJSON){
+                        chartData.push(cycleJSON.data);
+                        barColors.push(cycleJSON.barColor);
+                    }else{
                         chartData.push({
                             name: '',
                             deviation: '',
@@ -169,7 +177,7 @@ class DimensionBarChart extends Component {
                         });
                         barColors.push(webtopUtility.getGrayColor());
                     }
-                }
+                });
             });
         }
         return {specUpper,specLower,barColors,chartData,maxValue,minValue,centerLine};
