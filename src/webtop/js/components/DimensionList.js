@@ -49,16 +49,46 @@ class DimensionList extends Component {
         const allDimensions = [];
 
         let currentDimensionIdsInRegion = [];
+
+        const regionsState = {};
+        const dimensionsSelectedInRegions = {};
+        const dimensionsJSON = {};
+
+        let hasDimensionSelectedNoRegion = false;
+        let noHasDimensionSelectedNoRegion = false;
+        const dimensionsSelectedInNoRegion = {
+            allSelected: {},
+            allNoSelected: {}
+        };
+
         if(dimensions){
             regions && regions.forEach(region => {
-                if(regionId && regionId != region.get('id')){
+                const currentRegionId = region.get('id');
+                if(regionId && regionId != currentRegionId){
                     return;
                 }
                 const dimensionIdInRegion = region.get('dimensionIds');
                 currentDimensionIdsInRegion = dimensionIdInRegion || [];
+                const allDimensionsSelected = {};
+                const allDimensionsNoSelected = {};
+                let hasDimensionSelectedRegion = false;
+                let noHasDimensionSelectedRegion = false;
                 dimensionIdInRegion && dimensionIdInRegion.forEach(dimensionId => {
                     dimensionInRegion[dimensionId] = true;
+                    allDimensionsSelected[dimensionId] = true;
+                    allDimensionsNoSelected[dimensionId] = false;
+                    if(selectedKeys[dimensionId] && !hasDimensionSelectedRegion){
+                        hasDimensionSelectedRegion = true;
+                    }
+                    if(!selectedKeys[dimensionId] && !noHasDimensionSelectedRegion){
+                        noHasDimensionSelectedRegion = true;
+                    }
                 });
+                regionsState[currentRegionId] = hasDimensionSelectedRegion ? noHasDimensionSelectedRegion ? 'section' : 'all' : '';
+                dimensionsSelectedInRegions[currentRegionId] = {
+                    allSelected: allDimensionsSelected,
+                    allNoSelected: allDimensionsNoSelected
+                };
             });
 
             dimensions.forEach(dimension => {
@@ -73,6 +103,7 @@ class DimensionList extends Component {
                     code: dimensionCode,
                     description: dimension.get('description')
                 }
+                dimensionsJSON[dimensionId] = item;
                 if(selectedKeys[dimensionId]){
                     selectedDimensions.push(item);
                     selectedDimensionIds.push(dimensionId);
@@ -91,6 +122,14 @@ class DimensionList extends Component {
                 }
                 if(!dimensionInRegion[dimensionId]){
                     dimensionNoRegion.push(item);
+                    dimensionsSelectedInNoRegion.allNoSelected[dimensionId] = false;
+                    dimensionsSelectedInNoRegion.allSelected[dimensionId] = true;
+                    if(selectedKeys[dimensionId] && !hasDimensionSelectedNoRegion){
+                        hasDimensionSelectedNoRegion = true;
+                    }
+                    if(!selectedKeys[dimensionId] && !noHasDimensionSelectedNoRegion){
+                        noHasDimensionSelectedNoRegion = true;
+                    }
                 }
                 dimensionJson[dimensionId] = item;
             });
@@ -99,7 +138,27 @@ class DimensionList extends Component {
         const isShrinkNoRegion = shrinkKeys['noRegion'];
 
         const isShowTools = selections && type == 'checkbox';
-        
+
+        let noRegionIcon = '';
+        let noRegionState = hasDimensionSelectedNoRegion ? noHasDimensionSelectedNoRegion ? 'section' : 'all' : '';
+        if(type == 'checkbox' && !regionId && dimensionNoRegion.length){
+            noRegionIcon = <span className="v-dimension-item-icon" 
+                                onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelectedInNoRegion.allSelected,selectedKeys,dimensionsJSON)}>
+                    <FontAwesome type="square-o"/>
+                </span>;
+            if(noRegionState == 'all'){
+                noRegionIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"
+                                        onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelectedInNoRegion.allNoSelected,selectedKeys,dimensionsJSON)}>
+                        <FontAwesome type="check-square"/>
+                    </span>;
+            }else if(noRegionState == 'section'){
+                noRegionIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"
+                                    onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelectedInNoRegion.allSelected,selectedKeys,dimensionsJSON)}>
+                        <FontAwesome type="minus-square"/>
+                    </span>;
+            }
+        }
+
         return (
             <div className="v-relative-container v-no-outline" tabIndex="0"
                         onBlur={this.handleListenDimensionListBlur.bind(this)}
@@ -120,11 +179,31 @@ class DimensionList extends Component {
                             const regionCode = region.get('name');
                             const dimensionIds = region.get('dimensionIds');
                             const isShrink = shrinkKeys[regionKey];
+                            const dimensionsSelected = dimensionsSelectedInRegions[regionKey] || {};
+                            let regionIcon = '';
+                            if(type == 'checkbox'){
+                                regionIcon = <span className="v-dimension-item-icon" 
+                                                    onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelected.allSelected,selectedKeys,dimensionsJSON)}>
+                                        <FontAwesome type="square-o"/>
+                                    </span>;
+                                if(regionsState[regionKey] == 'all'){
+                                    regionIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"
+                                                         onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelected.allNoSelected,selectedKeys,dimensionsJSON)}>
+                                            <FontAwesome type="check-square"/>
+                                        </span>;
+                                }else if(regionsState[regionKey] == 'section'){
+                                    regionIcon = <span className="v-dimension-item-icon v-dimension-item-icon-selected"
+                                                        onClick={(e) => this.handleSelectDimensionsInregion(e,dimensionsSelected.allSelected,selectedKeys,dimensionsJSON)}>
+                                            <FontAwesome type="minus-square"/>
+                                        </span>;
+                                }
+                            }
                             return <div>
                                 <div className="v-dimension-group-title" onClick={() => this.handleExpand(regionKey)}>
                                     <div className="v-dimension-group-title-icon">
                                         <FontAwesome type={isShrink ? "caret-up" : "caret-down"}/>
                                     </div>
+                                    {regionIcon}
                                     {regionCode}
                                 </div>
                                 <ul className={isShrink && 'v-hide-container'}>
@@ -170,6 +249,7 @@ class DimensionList extends Component {
                                 <div className="v-dimension-group-title-icon">
                                     <FontAwesome type={isShrinkNoRegion ? "caret-up" : "caret-down"}/>
                                 </div>
+                                {noRegionIcon}
                                 {lang.pointsWithoutAnyRegion}
                             </div>
                             <ul className={isShrinkNoRegion && 'v-hide-container'}>
@@ -214,6 +294,23 @@ class DimensionList extends Component {
                !objectUtility.isEqualObj(nextProps.selectedKeys,this.props.selectedKeys) ||
                !objectUtility.isEqualObj(nextState.shrinkKeys,this.state.shrinkKeys) ||
                nextProps.parts != this.props.parts;
+    }
+
+    handleSelectDimensionsInregion(e,dimensionIds={},selectedKeys,allDimension){
+        e.stopPropagation();
+        const currentKeys = Object.assign({},selectedKeys,dimensionIds);
+        const adjustedKeys = {};
+        const adjustedDimensionIds = [];
+        const adjustedDimensions = [];
+        Object.keys(currentKeys).forEach(key => {
+            if(currentKeys[key]){
+                adjustedKeys[key] = true;
+                adjustedDimensionIds.push(parseInt(key,10));
+                adjustedDimensions.push(allDimension[key]);
+            }
+        });
+        const { onSelect } = this.props;
+        onSelect && onSelect(adjustedKeys,adjustedDimensionIds,adjustedDimensions);
     }
 
     handleListenDimensionListFocus(ev){
