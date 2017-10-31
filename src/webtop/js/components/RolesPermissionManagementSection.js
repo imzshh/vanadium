@@ -31,22 +31,22 @@ class RolesPermissionManagementSection extends Component {
         return (
             <Spin spinning={isLoadingRolePermission}>
                 {
-                    rolePermissionsTree && rolePermissionsTree.map(item => {
+                    rolePermissionsTree && rolePermissionsTree.map((item,index) => {
                         const subResourcePermissions = item.subResourcePermissions;
                         const assignment = assignments && assignments.find(assignmentItem => assignmentItem.resourceType == item.resourceType);
                         const subAssignments = assignment && assignment.subResourcePermissions || [];
-                        return <div style={{marginBottom: 10}}>
+                        return <div style={{marginBottom: 10}} key={index}>
                             <div style={{float: 'left',paddingTop: '5px'}}>
                                 {item.resourceName}
                             </div>
                             <div style={{paddingLeft: 100}}>
                                 {
-                                    subResourcePermissions && subResourcePermissions.map(subItem => {
+                                    subResourcePermissions && subResourcePermissions.map((subItem,subIndex) => {
                                         const actions = subItem.actions || [];
                                         const subAssignment = subAssignments.find(sub => sub.resourceType == subItem.resourceType);
                                         const subAssignmentActions = subAssignment && subAssignment.actions || [];
                          
-                                        return <div style={{padding: '5px 0'}}>
+                                        return <div style={{padding: '5px 0'}} key={subIndex}>
                                             <span style={{float: 'left'}}>{subItem.resourceName}</span>
                                             <div style={{marginLeft: 100}}>
                                                 <CheckboxGroup options={actions} value={subAssignmentActions}
