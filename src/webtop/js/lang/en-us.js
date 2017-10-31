@@ -451,6 +451,7 @@ export default {
     lblDepartment: 'Department',
     lblDimension: 'Dimension',
     lblDownload: 'Download',
+    lblEvent: 'Event',
     lblIssueReason: 'IssueReason',
     lblIssueType: 'IssueType',
     lblManage: 'Manage',

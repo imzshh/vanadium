@@ -57,9 +57,29 @@ export function getRolePermissionsTree(lang){
                     }]
                 },
                 {
+                    "resourceType": "event",
+                    "resourceName": lang.lblEvent,
+                    "actions": [{
+                        label: lang.lblView,
+                        value: "view"
+                    },{
+                        label: lang.lblAdd,
+                        value: "add"
+                    },{
+                        label: lang.lblModify,
+                        value: "modify"
+                    },{
+                        label: lang.lblDelete,
+                        value: "delete"
+                    }]
+                },
+                {
                     "resourceType": "dimension",
                     "resourceName": lang.lblDimension,
                     "actions": [{
+                        label: lang.lblView,
+                        value: "view"
+                    },{
                         label: lang.lblManage,
                         value: "manage"
                     }]
@@ -182,9 +202,29 @@ export function getRolePermissionsTree(lang){
                     }]
                 },
                 {
+                    "resourceType": "event",
+                    "resourceName": lang.lblEvent,
+                    "actions": [{
+                        label: lang.lblView,
+                        value: "view"
+                    },{
+                        label: lang.lblAdd,
+                        value: "add"
+                    },{
+                        label: lang.lblModify,
+                        value: "modify"
+                    },{
+                        label: lang.lblDelete,
+                        value: "delete"
+                    }]
+                },
+                {
                     "resourceType": "dimension",
                     "resourceName": lang.lblDimension,
                     "actions": [{
+                        label: lang.lblView,
+                        value: "view"
+                    },{
                         label: lang.lblManage,
                         value: "manage"
                     }]
@@ -363,3 +403,148 @@ export function getRolePermissionsTree(lang){
         }
     ];
 }
+
+export const RolePermissions = [
+    {
+        "resourceType": "motorFactory",
+        "resourceId": 0,
+        "subResourcePermissions": [
+            {
+                "resourceType": "project",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "model",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "cycle",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "event",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "dimension",
+                "actions": ["view","manage"]
+            },
+            {
+                "resourceType": "alarmRule",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "reportGroup",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "report",
+                "actions": ["view", "add", "modify", "delete", "setting"]
+            },
+            {
+                "resourceType": "reportArchive",
+                "actions": ["view", "download", "approve"]
+            }
+        ]
+    },
+    {
+        "resourceType": "supplier",
+        "resourceId": 0,
+        "subResourcePermissions": [
+            {
+                "resourceType": "project",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "model",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "cycle",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "event",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "dimension",
+                "actions": ["view","manage"]
+            },
+            {
+                "resourceType": "alarmRule",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "reportGroup",
+                "actions": ["view", "add", "modify", "delete"]
+            },
+            {
+                "resourceType": "report",
+                "actions": ["view", "add", "modify", "delete", "setting"]
+            },
+            {
+                "resourceType": "reportArchive",
+                "actions": ["view", "download", "approve"]
+            }
+        ]
+    },
+    {
+        "resourceType": "system",
+        "resourceId": 0,
+        "subResourcePermissions": [
+            {
+                "resourceType": "user",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "department",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "plant",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "project",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "role",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "monitoringLevel",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "issueType",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "issueReason",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "shift",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "statisticalSetting",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "onlineUser",
+                "actions": ["manage"]
+            },
+            {
+                "resourceType": "operationLog",
+                "actions": ["view"]
+            },
+            {
+                "resourceType": "systemSetting",
+                "actions": ["manage"]
+            },
+        ]
+    }
+];

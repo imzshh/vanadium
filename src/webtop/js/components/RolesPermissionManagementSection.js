@@ -7,7 +7,7 @@ import * as typeUtility from '../utilities/typeUtility';
 import { Checkbox, Button, Spin } from 'antd';
 const CheckboxGroup = Checkbox.Group;
 
-import { getRolePermissionsTree } from '../tree/rolePermissionsTree';
+import { getRolePermissionsTree, RolePermissions } from '../tree/rolePermissionsTree';
 
 import { loadRolePermission, updateRolePermission } from '../apis/rolesApi';
 
@@ -30,6 +30,10 @@ class RolesPermissionManagementSection extends Component {
 
         return (
             <Spin spinning={isLoadingRolePermission}>
+                <div className="v-toolbar" style={{padding: '0px 0px 10px 200px'}}>
+                    <Button onClick={this.handleSelectAllRolePermission.bind(this)}>{lang.selectAll}</Button>
+                    <Button onClick={this.handleCancelSelectedRolePermission.bind(this)}>{lang.cancel}</Button>
+                </div>
                 {
                     rolePermissionsTree && rolePermissionsTree.map((item,index) => {
                         const subResourcePermissions = item.subResourcePermissions;
@@ -80,6 +84,18 @@ class RolesPermissionManagementSection extends Component {
 
     componentWillunmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSelectAllRolePermission(){
+        this.setState({
+            assignments: RolePermissions
+        });
+    }
+
+    handleCancelSelectedRolePermission(){
+        this.setState({
+            assignments: []
+        });
     }
 
     handleSaveRolePermission(){
