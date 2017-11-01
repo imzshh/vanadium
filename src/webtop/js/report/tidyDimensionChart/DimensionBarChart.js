@@ -178,6 +178,18 @@ class DimensionBarChart extends Component {
                         barColors.push(webtopUtility.getGrayColor());
                     }
                 });
+                const dataLength = chartData.length;
+                if(dataLength < 14){
+                    for(let i=0; i < 14 - dataLength; i++){
+                        chartData.push({
+                            name: '',
+                            deviation: '',
+                            barColor: null,
+                            overTolerance: ''
+                        });
+                        barColors.push(webtopUtility.getGrayColor());
+                    }
+                }
             });
         }
         return {specUpper,specLower,barColors,chartData,maxValue,minValue,centerLine};
