@@ -51,3 +51,19 @@ export function deleteUserInRole(options) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function loadRolePermission(roleId) {
+    var requestOptions = {
+        endPoint: `/roles/${roleId}/assignments`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+
+export function updateRolePermission(options) {
+    var requestOptions = {
+        endPoint: `/roles/${options.roleId}/assignments`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}

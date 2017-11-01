@@ -8,8 +8,10 @@ import FontAwesome from "FontAwesome";
 import LoadingControl from "LoadingControl";
 import MenuTreeEditBox from "../components/MenuTreeEditBox";
 import SelectUsersModal from '../components/SelectUsersModal';
-import { Menu, Tooltip, message, Form, Input, Modal, Table, Button } from "antd";
+import RolesPermissionManagementSection from '../components/RolesPermissionManagementSection';
+import { Menu, Tooltip, message, Form, Input, Modal, Table, Button, Tabs } from "antd";
 const confirm = Modal.confirm;
+const { TabPane } = Tabs;
 
 import * as rolesApi from "../apis/rolesApi";
 
@@ -66,13 +68,20 @@ class RolesManagementPage extends Component {
                     </Menu>
                 </div>
                 <div className="v-project-reportCatalog-content v-reportCatalog-container">
-                    <Button type="primary" disabled={!roleId} onClick={this.handleShowUsersModal.bind(this)}>{lang.add}</Button>
-                    <SelectUsersModal visible={userModalVisible}
-                                        onChange={this.handleSureSelectedUsers.bind(this)} 
-                                        onCancel={this.handleCancelUsersModal.bind(this)}/>
-                    <div className="v-report-template-menu" style={{paddingTop: 20}}>
-                        <Table size="middle" columns={userColumns} dataSource={userDataSource} />
-                    </div>
+                    <Tabs>
+                        <TabPane tab={lang.users} key="users">
+                            <Button type="primary" disabled={!roleId} onClick={this.handleShowUsersModal.bind(this)}>{lang.add}</Button>
+                            <SelectUsersModal visible={userModalVisible}
+                                                onChange={this.handleSureSelectedUsers.bind(this)} 
+                                                onCancel={this.handleCancelUsersModal.bind(this)}/>
+                            <div className="v-report-template-menu" style={{paddingTop: 20}}>
+                                <Table size="middle" columns={userColumns} dataSource={userDataSource} />
+                            </div>
+                        </TabPane>
+                        <TabPane tab={lang.permission} key="permission">
+                            <RolesPermissionManagementSection roleId={roleId}/>
+                        </TabPane>
+                    </Tabs>
                 </div>
             </div>
         )
