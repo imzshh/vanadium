@@ -483,15 +483,29 @@ class ReportHeaderToolControl extends Component {
                     reportUrl = `${protocol}//` + reportUrl;
                 }
             }
-            let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
+            let exportPdfUrl = `/export/pdf?category=Report&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
             if(host){
                 exportPdfUrl = `${host}` + exportPdfUrl;
                 if(protocol){
                     exportPdfUrl = `${protocol}//` + exportPdfUrl;
                 }
             }
+            console.log(exportPdfUrl);
             location.href = exportPdfUrl;
         }
+    }
+
+    getTotalPageCount() {
+        const {reportTpl} = this.props;
+        if (!reportTpl) {
+            return 0;
+        }
+
+        const {pages} = reportTpl;
+        if (!pages) {
+            return 0;
+        }
+        return pages.length;
     }
 
     parseExportReportUrlParams(){
