@@ -48,6 +48,9 @@ class CustomTooltip extends Component {
       const subPayload = payload[0] && payload[0].payload;
       const color = subPayload && subPayload.barColor;
       const overTolerance = subPayload && subPayload.overTolerance;
+      if(overTolerance == null || !subPayload.deviation){
+        return null;
+      }
       return (
         <div className="custom-tooltip v-custom-tooltip-container" >
             <span className="v-custom-tooltip-mark" style={{backgroundColor: color}}></span>{`${title} : ${overTolerance}`}
@@ -173,7 +176,7 @@ class DimensionBarChart extends Component {
                             name: '',
                             deviation: '',
                             barColor: null,
-                            overTolerance: 0
+                            overTolerance: null
                         });
                         barColors.push(webtopUtility.getGrayColor());
                     }
@@ -185,7 +188,7 @@ class DimensionBarChart extends Component {
                             name: '',
                             deviation: '',
                             barColor: null,
-                            overTolerance: ''
+                            overTolerance: null
                         });
                         barColors.push(webtopUtility.getGrayColor());
                     }
