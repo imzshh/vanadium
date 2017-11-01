@@ -97,6 +97,11 @@ class ImageBox extends Component {
                 onLoaded && onLoaded();
                 return;
             }
+
+            setTimeout(function() {
+                onLoaded && onLoaded();
+            }, 20000);
+
             this.imageLoadInterval = setInterval(() => {
                 if($image.complete){
                     setTimeout(function() {
