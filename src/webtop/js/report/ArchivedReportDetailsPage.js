@@ -20,10 +20,10 @@ class ArchivedReportDetailsPage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            reportShowType: 'scroll',
+            reportShowType: 'turnPage',
             archivedReportListModal: false,
             reportId: null,
-            pageListVisible: true,
+            pageListVisible: false,
             pageIndex: 0,
             reportName: '',
             isLoading: false
@@ -32,10 +32,16 @@ class ArchivedReportDetailsPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {reportTpl, isLoading, reportName, reportShowType, pageIndex = 0, pageListVisible, reportZoom, archivedReportListModal, reportId} = this.state;
+        const {isLoading, reportName, reportShowType, pageIndex = 0, pageListVisible, reportZoom, archivedReportListModal, reportId} = this.state;
+        let { reportTpl } = this.state;
+        if (!reportTpl) {
+            reportTpl = {}
+        }
+
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSet,mastPages} = reportTpl || {};
+        const {attributes,dataSet,mastPages} = reportTpl || {};
+        let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -49,13 +55,14 @@ class ArchivedReportDetailsPage extends Component {
         const reportItems = [];
         const reportNameItems = [];
         const pageLength = pages && pages.length || 1;
+        console.log("render archived report details page. page count: " + pages.length);
         pages && pages.forEach((page,index) => {
             const pageAttributes = page.attributes && Object.assign({},page.attributes) || {};
 
             if(pageListVisible){
                 const pageName = pageAttributes.pageName && pageAttributes.pageName.value;
                 const itemClassName = index == pageIndex ? "v-archive-page-menu-item v-archive-page-menu-item-selected" : "v-archive-page-menu-item";
-                reportNameItems.push(<div className={itemClassName} onClick={() => this.handleSwitchPageNum(index)}>
+                reportNameItems.push(<div key={"pageMenuItem-" + index} className={itemClassName} onClick={() => this.handleSwitchPageNum(index)}>
                     {pageName || lang.definePageName(index + 1)}
                 </div>);
             }
@@ -63,6 +70,7 @@ class ArchivedReportDetailsPage extends Component {
             if(reportShowType == 'turnPage' && pageIndex != index){
                 return;
             }
+
             const pageInfo = {pageNum: index+1,total: pages.length};
             if(paramsLength){
                 pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
@@ -77,7 +85,7 @@ class ArchivedReportDetailsPage extends Component {
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/>);
 
-            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+            reportItems.push(<div key={"placeholder-" + page.id} className="v-report-canvas-placeholder"></div>);
         });
 
         if(isLoading){
@@ -110,14 +118,14 @@ class ArchivedReportDetailsPage extends Component {
                             <li className="v-archive-setting-item">
                                 <div className="v-separate-line-vertical"></div>
                             </li>
-                            <li className="v-archive-setting-item" onClick={this.handleSwitchToScroll.bind(this)}>
-                                <div className={scrollBtnStyle}>
-                                    {lang.scroll}
-                                </div>
-                            </li>
                             <li className="v-archive-setting-item" onClick={this.handleSwitchToTurnPage.bind(this)}>
                                 <div className={turnPageBtnStyle}>
                                     {lang.turnPage}
+                                </div>
+                            </li>
+                            <li className="v-archive-setting-item" onClick={this.handleSwitchToScroll.bind(this)}>
+                                <div className={scrollBtnStyle}>
+                                    {lang.scroll}
                                 </div>
                             </li>
                             <li className="v-archive-setting-item">
@@ -224,14 +232,28 @@ class ArchivedReportDetailsPage extends Component {
                 reportUrl = `${protocol}//` + reportUrl;
             }
         }
-        let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
+        let exportPdfUrl = `/export/pdf?name=ReportArchive&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
         if(host){
             exportPdfUrl = `${host}` + exportPdfUrl;
             if(protocol){
                 exportPdfUrl = `${protocol}//` + exportPdfUrl;
             }
         }
+        console.log(exportPdfUrl);
         location.href = exportPdfUrl;
+    }
+
+    getTotalPageCount() {
+        const {reportTpl} = this.state;
+        if (!reportTpl) {
+            return 0;
+        }
+
+        const {pages} = reportTpl;
+        if (!pages) {
+            return 0;
+        }
+        return pages.length;
     }
 
     handleOpenArchivePage(url){
