@@ -7,7 +7,6 @@ import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
-
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 
 class ExportReportArchivePage extends Component {
@@ -20,10 +19,15 @@ class ExportReportArchivePage extends Component {
     }
 
     render(){
-        const {reportTpl} = this.state;
+        let {reportTpl} = this.state;
+        if (!reportTpl) {
+            reportTpl = {}
+        }
+
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSet,mastPages} = reportTpl || {};
+        const {attributes,dataSet,mastPages} = reportTpl || {};
+        let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -35,7 +39,21 @@ class ExportReportArchivePage extends Component {
             });
         }
         const reportItems = [];
-        pages && pages.forEach((page,index) => {
+
+        var pagesParam = urlParams.pages || "";
+        var pagesParamParts = pagesParam.split("-");
+        var pageNumBegin = parseInt(pagesParamParts[0], 10);
+        if (!pageNumBegin || pageNumBegin < 0) {
+            pageNumBegin = 1;
+        }
+        var pageNumEnd = parseInt(pagesParamParts[1], 10);
+        if (!pageNumEnd || pageNumEnd > pages.length) {
+            pageNumEnd = pages.length;
+        }
+
+
+         for(var index = pageNumBegin - 1; index < pageNumEnd; index++) {
+            var page = pages[index];
             const pageInfo = {pageNum: index+1,total: pages.length};
             const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
@@ -51,7 +69,7 @@ class ExportReportArchivePage extends Component {
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-        });
+        }
         return (
             <div className="v-export-report">
                 {reportItems}
@@ -79,8 +97,14 @@ class ExportReportArchivePage extends Component {
 
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
+
+        let loadedPagesCount = this.loadedPagesCount || 0;
+        this.loadedPagesCount = loadedPagesCount + 1;
+        console.log(loadedPagesCount + "pages loaded.")
+        
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
+            console.log('All pages loaded.');
         }
     }
 
@@ -99,6 +123,24 @@ class ExportReportArchivePage extends Component {
                     }else{
                         window.dataLoadOverFlag = true;
                     }
+
+                    let urlParams = apiUtility.getParams() || {};
+                    var pagesParam = urlParams.pages || "";
+                    var pagesParamParts = pagesParam.split("-");
+                    var pageNumBegin = parseInt(pagesParamParts[0], 10);
+                    if (!pageNumBegin || pageNumBegin < 0) {
+                        pageNumBegin = 1;
+                    }
+                    var pageNumEnd = parseInt(pagesParamParts[1], 10);
+                    if (!pageNumEnd || pageNumEnd > pages.length) {
+                        pageNumEnd = pages.length;
+                    }
+
+                    let pageCountToRender = pageNumEnd - pageNumBegin + 1;
+                    if (pageCountToRender < this.pageDataLoadCount) {
+                        this.pageDataLoadCount = pageCountToRender;
+                    }
+
                     this.setState({
                         reportTpl: reportTpl,
                     });
