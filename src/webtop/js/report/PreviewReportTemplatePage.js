@@ -28,10 +28,15 @@ class PreviewReportTemplatePage extends Component {
 
     render(){
         const { isArchive } = this.props.params;
-        const {reportTpl,isLoading} = this.state;
+        let {reportTpl,isLoading} = this.state;
+        if (!reportTpl) {
+            reportTpl = {}
+        }
+
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSources,mastPages} = reportTpl || {};
+        const {attributes,dataSources,mastPages} = reportTpl || {};
+        let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         const reportState = isArchive == 'true' ? 'archived' : 'export';
         if(paramsLength){
@@ -44,7 +49,20 @@ class PreviewReportTemplatePage extends Component {
             });
         }
         const reportItems = [];
-        pages && pages.forEach((page,index) => {
+        
+        var pagesParam = urlParams.pages || "";
+        var pagesParamParts = pagesParam.split("-");
+        var pageNumBegin = parseInt(pagesParamParts[0], 10);
+        if (!pageNumBegin || pageNumBegin < 0) {
+            pageNumBegin = 1;
+        }
+        var pageNumEnd = parseInt(pagesParamParts[1], 10);
+        if (!pageNumEnd || pageNumEnd > pages.length) {
+            pageNumEnd = pages.length;
+        }
+
+        for(var index = pageNumBegin - 1; index < pageNumEnd; index++) {
+            var page = pages[index];
             const pageInfo = {pageNum: index+1,total: pages.length};
             const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
@@ -66,7 +84,9 @@ class PreviewReportTemplatePage extends Component {
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             reportItems.push(<div className="v-report-canvas-placeholder"></div>);
-        });
+        }
+
+        console.log('reportItems count: ' + reportItems.length);
 
         if(isArchive == 'true'){
             return (
@@ -110,11 +130,19 @@ class PreviewReportTemplatePage extends Component {
 
     handleComponentDataLoaded(type){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
+
+        let loadedPagesCount = this.loadedPagesCount || 0;
+        this.loadedPagesCount = loadedPagesCount + 1;
+        console.log(loadedPagesCount + " pages loaded.")
+
         console.log(22222,this.pageDataLoadCount,type);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             const {isArchive} = this.props.params || {};
             if(isArchive){
-                this.createReportArchive();
+                console.log("All pages loaded. Preparing to archive.")
+                setTimeout(() => {
+                    this.createReportArchive();
+                }, 10000);
             }else{
                 window.dataLoadOverFlag = true;
             }
@@ -151,6 +179,24 @@ class PreviewReportTemplatePage extends Component {
                         const {pages} = reportTpl || {};
                         this.pageDataLoadCount = pages ? pages.length : 0;
                         console.log(11111,this.pageDataLoadCount);
+
+                        let urlParams = apiUtility.getParams() || {};
+                        var pagesParam = urlParams.pages || "";
+                        var pagesParamParts = pagesParam.split("-");
+                        var pageNumBegin = parseInt(pagesParamParts[0], 10);
+                        if (!pageNumBegin || pageNumBegin < 0) {
+                            pageNumBegin = 1;
+                        }
+                        var pageNumEnd = parseInt(pagesParamParts[1], 10);
+                        if (!pageNumEnd || pageNumEnd > pages.length) {
+                            pageNumEnd = pages.length;
+                        }
+    
+                        let pageCountToRender = pageNumEnd - pageNumBegin + 1;
+                        if (pageCountToRender < this.pageDataLoadCount) {
+                            this.pageDataLoadCount = pageCountToRender;
+                        }
+
                         this.setState({
                             report: body.report,
                             reportTpl: reportTpl,
@@ -193,6 +239,7 @@ class PreviewReportTemplatePage extends Component {
         };
         reportArchivesApi.createReportArchive(options).then(({response,body}) => {
             if(this.isMountedReportTplFlag){
+                console.log("Report archive created.")
                 window.dataLoadOverFlag = true;
             }
         }).catch(err => {
