@@ -357,25 +357,18 @@ class ArchivedReportDetailsPage extends Component {
             },() => {
                 reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                     if(this.isMountedReportTplFlag){
-                        const {detail,name,reportId} = body.reportArchive || {};
+                        const {detail,name,reportId,report} = body.reportArchive || {};
                         const { dataSet } = objectUtility.parseReportTemplateData(detail) || {};
+                        const reportTpl = report && objectUtility.parseReportTemplateData(report.detail) || {};
+                        reportTpl.dataSet = dataSet;
                         document.title = name;
-                        return {reportId,dataSet,name};
+                        this.setState({
+                            reportTpl: reportTpl,
+                            reportId: reportId,
+                            reportName: name,
+                            isLoading: false
+                        });
                     }
-                }).then(({reportId,dataSet,name}) => {
-                    reportApi.getReportById(reportId).then(({response,body}) => {
-                        if(this.isMountedReportTplFlag){
-                            const {detail} = body.report || {};
-                            const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
-                            reportTpl.dataSet = dataSet;
-                            this.setState({
-                                reportTpl: reportTpl,
-                                reportId: reportId,
-                                reportName: name,
-                                isLoading: false
-                            });
-                        }
-                    });
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);

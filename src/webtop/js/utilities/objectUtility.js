@@ -1,3 +1,4 @@
+import * as jsonUtility from './jsonUtility';
 import * as typeUtility from './typeUtility';
 import uuid from "node-uuid";
 import VColor from './VColor';
@@ -285,6 +286,9 @@ export function isExistRelativeAttribute(component,valueSource) {
 export function parseReportTemplateData(detail,mastInitAttributes,pageInitAttributes){
     const reportTpl = {};
     if(detail){
+        if (typeUtility.isString(detail)) {
+            detail = jsonUtility.parse(detail);
+        }
         const {pages,attributes,dataSources,mastPages,dataSet} = detail;
         reportTpl.dataSet = dataSet;
         reportTpl.attributes = parseAttributesToJson(attributes);

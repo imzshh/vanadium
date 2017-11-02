@@ -114,8 +114,10 @@ class ExportReportArchivePage extends Component {
         if(reportArchiveId != null){
             reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
-                    const {detail} = body.reportArchive || {};
-                    const reportTpl = objectUtility.parseReportTemplateData(detail);
+                    const {detail,report} = body.reportArchive || {};
+                    const {dataSet} = objectUtility.parseReportTemplateData(detail);
+                    const reportTpl = report && objectUtility.parseReportTemplateData(report.detail);
+                    reportTpl.dataSet = dataSet;
                     const {pages} = reportTpl || {};
                     let len = pages ? pages.length : 0;
                     if(len){
