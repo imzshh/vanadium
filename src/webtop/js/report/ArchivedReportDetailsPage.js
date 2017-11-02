@@ -11,6 +11,7 @@ import FontAwesome from 'FontAwesome';
 import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
+import * as reportApi from '../apis/reportApi';
 
 import { Tooltip, Button } from 'antd';
 
@@ -357,15 +358,24 @@ class ArchivedReportDetailsPage extends Component {
                 reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                     if(this.isMountedReportTplFlag){
                         const {detail,name,reportId} = body.reportArchive || {};
-                        const reportTpl = objectUtility.parseReportTemplateData(detail);
+                        const { dataSet } = objectUtility.parseReportTemplateData(detail) || {};
                         document.title = name;
-                        this.setState({
-                            reportTpl: reportTpl,
-                            reportId: reportId,
-                            reportName: name,
-                            isLoading: false
-                        });
+                        return {reportId,dataSet,name};
                     }
+                }).then(({reportId,dataSet,name}) => {
+                    reportApi.getReportById(reportId).then(({response,body}) => {
+                        if(this.isMountedReportTplFlag){
+                            const {detail} = body.report || {};
+                            const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
+                            reportTpl.dataSet = dataSet;
+                            this.setState({
+                                reportTpl: reportTpl,
+                                reportId: reportId,
+                                reportName: name,
+                                isLoading: false
+                            });
+                        }
+                    });
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);
