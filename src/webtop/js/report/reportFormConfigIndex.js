@@ -11,6 +11,7 @@ import {getFMOutOfToleranceDistributionChartConfig} from './FMOutOfToleranceDist
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
+import {getVLineConfig} from './lineControl/VLineControlConfig';
 import {getMeasuredValueInfoConfig} from './measuredValueInfo/MeasuredValueInfoControlConfig';
 import {getPaginationConfig} from './pagination/PaginationControlConfig';
 import {getParetoChartConfig} from './paretoChart/ParetoChartControlConfig';
@@ -38,7 +39,8 @@ export function getFormConfig(lang,type) {
         'FMOutOfToleranceDistributionChart': getFMOutOfToleranceDistributionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),
-        'line': getLineConfig(lang),
+        // 'line': getLineConfig(lang),
+        'line': getVLineConfig(lang),
         'measuredValueInfo': getMeasuredValueInfoConfig(lang),
         'pagination': getPaginationConfig(lang),
         'paretoChart': getParetoChartConfig(lang),
