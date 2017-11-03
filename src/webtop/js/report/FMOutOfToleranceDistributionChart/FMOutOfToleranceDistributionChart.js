@@ -188,8 +188,13 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     parseDataSources(){
         const {dataSource} = this.props;
-        const {dimensions} = dataSource || {};
+        const {dimensions,cycles} = dataSource || {};
         const dimensionsJson = {};
+        const cycleMap = {};
+        cycles && cycles.forEach(cycle => {
+            cycleMap[cycle.id] = cycle;
+        });
+
         let cycleId = null;
         let cycleCode = '';
         dimensions && dimensions.forEach(dimension => {
@@ -197,7 +202,7 @@ class FMOutOfToleranceDistributionChart extends Component {
             const lastMetric = len && dimension.metrics && dimension.metrics[len - 1];
             if(lastMetric && !cycleId){
                 cycleId = lastMetric.cycleId;
-                cycleCode = lastMetric.cycle && lastMetric.cycle.code;
+                cycleCode = cycleMap[cycleId] && cycleMap[cycleId].code;
             }
             dimensionsJson['dimension_'+dimension.id] = lastMetric && lastMetric.deviation;
         });

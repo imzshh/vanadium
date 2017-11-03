@@ -224,16 +224,16 @@ class PreviewReportTemplatePage extends Component {
             window.dataLoadOverFlag = true;
             return;
         }
-        const {category,name,detail={},lastRevisionId} = report;
+        const {category,name,lastRevisionId} = report;
         if(!lastRevisionId){
             window.dataLoadOverFlag = true;
             return;
         }
-        detail.dataSet = this.reportDataSources;
+        const dataSet = this.reportDataSources;
         const options = {
             name: urlParams.archiveName || name,
             category,
-            detail: detail,
+            detail: {dataSet},
             reportId: reportId,
             revisionId: lastRevisionId,
         };

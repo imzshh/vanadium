@@ -316,6 +316,7 @@ export default {
     editFailed:'修改失败',
     editGroup:'修改分组',
     editMaster: '编辑母版',
+    editMasterPage: '编辑母版页',
     editMonitoringPointMessage:"修改测点信息",
     editReport: '编辑报告',
     editSuccessfully:'修改成功',

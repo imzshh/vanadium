@@ -11,6 +11,7 @@ import FontAwesome from 'FontAwesome';
 import LoadingControl from './LoadingControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
+import * as reportRevisionsApi from '../apis/reportRevisionsApi';
 
 import { Tooltip, Button } from 'antd';
 
@@ -356,16 +357,26 @@ class ArchivedReportDetailsPage extends Component {
             },() => {
                 reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                     if(this.isMountedReportTplFlag){
-                        const {detail,name,reportId} = body.reportArchive || {};
-                        const reportTpl = objectUtility.parseReportTemplateData(detail);
+                        const {detail,name,reportId,revisionId} = body.reportArchive || {};
+                        const { dataSet } = objectUtility.parseReportTemplateData(detail) || {};
                         document.title = name;
-                        this.setState({
-                            reportTpl: reportTpl,
-                            reportId: reportId,
-                            reportName: name,
-                            isLoading: false
-                        });
+                        return {dataSet,reportArchive: body.reportArchive};
                     }
+                }).then(({dataSet,reportArchive}) => {
+                    const {name,reportId,revisionId} = reportArchive || {}
+                    reportRevisionsApi.loadReportRevision(revisionId).then(({response,body}) => {
+                        if(this.isMountedReportTplFlag){
+                            const {detail} = body.reportRevision || {};
+                            const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
+                            reportTpl.dataSet = dataSet;
+                            this.setState({
+                                reportTpl: reportTpl,
+                                reportId: reportId,
+                                reportName: name,
+                                isLoading: false
+                            });
+                        }
+                    });
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);

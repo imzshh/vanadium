@@ -77,75 +77,25 @@ export function getProductQualityReportConfig(lang) {
     //     value: 'solid'
     // }
     ,{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.startTime,
-        name: 'timeFrom',
-        controlType: 'dateTime',
+        groupName: lang.binding,
+        groupId: 6,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'select',
         controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
+            allowClear: true,
+            type: 'dimensionChart'
         },
-        valueSource: 'specified',
         value: ''
     },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.endTime,
-        name: 'timeTo',
-        controlType: 'dateTime',
-        controlProps: {
-            showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss'
-        },
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.carBodyCode,
-        name: 'codes',
-        controlType: 'string',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.sample,
-        groupId: 2,
-        label: lang.samplesCount,
-        name: 'limit',
-        controlType: 'number',
-        controlProps: {
-            min: 0
-        },
-        valueSource: 'specified',
-        value: 14
-    },{
-        groupName: lang.dimension,
-        groupId: 3,
-        label: lang.part,
-        name: 'partId',
-        controlType: 'part',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.dimension,
+        groupName: lang.region,
         groupId: 3,
         label: lang.region,
         name: 'regionId',
         controlType: 'region',
         valueSource: 'specified',
         value: ''
-    },{
-        groupName: lang.dimension,
-        groupId: 3,
-        label: lang.dimension,
-        name: 'dimensionIds',
-        controlType: 'dimension',
-        controlProps: {
-            multiple: true
-        },
-        valueSource: 'specified',
-        value: []
     },{
         name: 'title',
         value: ''

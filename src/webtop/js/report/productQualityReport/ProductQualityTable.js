@@ -10,9 +10,9 @@ import { Input } from "antd";
 class ProductQualityTable extends Component {
 
     render(){
-        const {data,title,componentState} = this.props;
+        const {data,title,componentState,dimensionIdsInRegion} = this.props;
         const {dimensions,cycles} = data || {};
-        const dimensionCount = dimensions ? dimensions.length : 0;
+        const dimensionCount = dimensionIdsInRegion ? dimensionIdsInRegion.length : dimensions ? dimensions.length : 0;
         const {columns,dataSource} = this.getDimensionData() || {};
         const tableHeadTd = [];
         const tableHeadTitleTd = [];
@@ -99,7 +99,7 @@ class ProductQualityTable extends Component {
             }else{
                 tableHeadTd.push(<td rowSpan={5} key={'td'+index}>
                     <div style={{width:width,height: '100%'}} className={componentState == 'export' ? "v-td-border-left" : ''}>
-                        <div className={componentState == 'export' ? "v-sample-code-rotate-export" : 'v-sample-code-rotate'}>{title}</div>
+                        <div style={{whiteSpace: 'nowrap'}} className={componentState == 'export' ? "v-sample-code-rotate-export" : 'v-sample-code-rotate'}>{title}</div>
                     </div>
                 </td>);
                 tableFootReject.push(<td key={'reject'+index} className="v-td-bg-red"><FontSizeControl size={10}>{footReject[dataIndex]}</FontSizeControl></td>);
@@ -181,7 +181,8 @@ class ProductQualityTable extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        return nextProps.data != this.props.data || nextProps.title != this.props.title;
+        return nextProps.data != this.props.data || nextProps.title != this.props.title ||
+            nextProps.regionId != this.props.regionId;
     }
 
     handleInputFocus(e){
@@ -204,16 +205,18 @@ class ProductQualityTable extends Component {
     }
 
     getDimensionData() {
-        const {data} = this.props;
+        const {data,dimensionIdsInRegion} = this.props;
         if(!data){
             return null;
         }
         const {dimensions,cycles,metrics} = data;
         const dataSource = [];
-        const {columns,cycleObj} = this.getCycleData(cycles);
-        const metricObj = this.getMetricData(metrics,cycleObj);
+        const columns = this.getCycleData(cycles);
         dimensions && dimensions.forEach(dimension => {
-            let {tolerances,statistic} = dimension;
+            if(dimensionIdsInRegion && dimensionIdsInRegion.indexOf(dimension.id) === -1){
+                return;
+            }
+            let {tolerances=[],statistic,metrics} = dimension;
             let dataSourceItem = {
                 key: dimension.id,
                 function: dimension.name,
@@ -237,10 +240,12 @@ class ProductQualityTable extends Component {
                     dataSourceItem.ls = value;
                 }
             });
-            const cycleOfDimension = metricObj['dimension_'+ dimension.id];
-            if(cycleOfDimension){
-                dataSourceItem = Object.assign({},dataSourceItem,cycleOfDimension);
-                const {amountOutOfSpec,subAmountOutOfSpec} = this.getAmountOutOfSpecAndSub(lsValue,usValue,cycleOfDimension);
+            
+            if(metrics){
+                metrics.forEach(metric => {
+                    dataSourceItem["cycle_" + metric.cycleId] = metric.deviation;
+                });
+                const {amountOutOfSpec,subAmountOutOfSpec} = this.getAmountOutOfSpecAndSub(lsValue,usValue,dataSourceItem);
                 dataSourceItem.reject = amountOutOfSpec;
                 dataSourceItem.spec = subAmountOutOfSpec;
             }
@@ -254,7 +259,6 @@ class ProductQualityTable extends Component {
 
     getCycleData(cycles){
         const {lang} = this.props;
-        const cycleObj = {};
         let columns = [{
             title: 'C',
             dataIndex: 'reject',
@@ -301,30 +305,23 @@ class ProductQualityTable extends Component {
             width: 30
         }];
         cycles && cycles.forEach(cycle => {
+            const { LifeStage, ProductSN } = cycle.detail && cycle.detail.extraAttributes || {};
+            let title = cycle.code || cycle.name;
+            if(LifeStage && ProductSN){
+                title = `${LifeStage}-${ProductSN}`;
+            }else if(LifeStage && !ProductSN){
+                title = LifeStage;
+            }else if(!LifeStage && ProductSN){
+                title = ProductSN;
+            }
             let columnsItem = {
-                title:  cycle.code || cycle.name,
+                title:  title,
                 dataIndex: `cycle_${cycle.id}`,
                 width: 32
             };
             columns.push(columnsItem);
-            cycleObj['cycle_'+cycle.id] = true;
         });
-        return {columns,cycleObj};
-    }
-
-    getMetricData(metrics,cycleObj){
-        const metricObj = {};
-        metrics && metrics.forEach(metric => {
-            let currentDimension = metricObj['dimension_'+metric.dimensionId];
-            if(!currentDimension){
-                currentDimension = {};
-            }
-            if(cycleObj['cycle_'+metric.cycleId] && currentDimension){
-                currentDimension[`cycle_${metric.cycleId}`] = metric.deviation;
-            }
-            metricObj['dimension_'+metric.dimensionId] = currentDimension;
-        });
-        return metricObj;
+        return columns;
     }
 
     getAmountOutOfSpecAndSub(lowerTol,upperTol,cyclesOfDimension){
