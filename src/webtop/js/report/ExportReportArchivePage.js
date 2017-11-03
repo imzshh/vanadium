@@ -8,6 +8,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
+import * as reportRevisionsApi from '../apis/reportRevisionsApi';
 
 class ExportReportArchivePage extends Component {
 
@@ -114,39 +115,46 @@ class ExportReportArchivePage extends Component {
         if(reportArchiveId != null){
             reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
-                    const {detail,report} = body.reportArchive || {};
+                    const {detail,revisionId} = body.reportArchive || {};
                     const {dataSet} = objectUtility.parseReportTemplateData(detail);
-                    const reportTpl = report && objectUtility.parseReportTemplateData(report.detail);
-                    reportTpl.dataSet = dataSet;
-                    const {pages} = reportTpl || {};
-                    let len = pages ? pages.length : 0;
-                    if(len){
-                        this.pageDataLoadCount = len;
-                    }else{
-                        window.dataLoadOverFlag = true;
-                    }
-
-                    let urlParams = apiUtility.getParams() || {};
-                    var pagesParam = urlParams.pages || "";
-                    var pagesParamParts = pagesParam.split("-");
-                    var pageNumBegin = parseInt(pagesParamParts[0], 10);
-                    if (!pageNumBegin || pageNumBegin < 0) {
-                        pageNumBegin = 1;
-                    }
-                    var pageNumEnd = parseInt(pagesParamParts[1], 10);
-                    if (!pageNumEnd || pageNumEnd > pages.length) {
-                        pageNumEnd = pages.length;
-                    }
-
-                    let pageCountToRender = pageNumEnd - pageNumBegin + 1;
-                    if (pageCountToRender < this.pageDataLoadCount) {
-                        this.pageDataLoadCount = pageCountToRender;
-                    }
-
-                    this.setState({
-                        reportTpl: reportTpl,
-                    });
+                    return {dataSet,revisionId};
                 }
+            }).then(({dataSet,revisionId}) => {
+                reportRevisionsApi.loadReportRevision(revisionId).then(({response,body}) => {
+                    if(this.isMountedReportTplFlag){
+                        const {detail} = body.reportRevision || {};
+                        const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
+                        reportTpl.dataSet = dataSet;
+                        const {pages} = reportTpl || {};
+                        let len = pages ? pages.length : 0;
+                        if(len){
+                            this.pageDataLoadCount = len;
+                        }else{
+                            window.dataLoadOverFlag = true;
+                        }
+
+                        let urlParams = apiUtility.getParams() || {};
+                        var pagesParam = urlParams.pages || "";
+                        var pagesParamParts = pagesParam.split("-");
+                        var pageNumBegin = parseInt(pagesParamParts[0], 10);
+                        if (!pageNumBegin || pageNumBegin < 0) {
+                            pageNumBegin = 1;
+                        }
+                        var pageNumEnd = parseInt(pagesParamParts[1], 10);
+                        if (!pageNumEnd || pageNumEnd > pages.length) {
+                            pageNumEnd = pages.length;
+                        }
+
+                        let pageCountToRender = pageNumEnd - pageNumBegin + 1;
+                        if (pageCountToRender < this.pageDataLoadCount) {
+                            this.pageDataLoadCount = pageCountToRender;
+                        }
+
+                        this.setState({
+                            reportTpl: reportTpl,
+                        });
+                    }
+                });
             }).catch(err => {
                 if(this.isMountedReportTplFlag){
                     window.dataLoadOverFlag = true;
