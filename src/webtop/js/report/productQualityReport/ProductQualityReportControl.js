@@ -12,28 +12,23 @@ class ProductQualityReportControl extends Component {
     render(){
         const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
-        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
-            borderColor,borderWidth,borderType,title} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {timeFrom,timeTo,codes,limit,partId,regionId};
-        const config = {borderColor,borderWidth,borderType};
-        let dimensionIdList = [];
-        if(dimensionIds){
-            dimensionIdList = dimensionIdList.concat(dimensionIds);
-        }
+        const {top,left,width,height,regionId,borderColor,borderWidth,borderType,title,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {regionId};
+        const config = {borderColor,borderWidth,borderType,DataSourceName};
 
         let tableData = null;
         let dataStatus = null;
         dataSource && dataSource.forEach(item => {
-            const {data,status,id} = item || {};
-            if(component.id == id){
-                tableData = data;
+            const {data,status,id,name} = item || {};
+            if(DataSourceName == name){
                 dataStatus = status;
+                tableData = data;
             }
         });
 
         if(componentState == 'archived'){
             return (
-                <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                <ProductQualityControl componentState={componentState} params={params} config={config}
                                        dataSource={tableData} dataStatus={dataStatus} title={title}
                                        onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}
                                        onLoaded={this.handleListenChartMounted.bind(this)}/>
@@ -50,7 +45,7 @@ class ProductQualityReportControl extends Component {
 
         if(componentState == 'export'){
             return <div style={defaultStyle}>
-                <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                <ProductQualityControl componentState={componentState} params={params} config={config}
                                        dataSource={tableData} dataStatus={dataStatus} title={title}
                                        onDataRequest={this.handleListenProductQualityDataRequest.bind(this)}
                                        onLoaded={this.handleListenChartMounted.bind(this)}/>
@@ -67,7 +62,7 @@ class ProductQualityReportControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
                      onClick={this.handleSelectProductQuality.bind(this)}>
-                    <ProductQualityControl componentState={componentState} params={params} config={config} dimensionIds={dimensionIdList}
+                    <ProductQualityControl componentState={componentState} params={params} config={config}
                                            dataSource={tableData} dataStatus={dataStatus} title={title}
                                            onFocus={this.handleListenInputFocus.bind(this)}
                                            onBlur={this.handleListenInputBlur.bind(this)}
@@ -151,7 +146,8 @@ class ProductQualityReportControl extends Component {
 export default reduxUtility.connectComponent({
     component: ProductQualityReportControl,
     stateProps: [
-        'lang'
+        'lang',
+        'parts'
     ],
     actionProps: [
         
