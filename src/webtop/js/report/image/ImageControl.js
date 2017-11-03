@@ -21,7 +21,7 @@ class ImageControl extends Component {
         const {selected,componentState,isZoom,lang} = this.props;
         const formConfig = getImageConfig(lang);
         const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        
+
         const imageParams = {width,height,imageData,borderColor,borderWidth,borderType};
 
         if(componentState == 'archived'){
