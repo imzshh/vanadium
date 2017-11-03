@@ -56,7 +56,8 @@ class DimensionAttributeTable extends Component {
         let sampleThirteen = '';
         let sampleFourteen = '';
         if(dataSource){
-            const { dimensions } = dataSource;
+            const { dimensions, cycles } = dataSource;
+            const cycleMap = this.getCycleMap(cycles);
             const { modelId, metrics } = dimensions && dimensions[0] || {};
             const partObj = this.getObjectOfParts();
             if(modelId){
@@ -78,7 +79,8 @@ class DimensionAttributeTable extends Component {
             if(metrics){
                 metrics.forEach((metric,index) => {
                     const { time } = metric;
-                    const code = metric.cycle && metric.cycle.code;
+                    const cycle = cycleMap[metric.cycleId];
+                    const code = cycle && cycle.code;
                     const dateTime = time ? DateTime.parse(time).toString() : time;
                     if(index == 0){
                         timeFrom = dateTime;
@@ -297,6 +299,14 @@ class DimensionAttributeTable extends Component {
         return partObj;
     }
 
+    getCycleMap(cycles){
+        const cycleMap = {};
+        cycles && cycles.forEach(cycle => {
+            cycleMap[cycle.id] = cycle;
+        });
+        return cycleMap;
+    }
+
     listenImageLoaded(){
         const {onLoaded,componentState} = this.props;
         if(componentState == "archived"){
@@ -309,14 +319,10 @@ class DimensionAttributeTable extends Component {
                 onLoaded && onLoaded();
                 return;
             }
-            this.imageLogoLoadInterval = setInterval(() => {
-                if($image.complete){
-                    setTimeout(function() {
-                        onLoaded && onLoaded();
-                    }, 1000);
-                    clearInterval(this.imageLogoLoadInterval);
-                }
-            },1000);
+
+            setTimeout(function() {
+                onLoaded && onLoaded();
+            }, 20000);
         }
     }
 
