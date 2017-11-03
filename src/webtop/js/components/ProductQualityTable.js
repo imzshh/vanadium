@@ -51,7 +51,7 @@ class ProductQualityTable extends Component {
         const metricObj = this.getMetricData(metrics,cycleObj);
         dimensions && dimensions.forEach(dimension => {
             let spec = 0,sub = 0;
-            let {tolerances,statistic} = dimension;
+            let {tolerances=[],statistic} = dimension;
             let reject = statistic.amoutOutOfReject || 0;
             if(statistic.amoutOutOfSpec != null && statistic.amoutOutOfReject != null){
                 spec = statistic.amoutOutOfSpec - statistic.amoutOutOfReject;
