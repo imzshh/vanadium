@@ -127,6 +127,9 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblSetting,
                         value: "setting"
+                    },{
+                        label: lang.editMasterPage,
+                        value: "editMasterPage"
                     }]
                 },
                 {
@@ -272,6 +275,9 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblSetting,
                         value: "setting"
+                    },{
+                        label: lang.editMasterPage,
+                        value: "editMasterPage"
                     }]
                 },
                 {
@@ -439,7 +445,7 @@ export const RolePermissions = [
             },
             {
                 "resourceType": "report",
-                "actions": ["view", "add", "modify", "delete", "setting"]
+                "actions": ["view", "add", "modify", "delete", "setting","editMasterPage"]
             },
             {
                 "resourceType": "reportArchive",
@@ -481,7 +487,7 @@ export const RolePermissions = [
             },
             {
                 "resourceType": "report",
-                "actions": ["view", "add", "modify", "delete", "setting"]
+                "actions": ["view", "add", "modify", "delete", "setting","editMasterPage"]
             },
             {
                 "resourceType": "reportArchive",
