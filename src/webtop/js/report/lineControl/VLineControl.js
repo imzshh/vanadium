@@ -15,9 +15,8 @@ class VLineControl extends Component {
         }
 
         const formConfig = getVLineConfig(lang);
-        let {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        let {beginX,beginY,endX,endY,lineWidth=2,lineType="solid",lineColor="#000000"} = objectUtility.integratedReportComponentData(this.props,formConfig);
         
-        const componentStyle = {beginX,beginY,endX,endY};
         let zoomClassName = 'v-hide-div';
         let linePointClassName = 'v-line-pointer';
         if(isZoom){
@@ -27,17 +26,17 @@ class VLineControl extends Component {
         const leftStyle = {
             left: -4,
             top: '50%',
-            marginTop: -4
+            marginTop: -4 + lineWidth/2
         };
         const rightStyle = {
             right: -4,
             top: '50%',
-            marginTop: -4
+            marginTop: -4 + lineWidth/2
         };
         const lineRightPointStyle = {
             right: -4,
             top: '50%',
-            marginTop: -4
+            marginTop: -4 + lineWidth/2
         };
 
         let lineLength = 0;
@@ -45,13 +44,6 @@ class VLineControl extends Component {
         let left = beginX;
         let yDiff = endY - beginY;
         let xDiff = endX - beginX;
-
-        if(this.zoomPointType == 'left'){
-            top = endY;
-            left = endX;
-            yDiff = beginY - endY;
-            xDiff = beginX - endX;
-        }
 
         if(yDiff){
             lineLength = xDiff ? Math.sqrt(yDiff * yDiff + xDiff * xDiff) : Math.abs(yDiff);
@@ -64,8 +56,7 @@ class VLineControl extends Component {
             top: top,
             left: left,
             cursor: 'pointer',
-            backgroundColor: lineColor,
-            height: lineWidth,
+            borderBottom: `${lineWidth}px ${lineType} ${lineColor}`,
             width: lineLength,
             transformOrigin: `0 0`
         };
@@ -79,15 +70,15 @@ class VLineControl extends Component {
             }
         }else if(yDiff > 0){
             if(xDiff >= 0){
-                lineLength && (angle = Math.acos(Math.sqrt(xDiff/lineLength)) * 180 / Math.PI);
+                lineLength && (angle = Math.acos(xDiff/lineLength) * 180 / Math.PI);
             }else{
-                angle = Math.acos(Math.sqrt(yDiff/lineLength)) * 180 / Math.PI + 90;
+                angle = Math.acos(yDiff/lineLength) * 180 / Math.PI + 90;
             }
         }else if(yDiff < 0){
             if(xDiff >= 0){
-                lineLength && (angle = -Math.acos(Math.sqrt(xDiff/lineLength)) * 180 / Math.PI);
+                lineLength && (angle = -Math.acos(xDiff/lineLength) * 180 / Math.PI);
             }else{
-                angle = -Math.acos(Math.sqrt(Math.abs(yDiff)/lineLength)) * 180 / Math.PI - 90;
+                angle = -Math.acos(Math.abs(yDiff)/lineLength) * 180 / Math.PI - 90;
             }
         }
 
@@ -96,11 +87,8 @@ class VLineControl extends Component {
         }
 
         if(selected && !isZoom){
-            lineStyle.backgroundColor = '#28489e';
+            lineStyle.borderBottom = `${lineWidth}px ${lineType} #28489e`;
             lineRightPointStyle.backgroundColor = '#28489e';
-        }
-        if(lineType == 'dashed'){
-            lineStyle.strokeDasharray = "5,5";
         }
 
         const lineAfter = {
@@ -108,12 +96,14 @@ class VLineControl extends Component {
             top: - 5,
             left: 4,
             right: 4,
-            bottom: -5,
+            bottom: -5 - lineWidth,
             zIndex: 1,
             cursor: 'pointer',
             backgroundColor: 'transparent',
         }
 
+        const leftCoordinate = {beginX:endX,beginY:endY,endX:beginX,endY:beginY};
+        const rightCoordinate = {beginX,beginY,endX,endY};
         return (
             <div style={lineStyle} onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}>
                 {
@@ -123,9 +113,9 @@ class VLineControl extends Component {
                 <div className={linePointClassName} style={lineRightPointStyle} onClick={this.handleSelectLine.bind(this)}></div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftStyle}
-                        onMouseDown={(e) => this.handleZoomLineComponent(e,'left',componentStyle)}></div>
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',leftCoordinate)}></div>
                     <div className="v-zoom-line-resize v-report-zoom-pointer" style={rightStyle}
-                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',componentStyle)}></div>
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',rightCoordinate)}></div>
                 </div>
             </div>
         )
@@ -151,7 +141,6 @@ class VLineControl extends Component {
     handleZoomLineComponent(e,type,style){
         e = e || window.event;
         e.stopPropagation();
-        this.zoomPointType = type;
         const {onZoom} = this.props;
         onZoom && onZoom(e,type,style);
     }
