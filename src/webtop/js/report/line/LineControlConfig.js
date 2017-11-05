@@ -73,5 +73,8 @@ export function getLineConfig(lang) {
         },
         valueSource: 'specified',
         value: 'solid'
+    },{
+        name: 'zoomType',
+        value: 'right'
     }];
 }

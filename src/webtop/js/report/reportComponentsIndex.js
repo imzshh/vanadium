@@ -11,7 +11,6 @@ import FMOutOfToleranceDistributionChartControl from './FMOutOfToleranceDistribu
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
-import VLineControl from './lineControl/VLineControl';
 import MeasuredValueInfoControl from './measuredValueInfo/MeasuredValueInfoControl';
 import PaginationControl from './pagination/PaginationControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
@@ -35,8 +34,7 @@ export default {
     'FMOutOfToleranceDistributionChart': FMOutOfToleranceDistributionChartControl,
     'histogramChart': HistogramChartControl,
     'image': ImageControl,
-    // 'line': LineControl,
-    'line': VLineControl,
+    'line': LineControl,
     'measuredValueInfo': MeasuredValueInfoControl,
     'pagination': PaginationControl,
     'paretoChart': ParetoChartControl,

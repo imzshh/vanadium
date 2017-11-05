@@ -1490,6 +1490,7 @@ class EditReportPage extends Component {
             },type);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(type == 'line'){
+                componentAttributes.zoomType && (componentAttributes.zoomType.value = zoomType);
                 if(componentAttributes.beginX && beginX !== undefined){
                     componentAttributes.beginX.value = beginX;
                 }
