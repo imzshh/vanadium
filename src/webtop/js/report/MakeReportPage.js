@@ -211,7 +211,7 @@ class MakeReportPage extends Component {
         this.isMountedReportFlag = true;
         const {repositories,listRepositories} = this.props;
         this.setInitCoordinateOfComponent();
-        if(!repositories){
+        if(!repositories || !repositories.length){
             listRepositories();
         }
         this.addResizeCanvasListener();

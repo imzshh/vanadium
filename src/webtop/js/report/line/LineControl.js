@@ -57,7 +57,8 @@ class LineControl extends Component {
             cursor: 'pointer',
             borderBottom: `${lineWidth}px ${lineType} ${lineColor}`,
             width: lineLength,
-            transformOrigin: `0 0`
+            transformOrigin: `0 0`,
+            "-webkit-transform-origin": '0 0'
         };
 
         let angle = null;
@@ -83,6 +84,7 @@ class LineControl extends Component {
 
         if(typeUtility.isNumber(angle)){
             lineStyle.transform = `rotate(${angle}deg)`;
+            lineStyle["-webkit-transform"] = `rotate(${angle}deg)`;
         }
 
         if(selected && !isZoom){

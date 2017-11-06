@@ -212,7 +212,7 @@ class EditReportPage extends Component {
         if(!parts || !parts.count()){
             listPartsRequest();
         }
-        if(!repositories){
+        if(!repositories || !repositories.length){
             listRepositories();
         }
         this.addResizeCanvasListener();
