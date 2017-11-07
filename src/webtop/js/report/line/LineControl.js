@@ -1,96 +1,126 @@
-/**
- * Created by benyue.liu on 2017/4/20.
- */
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import {getLineConfig} from './LineControlConfig';
 
 class LineControl extends Component {
 
     render() {
-        const {selected,isZoom,lang,componentState} = this.props;
+        const {selected,isZoom,lang,componentState,isMoving} = this.props;
 
         if(componentState == "archived"){
             return null;
         }
 
         const formConfig = getLineConfig(lang);
-        let {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        let halfLineWidth = lineWidth/2; 
-        let defaultStyle = {
-            position: 'absolute',
-            top: beginY < endY ? beginY - 5 : endY - 5,
-            left: beginX < endX ? beginX - 5: endX - 5,
-            width: Math.abs(beginX - endX) + lineWidth + 5,
-            height: Math.abs(beginY - endY) + lineWidth + 5
-        };
-        
-        const componentStyle = {beginX,beginY,endX,endY};
-        let zoomClassName = 'v-hide-div';
-        let linePointClassName = 'v-line-pointer';
-        if(isZoom){
-            zoomClassName = '';
-            linePointClassName = 'v-hide-div';
-        }
+        let {beginX,beginY,endX,endY,lineWidth=2,lineType="solid",lineColor="#000000",zoomType='right'} = objectUtility.integratedReportComponentData(this.props,formConfig);
+
         const leftStyle = {
-            left: beginX ? beginX - defaultStyle.left - 4 : -4,
-            top: beginY ? beginY - defaultStyle.top - 4 : -4,
+            left: -4,
+            top: '50%',
+            marginTop: -4 + lineWidth/2
         };
         const rightStyle = {
-            left: endX ? endX - defaultStyle.left - 4 : -4,
-            top: endY ? endY- defaultStyle.top - 4 : -4,
+            right: -4,
+            top: '50%',
+            marginTop: -4 + lineWidth/2
         };
-        const lineRightPointStyle = {
-            left: endX ? endX - defaultStyle.left - 4 : -4,
-            top: endY ? endY- defaultStyle.top - 4 : -4,
-        };
+        let leftZoomPointStyle = zoomType == 'right' ? leftStyle : rightStyle;
+        let rightZoomPointStyle = zoomType == 'right' ? rightStyle : leftStyle;
+        let lineRightPointStyle = zoomType == 'right' ? rightStyle : leftStyle;
+
+        let lineLength = 0;
+        let top = beginY;
+        let left = beginX;
+        let yDiff = endY - beginY;
+        let xDiff = endX - beginX;
+
+        if(zoomType == 'left'){
+            top = endY;
+            left = endX;
+            yDiff = beginY - endY;
+            xDiff = beginX - endX;
+        }
+
+        if(yDiff){
+            lineLength = xDiff ? Math.sqrt(yDiff * yDiff + xDiff * xDiff) : Math.abs(yDiff);
+        }else{
+            lineLength = Math.abs(xDiff);
+        }
+
         const lineStyle = {
-            position: 'relative',
+            position: 'absolute',
+            top: top,
+            left: left,
             cursor: 'pointer',
-            stroke: lineColor,
-            strokeWidth: lineWidth || 2
+            borderBottom: `${lineWidth}px ${lineType} ${lineColor}`,
+            width: lineLength,
+            transformOrigin: `0 0`,
+            "-webkit-transform-origin": '0 0'
         };
+
+        let angle = null;
+        if(yDiff == 0){
+            if(xDiff >= 0){
+                angle = 0;
+            }else{
+                angle = 180;
+            }
+        }else if(yDiff > 0){
+            if(xDiff >= 0){
+                lineLength && (angle = Math.acos(xDiff/lineLength) * 180 / Math.PI);
+            }else{
+                angle = Math.acos(yDiff/lineLength) * 180 / Math.PI + 90;
+            }
+        }else if(yDiff < 0){
+            if(xDiff >= 0){
+                lineLength && (angle = -Math.acos(xDiff/lineLength) * 180 / Math.PI);
+            }else{
+                angle = -Math.acos(Math.abs(yDiff)/lineLength) * 180 / Math.PI - 90;
+            }
+        }
+
+        if(typeUtility.isNumber(angle)){
+            lineStyle.transform = `rotate(${angle}deg)`;
+            lineStyle["-webkit-transform"] = `rotate(${angle}deg)`;
+        }
+
         if(selected && !isZoom){
-            lineStyle.stroke = '#28489e';
-            lineRightPointStyle.backgroundColor = '#28489e';
+            lineStyle.borderBottom = `${lineWidth}px ${lineType} #28489e`;
+            lineRightPointStyle = Object.assign({},lineRightPointStyle,{backgroundColor: '#28489e'});
         }
-        if(lineType == 'dashed'){
-            lineStyle.strokeDasharray = "5,5";
-        }
-        let itemWidth = defaultStyle.width;
-        let itemHeight = defaultStyle.height;
-        let x1 = beginX - defaultStyle.left;
-        let x2 = endX - defaultStyle.left;
-        let y1 = beginY - defaultStyle.top;
-        let y2 = endY - defaultStyle.top;
 
         const lineAfter = {
             position: 'absolute',
+            top: - 3,
+            left: 4,
+            right: 4,
+            bottom: -3 - lineWidth,
             zIndex: 1,
             cursor: 'pointer',
-            stroke: 'transparent',
-            strokeWidth: 20
+            backgroundColor: 'transparent',
         }
 
+        const componentCoordinate = {beginX,beginY,endX,endY};
         return (
-            <div style={defaultStyle}>
-                <svg width={`${itemWidth}px`} height={`${itemHeight}px`} className="v-svg-line">
-                    <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
-                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
-                    {
-                        componentState != 'export' ? <line x1={x1} y1={y1 - 5} x2={x2} y2={y2-5} style={lineAfter}
-                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/> : []
-                    }
-                </svg>
-                <div className={linePointClassName} style={lineRightPointStyle} onClick={this.handleSelectLine.bind(this)}></div>
-                <div className={zoomClassName}>
-                    <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftStyle}
-                        onMouseDown={(e) => this.handleZoomLineComponent(e,'left',componentStyle)}></div>
-                    <div className="v-zoom-line-resize v-report-zoom-pointer" style={rightStyle}
-                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',componentStyle)}></div>
-                </div>
+            <div style={lineStyle} onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}>
+                {
+                    componentState != 'export' ? <div style={lineAfter}
+                        onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/> : []
+                }
+                {
+                    (!isZoom || isMoving) && <div className="v-line-pointer" style={lineRightPointStyle} onClick={this.handleSelectLine.bind(this)}></div>
+                }
+                {
+                    isZoom && !isMoving && <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftZoomPointStyle}
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'left',componentCoordinate)}></div>
+                }
+                {
+                    isZoom && !isMoving && <div className="v-zoom-line-resize v-report-zoom-pointer" style={rightZoomPointStyle}
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',componentCoordinate)}></div>
+                }
             </div>
         )
     }
@@ -114,6 +144,7 @@ class LineControl extends Component {
 
     handleZoomLineComponent(e,type,style){
         e = e || window.event;
+        e.stopPropagation();
         const {onZoom} = this.props;
         onZoom && onZoom(e,type,style);
     }

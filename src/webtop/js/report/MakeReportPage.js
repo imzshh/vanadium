@@ -211,7 +211,7 @@ class MakeReportPage extends Component {
         this.isMountedReportFlag = true;
         const {repositories,listRepositories} = this.props;
         this.setInitCoordinateOfComponent();
-        if(!repositories){
+        if(!repositories || !repositories.length){
             listRepositories();
         }
         this.addResizeCanvasListener();
@@ -1627,6 +1627,7 @@ class MakeReportPage extends Component {
             },type);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(type == 'line'){
+                componentAttributes.zoomType && (componentAttributes.zoomType.value = zoomType); 
                 if(componentAttributes.beginX && beginX !== undefined){
                     componentAttributes.beginX.value = beginX;
                 }
