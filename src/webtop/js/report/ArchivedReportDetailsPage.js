@@ -27,6 +27,7 @@ class ArchivedReportDetailsPage extends Component {
             pageListVisible: false,
             pageIndex: 0,
             reportName: '',
+            pageNum: 1,
             isLoading: false
         };
     }
@@ -34,7 +35,7 @@ class ArchivedReportDetailsPage extends Component {
     render(){
         const {lang} = this.props;
         const {isLoading, reportName, reportShowType, pageIndex = 0, pageListVisible, reportZoom, archivedReportListModal, reportId} = this.state;
-        let { reportTpl } = this.state;
+        let { reportTpl, pageNum } = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -69,6 +70,10 @@ class ArchivedReportDetailsPage extends Component {
             }
 
             if(reportShowType == 'turnPage' && pageIndex != index){
+                return;
+            }
+
+            if(index > pageNum * 2){
                 return;
             }
 
@@ -178,7 +183,7 @@ class ArchivedReportDetailsPage extends Component {
                                 <FontAwesome type="history"/>
                             </div>
                         </Tooltip>
-                        <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router} state={3}
+                        <ArchivedReportListModal key={reportId} visible={archivedReportListModal} reportId={reportId} router={this.context.router} state={3}
                                                  targetType="_self" onCancel={this.handleCancelArchivedReportListModal.bind(this)}
                                                  onOpen={this.handleOpenArchivePage.bind(this)}/>
                     </div>
@@ -189,7 +194,7 @@ class ArchivedReportDetailsPage extends Component {
                 <div className={pageListVisible ? "v-archive-page-menu" : "v-hide-container"}>
                     {reportNameItems}
                 </div>
-                <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report">
+                <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report" onScroll={this.handleListenScroll.bind(this)}>
                     {reportItems}
                 </div>
             </div>
@@ -219,6 +224,21 @@ class ArchivedReportDetailsPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
+    }
+
+    handleListenScroll(e){
+        const { pageNum = 1 } = this.state;
+        const scrollHeight = e.target.scrollHeight;
+        const scrollTop = e.target.scrollTop;
+        const offsetHeight = e.target.offsetHeight;
+        if(scrollHeight == offsetHeight + scrollTop){
+            this.setState({
+                pageNum: pageNum + 1
+            },() => {
+                const $report = this.$report;
+                $report && ($report.scrollTop = scrollTop);
+            });
+        }
     }
 
     handleDownloadCurrentArchiveReport(){
@@ -281,7 +301,7 @@ class ArchivedReportDetailsPage extends Component {
         const {reportShowType} = this.state;
         if(reportShowType == 'scroll'){
             const $report = this.$report;
-            $report.scrollTop = 850 * index;
+            $report && ($report.scrollTop = 850 * index);
         }
     }
 
@@ -338,13 +358,15 @@ class ArchivedReportDetailsPage extends Component {
 
     handleSwitchToScroll(){
         this.setState({
-            reportShowType: 'scroll'
+            reportShowType: 'scroll',
+            pageNum: 1
         });
     }
 
     handleSwitchToTurnPage(){
         this.setState({
-            reportShowType: 'turnPage'
+            reportShowType: 'turnPage',
+            pageNum: 1
         });
     }
 
