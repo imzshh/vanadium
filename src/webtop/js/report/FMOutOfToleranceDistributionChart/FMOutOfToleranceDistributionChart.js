@@ -192,7 +192,7 @@ class FMOutOfToleranceDistributionChart extends Component {
         const dimensionsJson = {};
         const cycleMap = {};
         cycles && cycles.forEach(cycle => {
-            cycleMap[cycle.id] = cycle;
+            cycleMap[cycle.id] = Object.assign({},cycle);
         });
 
         let cycleId = null;

@@ -97,20 +97,21 @@ class PreviewReportTemplatePage extends Component {
                 </div>
             )
         }
-
-        if(isLoading){
-            return (<div className="v-canvas-component-container">
-                <LoadingControl isLoading={isLoading}/>
-            </div>)
-        }
         
         return (
             <div className="v-export-report">
-                {reportItems}
-                <div className="v-hide-container">
-                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
-                                                 reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                <div className={isLoading ? "v-hide-container" : ''}>
+                    {reportItems}
                 </div>
+                {
+                    isLoading && <div className="v-canvas-component-container">
+                        <LoadingControl isLoading={isLoading}/>
+                    </div>
+                }
+                <div className="v-hide-container">
+                        <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
+                                                    reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                    </div>
             </div>
         )
     }
@@ -152,17 +153,27 @@ class PreviewReportTemplatePage extends Component {
     handleListenDataSourceChange(dataSource){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
-        this.setState({
-            updateCurrentPage: !this.state.updateCurrentPage
-        });
+        if(!this.dataRequestCount){
+            this.dataRequestCount = 0;
+        }
+        if(dataSource.status == 100){
+            this.dataRequestCount++;
+        }else if(dataSource.status != 600){
+            this.dataRequestCount--;
+        }
     }
 
     handleListenComponentDataRequest(componentData){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
-        this.setState({
-            updateCurrentPage: !this.state.updateCurrentPage
-        });
+        if(!this.dataRequestCount){
+            this.dataRequestCount = 0;
+        }
+        if(componentData.status == 100){
+            this.dataRequestCount++;
+        }else if(componentData.status != 600){
+            this.dataRequestCount--;
+        }
     }
 
     getReportsTemplate(){
@@ -200,7 +211,17 @@ class PreviewReportTemplatePage extends Component {
                         this.setState({
                             report: body.report,
                             reportTpl: reportTpl,
-                            isLoading: false
+                        },() => {
+                            this.listenSetInterVal && clearInterval(this.listenSetInterVal);
+                            this.listenSetInterVal = setInterval(() => {
+                                if(this.dataRequestCount === 0){
+                                    this.setState({
+                                        isLoading: false,
+                                        updateCurrentPage: !this.state.updateCurrentPage
+                                    });
+                                    clearInterval(this.listenSetInterVal);
+                                }
+                            },10000);
                         });
                     }
                 }).catch(err => {
