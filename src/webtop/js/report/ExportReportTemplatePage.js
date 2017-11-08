@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
@@ -135,6 +136,7 @@ class ExportReportTemplatePage extends Component {
         let loadedPagesCount = this.loadedPagesCount || 0;
         this.loadedPagesCount = loadedPagesCount + 1;
         console.log(loadedPagesCount + "pages loaded.")
+        console.log(DateTime.parse(new Date()).toString());
 
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
@@ -178,6 +180,7 @@ class ExportReportTemplatePage extends Component {
                     this.setState({
                         reportTpl: reportTpl,
                     },() => {
+                        console.log("data loaded: ",DateTime.parse(new Date()).toString());
                         this._listenReportDataRender && clearInterval(this._listenReportDataRender);
                         this._listenReportDataRender = setInterval(() => {
                             if(this._reportDataRequestCount === 0){
@@ -186,7 +189,7 @@ class ExportReportTemplatePage extends Component {
                                 });
                                 clearInterval(this._listenReportDataRender);
                             }
-                        },20000);
+                        },1000);
                     });
                 }
             }).catch(err => {
