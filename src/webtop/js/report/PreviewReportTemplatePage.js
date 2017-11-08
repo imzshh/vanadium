@@ -221,7 +221,7 @@ class PreviewReportTemplatePage extends Component {
                                     });
                                     clearInterval(this._listenReportArchiveRender);
                                 }
-                            },10000);
+                            },1000);
                         });
                     }
                 }).catch(err => {
