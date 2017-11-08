@@ -253,7 +253,7 @@ class ArchivedReportDetailsPage extends Component {
                 reportUrl = `${protocol}//` + reportUrl;
             }
         }
-        let exportPdfUrl = `/export/pdf?name=ReportArchive&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${reportName}`;
+        let exportPdfUrl = `/export/pdf?name=ReportArchive&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${encodeURIComponent(reportName)}`;
         if(host){
             exportPdfUrl = `${host}` + exportPdfUrl;
             if(protocol){
