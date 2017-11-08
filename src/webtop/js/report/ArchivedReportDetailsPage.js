@@ -73,7 +73,7 @@ class ArchivedReportDetailsPage extends Component {
                 return;
             }
 
-            if(index > pageNum * 2){
+            if(index > pageNum * 2 && !(pageIndex > pageNum * 2 && pageIndex == index)){
                 return;
             }
 
@@ -227,13 +227,18 @@ class ArchivedReportDetailsPage extends Component {
     }
 
     handleListenScroll(e){
-        const { pageNum = 1 } = this.state;
+        const { pageNum = 1, reportShowType } = this.state;
+        if(reportShowType != "scroll"){
+            return;
+        }
+        
         const scrollHeight = e.target.scrollHeight;
         const scrollTop = e.target.scrollTop;
         const offsetHeight = e.target.offsetHeight;
         if(scrollHeight == offsetHeight + scrollTop){
             this.setState({
-                pageNum: pageNum + 1
+                pageNum: pageNum + 1,
+                pageIndex: 0
             },() => {
                 const $report = this.$report;
                 $report && ($report.scrollTop = scrollTop);
@@ -298,17 +303,24 @@ class ArchivedReportDetailsPage extends Component {
     }
 
     handleScrollToTop(index){
-        const {reportShowType} = this.state;
+        const { reportShowType, pageNum } = this.state;
         if(reportShowType == 'scroll'){
             const $report = this.$report;
-            $report && ($report.scrollTop = 850 * index);
+            if(index > 2 * pageNum){
+                const scrollHeight = $report.scrollHeight;
+                const offsetHeight = $report.offsetHeight;
+                $report && ($report.scrollTop = scrollHeight - offsetHeight - 10);
+            }else{
+                $report && ($report.scrollTop = 850 * index);
+            }
         }
     }
 
     handleSwitchPageNum(index){
-        this.handleScrollToTop(index);
         this.setState({
             pageIndex: index
+        },() => {
+            this.handleScrollToTop(index);
         });
     }
 

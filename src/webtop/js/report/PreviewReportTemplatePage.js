@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/7/7.
  */
 import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
@@ -21,14 +22,15 @@ class PreviewReportTemplatePage extends Component {
             report: null,
             reportTpl: null,
             isLoading: false,
-            updateCurrentPage: false
+            updateCurrentPage: false,
+            pageNum: 1
         };
         this.reportDataSources = [];
     }
 
     render(){
         const { isArchive } = this.props.params;
-        let {reportTpl,isLoading} = this.state;
+        let {reportTpl,isLoading,pageNum} = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -62,28 +64,30 @@ class PreviewReportTemplatePage extends Component {
         }
 
         for(var index = pageNumBegin - 1; index < pageNumEnd; index++) {
-            var page = pages[index];
-            const pageInfo = {pageNum: index+1,total: pages.length};
-            const pageAttributes = page.attributes && Object.assign({},page.attributes);
-            if(paramsLength){
-                pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
-                    const pageItem = pageAttributes[pageItemKey];
-                    const sourceFieldValue = urlParams[pageItem.sourceFieldName];
-                    if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
-                        pageItem.value = sourceFieldValue;
-                    }
-                });
-            }
-            if(index == 0){
+            if(isArchive == "true" || index <= 2 * pageNum){
+                var page = pages[index];
+                const pageInfo = {pageNum: index+1,total: pages.length};
+                const pageAttributes = page.attributes && Object.assign({},page.attributes);
+                if(paramsLength){
+                    pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
+                        const pageItem = pageAttributes[pageItemKey];
+                        const sourceFieldValue = urlParams[pageItem.sourceFieldName];
+                        if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
+                            pageItem.value = sourceFieldValue;
+                        }
+                    });
+                }
+                if(index == 0){
+                    reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+                }
+                const reportDataSources = this.reportDataSources;
+                reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+                                                            reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
+                                                            index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
+                                                            onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                                            onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
                 reportItems.push(<div className="v-report-canvas-placeholder"></div>);
             }
-            const reportDataSources = this.reportDataSources;
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
-                                                          index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
-                                                          onComponentData={this.handleListenComponentDataRequest.bind(this)}
-                                                          onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
         }
 
         console.log('reportItems count: ' + reportItems.length);
@@ -97,9 +101,9 @@ class PreviewReportTemplatePage extends Component {
                 </div>
             )
         }
-        
+
         return (
-            <div className="v-export-report">
+            <div className="v-position-absolute" ref="view_report" onScroll={this.handleListenPageScroll.bind(this)}>
                 <div className={isLoading ? "v-hide-container" : ''}>
                     {reportItems}
                 </div>
@@ -109,9 +113,9 @@ class PreviewReportTemplatePage extends Component {
                     </div>
                 }
                 <div className="v-hide-container">
-                        <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
-                                                    reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
-                    </div>
+                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state="export" urlParams={urlParams}
+                                                reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                </div>
             </div>
         )
     }
@@ -119,6 +123,10 @@ class PreviewReportTemplatePage extends Component {
     componentDidMount() {
         this.isMountedReportTplFlag = true;
         const {listPartsRequest,parts} = this.props;
+        const { isArchive } = this.props.params;
+        if(isArchive != "true"){
+            this.$report = ReactDOM.findDOMNode(this.refs["view_report"]);
+        }
         if(!parts || !parts.count()){
             listPartsRequest();
         }
@@ -127,6 +135,27 @@ class PreviewReportTemplatePage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
+    }
+
+    handleListenPageScroll(e){
+        e.preventDefault();
+        e.stopPropagation();
+        const { isArchive } = this.props.params;
+        if(isArchive == "true"){
+            return;
+        }
+        const { pageNum = 1 } = this.state;
+        const scrollHeight = e.target.scrollHeight;
+        const scrollTop = e.target.scrollTop;
+        const offsetHeight = e.target.offsetHeight;
+        if(scrollHeight == offsetHeight + scrollTop){
+            this.setState({
+                pageNum: pageNum + 1,
+            },() => {
+                const $report = this.$report;
+                $report && ($report.scrollTop = scrollTop);
+            });
+        }
     }
 
     handleComponentDataLoaded(type){
