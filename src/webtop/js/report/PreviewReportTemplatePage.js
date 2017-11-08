@@ -153,26 +153,26 @@ class PreviewReportTemplatePage extends Component {
     handleListenDataSourceChange(dataSource){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
-        if(!this.dataRequestCount){
-            this.dataRequestCount = 0;
+        if(!this._archiveDataRequestCount){
+            this._archiveDataRequestCount = 0;
         }
         if(dataSource.status == 100){
-            this.dataRequestCount++;
+            this._archiveDataRequestCount++;
         }else if(dataSource.status != 600){
-            this.dataRequestCount--;
+            this._archiveDataRequestCount--;
         }
     }
 
     handleListenComponentDataRequest(componentData){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
-        if(!this.dataRequestCount){
-            this.dataRequestCount = 0;
+        if(!this._archiveDataRequestCount){
+            this._archiveDataRequestCount = 0;
         }
         if(componentData.status == 100){
-            this.dataRequestCount++;
+            this._archiveDataRequestCount++;
         }else if(componentData.status != 600){
-            this.dataRequestCount--;
+            this._archiveDataRequestCount--;
         }
     }
 
@@ -212,14 +212,14 @@ class PreviewReportTemplatePage extends Component {
                             report: body.report,
                             reportTpl: reportTpl,
                         },() => {
-                            this.listenSetInterVal && clearInterval(this.listenSetInterVal);
-                            this.listenSetInterVal = setInterval(() => {
-                                if(this.dataRequestCount === 0){
+                            this._listenReportArchiveRender && clearInterval(this._listenReportArchiveRender);
+                            this._listenReportArchiveRender = setInterval(() => {
+                                if(this._archiveDataRequestCount === 0){
                                     this.setState({
                                         isLoading: false,
                                         updateCurrentPage: !this.state.updateCurrentPage
                                     });
-                                    clearInterval(this.listenSetInterVal);
+                                    clearInterval(this._listenReportArchiveRender);
                                 }
                             },10000);
                         });

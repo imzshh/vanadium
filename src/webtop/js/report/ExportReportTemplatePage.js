@@ -106,17 +106,27 @@ class ExportReportTemplatePage extends Component {
     handleListenDataSourceChange(dataSource){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
-        this.setState({
-            updatePage: !this.state.updatePage
-        });
+        if(!this._reportDataRequestCount){
+            this._reportDataRequestCount = 0;
+        }
+        if(dataSource.status == 100){
+            this._reportDataRequestCount++;
+        }else if(dataSource.status != 600){
+            this._reportDataRequestCount--;
+        }
     }
 
     handleListenComponentDataRequest(componentData){
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(componentData,reportDataSources);
-        this.setState({
-            updatePage: !this.state.updatePage
-        });
+        if(!this._reportDataRequestCount){
+            this._reportDataRequestCount = 0;
+        }
+        if(componentData.status == 100){
+            this._reportDataRequestCount++;
+        }else if(componentData.status != 600){
+            this._reportDataRequestCount--;
+        }
     }
 
     handleComponentDataLoaded(){
@@ -167,6 +177,16 @@ class ExportReportTemplatePage extends Component {
 
                     this.setState({
                         reportTpl: reportTpl,
+                    },() => {
+                        this._listenReportDataRender && clearInterval(this._listenReportDataRender);
+                        this._listenReportDataRender = setInterval(() => {
+                            if(this._reportDataRequestCount === 0){
+                                this.setState({
+                                    updatePage: !this.state.updatePage
+                                });
+                                clearInterval(this._listenReportDataRender);
+                            }
+                        },20000);
                     });
                 }
             }).catch(err => {

@@ -90,13 +90,12 @@ class ArchivedReportListModal extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.reportArchiveListRequest(1);
     }
 
     componentDidUpdate(nextProps,nextState){
         const {reportId,visible} = this.props;
-        if(reportId != nextProps.reportId && visible){
-            this.reportArchiveListRequest(1);
+        if(visible != nextProps.visible){
+            !this.state.reportArchives && this.reportArchiveListRequest(1);
         }
     }
 
