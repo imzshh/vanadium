@@ -48,10 +48,7 @@ class ImageBox extends Component {
 
     componentDidMount(){
         this.isMountedImageFlag = true;
-        const {componentState,onLoaded,params,repositories,listRepositories} = this.props;
-        if(!repositories && componentState != "export" && componentState != "archived"){
-            listRepositories();
-        }
+        const {componentState,onLoaded,params} = this.props;
         const {imageData} = params || {};
         if(imageData && typeUtility.isNormalObject(imageData)){
             this.setState({
@@ -98,9 +95,16 @@ class ImageBox extends Component {
                 return;
             }
 
-            setTimeout(function() {
+            if($image.complete){
                 onLoaded && onLoaded();
-            }, 20000);
+            }else{
+                $image.onload = function (e) {
+                    onLoaded && onLoaded();
+                };
+                $image.onerror = function(e){
+                    onLoaded && onLoaded();
+                }
+            }
         }
     }
 
@@ -139,6 +143,5 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'setError',
-        'listRepositories'
     ]
 });
