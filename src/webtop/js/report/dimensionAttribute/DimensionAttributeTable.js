@@ -320,9 +320,16 @@ class DimensionAttributeTable extends Component {
                 return;
             }
 
-            setTimeout(function() {
+            if($image.complete){
                 onLoaded && onLoaded();
-            }, 20000);
+            }else{
+                $image.onload = function (e) {
+                    onLoaded && onLoaded();
+                };
+                $image.onerror = function(e){
+                    onLoaded && onLoaded();
+                }
+            }
         }
     }
 

@@ -7,7 +7,7 @@ import {editRegion,addRegion,deleteRegion} from '../apis/regionsApi';
 
 import ModalControl from './ModalControl';
 import SelectPointsForm from '../components/SelectPointsForm';
-import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
+import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal,Spin} from 'antd';
 const createForm = Form.create;
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
@@ -26,13 +26,15 @@ class RegionManagementModal extends Component {
             pointList: [],
             regionName: null,
             monitoringCurrent:null,
-            dimensionObj: {}
+            dimensionObj: {},
+            isSavingRegion: false,
+            isDeletingRegion: false
         };
     }
 
     render(){
         let {lang,partId,regionVisible} = this.props;
-        let {regionsCurrent,monitoringCurrent,pointsVisible,regionList,pointList,regionName} = this.state;
+        let {regionsCurrent,monitoringCurrent,pointsVisible,regionList,pointList,regionName,isSavingRegion,isDeletingRegion} = this.state;
      
         const loopRegionsList = data => data.map((item) => {
             return <MenuItem key={item.id} >{item.name}</MenuItem>;
@@ -48,60 +50,62 @@ class RegionManagementModal extends Component {
         return(
             <ModalControl maskClosable={false} title={lang.regionManagement} visible={regionVisible} width='600px'
                    footer={null} onCancel={this.handlerRegionManagementCancel.bind(this)}>
-                <Form horizontal>
-                    <div className="v-toolbar v-btn-list-padding ">
-                        <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
-                        <Button onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>
-                    </div>
-                    <Row type='flex' justify='start' style={{paddingLeft:'8px',paddingRight:'8px'}}>
-                        <Col span='7'>
-                            <Collapse defaultActiveKey={['1']}  >
-                                <Panel header={lang.region} key="1">
-                                    <Menu selectedKeys={[regionsCurrent]} style={{width:300}} onClick={this.handlerRegionsListSelect.bind(this)}>
-                                        {loopRegionsList(regionList)}
-                                    </Menu>
-                                </Panel>
-                            </Collapse>
-                        </Col>
-                        <Col span='17' >
-                            <Row type='flex' justify='start'>
-                                <Col span='3' offset='1'>
-                                    {lang.regionName}
-                                </Col>
-                                <Col span='20'>
-                                    <Input type='text' value={regionName} onChange={this.handleRegionNameChange.bind(this)}/>
-                                </Col>
-                            </Row>
-                            <Row type='flex' justify='start' style={{marginTop:'5px'}}>
-                                <Col span='3' offset='1'>
-                                    {lang.monitoring}
-                                </Col>
-                                <Col span='14'>
-                                    <Collapse defaultActiveKey={['1']}>
-                                        <Panel header={lang.monitoringName} key="1">
-                                            <div className='v-region-mgr-menu'>
-                                                <Menu selectedKeys={[monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
-                                                    {pointItems}
-                                                </Menu>
-                                            </div>
+                   <Spin spinning={isSavingRegion}>
+                        <Form horizontal>
+                            <div className="v-toolbar v-btn-list-padding ">
+                                <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
+                                <Button loading={isDeletingRegion} disabled={isDeletingRegion} onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>
+                            </div>
+                            <Row type='flex' justify='start' style={{paddingLeft:'8px',paddingRight:'8px'}}>
+                                <Col span='7'>
+                                    <Collapse defaultActiveKey={['1']}  >
+                                        <Panel header={lang.region} key="1">
+                                            <Menu selectedKeys={[regionsCurrent]} style={{width:300}} onClick={this.handlerRegionsListSelect.bind(this)}>
+                                                {loopRegionsList(regionList)}
+                                            </Menu>
                                         </Panel>
                                     </Collapse>
-                                    <Button style={{marginTop:'5px'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
                                 </Col>
-                                <Col span='5' offset="1">
-                                    <Row>
-                                        <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm visible={pointsVisible} value={dimensionIds} onCancel={this.handleDisplayModal.bind(this)}
-                                                              partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
+                                <Col span='17' >
+                                    <Row type='flex' justify='start'>
+                                        <Col span='3' offset='1'>
+                                            {lang.regionName}
+                                        </Col>
+                                        <Col span='20'>
+                                            <Input type='text' value={regionName} onChange={this.handleRegionNameChange.bind(this)}/>
+                                        </Col>
                                     </Row>
-                                    <Row style={{marginTop:'5px'}}>
-                                        <Button style={{width:'100%'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
+                                    <Row type='flex' justify='start' style={{marginTop:'5px'}}>
+                                        <Col span='3' offset='1'>
+                                            {lang.monitoring}
+                                        </Col>
+                                        <Col span='14'>
+                                            <Collapse defaultActiveKey={['1']}>
+                                                <Panel header={lang.monitoringName} key="1">
+                                                    <div className='v-region-mgr-menu'>
+                                                        <Menu selectedKeys={[monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
+                                                            {pointItems}
+                                                        </Menu>
+                                                    </div>
+                                                </Panel>
+                                            </Collapse>
+                                            <Button style={{marginTop:'5px',marginBottom: '10px'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
+                                        </Col>
+                                        <Col span='5' offset="1">
+                                            <Row>
+                                                <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
+                                                <SelectPointsForm visible={pointsVisible} value={dimensionIds} onCancel={this.handleDisplayModal.bind(this)}
+                                                                    partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
+                                            </Row>
+                                            <Row style={{marginTop:'5px'}}>
+                                                <Button style={{width:'100%'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
+                                            </Row>
+                                        </Col>
                                     </Row>
                                 </Col>
                             </Row>
-                        </Col>
-                    </Row>
-                </Form>
+                        </Form>
+                   </Spin>
             </ModalControl>
         )
     }
@@ -221,7 +225,10 @@ class RegionManagementModal extends Component {
 
     handlerSubmit(){
         const { partId, lang, setError, getModelDetailRequest } = this.props;
-        const { regionsCurrent, pointList, regionName } = this.state;
+        const { regionsCurrent, pointList, regionName, isSavingRegion } = this.state;
+        if(isSavingRegion){
+            return;
+        }
         const points = pointList ? [].concat(pointList) : [];
         let dimensionIds = [];
         
@@ -230,6 +237,7 @@ class RegionManagementModal extends Component {
         });
         
         let region = {
+            id: regionsCurrent,
             modelId: partId,
             code: regionName,
             name: regionName,
@@ -237,29 +245,12 @@ class RegionManagementModal extends Component {
             subRegions: [],
             dimensionIds: dimensionIds
         };
-        if(!regionsCurrent){
-            addRegion({region: region}).then(({response, body}) => {
-                if(this.isMountedFlag){
-                    message.success(lang.addSuccessfully);
-                    this.setState({
-                        regionsCurrent: body.region.id + ''
-                    });
-                }
-            }).then(() => {
-                getModelDetailRequest({modelId:partId});
-            }).catch(err => {
-                setError(err);
-            });
-        }else{
-            region.id = regionsCurrent;
-            editRegion({region: region,regionId: regionsCurrent}).then(({response, body}) => {
-                message.success(lang.editSuccessfully);
-            }).then(() => {
-                getModelDetailRequest({modelId:partId});
-            }).catch(err => {
-                setError(err);
-            });
-        }
+
+        this.setState({
+            isSavingRegion: true
+        },() => {
+            this.saveRegionSetting(region);
+        });
     }
 
     handlerRemovePoint(){
@@ -289,23 +280,17 @@ class RegionManagementModal extends Component {
     handlerDeleteRegion(){
         let {lang} = this.props;
         let regionId = this.state.regionsCurrent;
+        if(this.state.isDeletingRegion){
+            return;
+        }
         if(regionId){
             confirm({
                 title: lang.confirmDeleteRegion,
                 onOk: () => {
-                    deleteRegion(regionId).then(({response, body}) => {
-                        if(this.isMountedFlag){
-                            message.success(lang.deletedSuccessfully);
-                            this.setState({
-                                regionsCurrent:null,
-                                monitoringCurrent:null,
-                            });
-                        }
-                    }).then(() => {
-                        let { partId, getModelDetailRequest } = this.props;
-                        getModelDetailRequest({modelId:partId});
-                    }).catch(err => {
-                        this.props.setError(err);
+                    this.setState({
+                        isDeletingRegion: true
+                    },() => {
+                        this.deleteSelectedRegion(regionId);
                     });
                 },
                 onCancel() {}
@@ -332,6 +317,85 @@ class RegionManagementModal extends Component {
     handlerMonitoringSelect(e){
         this.setState({
             monitoringCurrent:e.key
+        });
+    }
+
+    saveRegionSetting(region){
+        const { lang, setError, getModelDetailRequest } = this.props;
+        if(!region.id){
+            addRegion({region: region}).then(({response, body}) => {
+                if(this.isMountedFlag){
+                    return body.region.id + '';
+                }
+            }).then((regionId) => {
+                if(this.isMountedFlag){
+                    getModelDetailRequest({modelId: region.modelId},() => {
+                        if(this.isMountedFlag){
+                            message.success(lang.addSuccessfully);
+                            this.setState({
+                                regionsCurrent: regionId,
+                                isSavingRegion: false
+                            });
+                        }
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    setError(err);
+                    this.setState({
+                        isSavingRegion: false
+                    });
+                }
+            });
+        }else{
+            editRegion({region: region,regionId: region.id}).then(({response, body}) => {
+                
+            }).then(() => {
+                if(this.isMountedFlag){
+                    getModelDetailRequest({modelId: region.modelId},() => {
+                        if(this.isMountedFlag){
+                            message.success(lang.editSuccessfully);
+                            this.setState({
+                                isSavingRegion: false
+                            });
+                        }
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    setError(err);
+                    this.setState({
+                        isSavingRegion: false
+                    });
+                }
+            });
+        }
+    }
+
+    deleteSelectedRegion(regionId){
+        const { lang, partId, setError, getModelDetailRequest } = this.props;
+        deleteRegion(regionId).then(({response, body}) => {
+         
+        }).then(() => {
+            if(this.isMountedFlag){
+                getModelDetailRequest({modelId:partId},() => {
+                    if(this.isMountedFlag){
+                        message.success(lang.deletedSuccessfully);
+                        this.setState({
+                            regionsCurrent:null,
+                            monitoringCurrent:null,
+                            isDeletingRegion: false
+                        });
+                    }
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+                this.setState({
+                    isDeletingRegion: false
+                });
+            }
         });
     }
 }
