@@ -62,7 +62,7 @@ class TidyDimensionChartControl extends Component {
         }
 
         const defaultStyle = {position: 'absolute',top,left};
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        let className = (!componentState || componentState == 'edit') && 'v-normal-border v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
