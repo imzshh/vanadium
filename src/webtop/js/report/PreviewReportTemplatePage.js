@@ -14,6 +14,8 @@ import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 
+import { Spin } from "antd";
+
 class PreviewReportTemplatePage extends Component {
 
     constructor(props){
@@ -23,14 +25,15 @@ class PreviewReportTemplatePage extends Component {
             reportTpl: null,
             isLoading: false,
             updateCurrentPage: false,
-            pageNum: 1
+            pageNum: 1,
+            isRendering: false
         };
         this.reportDataSources = [];
     }
 
     render(){
         const { isArchive } = this.props.params;
-        let {reportTpl,isLoading,pageNum} = this.state;
+        let {reportTpl,isLoading,pageNum,isRendering} = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -64,30 +67,39 @@ class PreviewReportTemplatePage extends Component {
         }
 
         for(var index = pageNumBegin - 1; index < pageNumEnd; index++) {
-            if(isArchive == "true" || index <= 2 * pageNum){
-                var page = pages[index];
-                const pageInfo = {pageNum: index+1,total: pages.length};
-                const pageAttributes = page.attributes && Object.assign({},page.attributes);
-                if(paramsLength){
-                    pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
-                        const pageItem = pageAttributes[pageItemKey];
-                        const sourceFieldValue = urlParams[pageItem.sourceFieldName];
-                        if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
-                            pageItem.value = sourceFieldValue;
-                        }
-                    });
-                }
-                if(index == 0){
-                    reportItems.push(<div className="v-report-canvas-placeholder"></div>);
-                }
-                const reportDataSources = this.reportDataSources;
-                reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                            reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
-                                                            index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
-                                                            onComponentData={this.handleListenComponentDataRequest.bind(this)}
-                                                            onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+            var page = pages[index];
+            const pageInfo = {pageNum: index+1,total: pages.length};
+            const pageAttributes = page.attributes && Object.assign({},page.attributes);
+            if(paramsLength){
+                pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
+                    const pageItem = pageAttributes[pageItemKey];
+                    const sourceFieldValue = urlParams[pageItem.sourceFieldName];
+                    if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
+                        pageItem.value = sourceFieldValue;
+                    }
+                });
+            }
+            if(index == 0){
                 reportItems.push(<div className="v-report-canvas-placeholder"></div>);
             }
+            const reportDataSources = this.reportDataSources;
+
+            if(isArchive != "true" && (index < 5 * (pageNum - 2) || index > 5 * pageNum + 2)){
+                reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={page.id} pageAttributes={{}}
+                                                        reportAttributes={{}} params={{}} dataSource={{}}
+                                                        index={index} state={reportState} pageSetting={pageInfo} mastPages={[]}
+                                                        onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                                        onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+                reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+                continue;
+            }
+
+            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+                                                        reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
+                                                        index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
+                                                        onComponentData={this.handleListenComponentDataRequest.bind(this)}
+                                                        onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
         }
 
         console.log('reportItems count: ' + reportItems.length);
@@ -107,6 +119,13 @@ class PreviewReportTemplatePage extends Component {
                 <div className={isLoading ? "v-hide-container" : ''}>
                     {reportItems}
                 </div>
+                {
+                    isRendering && 
+                    <div className="v-spin-container">
+                        <Spin/>
+                    </div>
+                }
+                
                 {
                     isLoading && <div className="v-canvas-component-container">
                         <LoadingControl isLoading={isLoading}/>
@@ -144,16 +163,19 @@ class PreviewReportTemplatePage extends Component {
         if(isArchive == "true"){
             return;
         }
-        const { pageNum = 1 } = this.state;
-        const scrollHeight = e.target.scrollHeight;
+        const { pageNum = 0 } = this.state;
         const scrollTop = e.target.scrollTop;
-        const offsetHeight = e.target.offsetHeight;
-        if(scrollHeight == offsetHeight + scrollTop){
+        const nextPageNum = Math.ceil(scrollTop / (5 * 850));
+        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
             this.setState({
-                pageNum: pageNum + 1,
+                pageNum: nextPageNum,
+                isRendering: true
             },() => {
-                const $report = this.$report;
-                $report && ($report.scrollTop = scrollTop);
+                setTimeout(() => {
+                    this.setState({
+                        isRendering: false
+                    });
+                },1000);
             });
         }
     }
