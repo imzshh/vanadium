@@ -88,14 +88,6 @@ export function getFMOutOfToleranceDistributionChartConfig(lang) {
     },{
         groupName: lang.dimension,
         groupId: 4,
-        label: lang.part,
-        name: 'partId',
-        controlType: 'part',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.dimension,
-        groupId: 4,
         label: lang.region,
         name: 'regionId',
         controlType: 'region',
