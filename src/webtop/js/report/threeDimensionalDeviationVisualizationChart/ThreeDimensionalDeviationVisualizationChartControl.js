@@ -76,9 +76,11 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
     
         return (
             <div style={defaultStyle} className={className}>
-                <div className={editBtnStyle} onClick={this.handleTriggerEdit.bind(this)}>
-                    <FontAwesome type="edit"/>
-                </div>
+                {
+                    componentState != "export" && <div className={editBtnStyle} onClick={this.handleTriggerEdit.bind(this)}>
+                        <FontAwesome type="edit"/>
+                    </div>
+                }
                 <div className="v-report-chart" onMouseDown={this.handleMoveThreeModelDimensionChart.bind(this)}
                      onClick={this.handleSelectThreeModelDimensionChart.bind(this)}>
                     <ThreeDimensionalDeviationVisualizationChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
