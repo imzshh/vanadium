@@ -99,7 +99,7 @@ class ProductQualityTable extends Component {
             }else{
                 tableHeadTd.push(<td rowSpan={5} key={'td'+index}>
                     <div style={{width:width,height: '100%'}} className={componentState == 'export' ? "v-td-border-left" : ''}>
-                        <div style={{whiteSpace: 'nowrap'}} className={componentState == 'export' ? "v-sample-code-rotate-export" : 'v-sample-code-rotate'}>{title}</div>
+                        <div style={{whiteSpace: 'nowrap'}} className='v-sample-code-rotate'>{title}</div>
                     </div>
                 </td>);
                 tableFootReject.push(<td key={'reject'+index} className="v-td-bg-red"><FontSizeControl size={10}>{footReject[dataIndex]}</FontSizeControl></td>);

@@ -100,12 +100,14 @@ class PartSizeQualificationRateTable extends Component {
                         <FontSizeControl size={8}>{'≤75%Tol.'}</FontSizeControl>
                     </li>
                 </ul>
-                <div className="v-report-table-content">
-                    <div style={{width: dataLength > 14 ? "100%" : `${dataLength*100/14}%`}}>
-                        <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
-                           size='small' pagination={false}/>
-                    </div>
-                </div>
+                {
+                    dataSource && dataSource.length ? <div className="v-report-table-content">
+                        <div style={{width: dataLength > 14 ? "100%" : `${dataLength*100/14}%`}}>
+                            <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
+                            size='small' pagination={false}/>
+                        </div>
+                    </div> : ''
+                }
             </div>
         )
     }
