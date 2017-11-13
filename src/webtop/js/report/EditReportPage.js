@@ -1302,10 +1302,15 @@ class EditReportPage extends Component {
                 updateState.currentComponentKey = null;
                 updateState.currentComponentIndex = null;
                 updateState.selectedComponents = null;
-                !this.componentItem && (this.boxSelectInitPosition = {
-                    top: e.pageY,
-                    left: e.pageX
-                });
+                if(!this.componentItem){
+                    document.onselectstart = () => {
+                        return false;
+                    }
+                    this.boxSelectInitPosition = {
+                        top: e.pageY,
+                        left: e.pageX
+                    };
+                }
             }
             this.setState(updateState);
         }
