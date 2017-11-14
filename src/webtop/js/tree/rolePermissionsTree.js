@@ -37,6 +37,9 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblDelete,
                         value: "delete"
+                    },{
+                        label: lang.lblSetState,
+                        value: "setting"
                     }]
                 },
                 {
@@ -185,6 +188,9 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblDelete,
                         value: "delete"
+                    },{
+                        label: lang.lblSetState,
+                        value: "setting"
                     }]
                 },
                 {
