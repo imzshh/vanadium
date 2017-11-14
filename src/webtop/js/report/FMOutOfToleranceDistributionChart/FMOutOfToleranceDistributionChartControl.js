@@ -15,8 +15,8 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
             borderType,title} =objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {partId,regionId};
-        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
+        const params = {regionId};
+        const config = {showFormatter,borderColor,borderWidth,borderType,regionId,DataSourceName};
 
         const defaultStyle = {
             position: 'absolute',
@@ -32,33 +32,22 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         }
 
         let chartData = null;
-        let dimensionsInPart = null;
         let dataStatus = null;
-        let dataSourceStatus = null;
-        let componentDataStatus = null;
         
-        dataSource && dataSource.forEach(item => {
-            const {data,name,status,id} = item;
-            if(name == DataSourceName){
-                dataSourceStatus = status;
-                chartData = data || [];
-            }
-            if(component.id == id){
-                dimensionsInPart = data;
-                componentDataStatus = status;
-            }
-        });
-        if(componentDataStatus == 100 || dataSourceStatus == 100){
-            dataStatus = 100;
-        }else if(componentDataStatus != null && dataSourceStatus != null){
-            dataStatus = componentDataStatus + dataSourceStatus;
+        if(DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,name,status,id} = item;
+                if(name == DataSourceName){
+                    dataStatus = status;
+                    chartData = data || [];
+                }
+            });
         }
      
         if(componentState == 'export' || componentState == 'archived'){
             return <div style={defaultStyle}>
                 <FMOutOfToleranceDistributionChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataStatus={dataStatus} dataSource={chartData} dimensionsInPart={dimensionsInPart} title={title}
-                                                onDataRequest={this.handleListenDistributionChartDataRequest.bind(this)}
+                                                dataStatus={dataStatus} dataSource={chartData} title={title}
                                                 onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
@@ -67,11 +56,10 @@ class FMOutOfToleranceDistributionChartControl extends Component {
                 <div className="v-report-chart v-position-relative" onMouseDown={this.handleMoveFMOutOfToleranceDistributionChart.bind(this)}
                      onClick={this.handleSelectFMOutOfToleranceDistributionChart.bind(this)}>
                     <FMOutOfToleranceDistributionChart componentState={componentState} params={params} chartConfig={config} title={title}
-                                                    dataStatus={dataStatus} isMoving={isMoving} dataSource={chartData} dimensionsInPart={dimensionsInPart}
+                                                    dataStatus={dataStatus} isMoving={isMoving} dataSource={chartData}
                                                     onChange={this.handleChartTitleChange.bind(this)}
                                                     onFocus={this.handleListenInputFocus.bind(this)}
-                                                    onBlur={this.handleListenInputBlur.bind(this)}
-                                                    onDataRequest={this.handleListenDistributionChartDataRequest.bind(this)}/>
+                                                    onBlur={this.handleListenInputBlur.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomFMOutOfToleranceDistributionChart(e,'nw',defaultStyle)}></div>
@@ -115,12 +103,6 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         this.isInputState = false;
         const { onInputBlur } = this.props;
         onInputBlur && onInputBlur(e);
-    }
-
-    handleListenDistributionChartDataRequest(data,status){
-        const {component,onComponentData} = this.props;
-        const {id} = component || {};
-        onComponentData && onComponentData({id,status,data});
     }
 
     handleMoveFMOutOfToleranceDistributionChart(e) {

@@ -13,7 +13,7 @@ import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportArchivesApi from '../apis/reportArchivesApi';
 import * as reportRevisionsApi from '../apis/reportRevisionsApi';
 
-import { Tooltip, Button } from 'antd';
+import { Tooltip, Button, Spin } from 'antd';
 
 class ArchivedReportDetailsPage extends Component {
 
@@ -28,14 +28,15 @@ class ArchivedReportDetailsPage extends Component {
             pageIndex: 0,
             reportName: '',
             pageNum: 1,
-            isLoading: false
+            isLoading: false,
+            isRendering: false
         };
     }
 
     render(){
         const {lang} = this.props;
         const {isLoading, reportName, reportShowType, pageIndex = 0, pageListVisible, reportZoom, archivedReportListModal, reportId} = this.state;
-        let { reportTpl, pageNum } = this.state;
+        let { reportTpl, pageNum, isRendering } = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -73,11 +74,15 @@ class ArchivedReportDetailsPage extends Component {
                 return;
             }
 
-            if(index > pageNum * 2 && !(pageIndex > pageNum * 2 && pageIndex == index)){
+            const pageInfo = {pageNum: index+1,total: pages.length};
+            if(index < 5 * (pageNum - 2) || index > pageNum * 5 + 2){
+                reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={index} pageAttributes={{}}
+                                                          reportAttributes={{}} params={{}} dataSource={{}}
+                                                        index={index} state="export" pageSetting={{}} mastPages={[]}/>);
+                reportItems.push(<div key={"placeholder-" + page.id} className="v-report-canvas-placeholder"></div>);
                 return;
             }
 
-            const pageInfo = {pageNum: index+1,total: pages.length};
             if(paramsLength){
                 pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
                     const pageItem = pageAttributes[pageItemKey];
@@ -87,6 +92,7 @@ class ArchivedReportDetailsPage extends Component {
                     }
                 });
             }
+            
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/>);
@@ -137,7 +143,7 @@ class ArchivedReportDetailsPage extends Component {
                             <li className="v-archive-setting-item">
                                 <div className="v-separate-line-vertical"></div>
                             </li>
-                            <li className="v-archive-setting-item" onClick={this.handleArchivesPageUp.bind(this)}>
+                            <li className="v-archive-setting-item" onClick={this.handleArchivesPageUp.bind(this,)}>
                                 <Tooltip placement="top" title={lang.previousPage}>
                                     <div className={pageUpStyle}>
                                         <FontAwesome type="arrow-up"/>
@@ -196,6 +202,12 @@ class ArchivedReportDetailsPage extends Component {
                 </div>
                 <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report" onScroll={this.handleListenScroll.bind(this)}>
                     {reportItems}
+                    {
+                        isRendering && 
+                        <div className="v-spin-container" style={{top: 50}}>
+                            <Spin/>
+                        </div>
+                    }
                 </div>
             </div>
         )
@@ -227,21 +239,24 @@ class ArchivedReportDetailsPage extends Component {
     }
 
     handleListenScroll(e){
-        const { pageNum = 1, reportShowType } = this.state;
+        const { pageNum = 0, reportShowType } = this.state;
         if(reportShowType != "scroll"){
             return;
         }
-        
-        const scrollHeight = e.target.scrollHeight;
         const scrollTop = e.target.scrollTop;
-        const offsetHeight = e.target.offsetHeight;
-        if(scrollHeight == offsetHeight + scrollTop){
+        const pageIndex = Math.ceil(scrollTop/850);
+        this.scrollToPageIndex = pageIndex;
+        const nextPageNum = Math.ceil(scrollTop / (5 * 850));
+        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
             this.setState({
-                pageNum: pageNum + 1,
-                pageIndex: 0
+                isRendering: true,
+                pageNum: nextPageNum,
             },() => {
-                const $report = this.$report;
-                $report && ($report.scrollTop = scrollTop);
+                setTimeout(() => {
+                    this.setState({
+                        isRendering: false
+                    });
+                },500);
             });
         }
     }
@@ -306,13 +321,7 @@ class ArchivedReportDetailsPage extends Component {
         const { reportShowType, pageNum } = this.state;
         if(reportShowType == 'scroll'){
             const $report = this.$report;
-            if(index > 2 * pageNum){
-                const scrollHeight = $report.scrollHeight;
-                const offsetHeight = $report.offsetHeight;
-                $report && ($report.scrollTop = scrollHeight - offsetHeight - 10);
-            }else{
-                $report && ($report.scrollTop = 850 * index);
-            }
+            $report && ($report.scrollTop = 850 * index);
         }
     }
 
@@ -348,22 +357,26 @@ class ArchivedReportDetailsPage extends Component {
 
     handleArchivesPageUp(){
         const {pageIndex = 0} = this.state;
-        if(pageIndex > 0){
-            this.handleScrollToTop(pageIndex - 1);
+        const currentPageIndex = this.scrollToPageIndex || pageIndex;
+        if(currentPageIndex > 0){
+            this.scrollToPageIndex = null;
+            this.handleScrollToTop(currentPageIndex - 1);
             this.setState({
-                pageIndex: pageIndex - 1
+                pageIndex: currentPageIndex - 1
             });
         }
     }
 
     handleArchivesPageDown(){
         const {reportTpl, pageIndex = 0} = this.state;
+        const currentPageIndex = this.scrollToPageIndex || pageIndex;
         const { pages } = reportTpl || {};
         const pageLength = pages && pages.length;
-        if(pageLength && pageIndex < pageLength - 1){
-            this.handleScrollToTop(pageIndex + 1);
+        if(pageLength && currentPageIndex < pageLength - 1){
+            this.scrollToPageIndex = null;
+            this.handleScrollToTop(currentPageIndex + 1);
             this.setState({
-                pageIndex: pageIndex + 1
+                pageIndex: currentPageIndex + 1
             });
         }
     }

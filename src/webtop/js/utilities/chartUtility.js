@@ -808,9 +808,8 @@ export function setDistributionChart(chartData,chartSet) {
             label: {
                 normal: {
                     show: greenYAxis.length ? true : false,
-                    position: 'top',
-                    color: labelColor,
                     textStyle: {
+                        color: '#000',
                         fontSize: labelFontSize
                     }
                 }
@@ -829,8 +828,8 @@ export function setDistributionChart(chartData,chartSet) {
             label: {
                 normal: {
                     show: yellowYAxis.length ? true : false,
-                    color: labelColor,
                     textStyle: {
+                        color: "#000",
                         fontSize: labelFontSize
                     }
                 }
@@ -849,9 +848,8 @@ export function setDistributionChart(chartData,chartSet) {
             label: {
                 normal: {
                     show: redYAxis.length ? true : false,
-                    position: 'top',
-                    color: labelColor,
                     textStyle: {
+                        color: "#000",
                         fontSize: labelFontSize
                     }
                 }
@@ -871,8 +869,9 @@ export function setDistributionChart(chartData,chartSet) {
                 normal: {
                     show: yAxis.length ? true : false,
                     position: 'top',
-                    color: labelColor,
+                    distance: 2,
                     textStyle: {
+                        color: "#000",
                         fontSize: labelFontSize
                     }
                 }
