@@ -28,15 +28,14 @@ class ArchivedReportDetailsPage extends Component {
             pageIndex: 0,
             reportName: '',
             pageNum: 1,
-            isLoading: false,
-            isRendering: false
+            isLoading: false
         };
     }
 
     render(){
         const {lang} = this.props;
         const {isLoading, reportName, reportShowType, pageIndex = 0, pageListVisible, reportZoom, archivedReportListModal, reportId} = this.state;
-        let { reportTpl, pageNum, isRendering } = this.state;
+        let { reportTpl, pageNum } = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -75,7 +74,7 @@ class ArchivedReportDetailsPage extends Component {
             }
 
             const pageInfo = {pageNum: index+1,total: pages.length};
-            if(index < 5 * (pageNum - 2) || index > pageNum * 5 + 2){
+            if(index < 2 * (pageNum - 2) || index > pageNum * 2 + 2){
                 reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={index} pageAttributes={{}}
                                                           reportAttributes={{}} params={{}} dataSource={{}}
                                                         index={index} state="export" pageSetting={{}} mastPages={[]}/>);
@@ -201,16 +200,8 @@ class ArchivedReportDetailsPage extends Component {
                     {reportNameItems}
                 </div>
                 <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report"
-                    onMouseDown={this.handleListenMouseDown.bind(this)}
-                    onMouseUp={this.handleListenMouseUp.bind(this)}
                     onScroll={this.handleListenScroll.bind(this)}>
                     {reportItems}
-                    {
-                        isRendering && 
-                        <div className="v-spin-container" style={{top: 50}}>
-                            <Spin/>
-                        </div>
-                    }
                 </div>
             </div>
         )
@@ -241,31 +232,13 @@ class ArchivedReportDetailsPage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
-    handleListenMouseDown(e){
-        this.noListenScroll = true;
-        document.onselectstart = function(){
-            return false;
-        };
-    }
-
-    handleListenMouseUp(e){
-        if(!this.isPageScroll && !this.noUpdateScroll){
-            return;
-        }
-        this.noUpdateScroll = false;
-        this.isPageScroll = false;
-        const $report = this.$report;
-        const scrollTop = $report.scrollTop;
-        this.handleScrollTopChange(scrollTop);
-    }
-
     handleListenScroll(e){
-        this.isPageScroll = true;
-        if(this.noListenScroll){
-            return;
-        }
         const scrollTop = e.target.scrollTop;
-        this.handleScrollTopChange(scrollTop);
+        this.setTimeoutArchivedReportScroll && clearTimeout(this.setTimeoutArchivedReportScroll);
+        this.setTimeoutArchivedReportScroll = setTimeout(() => {
+            this.handleScrollTopChange(scrollTop);
+            clearTimeout(this.setTimeoutArchivedReportScroll);
+        },200);
     }
 
     handleScrollTopChange(scrollTop){
@@ -275,17 +248,10 @@ class ArchivedReportDetailsPage extends Component {
         }
         const pageIndex = Math.ceil(scrollTop/850);
         this.scrollToPageIndex = pageIndex;
-        const nextPageNum = Math.ceil(scrollTop / (5 * 850));
-        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
+        const nextPageNum = Math.ceil(scrollTop / (2 * 850));
+        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum){
             this.setState({
-                isRendering: true
-            },() => {
-                setTimeout(() => {
-                    this.setState({
-                        pageNum: nextPageNum,
-                        isRendering: false
-                    });
-                },500);
+                pageNum: nextPageNum
             });
         }
     }

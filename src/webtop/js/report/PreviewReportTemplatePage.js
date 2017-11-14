@@ -25,15 +25,14 @@ class PreviewReportTemplatePage extends Component {
             reportTpl: null,
             isLoading: false,
             updateCurrentPage: false,
-            pageNum: 1,
-            isRendering: false
+            pageNum: 1
         };
         this.reportDataSources = [];
     }
 
     render(){
         const { isArchive } = this.props.params;
-        let {reportTpl,isLoading,pageNum,isRendering} = this.state;
+        let {reportTpl,isLoading,pageNum} = this.state;
         if (!reportTpl) {
             reportTpl = {}
         }
@@ -84,7 +83,7 @@ class PreviewReportTemplatePage extends Component {
             }
             const reportDataSources = this.reportDataSources;
 
-            if(isArchive != "true" && (index < 5 * (pageNum - 2) || index > 5 * pageNum + 2)){
+            if(isArchive != "true" && (index < 2 * (pageNum - 2) || index > 2 * pageNum + 2)){
                 reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={page.id} pageAttributes={{}}
                                                         reportAttributes={{}} params={{}} dataSource={{}}
                                                         index={index} state={reportState} pageSetting={pageInfo} mastPages={[]}
@@ -116,19 +115,10 @@ class PreviewReportTemplatePage extends Component {
 
         return (
             <div className="v-position-absolute" ref="view_report" 
-                onMouseDown={this.handleListenMouseDown.bind(this)}
-                onMouseUp={this.handleListenMouseUp.bind(this)}
                 onScroll={this.handleListenPageScroll.bind(this)}>
                 <div className={isLoading ? "v-hide-container" : ''}>
                     {reportItems}
                 </div>
-                {
-                    isRendering && 
-                    <div className="v-spin-container">
-                        <Spin/>
-                    </div>
-                }
-                
                 {
                     isLoading && <div className="v-canvas-component-container">
                         <LoadingControl isLoading={isLoading}/>
@@ -159,32 +149,15 @@ class PreviewReportTemplatePage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
-    handleListenMouseDown(e){
-        this.noListenScroll = true;
-        document.onselectstart = function(){
-            return false;
-        };
-    }
-
-    handleListenMouseUp(e){
-        if(!this.isPageScroll && !this.noListenScroll){
-            return;
-        }
-        this.noListenScroll = false;
-        this.isPageScroll = false;
-        const report = this.$report;
-        this.handleScrollTopChange(report.scrollTop);
-    }
-
     handleListenPageScroll(e){
-        this.isPageScroll = true;
-        if(this.noListenScroll){
-            return;
-        }
         e.preventDefault();
         e.stopPropagation();
         const scrollTop = e.target.scrollTop;
-        this.handleScrollTopChange(scrollTop);
+        this.setTimeoutViewReportScroll && clearTimeout(this.setTimeoutViewReportScroll);
+        this.setTimeoutViewReportScroll = setTimeout(() => {
+            this.handleScrollTopChange(scrollTop);
+            clearTimeout(this.setTimeoutViewReportScroll);
+        },200);
     }
 
     handleScrollTopChange(scrollTop){
@@ -193,17 +166,10 @@ class PreviewReportTemplatePage extends Component {
             return;
         }
         const { pageNum = 0 } = this.state;
-        const nextPageNum = Math.ceil(scrollTop / (5 * 850));
-        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
+        const nextPageNum = Math.ceil(scrollTop / (2 * 850));
+        if(pageNum != nextPageNum && pageNum - 1 != nextPageNum){
             this.setState({
-                isRendering: true
-            },() => {
-                setTimeout(() => {
-                    this.setState({
-                        pageNum: nextPageNum,
-                        isRendering: false
-                    });
-                },1000);
+                pageNum: nextPageNum
             });
         }
     }
