@@ -200,7 +200,10 @@ class ArchivedReportDetailsPage extends Component {
                 <div className={pageListVisible ? "v-archive-page-menu" : "v-hide-container"}>
                     {reportNameItems}
                 </div>
-                <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report" onScroll={this.handleListenScroll.bind(this)}>
+                <div className="v-archive-page-content" style={{zoom: reportZoom}} id="archive_report"
+                    onMouseDown={this.handleListenMouseDown.bind(this)}
+                    onMouseUp={this.handleListenMouseUp.bind(this)}
+                    onScroll={this.handleListenScroll.bind(this)}>
                     {reportItems}
                     {
                         isRendering && 
@@ -238,22 +241,48 @@ class ArchivedReportDetailsPage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
+    handleListenMouseDown(e){
+        this.noListenScroll = true;
+        document.onselectstart = function(){
+            return false;
+        };
+    }
+
+    handleListenMouseUp(e){
+        if(!this.isPageScroll && !this.noUpdateScroll){
+            return;
+        }
+        this.noUpdateScroll = false;
+        this.isPageScroll = false;
+        const $report = this.$report;
+        const scrollTop = $report.scrollTop;
+        this.handleScrollTopChange(scrollTop);
+    }
+
     handleListenScroll(e){
+        this.isPageScroll = true;
+        if(this.noListenScroll){
+            return;
+        }
+        const scrollTop = e.target.scrollTop;
+        this.handleScrollTopChange(scrollTop);
+    }
+
+    handleScrollTopChange(scrollTop){
         const { pageNum = 0, reportShowType } = this.state;
         if(reportShowType != "scroll"){
             return;
         }
-        const scrollTop = e.target.scrollTop;
         const pageIndex = Math.ceil(scrollTop/850);
         this.scrollToPageIndex = pageIndex;
         const nextPageNum = Math.ceil(scrollTop / (5 * 850));
         if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
             this.setState({
-                isRendering: true,
-                pageNum: nextPageNum,
+                isRendering: true
             },() => {
                 setTimeout(() => {
                     this.setState({
+                        pageNum: nextPageNum,
                         isRendering: false
                     });
                 },500);

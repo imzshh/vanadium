@@ -115,7 +115,10 @@ class PreviewReportTemplatePage extends Component {
         }
 
         return (
-            <div className="v-position-absolute" ref="view_report" onScroll={this.handleListenPageScroll.bind(this)}>
+            <div className="v-position-absolute" ref="view_report" 
+                onMouseDown={this.handleListenMouseDown.bind(this)}
+                onMouseUp={this.handleListenMouseUp.bind(this)}
+                onScroll={this.handleListenPageScroll.bind(this)}>
                 <div className={isLoading ? "v-hide-container" : ''}>
                     {reportItems}
                 </div>
@@ -156,23 +159,48 @@ class PreviewReportTemplatePage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
+    handleListenMouseDown(e){
+        this.noListenScroll = true;
+        document.onselectstart = function(){
+            return false;
+        };
+    }
+
+    handleListenMouseUp(e){
+        if(!this.isPageScroll && !this.noListenScroll){
+            return;
+        }
+        this.noListenScroll = false;
+        this.isPageScroll = false;
+        const report = this.$report;
+        this.handleScrollTopChange(report.scrollTop);
+    }
+
     handleListenPageScroll(e){
+        this.isPageScroll = true;
+        if(this.noListenScroll){
+            return;
+        }
         e.preventDefault();
         e.stopPropagation();
+        const scrollTop = e.target.scrollTop;
+        this.handleScrollTopChange(scrollTop);
+    }
+
+    handleScrollTopChange(scrollTop){
         const { isArchive } = this.props.params;
         if(isArchive == "true"){
             return;
         }
         const { pageNum = 0 } = this.state;
-        const scrollTop = e.target.scrollTop;
         const nextPageNum = Math.ceil(scrollTop / (5 * 850));
         if(pageNum != nextPageNum && pageNum - 1 != nextPageNum && nextPageNum){
             this.setState({
-                pageNum: nextPageNum,
                 isRendering: true
             },() => {
                 setTimeout(() => {
                     this.setState({
+                        pageNum: nextPageNum,
                         isRendering: false
                     });
                 },1000);
