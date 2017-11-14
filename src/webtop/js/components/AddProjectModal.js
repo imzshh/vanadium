@@ -20,6 +20,7 @@ class AddProjectModal extends Component {
             plantId: project && project.get('plantId') || '', 
             projectName: project && project.get('name') || '', 
             projectCode: project && project.get('code') || '', 
+            projectState: project && project.get('state') || 1, 
             projectDescription: project && project.get('description') || '',
             pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
         }
@@ -27,7 +28,7 @@ class AddProjectModal extends Component {
 
     render(){
         const { lang, visible, loading=false, plants } = this.props;
-        const { plantId, projectName, projectCode, projectDescription, pdfReportsLocation } = this.state;
+        const { plantId, projectName, projectCode, projectState, projectDescription, pdfReportsLocation } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -36,6 +37,17 @@ class AddProjectModal extends Component {
         const btnLayout = {
             wrapperCol: { span: 16,offset: 8}
         };
+
+        const projectStates = [{
+            label: lang.lblProduction,
+            value: 1
+        },{
+            label: lang.lblTest,
+            value: 2
+        },{
+            label: lang.lblSuspend,
+            value: 3
+        }];
 
         return (
             <ModalControl title={lang.project} visible={visible} footer={null} onCancel={this.handleCancelProjectModal.bind(this)}>
@@ -55,6 +67,15 @@ class AddProjectModal extends Component {
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.NO}>
                             <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.state}>
+                            <Select value={projectState} onChange={this.handleListenStateChange.bind(this)}>
+                                {
+                                    projectStates && projectStates.map(state => {
+                                        return <Option key={state.value} value={state.value}>{state.label}</Option>
+                                    })
+                                }
+                            </Select>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.description}>
                             <Input type="textarea" value={projectDescription} onChange={this.handleListenDescriptionChange.bind(this)}/>
@@ -81,6 +102,7 @@ class AddProjectModal extends Component {
             this.setState({
                 projectCode: project && project.get('code') || '',
                 projectName: project && project.get('name') || '',
+                projectState: project && project.get('state') || 1,
                 projectDescription: project && project.get('description') || '',
                 plantId: project.get('plantId') || '',
                 pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
@@ -106,6 +128,12 @@ class AddProjectModal extends Component {
         });
     }
 
+    handleListenStateChange(value){
+        this.setState({
+            projectState: value
+        });
+    }
+
     handleListenDescriptionChange(e){
         this.setState({
             projectDescription: e.target.value
@@ -120,7 +148,7 @@ class AddProjectModal extends Component {
 
     handleOkProjectSetting(){
         const { onSure } = this.props;
-        const { plantId, projectCode, projectName, projectDescription, pdfReportsLocation } = this.state;
+        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -129,7 +157,7 @@ class AddProjectModal extends Component {
             message.error(lang.nameNotNull);
             return;
         }
-        onSure && onSure({ plantId, projectCode, projectName, projectDescription, pdfReportsLocation });
+        onSure && onSure({ plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation });
     }
 
     handleCancelProjectModal(){

@@ -198,7 +198,7 @@ class ProjectManagementPage extends Component{
     handleSureSaveProject(data){
         const {lang} = this.props;
         const { projectId, isSubmitting, modalStatus } = this.state;
-        const { plantId, projectCode, projectName, projectDescription, pdfReportsLocation } = data || {};
+        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation } = data || {};
         if(isSubmitting){
             return;
         }
@@ -207,6 +207,7 @@ class ProjectManagementPage extends Component{
         },() => {
             const options = {
                 project: {
+                    state: projectState || 1,
                     code: projectCode,
                     name: projectName,
                     category: "Vehicle",
