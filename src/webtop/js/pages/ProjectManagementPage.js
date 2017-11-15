@@ -43,7 +43,16 @@ class ProjectManagementPage extends Component{
         },{
             title: lang.pdfReportsLocation,
             dataIndex: 'pdfReportsLocation'
+        },{
+            title: lang.state,
+            dataIndex: "state"
         }];
+
+        const projectStates = {
+            1: lang.lblProduction,
+            2: lang.lblTest,
+            3: lang.lblSuspend
+        };
 
         const projectDataSource = [];
         projects && projects.forEach(item => {
@@ -54,6 +63,7 @@ class ProjectManagementPage extends Component{
                 key: item.get('id'),
                 name: item.get('name'),
                 code: item.get('code'),
+                state: projectStates[item.get('state')],
                 plant: plant && plant.get('name'),
                 pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation')
             });
@@ -198,7 +208,7 @@ class ProjectManagementPage extends Component{
     handleSureSaveProject(data){
         const {lang} = this.props;
         const { projectId, isSubmitting, modalStatus } = this.state;
-        const { plantId, projectCode, projectName, projectDescription, pdfReportsLocation } = data || {};
+        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation } = data || {};
         if(isSubmitting){
             return;
         }
@@ -207,6 +217,7 @@ class ProjectManagementPage extends Component{
         },() => {
             const options = {
                 project: {
+                    state: projectState || 1,
                     code: projectCode,
                     name: projectName,
                     category: "Vehicle",
