@@ -466,6 +466,7 @@ export default {
     lblReportGroup: '报告分组',
     lblRole: '角色',
     lblSetting: '设置归档策略',
+    lblSetState: '设置状态',
     lblShift: '班次',
     lblStatisticalSetting: '统计设置',
     lblSupplier: '供应商',

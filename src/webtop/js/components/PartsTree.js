@@ -38,6 +38,13 @@ class PartsTree extends Component {
         let nodes = [],partsInGroup = [];
         if(plants && parts){
             plants.map(plant => {
+                var plantCategory = plant.get('category');
+                if (plantCategory == "MotorFactory" && !webtopUtility.hasRightToAccessMotorFactory(appState)) {
+                    return null;
+                }
+                if (plantCategory == "Supplier" && !webtopUtility.hasRightToAccessSupplierFactory(appState)) {
+                    return null;
+                }
                 let key = 'plant_' + plant.get('id');
                 const plantTitle = <span><FontAwesome type="industry"/>  {plant.get('name')}</span>;
                 let option = <TreeNode key={key} title={plantTitle}/>;
@@ -66,7 +73,7 @@ class PartsTree extends Component {
                             if(searchValue && lowerPartName.indexOf(lowerSearchValue) == -1 && lowerPartCode.indexOf(lowerSearchValue) == -1){
                                 return;
                             }
-                            if(webtopUtility.hasPartPermission(appState,item)){
+                            if(true){
                                 partCode = partCode && `(${partCode})`;
                                 const partTitle = <span><FontAwesome type="cube"/>  {partName} {partCode}</span>;
                                 partTrees.push(<TreeNode key={partKey} title={partTitle}/>);

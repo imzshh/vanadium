@@ -1,4 +1,5 @@
 import Cookies from 'cookies-js';
+import _ from "lodash";
 
 const COOKIES_KEY_ACCESS_TOKEN = 'v_access_token';
 
@@ -151,42 +152,42 @@ export function getOrganizationManagementNav(data) {
     const permission = getSystemPermissions(appState);
     const organizationManagementNavList = [];
     if(isAdmin || permission){
-        if(isAdmin || permission['UserManagement']){
+        if(hasRightToPerformSystemAction(appState, 'user', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/users',
                 name: lang.userManagement,
                 id: 'users'
             });
         }
-        if(isAdmin || permission['DepartmentManagement']){
+        if(hasRightToPerformSystemAction(appState, 'department', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/departments',
                 name: lang.departmentManagement,
                 id: 'departments'
             });
         }
-        if(isAdmin || permission['UserManagement']){
+        if(hasRightToPerformSystemAction(appState, 'role', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/roles',
                 name: lang.roleManagement,
                 id: 'roles'
             });
         }
-        if(isAdmin || permission['PlantManagement']){
+        if(hasRightToPerformSystemAction(appState, 'plant', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/plants',
                 name: lang.plantManagement,
                 id: 'plants'
             });
         }
-        if(isAdmin || permission['PlantManagement']){
+        if(hasRightToPerformSystemAction(appState, 'plant', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/plantUsers',
                 name: lang.plantUsers,
                 id: 'plantUsers'
             });
         }
-        if(isAdmin || permission['ProjectManagement']){
+        if(hasRightToPerformSystemAction(appState, 'project', "manage")){
             organizationManagementNavList.push({
                 url: '/admin/projects',
                 name: lang.projectManagement,
@@ -207,56 +208,42 @@ export function getSystemManagementNav(data) {
     const permission = getSystemPermissions(appState);
     const systemManagementNavList = [];
     if(isAdmin || permission){
-        if(!isLite && (isAdmin || permission['ImportingFeeds'])){
-            systemManagementNavList.push({
-                url: '/admin/importingFeeds',
-                name: lang.importingFeedManagement,
-                id: 'importingFeeds'
-            });
-        }
-        if(!isLite && (isAdmin || permission['PartPermissionManagement'])){
-            systemManagementNavList.push({
-                url: '/admin/batchPartPermissions',
-                name: lang.batchPermissionsManagement,
-                id: 'batchPartPermissions'
-            });
-        }
-        if(isAdmin || permission['MonitoringLevelManagement']){
+        if(hasRightToPerformSystemAction(appState, 'monitoringLevel', "manage")){
             systemManagementNavList.push({
                 url: '/admin/monitoringLevels',
                 name: lang.menuItemMonitoringLevelManagement,
                 id: 'monitoringLevels'
             });
         }
-        if(!isLite && (isAdmin || permission['IssueTypeManagement'])){
+        if(hasRightToPerformSystemAction(appState, 'issueType', "manage")){
             systemManagementNavList.push({
                 url: '/admin/issueTypes',
                 name: lang.issueTypeManagement,
                 id: 'issueTypes'
             });
         }
-        if(!isLite && (isAdmin || permission['IssueReasonManagement'])){
+        if(hasRightToPerformSystemAction(appState, 'issueReason', "manage")){
             systemManagementNavList.push({
                 url: '/admin/issueReasons',
                 name: lang.issueReasonManagement,
                 id: 'issueReasons'
             });
         }
-        if(isAdmin || permission['ShiftManagement']){
+        if(hasRightToPerformSystemAction(appState, 'shift', "manage")){
             systemManagementNavList.push({
                 url: '/admin/shiftSettings',
                 name: lang.shiftManagement,
                 id: 'shiftSettings'
             });
         }
-        if(isAdmin || permission['StatisticalSettings']){
+        if(hasRightToPerformSystemAction(appState, 'statisticalSetting', "manage")){
             systemManagementNavList.push({
                 url: '/admin/statisticalSettings',
                 name: lang.menuItemStatisticalSettings,
                 id: 'statisticalSettings'
             });
         }
-        if(!isLite && (isAdmin || permission['OnlineUserManagement'])){
+        if(hasRightToPerformSystemAction(appState, 'onlineUser', "manage")){
             systemManagementNavList.push({
                 url: '/admin/onlineUsers',
                 name: lang.onlineUsersManagement,
@@ -264,7 +251,7 @@ export function getSystemManagementNav(data) {
             });
         }
 
-        if(!isLite && (isAdmin || permission['SystemConfiguration'])){
+        if(hasRightToPerformSystemAction(appState, 'operationLog', "view")){
             systemManagementNavList.push({
                 url: '/admin/operationLogs',
                 name: lang.operationLog,
@@ -272,7 +259,7 @@ export function getSystemManagementNav(data) {
             });
         }
 
-        if(!isLite && (isAdmin || permission['SystemConfiguration'])){
+        if(hasRightToPerformSystemAction(appState, 'systemSetting', "manage")){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
                 name: lang.systemSet,
@@ -292,7 +279,7 @@ export function getDetailsSubNav(data) {
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let detailsNavList = [];
-    if(isAdmin || (permission && permission["View"])){
+    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         detailsNavList = [{
             url: url + 'qualificationRate',
             name: lang.percentageOfPassReport,
@@ -343,7 +330,7 @@ export function getPointsSubNav(data) {
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let pointsNavList = [];
-    if(isAdmin || (permission && permission["View"])){
+    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         pointsNavList = [{
             url: url + 'tendency',
             name: lang.tendencyChart,
@@ -370,20 +357,20 @@ export function getSamplesSubNav(data){
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let samplesNavList = [];
-    if(isAdmin || (permission && permission["View"])){
+    if(hasRightToPerformPlantAction(appState, part, 'cycle', "view")){
         samplesNavList.push({
             url: url + 'sampleManagement',
             name: lang.sampleManagement,
             id: 'sampleManagement'
         });
-        if(isAdmin || permission["SampleManagement"]){
+        if(hasRightToPerformPlantAction(appState, part, 'cycle', "add")){
             samplesNavList.push({
                 url: url + 'recordSamples',
                 name: lang.recordSamples,
                 id: 'recordSamples'
             });
         }
-        if(isAdmin || permission["SampleManagement"]){
+        if(hasRightToPerformPlantAction(appState, part, 'cycle', "add")){
             samplesNavList.push({
                 url: url + 'import',
                 name: lang.importSamples,
@@ -404,7 +391,7 @@ export function getCorrelationSubNav(data){
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let correlationNavList = [];
-    if(isAdmin || (permission && permission['View'])){
+    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         correlationNavList = [{
             url: url + 'correlationTrendChart',
             name: lang.correlationTrendChart,
@@ -439,32 +426,37 @@ export function getPartSettingSubNav(data){
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let partSettingNavList = [];
-    if(isAdmin || (permission && permission['View'])){
+    if(hasRightToPerformPlantAction(appState, part, 'model', "modify")){
         partSettingNavList.push({
             url: url + 'partGroupInfo',
             name: lang.basicInfo,
             id: 'partGroupInfo'
         });
-        if(isAdmin || permission["AlarmSet"]){
-            partSettingNavList.push({
-                url: url + 'alarmSetting',
-                name: lang.alarmSetting,
-                id: 'alarmSetting'
-            });
-        }
+    }
+
+    if(hasRightToPerformPlantAction(appState, part, 'alarmRule', "manage")){
+        partSettingNavList.push({
+            url: url + 'alarmSetting',
+            name: lang.alarmSetting,
+            id: 'alarmSetting'
+        });
+    }
+
+    if(hasRightToPerformPlantAction(appState, part, 'dimension', "manage")){
         partSettingNavList.push({
             url: url + 'monitoringManagement',
             name: lang.monitoringManagement,
             id: 'monitoringManagement'
         });
-        if(isAdmin || permission["PermissionSet"]){
-            partSettingNavList.push({
-                url: url + 'partPermissions',
-                name: lang.permissionsManagement,
-                id: 'partPermissions'
-            });
-        }
     }
+
+    // if(isAdmin || permission["PermissionSet"]){
+    //     partSettingNavList.push({
+    //         url: url + 'partPermissions',
+    //         name: lang.permissionsManagement,
+    //         id: 'partPermissions'
+    //     });
+    // }
     return partSettingNavList;
 }
 
@@ -478,7 +470,7 @@ export function getPartsSubNav(data) {
     const part = partId && parts && parts.getById(partId);
     const permission = part && getPartPermissionsByPart(part);
     let partsNavList = [];
-    if(isAdmin || (permission && permission['View'])){
+    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         partsNavList = [{
             id: 'reports',
             url: isLite ? "" : url + 'reports',
@@ -618,6 +610,94 @@ export function getIssueListSubNav(data) {
         }
     }
     return issueListNav;
+}
+
+export function hasRightToAccessMotorFactory(appState) {
+    if (isAdminUser(appState)) {
+        return true;
+    }
+
+    if (!appState.currentUser) {
+        return false;
+    }
+    var accessRights = appState.currentUser.accessRights;
+    var plantCategory = "motorFactory";
+    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
+    if (!accessRight) {
+        return false;
+    }
+
+    return true;
+}
+
+export function hasRightToAccessSupplierFactory(appState) {
+    if (isAdminUser(appState)) {
+        return true;
+    }
+
+    if (!appState.currentUser) {
+        return false;
+    }
+    var accessRights = appState.currentUser.accessRights;
+    var plantCategory = "supplier";
+    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
+    if (!accessRight) {
+        return false;
+    }
+
+    return true;
+}
+
+export function hasRightToPerformPlantAction(appState, part, resourceType, action) {
+    if (isAdminUser(appState)) {
+        return true;
+    }
+
+    if (!appState.currentUser) {
+        return false;
+    }
+
+    var accessRights = appState.currentUser.accessRights;
+
+    var plantCategory = "motorFactory";
+    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
+    if (!accessRight) {
+        return false;
+    }
+
+    var actionsOfResource = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
+    if (!actionsOfResource) {
+        return false;
+    }
+
+    return _.indexOf(actionsOfResource, action) !== -1;
+}
+
+
+export function hasRightToPerformSystemAction(appState, resourceType, action) {
+    debugger;
+    if (isAdminUser(appState)) {
+        return true;
+    }
+
+    if (!appState.currentUser) {
+        return false;
+    }
+
+    var accessRights = appState.currentUser.accessRights;
+
+    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === "system");
+    console.log(accessRight)
+    if (!accessRight) {
+        return false;
+    }
+
+    var actionsOfResource = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
+    if (!actionsOfResource) {
+        return false;
+    }
+
+    return _.indexOf(actionsOfResource, action) !== -1;
 }
 
 export function getPartPermissions(parts){
