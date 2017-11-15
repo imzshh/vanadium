@@ -74,7 +74,7 @@ class ArchivedReportDetailsPage extends Component {
             }
 
             const pageInfo = {pageNum: index+1,total: pages.length};
-            if(index < 2 * (pageNum - 2) || index > pageNum * 2 + 2){
+            if(reportShowType == "scroll" && (index < 2 * (pageNum - 2) || index > pageNum * 2 + 2)){
                 reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={index} pageAttributes={{}}
                                                           reportAttributes={{}} params={{}} dataSource={{}}
                                                         index={index} state="export" pageSetting={{}} mastPages={[]}/>);
@@ -251,7 +251,8 @@ class ArchivedReportDetailsPage extends Component {
         const nextPageNum = Math.ceil(scrollTop / (2 * 850));
         if(pageNum != nextPageNum && pageNum - 1 != nextPageNum){
             this.setState({
-                pageNum: nextPageNum
+                pageNum: nextPageNum,
+                pageIndex: pageIndex
             });
         }
     }

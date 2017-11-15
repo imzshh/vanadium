@@ -10,6 +10,7 @@ import { Tabs } from "antd";
 const TabPane = Tabs.TabPane;
 
 import * as reportArchivesApi from '../apis/reportArchivesApi';
+import * as reportRevisionsApi from '../apis/reportRevisionsApi';
 
 class SingleArchivedReportDetailsPage extends Component {
 
@@ -51,6 +52,9 @@ class SingleArchivedReportDetailsPage extends Component {
                     <Tabs activeKey={tabSelectedKey + ''}>
                         {
                             pages && pages.map((page,index) => {
+                                if(index > 2){
+                                    return null;
+                                }
                                 const pageAttributes = page.attributes && Object.assign({},page.attributes);
                                 const pageInfo = {pageNum: index+1,total: pages.length};
                                 if(paramsLength){
@@ -75,7 +79,10 @@ class SingleArchivedReportDetailsPage extends Component {
                 </div>
                 <ul className="v-tabs-footer">
                     {
-                        pages && pages.map(tab => {
+                        pages && pages.map((tab,index) => {
+                            if(index > 2){
+                                return null;
+                            }
                             let liClassName = "v-tabs-item";
                             if(tab.id == tabSelectedKey){
                                 liClassName = "v-tabs-item v-tabs-item-selected";
@@ -118,8 +125,9 @@ class SingleArchivedReportDetailsPage extends Component {
 
     listenSetInterval(reportTpl){
         const { pages=[] } = reportTpl || {};
-        const total = pages.length;
+        let total = pages.length;
         if(total){
+            total = total > 3 ? 3 : total;
             this.tabsSwitchInterval && clearInterval(this.tabsSwitchInterval);
             this.tabsSwitchInterval = setInterval(() => {
                 const { tabSelectedKey } = this.state;
@@ -140,21 +148,27 @@ class SingleArchivedReportDetailsPage extends Component {
             this.setState({
                 isLoading: true
             },() => {
-                let reportTemplate = null;
                 reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                     if(this.isMountedReportTplFlag){
-                        const {detail,name} = body.reportArchive || {};
-                        const reportTpl = objectUtility.parseReportTemplateData(detail);
-                        const { pages=[] } = reportTpl || {};
-                        reportTemplate = reportTpl;
-                        this.setState({
-                            reportTpl: reportTpl,
-                            tabSelectedKey: pages[0] && pages[0].id || '',
-                            isLoading: false
-                        });
+                        const {detail, name, revisionId} = body.reportArchive || {};
+                        const { dataSet } = objectUtility.parseReportTemplateData(detail);
+                        return {dataSet,revisionId};
                     }
-                }).then(() => {
-                    this.listenSetInterval(reportTemplate);
+                }).then(({dataSet,revisionId}) => {
+                    reportRevisionsApi.loadReportRevision(revisionId).then(({response,body}) => {
+                        if(this.isMountedReportTplFlag){
+                            const {detail} = body.reportRevision || {};
+                            const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
+                            reportTpl.dataSet = dataSet;
+                            const { pages = [] } = reportTpl;
+                            this.listenSetInterval(reportTpl);
+                            this.setState({
+                                reportTpl: reportTpl,
+                                tabSelectedKey: pages[0] && pages[0].id || '',
+                                isLoading: false
+                            });
+                        }
+                    });
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);
