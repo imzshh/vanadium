@@ -267,11 +267,17 @@ class PreviewReportTemplatePage extends Component {
                                     clearInterval(this._listenReportArchiveRender);
                                 }
                             },1000);
+
+                            this.archiveReportTimeout = setTimeout(() => {
+                                window.dataLoadOverFlag = true;
+                                clearTimeout(this.archiveReportTimeout);
+                            },300000);
                         });
                     }
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){
                         setError && setError(err);
+                        window.dataLoadOverFlag = true;
                         this.setState({
                             isLoading: false
                         });

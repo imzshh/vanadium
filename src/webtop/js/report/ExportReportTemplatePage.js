@@ -190,6 +190,11 @@ class ExportReportTemplatePage extends Component {
                                 clearInterval(this._listenReportDataRender);
                             }
                         },1000);
+
+                        this.exportPdfTimeout = setTimeout(() => {
+                            window.dataLoadOverFlag = true;
+                            clearTimeout(this.exportPdfTimeout);
+                        },300000);
                     });
                 }
             }).catch(err => {

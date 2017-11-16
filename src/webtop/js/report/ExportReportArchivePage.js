@@ -152,6 +152,11 @@ class ExportReportArchivePage extends Component {
 
                         this.setState({
                             reportTpl: reportTpl,
+                        },() => {
+                            this.exportPdfTimeout = setTimeout(() => {
+                                window.dataLoadOverFlag = true;
+                                clearTimeout(this.exportPdfTimeout);
+                            },300000);
                         });
                     }
                 });

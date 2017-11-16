@@ -87,15 +87,9 @@ class ControlChart extends Component {
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus,componentState} = nextProps;
         if(componentState  != "archived" && dataStatus != this.props.dataStatus){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setState({
-                    isLoading: false
-                });
-            }
+            this.setState({
+                isLoading: dataStatus == 100
+            });
         }
     }
 
