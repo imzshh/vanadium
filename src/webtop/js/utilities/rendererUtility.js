@@ -20,6 +20,20 @@ export function setRenderComponentTimeout(timeout){
     }
 }
 
+var renderPageTimeout = 300000;
+
+export function getRenderPageTimeout(){
+    return renderPageTimeout;
+}
+
+export function setRenderPageTimeout(timeout){
+    if(typeof timeout === "number"){
+        renderPageTimeout = timeout;
+    }else{
+        throw new Error('Params "timeout" types are not Numbers');
+    }
+}
+
 export function listenComponentRendered(props,callback){
     const { onLoaded, componentState } = props || {};
     if(componentState == "export" || componentState == "archived"){

@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import LoadingControl from './LoadingControl';
@@ -124,6 +125,7 @@ class ReportArchivePage extends Component {
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             console.log("All pages loaded. Preparing to archive.")
             setTimeout(() => {
+                this.archiveReportTimeout && clearTimeout(this.archiveReportTimeout);
                 this.createReportArchive();
             }, 10000);
         }
@@ -202,10 +204,11 @@ class ReportArchivePage extends Component {
                                 }
                             },1000);
 
+                            const timeout = rendererUtility.getRenderPageTimeout() || 300000;
                             this.archiveReportTimeout = setTimeout(() => {
                                 window.dataLoadOverFlag = true;
                                 clearTimeout(this.archiveReportTimeout);
-                            },300000);
+                            },timeout);
                         });
                     }
                 }).catch(err => {
