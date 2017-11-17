@@ -1,5 +1,5 @@
 /**
- * Created by benyue.liu on 2017/7/7.
+ * 
  */
 import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
@@ -31,7 +31,6 @@ class PreviewReportTemplatePage extends Component {
     }
 
     render(){
-        const { isArchive } = this.props.params;
         let {reportTpl,isLoading,pageNum} = this.state;
         if (!reportTpl) {
             reportTpl = {}
@@ -42,7 +41,7 @@ class PreviewReportTemplatePage extends Component {
         const {attributes,dataSources,mastPages} = reportTpl || {};
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
-        const reportState = isArchive == 'true' ? 'archived' : 'export';
+        const reportState = 'export';
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
                 const reportItem = reportAttributes[reportItemKey];
@@ -83,7 +82,7 @@ class PreviewReportTemplatePage extends Component {
             }
             const reportDataSources = this.reportDataSources;
 
-            if(isArchive != "true" && (index < 2 * (pageNum - 2) || index > 2 * pageNum + 2)){
+            if(index < 2 * (pageNum - 2) || index > 2 * pageNum + 2){
                 reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={page.id} pageAttributes={{}}
                                                         reportAttributes={{}} params={{}} dataSource={{}}
                                                         index={index} state={reportState} pageSetting={pageInfo} mastPages={[]}
@@ -102,16 +101,6 @@ class PreviewReportTemplatePage extends Component {
         }
 
         console.log('reportItems count: ' + reportItems.length);
-
-        if(isArchive == 'true'){
-            return (
-                <div>
-                    {reportItems}
-                    <DataSourceCollectionControl dataSourceAttributes={dataSources} state={reportState} urlParams={urlParams}
-                                                 reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
-                </div>
-            )
-        }
 
         return (
             <div className="v-position-absolute" ref="view_report" 
@@ -135,10 +124,8 @@ class PreviewReportTemplatePage extends Component {
     componentDidMount() {
         this.isMountedReportTplFlag = true;
         const {listPartsRequest,parts} = this.props;
-        const { isArchive } = this.props.params;
-        if(isArchive != "true"){
-            this.$report = ReactDOM.findDOMNode(this.refs["view_report"]);
-        }
+        this.$report = ReactDOM.findDOMNode(this.refs["view_report"]);
+        
         if(!parts || !parts.count()){
             listPartsRequest();
         }
@@ -161,10 +148,6 @@ class PreviewReportTemplatePage extends Component {
     }
 
     handleScrollTopChange(scrollTop){
-        const { isArchive } = this.props.params;
-        if(isArchive == "true"){
-            return;
-        }
         const { pageNum = 0 } = this.state;
         const nextPageNum = Math.ceil(scrollTop / (2 * 850));
         if(pageNum != nextPageNum && pageNum - 1 != nextPageNum){
@@ -183,15 +166,7 @@ class PreviewReportTemplatePage extends Component {
 
         console.log(22222,this.pageDataLoadCount,type);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
-            const {isArchive} = this.props.params || {};
-            if(isArchive){
-                console.log("All pages loaded. Preparing to archive.")
-                setTimeout(() => {
-                    this.createReportArchive();
-                }, 10000);
-            }else{
-                window.dataLoadOverFlag = true;
-            }
+            window.dataLoadOverFlag = true;
         }
     }
 
@@ -267,11 +242,6 @@ class PreviewReportTemplatePage extends Component {
                                     clearInterval(this._listenReportArchiveRender);
                                 }
                             },1000);
-
-                            this.archiveReportTimeout = setTimeout(() => {
-                                window.dataLoadOverFlag = true;
-                                clearTimeout(this.archiveReportTimeout);
-                            },300000);
                         });
                     }
                 }).catch(err => {
@@ -285,41 +255,6 @@ class PreviewReportTemplatePage extends Component {
                 });
             });
         }
-    }
-
-    createReportArchive(){
-        const urlParams = apiUtility.getParams() || {};
-        const {setError} = this.props;
-        const {reportId,isArchive} = this.props.params || {};
-        const {report} = this.state;
-        if(!isArchive || !report || !reportId){
-            window.dataLoadOverFlag = true;
-            return;
-        }
-        const {category,name,lastRevisionId} = report;
-        if(!lastRevisionId){
-            window.dataLoadOverFlag = true;
-            return;
-        }
-        const dataSet = this.reportDataSources;
-        const options = {
-            name: urlParams.archiveName || name,
-            category,
-            detail: {dataSet},
-            reportId: reportId,
-            revisionId: lastRevisionId,
-        };
-        reportArchivesApi.createReportArchive(options).then(({response,body}) => {
-            if(this.isMountedReportTplFlag){
-                console.log("Report archive created.")
-                window.dataLoadOverFlag = true;
-            }
-        }).catch(err => {
-            if(this.isMountedReportTplFlag){
-                window.dataLoadOverFlag = true;
-                setError && setError(err);
-            }
-        });
     }
 }
 
