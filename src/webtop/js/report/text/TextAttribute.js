@@ -5,6 +5,8 @@ import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
 import {Input} from 'antd';
 
+import * as rendererUtility from "../../utilities/rendererUtility";
+
 class TextAttribute extends Component {
 
     render() {
@@ -61,7 +63,9 @@ class TextAttribute extends Component {
         const {dataStatus,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
-            if(dataStatus != null && dataStatus != 100){
+            if(!dataStatus){
+                this.setLoadDataTimeout();
+            }else if(dataStatus != 100){
                 if(componentState == "export" || componentState == "archived"){
                     onLoaded && onLoaded();
                 }
@@ -79,6 +83,10 @@ class TextAttribute extends Component {
         if(DataSourceName){
             if(dataStatus != nextProps.dataStatus && dataStatus!= 100){
                 if(componentState == 'export' || componentState == "archived"){
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
@@ -87,6 +95,23 @@ class TextAttribute extends Component {
             const $textarea = ReactDOM.findDOMNode(this.refs.textarea);
             $textarea && $textarea.focus();
         }
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     handleTextFocus(e){

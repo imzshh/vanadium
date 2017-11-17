@@ -8,6 +8,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
@@ -163,6 +164,9 @@ class PartSizeQualificationRateChart extends Component {
         }
         
         const {DataSourceName} = chartConfig || {};
+        if(DataSourceName && !dataStatus){
+            this.setLoadDataTimeout();
+        }
         if(dataStatus != null && dataStatus != 100){
 
             if(componentState != 'archived'){
@@ -183,15 +187,9 @@ class PartSizeQualificationRateChart extends Component {
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus,componentState} = nextProps;
         if(componentState != 'archived' && dataStatus != this.props.dataStatus){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setState({
-                    isLoading: false
-                });
-            }
+            this.setState({
+                isLoading: dataStatus == 100
+            });
         }
     }
 
@@ -220,6 +218,10 @@ class PartSizeQualificationRateChart extends Component {
         
         if(componentState == "export" || componentState == "archived"){
             if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -227,6 +229,23 @@ class PartSizeQualificationRateChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     handleTitleFocus(e){

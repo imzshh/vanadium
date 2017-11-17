@@ -8,6 +8,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -158,7 +159,9 @@ class DimensionChart extends Component {
         const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
         const {DataSourceName} = chartConfig || {};
         if(DataSourceName){
-            if(dataStatus != null && dataStatus != 100){
+            if(!dataStatus){
+                this.setLoadDataTimeout();
+            }else if(dataStatus != 100){
                 if(componentState == "archived" || componentState  == "export"){
                     onLoaded && onLoaded();
                 }
@@ -184,6 +187,10 @@ class DimensionChart extends Component {
         const {DataSourceName} = chartConfig || {};
         if(componentState == "export" || componentState == "archived"){
             if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -191,6 +198,23 @@ class DimensionChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     handleSwitchToInput(){

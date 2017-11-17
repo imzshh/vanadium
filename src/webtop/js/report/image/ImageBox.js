@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as typeUtility from '../../utilities/typeUtility';
 import * as uploadUtility from '../../utilities/uploadUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import {message} from 'antd';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
@@ -98,14 +99,40 @@ class ImageBox extends Component {
             if($image.complete){
                 onLoaded && onLoaded();
             }else{
+                this.setLoadDataTimeout();
                 $image.onload = function (e) {
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 };
                 $image.onerror = function(e){
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }
+    }
+
+     setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     uploadImageRequest(file){

@@ -36,14 +36,16 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
 
         let metricSet = null;
         let dataStatus = null;
-        dataSource && dataSource.forEach(item => {
-            const {data,name,status} = item;
-            if(DataSourceName == name){
-                const {dimensions} = data || {};
-                metricSet = this.getAdjustedMetrics(dimensions,regionId);
-                dataStatus = status;
-            }
-        });
+        if(DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,name,status} = item;
+                if(DataSourceName == name){
+                    const {dimensions} = data || {};
+                    metricSet = this.getAdjustedMetrics(dimensions,regionId);
+                    dataStatus = status;
+                }
+            });
+        }
 
         if(componentState == 'archived'){
             return (

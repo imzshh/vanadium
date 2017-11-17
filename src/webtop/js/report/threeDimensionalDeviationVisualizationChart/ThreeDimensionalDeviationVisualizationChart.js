@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as THREE from 'three';
 
 class ThreeDimensionalDeviationVisualizationChart extends Component {
@@ -53,7 +54,9 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const {dataStatus,componentState,onLoaded,dataSource} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
-            if(dataStatus != null && dataStatus != 100){
+            if(!dataStatus){
+                this.setLoadDataTimeout();
+            }else if(dataStatus != 100){
                 if(componentState != "export" && componentState != 'archived'){
                     dataSource && this.initCanvas();
                 }else{
@@ -84,6 +87,10 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             if(componentState != "export" && componentState != 'archived'){
                 dataSource && this.initCanvas();
             }else{
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }else{
@@ -95,6 +102,23 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                 }
             }
         }
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     reRenderCanvas(){

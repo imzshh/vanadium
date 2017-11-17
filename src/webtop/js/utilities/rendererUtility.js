@@ -6,6 +6,31 @@ function round(number, precision) {
   return Math.round(number * factor) / factor;
 }
 
+var renderComponentTimeout = 300000;
+
+export function getRenderComponentTimeout(){
+    return renderComponentTimeout;
+}
+
+export function setRenderComponentTimeout(timeout){
+    if(typeof timeout === "number"){
+        renderComponentTimeout = timeout;
+    }else{
+        throw new Error('Params "timeout" types are not Numbers');
+    }
+}
+
+export function listenComponentRendered(props,callback){
+    const { onLoaded, componentState } = props || {};
+    if(componentState == "export" || componentState == "archived"){
+        const timeout = getRenderComponentTimeout();
+        return setTimeout(() => {
+            callback && callback();
+            onLoaded && onLoaded();
+        },timeout);
+    }
+}
+
 export function enumRenderer(enumType, lang) {
   return function (value) {
     return renderEnum(value, enumType, lang);
