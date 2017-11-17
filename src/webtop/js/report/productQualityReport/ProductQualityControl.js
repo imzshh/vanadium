@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
@@ -78,7 +79,9 @@ class ProductQualityControl extends Component {
         const {onLoaded,componentState,dataStatus,params} = this.props;
         const {DataSourceName} = params || {};
         if(DataSourceName){
-            if(dataStatus != null && dataStatus != 100){
+            if(!dataStatus){
+                this.setLoadDataTimeout();
+            }else if(dataStatus != 100){
                 if(componentState == "archived" || componentState  == "export"){
                     onLoaded && onLoaded();
                 }
@@ -103,6 +106,10 @@ class ProductQualityControl extends Component {
         const {onLoaded,componentState,dataStatus} = this.props;
         if(componentState == "export" || componentState == 'archived'){
             if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -110,6 +117,23 @@ class ProductQualityControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
     handleComponentFocus(e){

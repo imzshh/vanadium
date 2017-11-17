@@ -18,13 +18,15 @@ class ProductQualityReportControl extends Component {
 
         let tableData = null;
         let dataStatus = null;
-        dataSource && dataSource.forEach(item => {
-            const {data,status,id,name} = item || {};
-            if(DataSourceName == name){
-                dataStatus = status;
-                tableData = data;
-            }
-        });
+        if(DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,status,id,name} = item || {};
+                if(DataSourceName == name){
+                    dataStatus = status;
+                    tableData = data;
+                }
+            });
+        }
 
         if(componentState == 'archived'){
             return (

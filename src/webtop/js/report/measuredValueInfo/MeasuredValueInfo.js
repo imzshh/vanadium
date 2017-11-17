@@ -6,6 +6,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 
 class MeasuredValueInfo extends Component {
 
@@ -113,7 +114,9 @@ class MeasuredValueInfo extends Component {
         const {componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
         if(DataSourceName){
-            if(dataStatus != null && dataStatus != 100){
+            if(!dataStatus){
+                this.setLoadDataTimeout();
+            }else if(dataStatus != 100){
                 if(componentState == "export" || componentState == 'archived'){
                     onLoaded && onLoaded();
                 }
@@ -131,10 +134,31 @@ class MeasuredValueInfo extends Component {
         if(DataSourceName){
             if(dataStatus != nextProps.dataStatus && dataStatus != 100){
                 if(componentState == 'export' || componentState == 'archived'){
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }
+    }
+
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 }
 

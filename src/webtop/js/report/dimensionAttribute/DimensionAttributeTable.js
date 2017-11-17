@@ -6,6 +6,7 @@ import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as typeUtility from '../../utilities/typeUtility';
 import * as uploadUtility from '../../utilities/uploadUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import LoadingControl from '../LoadingControl';
 import {message} from 'antd';
 
@@ -218,11 +219,8 @@ class DimensionAttributeTable extends Component {
 
     componentDidMount(){
         this.isMountedImageFlag = true;
-        const {repositories,listRepositories,componentState} = this.props;
+        const {repositories,componentState} = this.props;
         const {DataSourceName,imageData} = this.props.params || {};
-        if(!repositories && componentState != "export" && componentState != 'archived'){
-            listRepositories();
-        }
         if(imageData && typeUtility.isNormalObject(imageData)){
             this.setState({
                 loadingImage: true
@@ -241,9 +239,8 @@ class DimensionAttributeTable extends Component {
         const {params,dataStatus,componentState} = nextProps;
         const {DataSourceName} = params || {};
         if(componentState != 'archived' && DataSourceName && dataStatus != this.props.dataStatus){
-            let isLoading = dataStatus == 100;
             this.setState({
-                isLoading: isLoading
+                isLoading: dataStatus == 100
             });
         }
     }
@@ -273,9 +270,29 @@ class DimensionAttributeTable extends Component {
         this.isMountedImageFlag = false;
     }
 
+    setLoadDataTimeout(){
+        const { onLoaded, componentState } = this.props;
+        if(componentState == "export" || componentState == "archived"){
+            const timeout = rendererUtility.getRenderComponentTimeout();
+            this.removeLoadDataTimeout();
+            this.loadDataTimeout = setTimeout(() => {
+                this.isRenderedComponent = true;
+                onLoaded && onLoaded();
+                clearTimeout(this.loadDataTimeout);
+            },timeout);
+        }
+    }
+
+    removeLoadDataTimeout(){
+        this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
+    }
+
     initDataSourceSetting(){
         const {dataStatus} = this.props;
         const {DataSourceName} = this.props.params || {};
+        if(DataSourceName && !dataStatus){
+            this.setLoadDataTimeout();
+        }
         if(DataSourceName && dataStatus != null){
             if(dataStatus == 100){
                 this.setState({
@@ -316,17 +333,33 @@ class DimensionAttributeTable extends Component {
         if(componentState == "export"){
             const $image = this.refs.imageLogo;
             if(!$image){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
                 return;
             }
 
             if($image.complete){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }else{
-                $image.onload = function (e) {
+                $image.onload = (e) => {
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 };
-                $image.onerror = function(e){
+                $image.onerror = (e) => {
+                    if(this.isRenderedComponent){
+                        return;
+                    }
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }

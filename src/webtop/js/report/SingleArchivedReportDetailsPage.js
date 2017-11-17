@@ -168,6 +168,13 @@ class SingleArchivedReportDetailsPage extends Component {
                                 isLoading: false
                             });
                         }
+                    }).catch(err => {
+                        if(this.isMountedReportTplFlag){
+                            setError && setError(err);
+                            this.setState({
+                                isLoading: false
+                            });
+                        }
                     });
                 }).catch(err => {
                     if(this.isMountedReportTplFlag){

@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
@@ -140,6 +141,7 @@ class ExportReportTemplatePage extends Component {
 
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
+            this.exportPdfTimeout && clearTimeout(this.exportPdfTimeout);
             console.log('All pages loaded.');
         }
     }
@@ -190,6 +192,12 @@ class ExportReportTemplatePage extends Component {
                                 clearInterval(this._listenReportDataRender);
                             }
                         },1000);
+
+                        const timeout = rendererUtility.getRenderPageTimeout() || 300000;
+                        this.exportPdfTimeout = setTimeout(() => {
+                            window.dataLoadOverFlag = true;
+                            clearTimeout(this.exportPdfTimeout);
+                        },timeout);
                     });
                 }
             }).catch(err => {
