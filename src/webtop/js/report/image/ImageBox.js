@@ -100,14 +100,14 @@ class ImageBox extends Component {
                 onLoaded && onLoaded();
             }else{
                 this.setLoadDataTimeout();
-                $image.onload = function (e) {
+                $image.onload = (e) => {
                     if(this.isRenderedComponent){
                         return;
                     }
                     this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 };
-                $image.onerror = function(e){
+                $image.onerror = (e) => {
                     if(this.isRenderedComponent){
                         return;
                     }
