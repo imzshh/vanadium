@@ -39,6 +39,13 @@ class PreviewReportTemplatePage extends Component {
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,dataSources,mastPages} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         const reportState = 'export';
@@ -84,7 +91,7 @@ class PreviewReportTemplatePage extends Component {
 
             if(index < 2 * (pageNum - 2) || index > 2 * pageNum + 2){
                 reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={page.id} pageAttributes={{}}
-                                                        reportAttributes={{}} params={{}} dataSource={{}}
+                                                        reportAttributes={{}} params={{}} dataSource={{}} dataSourceNames={[]}
                                                         index={index} state={reportState} pageSetting={pageInfo} mastPages={[]}
                                                         onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                         onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
@@ -92,7 +99,7 @@ class PreviewReportTemplatePage extends Component {
                 continue;
             }
 
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes} dataSourceNames={dataSourceNameList}
                                                         reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                         index={index} state={reportState} pageSetting={pageInfo} mastPages={mastPages}
                                                         onComponentData={this.handleListenComponentDataRequest.bind(this)}

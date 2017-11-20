@@ -42,7 +42,14 @@ class ArchivedReportDetailsPage extends Component {
 
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,dataSet,mastPages} = reportTpl || {};
+        const {attributes,dataSet,mastPages,dataSources} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
@@ -75,7 +82,7 @@ class ArchivedReportDetailsPage extends Component {
 
             const pageInfo = {pageNum: index+1,total: pages.length};
             if(reportShowType == "scroll" && (index < 2 * (pageNum - 2) || index > pageNum * 2 + 2)){
-                reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={index} pageAttributes={{}}
+                reportItems.push(<ReportTemplateCanvasControl pageComponents={[]} key={index} pageAttributes={{}} dataSourceNames={[]}
                                                           reportAttributes={{}} params={{}} dataSource={{}}
                                                         index={index} state="export" pageSetting={{}} mastPages={[]}/>);
                 reportItems.push(<div key={"placeholder-" + page.id} className="v-report-canvas-placeholder"></div>);
@@ -93,7 +100,7 @@ class ArchivedReportDetailsPage extends Component {
             }
             
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
+                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet} dataSourceNames={dataSourceNameList}
                                                           index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/>);
 
             reportItems.push(<div key={"placeholder-" + page.id} className="v-report-canvas-placeholder"></div>);

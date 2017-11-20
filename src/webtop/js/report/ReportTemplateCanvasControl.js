@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages,selectedComponents,children} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents,children,dataSourceNames} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -43,7 +43,7 @@ class ReportTemplateCanvasControl extends Component {
             if(selected){
                 isMovingComponent = isMoving;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params} dataSourceNames={dataSourceNames}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
                                           isMoving={isMoving} isZoom={isZoomComponent}
                                           onInputFocus={this.handleListenInputFocus.bind(this)}
@@ -62,7 +62,7 @@ class ReportTemplateCanvasControl extends Component {
                     {
                         isBindMastPage ?
                             <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
-                                                state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}
+                                                state={state} params={params} dataSource={dataSource} pageSetting={pageSetting} dataSourceNames={dataSourceNames}
                                                 onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
                                                 onPageLoaded={() => this.handleListenMasterLoaded('mast')}/> : ''
                             
@@ -107,7 +107,7 @@ class ReportTemplateCanvasControl extends Component {
                 {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
-                                               state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}
+                                               state={state} params={params} dataSource={dataSource} pageSetting={pageSetting} dataSourceNames={dataSourceNames}
                                                onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
                                                onPageLoaded={() => this.handleListenMasterLoaded('mast')}/> :
                         <div className="v-report-chart" style={borderStyle}>

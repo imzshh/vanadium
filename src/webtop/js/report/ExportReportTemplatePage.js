@@ -32,6 +32,13 @@ class ExportReportTemplatePage extends Component {
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,dataSources,mastPages} = reportTpl || {};
+        
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
@@ -69,11 +76,11 @@ class ExportReportTemplatePage extends Component {
                     }
                 });
             }
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes} dataSourceNames={dataSourceNameList}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onComponentData={this.handleListenComponentDataRequest.bind(this)}
-                                                          onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
+                                                          onPageLoaded={(pageType) => this.handleComponentDataLoaded(pageType,pageInfo.pageNum)}/>);
         }
 
         return (
@@ -131,17 +138,17 @@ class ExportReportTemplatePage extends Component {
         }
     }
 
-    handleComponentDataLoaded(){
+    handleComponentDataLoaded(pageType,pageNum){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
 
         let loadedPagesCount = this.loadedPagesCount || 0;
         this.loadedPagesCount = loadedPagesCount + 1;
         console.log(loadedPagesCount + "pages loaded.")
+        console.log(`which page: ${pageNum}`)
         console.log(DateTime.parse(new Date()).toString());
 
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
-            this.exportPdfTimeout && clearTimeout(this.exportPdfTimeout);
             console.log('All pages loaded.');
         }
     }
@@ -192,12 +199,6 @@ class ExportReportTemplatePage extends Component {
                                 clearInterval(this._listenReportDataRender);
                             }
                         },1000);
-
-                        const timeout = rendererUtility.getRenderPageTimeout() || 300000;
-                        this.exportPdfTimeout = setTimeout(() => {
-                            window.dataLoadOverFlag = true;
-                            clearTimeout(this.exportPdfTimeout);
-                        },timeout);
                     });
                 }
             }).catch(err => {

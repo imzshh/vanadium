@@ -40,6 +40,13 @@ class ViewReportPage extends Component {
         const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey,isHideSettingContainer} = this.state;
         const reportDataSources = this.reportDataSources;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
         let pageAttributes = null;
@@ -85,7 +92,7 @@ class ViewReportPage extends Component {
                             <div className="v-report-canvas-content">
                                 <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                     <LoadingControl isLoading={isLoading}/>
-                                    <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
+                                    <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources} dataSourceNames={dataSourceNameList}
                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
                                 </div>

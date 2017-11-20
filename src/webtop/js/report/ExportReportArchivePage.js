@@ -28,7 +28,14 @@ class ExportReportArchivePage extends Component {
 
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,dataSet,mastPages} = reportTpl || {};
+        const {attributes,dataSet,mastPages,dataSources} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
@@ -68,7 +75,7 @@ class ExportReportArchivePage extends Component {
                 });
             }
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
+                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet} dataSourceNames={dataSourceNameList}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
         }
@@ -106,7 +113,6 @@ class ExportReportArchivePage extends Component {
         
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
-            this.exportPdfTimeout && clearTimeout(this.exportPdfTimeout);
             console.log('All pages loaded.');
         }
     }
@@ -154,12 +160,6 @@ class ExportReportArchivePage extends Component {
 
                         this.setState({
                             reportTpl: reportTpl,
-                        },() => {
-                            const timeout = rendererUtility.getRenderPageTimeout() || 300000;
-                            this.exportPdfTimeout = setTimeout(() => {
-                                window.dataLoadOverFlag = true;
-                                clearTimeout(this.exportPdfTimeout);
-                            },timeout);
                         });
                     }
                 }).catch(err => {

@@ -78,6 +78,13 @@ class EditReportPage extends Component {
             isHideSettingContainer } = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pageAttributes = [];
         let pageComponents = [];
         let pageName = '';
@@ -160,7 +167,7 @@ class EditReportPage extends Component {
                                     <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
-                                                                    isZooming={isZoomingComponent}
+                                                                    isZooming={isZoomingComponent} dataSourceNames={dataSourceNameList}
                                                                     onInputFocus={this.handleListenComponentInputFocus.bind(this)}
                                                                     onInputBlur={this.handleListenComponentInputBlur.bind(this)}
                                                                     onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
