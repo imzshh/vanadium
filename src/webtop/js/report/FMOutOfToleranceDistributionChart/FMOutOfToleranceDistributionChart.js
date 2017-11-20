@@ -110,20 +110,21 @@ class FMOutOfToleranceDistributionChart extends Component {
         }
 
         const {DataSourceName} = chartConfig || {};
+        this.setLoadDataTimeout();
         if(DataSourceName){
-            if(!dataStatus){
-                this.setLoadDataTimeout();
-            }else if(dataStatus != 100){
+            if(dataStatus != 100){
                 if(componentState != 'archived'){
                     this.setDistributionChart();
                 }
                 if(componentState == "export" || componentState == "archived"){
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }else{
             if(componentState == "archived" || componentState  == "export"){
                 this.setDistributionChart();
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -170,10 +171,10 @@ class FMOutOfToleranceDistributionChart extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

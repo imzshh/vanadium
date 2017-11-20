@@ -164,9 +164,9 @@ class PartSizeQualificationRateChart extends Component {
         }
         
         const {DataSourceName} = chartConfig || {};
-        if(DataSourceName && !dataStatus){
-            this.setLoadDataTimeout();
-        }
+        
+        this.setLoadDataTimeout();
+        
         if(dataStatus != null && dataStatus != 100){
 
             if(componentState != 'archived'){
@@ -175,6 +175,7 @@ class PartSizeQualificationRateChart extends Component {
             }
             
             if(componentState == 'archived' || componentState == 'export'){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
             return;
@@ -236,10 +237,10 @@ class PartSizeQualificationRateChart extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

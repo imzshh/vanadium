@@ -78,16 +78,17 @@ class ProductQualityControl extends Component {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus,params} = this.props;
         const {DataSourceName} = params || {};
+        this.setLoadDataTimeout();
         if(DataSourceName){
-            if(!dataStatus){
-                this.setLoadDataTimeout();
-            }else if(dataStatus != 100){
+            if(dataStatus != 100){
                 if(componentState == "archived" || componentState  == "export"){
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }else{
             if(componentState == "archived" || componentState  == "export"){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -124,10 +125,10 @@ class ProductQualityControl extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

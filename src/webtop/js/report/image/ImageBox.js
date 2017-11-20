@@ -50,6 +50,7 @@ class ImageBox extends Component {
     componentDidMount(){
         this.isMountedImageFlag = true;
         const {componentState,onLoaded,params} = this.props;
+        this.setLoadDataTimeout();
         const {imageData} = params || {};
         if(imageData && typeUtility.isNormalObject(imageData)){
             this.setState({
@@ -86,20 +87,31 @@ class ImageBox extends Component {
     listenImageLoaded(){
         const {onLoaded,componentState} = this.props;
         if(componentState == "archived"){
+            if(this.isRenderedComponent){
+                return;
+            }
+            this.removeLoadDataTimeout();
             onLoaded && onLoaded();
             return;
         }
         if(componentState == "export"){
             const $image = this.refs.imageElement;
             if(!$image){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
                 return;
             }
 
             if($image.complete){
+                if(this.isRenderedComponent){
+                    return;
+                }
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }else{
-                this.setLoadDataTimeout();
                 $image.onload = (e) => {
                     if(this.isRenderedComponent){
                         return;
@@ -123,10 +135,10 @@ class ImageBox extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

@@ -17,6 +17,20 @@ class MeasuredValueInfo extends Component {
             return null;
         }
 
+        const { top, left } = config || {};
+        const modalStyle = {
+            top: 10,
+            left: 10
+        }
+
+        if(top > 740){
+            modalStyle.top = -130;
+        }
+
+        if(left > 980){
+            modalStyle.left = -210;
+        }
+
         let actualValue = '';
         let deviationValue = '';
         let usValue = '';
@@ -98,7 +112,7 @@ class MeasuredValueInfo extends Component {
             <div className={selected ? "v-measured-info v-primary-border" : "v-measured-info"} style={{backgroundColor: barColor}}>
 
             </div>
-            <div className={isMoving ? "v-hide-div" : "v-measured-info-modal"}>
+            <div style={modalStyle} className={isMoving ? "v-hide-div" : "v-measured-info-modal"}>
                 <ul className="v-measured-info-list">
                     <li>{lang.dimension}：{code}</li>
                     <li>{lang.actual}：{actualValue || '-'}</li>
@@ -113,16 +127,17 @@ class MeasuredValueInfo extends Component {
     componentDidMount(){
         const {componentState,dataStatus,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
+        this.setLoadDataTimeout();
         if(DataSourceName){
-            if(!dataStatus){
-                this.setLoadDataTimeout();
-            }else if(dataStatus != 100){
+            if(dataStatus != 100){
                 if(componentState == "export" || componentState == 'archived'){
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }else{
             if(componentState == "export" || componentState == 'archived'){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -149,10 +164,10 @@ class MeasuredValueInfo extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

@@ -53,18 +53,19 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     componentDidMount(){
         const {dataStatus,componentState,onLoaded,dataSource} = this.props;
         const {DataSourceName} = this.props.params || {};
+        this.setLoadDataTimeout();
         if(DataSourceName){
-            if(!dataStatus){
-                this.setLoadDataTimeout();
-            }else if(dataStatus != 100){
+            if(dataStatus != 100){
                 if(componentState != "export" && componentState != 'archived'){
                     dataSource && this.initCanvas();
                 }else{
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }else{
             if(componentState == "export" || componentState == 'archived'){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -109,10 +110,10 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }
