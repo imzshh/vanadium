@@ -11,12 +11,16 @@ import {getFMOutOfToleranceDistributionChartConfig} from './FMOutOfToleranceDist
 class FMOutOfToleranceDistributionChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,dataSource,isMoving,isZoom,lang} = this.props;
+        const {component,selected,componentState,dataSource,isMoving,isZoom,lang,dataSourceNames} = this.props;
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
             borderType,title} =objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {regionId};
-        const config = {showFormatter,borderColor,borderWidth,borderType,regionId,DataSourceName};
+        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
+
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            config.DataSourceName = DataSourceName;
+        }
 
         const defaultStyle = {
             position: 'absolute',
@@ -34,7 +38,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         let chartData = null;
         let dataStatus = null;
         
-        if(DataSourceName){
+        if(config.DataSourceName){
             dataSource && dataSource.forEach(item => {
                 const {data,name,status,id} = item;
                 if(name == DataSourceName){

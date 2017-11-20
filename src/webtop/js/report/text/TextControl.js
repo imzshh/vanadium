@@ -18,7 +18,7 @@ class TextControl extends Component {
     }
 
     render() {
-        const {componentState,dataSource,selected,component,isZoom,lang} = this.props;
+        const {componentState,dataSource,selected,component,isZoom,lang,dataSourceNames} = this.props;
         const { isInput } = this.state;
         const formConfig = getTextConfig(lang);
         const {attributes} = component;
@@ -36,6 +36,10 @@ class TextControl extends Component {
         let value = text;
         let data = null;
         let dataStatus = null;
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) == -1){
+            dataStatus = 600;
+        }
+        
         if(DataSourceName){
             disabled = true;
             dataSource && dataSource.forEach(item => {

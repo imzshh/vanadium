@@ -10,15 +10,19 @@ import {getProductQualityReportConfig} from './ProductQualityReportControlConfig
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {selected,componentState,component,isZoom,lang,dataSource} = this.props;
+        const {selected,componentState,component,isZoom,lang,dataSource,dataSourceNames} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
         const {top,left,width,height,regionId,borderColor,borderWidth,borderType,title,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {regionId};
-        const config = {borderColor,borderWidth,borderType,DataSourceName};
+        const config = {borderColor,borderWidth,borderType};
+
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            params.DataSourceName = DataSourceName;
+        }
 
         let tableData = null;
         let dataStatus = null;
-        if(DataSourceName){
+        if(params.DataSourceName){
             dataSource && dataSource.forEach(item => {
                 const {data,status,id,name} = item || {};
                 if(DataSourceName == name){

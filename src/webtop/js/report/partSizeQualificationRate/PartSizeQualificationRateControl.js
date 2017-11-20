@@ -10,7 +10,7 @@ import {getPartSizeQualificationRateChartConfig} from './PartSizeQualificationRa
 class PartSizeQualificationRateControl extends Component {
 
     render() {
-        const {component,selected,componentState,dataSource,isMoving,isZoom,lang,parts,projects,plants} = this.props;
+        const {component,selected,componentState,dataSource,isMoving,isZoom,lang,parts,projects,plants,dataSourceNames} = this.props;
         const formConfig = getPartSizeQualificationRateChartConfig(lang);
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,chartTitle,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -23,6 +23,10 @@ class PartSizeQualificationRateControl extends Component {
         let title = '';
         let qualificationRateData = null;
         let dataStatus = null;
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) == -1){
+            dataStatus = 600;
+        }
+
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){

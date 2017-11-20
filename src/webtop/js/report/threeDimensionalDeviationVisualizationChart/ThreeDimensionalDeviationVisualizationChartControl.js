@@ -21,12 +21,12 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
     }
 
     render(){
-        const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,isZoom,lang,dataSourceNames} = this.props;
         let { isEditSetting, legendData } = this.state;
         const formConfig = getThreeDimensionalDeviationVisualizationChartConfig(lang);
         const {top, left, width, height, DataSourceName, borderColor, borderType,
             theta, phi, cameraDistance, regionId} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const chartParams = {DataSourceName};
+        const chartParams = {};
         const chartConfig = {width, height, theta, phi, cameraDistance, regionId};
         const position = {top, left, width, height};
  
@@ -34,9 +34,13 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
             isEditSetting = true;
         }
 
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            chartParams.DataSourceName = DataSourceName;
+        }
+
         let metricSet = null;
         let dataStatus = null;
-        if(DataSourceName){
+        if(chartParams.DataSourceName){
             dataSource && dataSource.forEach(item => {
                 const {data,name,status} = item;
                 if(DataSourceName == name){

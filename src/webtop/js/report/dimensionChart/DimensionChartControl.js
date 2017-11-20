@@ -10,7 +10,7 @@ import {getDimensionChartConfig} from './DimensionChartControlConfig';
 class DimensionChartControl extends Component {
 
     render(){
-        const {selected,componentState,component,dataSource,isMoving,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,lang,dataSourceNames} = this.props;
         const formConfig = getDimensionChartConfig(lang);
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
             isShowXLabel,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -19,6 +19,10 @@ class DimensionChartControl extends Component {
 
         let metricSet = null;
         let dataStatus = null;
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) == -1){
+            dataStatus = 600;
+        }
+
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){
