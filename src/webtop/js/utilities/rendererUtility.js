@@ -6,7 +6,7 @@ function round(number, precision) {
   return Math.round(number * factor) / factor;
 }
 
-var renderComponentTimeout = 300000;
+var renderComponentTimeout = 180000;
 
 export function getRenderComponentTimeout(){
     return renderComponentTimeout;
