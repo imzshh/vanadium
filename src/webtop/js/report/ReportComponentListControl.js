@@ -75,9 +75,9 @@ class ReportComponentListControl extends Component {
                                 onClick={(e) => this.handleSelectComponent(e,'partSizeQualificationRate')}>
                                 <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                             </li>
-                            <li draggable={true} className={selectedKey == "dimensionAttribute" ? 'v-tool-list-item-selected' : ''}
-                                onDragEnd={(e) => {this.handleSetReportBox(e,'dimensionAttribute')}}
-                                onClick={(e) => this.handleSelectComponent(e,'dimensionAttribute')}>
+                            <li draggable={true} className={selectedKey == "sampleInfo" ? 'v-tool-list-item-selected' : ''}
+                                onDragEnd={(e) => {this.handleSetReportBox(e,'sampleInfo')}}
+                                onClick={(e) => this.handleSelectComponent(e,'sampleInfo')}>
                                 <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                             </li>
                             <li draggable={true} className={selectedKey == "FMOutOfToleranceDistributionChart" ? 'v-tool-list-item-selected' : ''}
@@ -198,9 +198,9 @@ class ReportComponentListControl extends Component {
                             onClick={(e) => this.handleSelectComponent(e,'productQualityReport')}>
                             <FontAwesome type="table"/><span>{lang.dimensionQualityDataGrid}</span>
                         </li>
-                        <li draggable={true} className={selectedKey == "dimensionAttribute" ? 'v-tool-list-item-selected' : ''}
-                            onDragEnd={(e) => {this.handleSetReportBox(e,'dimensionAttribute')}}
-                            onClick={(e) => this.handleSelectComponent(e,'dimensionAttribute')}>
+                        <li draggable={true} className={selectedKey == "sampleInfo" ? 'v-tool-list-item-selected' : ''}
+                            onDragEnd={(e) => {this.handleSetReportBox(e,'sampleInfo')}}
+                            onClick={(e) => this.handleSelectComponent(e,'sampleInfo')}>
                             <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                         </li>
                         <li draggable={true} className={selectedKey == "measuredValueInfo" ? 'v-tool-list-item-selected' : ''}

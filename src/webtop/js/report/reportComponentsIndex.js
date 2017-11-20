@@ -5,7 +5,7 @@ import BoxPlotChartControl from './boxPlotChart/BoxPlotChartControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
-import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
+import SampleInfoControl from './sampleInfo/SampleInfoControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import FMOutOfToleranceDistributionChartControl from './FMOutOfToleranceDistributionChart/FMOutOfToleranceDistributionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
@@ -29,7 +29,8 @@ export default {
     'controlChart': ControlChartControl,
     'ciiChart': CIIChartControl,
     'cpOrPpChart': CpOrPpChartControl,
-    'dimensionAttribute': DimensionAttributeControl,
+    'dimensionAttribute': SampleInfoControl,
+    'sampleInfo': SampleInfoControl,
     'dimensionChart': DimensionChartControl,
     'FMOutOfToleranceDistributionChart': FMOutOfToleranceDistributionChartControl,
     'histogramChart': HistogramChartControl,

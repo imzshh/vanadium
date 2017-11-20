@@ -10,7 +10,7 @@ import * as rendererUtility from '../../utilities/rendererUtility';
 import LoadingControl from '../LoadingControl';
 import {message} from 'antd';
 
-class DimensionAttributeTable extends Component {
+class SampleInfoTable extends Component {
 
     constructor(props){
         super(props);
@@ -228,6 +228,7 @@ class DimensionAttributeTable extends Component {
                 this.uploadImageRequest(imageData);
             });
         }
+        this.setLoadDataTimeout();
         if(DataSourceName){
             this.initDataSourceSetting();
         }else{
@@ -275,10 +276,10 @@ class DimensionAttributeTable extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }
@@ -290,9 +291,6 @@ class DimensionAttributeTable extends Component {
     initDataSourceSetting(){
         const {dataStatus} = this.props;
         const {DataSourceName} = this.props.params || {};
-        if(DataSourceName && !dataStatus){
-            this.setLoadDataTimeout();
-        }
         if(DataSourceName && dataStatus != null){
             if(dataStatus == 100){
                 this.setState({
@@ -327,8 +325,12 @@ class DimensionAttributeTable extends Component {
     listenImageLoaded(){
         const {onLoaded,componentState} = this.props;
         if(componentState == "archived"){
-             onLoaded && onLoaded();
-             return;
+            if(this.isRenderedComponent){
+                return;
+            }
+            this.removeLoadDataTimeout();
+            onLoaded && onLoaded();
+            return;
         }
         if(componentState == "export"){
             const $image = this.refs.imageLogo;
@@ -394,7 +396,7 @@ class DimensionAttributeTable extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DimensionAttributeTable,
+    component: SampleInfoTable,
     stateProps: [
         'lang',
         'parts',

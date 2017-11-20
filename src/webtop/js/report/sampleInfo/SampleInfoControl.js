@@ -4,23 +4,27 @@
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import DimensionAttributeTable from './DimensionAttributeTable';
-import {getDimensionAttributeConfig} from './DimensionAttributeControlConfig';
+import SampleInfoTable from './SampleInfoTable';
+import {getSampleInfoConfig} from './SampleInfoControlConfig';
 
-class DimensionAttributeControl extends Component {
+class SampleInfoControl extends Component {
 
     render() {
-        const {selected,dataSource,pageSetting,componentState,isZoom,lang} = this.props;
-        const formConfig = getDimensionAttributeConfig(lang);
+        const {selected,dataSource,pageSetting,componentState,isZoom,lang,dataSourceNames} = this.props;
+        const formConfig = getSampleInfoConfig(lang);
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,operator,client,borderColor,borderWidth,
                 borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {imageData,DataSourceName,modelName,plantName,total,pageNum,operator,client};
+        const params = {imageData,modelName,plantName,total,pageNum,operator,client};
         const config = {borderColor,borderWidth,borderType};
+
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            params.DataSourceName = DataSourceName;
+        }
 
         let tableData = null;
         let dataStatus = null;
-        if(DataSourceName){
+        if(params.DataSourceName){
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
                     dataStatus = item.status;
@@ -31,7 +35,7 @@ class DimensionAttributeControl extends Component {
 
         if(componentState  == "archived"){
             return (
-                <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
+                <SampleInfoTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             )
@@ -54,7 +58,7 @@ class DimensionAttributeControl extends Component {
         if(componentState == "export"){
             return (
                 <div style={defaultStyle} className={className}>
-                    <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
+                    <SampleInfoTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
                 </div>
@@ -64,7 +68,7 @@ class DimensionAttributeControl extends Component {
         return <div style={defaultStyle} className={className}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
-                <DimensionAttributeTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
+                <SampleInfoTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             </div>
@@ -113,7 +117,7 @@ class DimensionAttributeControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DimensionAttributeControl,
+    component: SampleInfoControl,
     stateProps: [
         'lang',
         'parts'
