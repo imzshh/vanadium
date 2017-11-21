@@ -49,7 +49,7 @@ class SampleInfoControl extends Component {
             width
         };
 
-        let className = componentState != 'view' && 'v-normal-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             className = 'v-primary-border';
         }
@@ -57,7 +57,7 @@ class SampleInfoControl extends Component {
 
         if(componentState == "export"){
             return (
-                <div style={defaultStyle} className={className}>
+                <div style={defaultStyle}>
                     <SampleInfoTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
                                          dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>

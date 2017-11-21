@@ -14,7 +14,7 @@ class XAxisTick extends Component {
     };
    	return (
     	<g transform={`translate(${x},${y+2})`}>
-        <text x={0} y={0} dy={4} textAnchor="end" stroke={blackColor} fill={blackColor} transform="rotate(270) scale(0.5)" style={fontStyle}>{payload.value}</text>
+        <text x={0} y={0} dy={4} textAnchor="end" fill={blackColor} transform="rotate(270) scale(0.5)" style={fontStyle}>{payload.value}</text>
       </g>
     );
   }
@@ -33,7 +33,7 @@ class YAxisTick extends Component {
 
    	return (
     	<g transform={`translate(${x-2},${y})`}>
-        <text x={0} y={0} dy={5} textAnchor="end" stroke={blackColor} fill={blackColor} transform="scale(0.5)" style={fontStyle}>{value}</text>
+        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={fontStyle}>{value}</text>
       </g>
     );
   }
