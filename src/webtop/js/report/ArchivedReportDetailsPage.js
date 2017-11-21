@@ -197,6 +197,7 @@ class ArchivedReportDetailsPage extends Component {
                         </Tooltip>
                         <ArchivedReportListModal key={reportId} visible={archivedReportListModal} reportId={reportId} router={this.context.router} state={3}
                                                  targetType="_self" onCancel={this.handleCancelArchivedReportListModal.bind(this)}
+                                                 params={this.props.params}
                                                  onOpen={this.handleOpenArchivePage.bind(this)}/>
                     </div>
                     <div className="v-archive-page-title">

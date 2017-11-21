@@ -122,9 +122,6 @@ export function getRolePermissionsTree(lang){
                         label: lang.lblView,
                         value: "view"
                     },{
-                        label: lang.lblDownload,
-                        value: "download"
-                    },{
                         label: lang.lblApprove,
                         value: "approve"
                     }]
@@ -252,9 +249,6 @@ export function getRolePermissionsTree(lang){
                     "actions": [{
                         label: lang.lblView,
                         value: "view"
-                    },{
-                        label: lang.lblDownload,
-                        value: "download"
                     },{
                         label: lang.lblApprove,
                         value: "approve"

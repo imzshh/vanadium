@@ -63,14 +63,19 @@ class ReportListPage extends Component {
                                     return (
                                         <div className="v-report-template-item" key={item.get('id')}>
                                             <div className="v-template-btn-menu">
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.deleteReport}>
-                                                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                                                            <FontAwesome type="trash-o" />
-                                                        </span>
-                                                    </Tooltip>
-                                                </div>
                                                 {
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "delete") ?
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Tooltip placement="top" title={lang.deleteReport}>
+                                                            <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
+                                                                <FontAwesome type="trash-o" />
+                                                            </span>
+                                                        </Tooltip>
+                                                    </div>
+                                                    : null
+                                                }
+                                                {
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "modify") &&
                                                     !item.get('checkoutById') || (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.editReport}>
@@ -81,20 +86,28 @@ class ReportListPage extends Component {
                                                     </div>
                                                     : null
                                                 }
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.setArchivesStrategy}>
-                                                        <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
-                                                            <FontAwesome type="cog" />
-                                                        </span>
-                                                    </Tooltip>
-                                                </div>
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.archivedReport}>
-                                                        <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
-                                                            <FontAwesome type="history" />
-                                                        </span>
-                                                    </Tooltip>
-                                                </div>
+                                                {
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "setting") ?
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Tooltip placement="top" title={lang.setArchivesStrategy}>
+                                                            <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
+                                                                <FontAwesome type="cog" />
+                                                            </span>
+                                                        </Tooltip>
+                                                    </div>
+                                                    : null
+                                                }
+                                                {
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "reportArchive", "view") ?
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Tooltip placement="top" title={lang.archivedReport}>
+                                                            <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
+                                                                <FontAwesome type="history" />
+                                                            </span>
+                                                        </Tooltip>
+                                                    </div>
+                                                    : null
+                                                }
                                                 <div className="v-template-btn-menu-item">
                                                     <Tooltip placement="top" title={lang.backupReport}>
                                                         <a href={`/export/report?reportId=${item.get('id')}`}>
@@ -123,6 +136,7 @@ class ReportListPage extends Component {
                         </div>
                     }
                     <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
+                                                params={this.props.params}
                                                 onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
                     <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
                                                     onCancel={this.handleCancelSettingArchiveType.bind(this)}/>

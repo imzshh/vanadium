@@ -8,7 +8,6 @@ export function getAccessToken() {
 }
 
 export function setAccessToken(accessToken, expiresInDays) {
-    console.log(expiresInDays)
     Cookies.set(COOKIES_KEY_ACCESS_TOKEN, accessToken, {
         expires: (expiresInDays || 0) * 24 * 3600,
         path: '/'
@@ -277,7 +276,6 @@ export function getDetailsSubNav(data) {
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let detailsNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         detailsNavList = [{
@@ -328,7 +326,6 @@ export function getPointsSubNav(data) {
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let pointsNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         pointsNavList = [{
@@ -355,7 +352,6 @@ export function getSamplesSubNav(data){
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let samplesNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'cycle', "view")){
         samplesNavList.push({
@@ -389,7 +385,6 @@ export function getCorrelationSubNav(data){
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let correlationNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         correlationNavList = [{
@@ -424,7 +419,6 @@ export function getPartSettingSubNav(data){
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let partSettingNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'model', "modify")){
         partSettingNavList.push({
@@ -461,6 +455,7 @@ export function getPartSettingSubNav(data){
 }
 
 export function getPartsSubNav(data) {
+    console.log(data)
     if(!data){
         return [];
     }
@@ -468,7 +463,6 @@ export function getPartsSubNav(data) {
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = part && getPartPermissionsByPart(part);
     let partsNavList = [];
     if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
         partsNavList = [{
@@ -665,17 +659,16 @@ export function hasRightToPerformPlantAction(appState, part, resourceType, actio
         return false;
     }
 
-    var actionsOfResource = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
-    if (!actionsOfResource) {
+    var subResourcePermission = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
+    if (!subResourcePermission) {
         return false;
     }
 
-    return _.indexOf(actionsOfResource, action) !== -1;
+    return _.indexOf(subResourcePermission.actions, action) !== -1;
 }
 
 
 export function hasRightToPerformSystemAction(appState, resourceType, action) {
-    debugger;
     if (isAdminUser(appState)) {
         return true;
     }
@@ -687,17 +680,16 @@ export function hasRightToPerformSystemAction(appState, resourceType, action) {
     var accessRights = appState.currentUser.accessRights;
 
     var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === "system");
-    console.log(accessRight)
     if (!accessRight) {
         return false;
     }
 
-    var actionsOfResource = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
-    if (!actionsOfResource) {
+    var subResourcePermission = _.find(accessRight.subResourcePermissions, (item) => item.type.toLowerCase() === resourceType.toLowerCase());
+    if (!subResourcePermission) {
         return false;
     }
 
-    return _.indexOf(actionsOfResource, action) !== -1;
+    return _.indexOf(subResourcePermission.actions, action) !== -1;
 }
 
 export function getPartPermissions(parts){
@@ -760,19 +752,19 @@ export function hasRelatedPermission(appState) {
 }
 
 export function hasPermissionOfSampleManagement(appState, part) {
-    return hasPermission(appState,part,'SampleManagement');
+    return hasRightToPerformPlantAction(appState, part, "sample", "delete");
 }
 
 export function hasPermissionOfEventManagement(appState, part) {
-    return hasPermission(appState,part,'EventManagement');
+    return hasRightToPerformPlantAction(appState, part, "event", "view");
 }
 
 export function hasPermissionOfDimensionManagement(appState, part) {
-    return hasPermission(appState,part,'DimensionManagement');
+    return hasRightToPerformPlantAction(appState, part, "dimension", "manage");
 }
 
 export function hasPermissionOfTemplateManagement(appState, part) {
-    return hasPermission(appState,part,'TemplateManagement');
+    return hasRightToPerformPlantAction(appState, part, "report", "add");
 }
 
 export function hasPermission(appState, part, type) {
@@ -780,7 +772,6 @@ export function hasPermission(appState, part, type) {
         return false;
     }
     const isAdmin = isAdminUser(appState);
-    const permission = getPartPermissionsByPart(part);
     if(!isAdmin){
         return permission && permission[type];
     }

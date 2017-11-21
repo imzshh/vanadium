@@ -9,6 +9,7 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import * as modelApi from '../apis/modelApi';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 class PartGroupInformationPage extends Component {
 
@@ -27,7 +28,7 @@ class PartGroupInformationPage extends Component {
     }
 
     render(){
-        const { plants, parts, lang } = this.props;
+        const { appState, plants, parts, lang } = this.props;
         const { name, code, plantId, projectId, description } = this.state;
 
         const formItemLayout = {
@@ -38,6 +39,9 @@ class PartGroupInformationPage extends Component {
         const formItemLayoutNotLabel = {
             wrapperCol: { span: 15 ,offset: 3},
         };
+
+        const {partId} = this.props.params;
+        const part = parts && parts.find(item => item.get('id') == partId);
 
         const projectsInPlant = this.getProjectsInPlant(plantId);
        
@@ -76,13 +80,17 @@ class PartGroupInformationPage extends Component {
                             <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
                         </Form.Item>
                     </Form>
-                    <div className="v-delete-part">
-                        <label className="v-delete-part-title">{lang.deletePart}</label>
-                        <p>
-                            {lang.messageDeletePart}
-                        </p>
-                        <Button onClick={this.handleDeletePartClick.bind(this)} style={{color: 'red'}}>{lang.delete}</Button>
-                    </div>
+                    {
+                        webtopUtility.hasRightToPerformPlantAction(appState, part, "model", "delete") ?
+                        <div className="v-delete-part">
+                            <label className="v-delete-part-title">{lang.deletePart}</label>
+                            <p>
+                                {lang.messageDeletePart}
+                            </p>
+                            <Button onClick={this.handleDeletePartClick.bind(this)} style={{color: 'red'}}>{lang.delete}</Button>
+                        </div>
+                        : null
+                    }
                 </div>
             </div>
         )
@@ -242,6 +250,7 @@ PartGroupInformationPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PartGroupInformationPage,
     stateProps: [
+        'appState',
         'lang',
         'plants',
         'projects',
