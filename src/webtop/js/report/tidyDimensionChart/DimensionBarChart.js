@@ -13,8 +13,8 @@ class XAxisTick extends Component {
         fontFamily: 'Arial',
     };
    	return (
-    	<g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={4} textAnchor="end" fill={blackColor} transform="rotate(270) scale(0.5)" style={fontStyle}>{payload.value}</text>
+    	<g transform={`translate(${x},${y+2})`}>
+        <text x={0} y={0} dy={4} textAnchor="end" stroke={blackColor} fill={blackColor} transform="rotate(270) scale(0.5)" style={fontStyle}>{payload.value}</text>
       </g>
     );
   }
@@ -32,8 +32,8 @@ class YAxisTick extends Component {
     const value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
 
    	return (
-    	<g transform={`translate(${x},${y})`}>
-        <text x={0} y={0} dy={5} textAnchor="end" fill={blackColor} transform="scale(0.5)" style={fontStyle}>{value}</text>
+    	<g transform={`translate(${x-2},${y})`}>
+        <text x={0} y={0} dy={5} textAnchor="end" stroke={blackColor} fill={blackColor} transform="scale(0.5)" style={fontStyle}>{value}</text>
       </g>
     );
   }
@@ -78,20 +78,23 @@ class DimensionBarChart extends Component {
         const blackColor = webtopUtility.getBlackColor();
 
         const interval = dataLength > 14 ? 'preserveStartEnd' : 0;
+        const lineWidth = 0.5;
 
         return (
             <BarChart width={132} height={50} data={chartData} margin={{top: 2}}>
-                <XAxis dataKey='name' tick={<XAxisTick/>} height={20} interval={interval} tickSize={3}/>
-                <YAxis domain={[minValue,maxValue]} tick={<YAxisTick/>} width={20} tickSize={3} interval={0}/>
+                <XAxis dataKey='name' tick={<XAxisTick/>} height={20} interval={interval} tickSize={2} 
+                        axisLine={{stroke: blackColor, strokeWidth: lineWidth}} tickLine={{stroke: blackColor, strokeWidth: lineWidth}} />
+                <YAxis domain={[minValue,maxValue]} tick={<YAxisTick/>} width={20} tickSize={2} interval={0}
+                        axisLine={{stroke: blackColor, strokeWidth: lineWidth}} tickLine={{stroke: blackColor, strokeWidth: lineWidth}} />
                 {isTooltip && <Tooltip wrapperStyle={{top: -30}} content={<CustomTooltip title={lang.overTolerance}/>}/>}
-                {maxValue && <ReferenceLine y={maxValue} stroke={blackColor}/>}
-                <ReferenceLine y={centerLine} stroke={blackColor}/>
-                <ReferenceLine y={specUpper} stroke={redColor} strokeDasharray="3 3" />
-                <ReferenceLine y={specLower} stroke={redColor} strokeDasharray="3 3" />
+                {maxValue && <ReferenceLine y={maxValue} stroke={blackColor} strokeWidth={lineWidth}/>}
+                <ReferenceLine y={centerLine} stroke={blackColor} strokeWidth={lineWidth}/>
+                <ReferenceLine y={specUpper} stroke={redColor} strokeWidth={lineWidth} strokeDasharray="3 3" />
+                <ReferenceLine y={specLower} stroke={redColor} strokeWidth={lineWidth} strokeDasharray="3 3" />
                 <Bar dataKey="deviation" isAnimationActive={false}>
                     {
                         chartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={barColors[index]} stroke={'#000000'}  strokeWidth={0.5}/>
+                            <Cell key={`cell-${index}`} fill={barColors[index]} stroke={blackColor}  strokeWidth={0.5}/>
                         ))
                     }
                 </Bar>
