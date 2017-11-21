@@ -208,3 +208,11 @@
 .v-table-td-center {
   text-align: center;
 }
+
+.v-sample-info-table {
+  display: table;
+  border-collapse:collapse;
+  border: 1px solid $report-border-color;
+  width: 100%;
+  height: 100%;
+}
