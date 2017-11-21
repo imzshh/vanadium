@@ -136,171 +136,80 @@ class SampleInfoTable extends Component {
             }
         }
 
-        let tableContentClassName = 'v-dimension-attribute-table clearfix';
+        let tableContentClassName = '';
         if(selected && (!componentState || componentState == 'edit')){
-            tableContentClassName = 'v-dimension-attribute-table v-cursor-move clearfix';
+            tableContentClassName = 'v-cursor-move';
         }
 
-        // return (
-        //     <table className="v-sample-info-table v-relative-wrapper">
-        //         <tbody>
-        //             <tr>
-        //                 <td rowSpan={3} className="v-column-first v-table-ul-column v-relative-wrapper">
-        //                     {
-        //                         imageData && typeUtility.isString(imageData)? <img ref="imageLogo" src={imageData} alt="No image selected" width={"100%"}
-        //                                         height={'100%'}/> :
-        //                         <div style={{width: "100%",height: "100%"}}>{lang.noSelectedImage}</div>
-        //                     }
-        //                 </td>
-        //                 <td className="v-column-second v-table-ul-column v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Model: {modelName}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-column-third v-table-ul-column v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Part No: {partNo}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-column-fourth v-table-ul-column v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Client: {client || '\<n/a\>'}
-        //                     </div>
-        //                 </td>
-        //                 <td rowSpan={3} className="v-column-fifth v-table-ul-column v-relative-wrapper">
-        //                     <ul className="v-dimension-info-list">
-        //                         <li><div className="v-dimension-info-list-item">No.1: {sampleOne}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.2: {sampleTwo}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.3: {sampleThree}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.4: {sampleFour}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.5: {sampleFive}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.6: {sampleSix}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.7: {sampleSeven}</div></li>
-        //                     </ul>
-        //                 </td>
-        //                 <td rowSpan={3} className="v-column-sixth v-table-ul-column v-relative-wrapper">
-        //                     <ul className="v-dimension-info-list">
-        //                         <li><div className="v-dimension-info-list-item">No.8: {sampleEight}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.9: {sampleNine}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.10: {sampleTen}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.11: {sampleEleven}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.12: {sampleTwelve}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.13: {sampleThirteen}</div></li>
-        //                         <li><div className="v-dimension-info-list-item">No.14: {sampleFourteen}</div></li>
-        //                     </ul>
-        //                 </td>
-        //             </tr>
-        //             <tr>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Plant: {plantName}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Part name: {partName}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         Operator: {operator || '\<n/a\>'}
-        //                     </div>
-        //                 </td>
-        //             </tr>
-        //             <tr>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         From: {timeFrom}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row">
-        //                         To: {timeTo}
-        //                     </div>
-        //                 </td>
-        //                 <td className="v-relative-wrapper">
-        //                     <div className="v-table-ul-row v-table-td-center">
-        //                         Page: {pageNum} of {total}
-        //                     </div>
-        //                 </td>
-        //             </tr>
-        //         </tbody>
-        //     </table>
-        // )
+        const trHeightRate = 1/3;
 
         return (
-            <div className="v-relative-wrapper">
-                <ul className={tableContentClassName} style={borderStyle}>
-                    <li className="v-column-first v-table-ul-column">
-                        {
-                            imageData && typeUtility.isString(imageData)? <img ref="imageLogo" src={imageData} alt="No image selected" width={"100%"}
-                                                height={'100%'}/> :
-                                <div style={{width: "100%",height: "100%"}}>{lang.noSelectedImage}</div>
-                        }
-                    </li>
-                    <li className="v-column-second v-table-ul-column">
-                        <ul className="v-relative-wrapper">
-                            <li className="v-table-ul-row">
-                                Model: {modelName}
-                            </li>
-                            <li className="v-table-ul-row">
-                                Plant: {plantName}
-                            </li>
-                            <li className="v-table-ul-row">
-                                Client: {client || '\<n/a\>'}
-                            </li>
-                        </ul>
-                    </li>
-                    <li className="v-column-third v-table-ul-column">
-                        <ul className="v-relative-wrapper">
-                            <li className="v-table-ul-row">
+            <table className={`v-sample-info-table ${tableContentClassName}`} style={borderStyle}>
+                <tbody>
+                    <tr className="v-sample-info-table-tr">
+                        <td rowSpan={3} className="v-column-first v-image-td v-position-relative">
+                            {
+                                imageData && typeUtility.isString(imageData)? <img ref="imageLogo" src={imageData} alt="No image selected" 
+                                        className="v-table-img-container" width="100%" height="100%"/> :
+                                <div className="v-table-img-container">{lang.noSelectedImage}</div>
+                            }
+                        </td>
+                        <td className="v-column-second">
+                            Model: {modelName}
+                        </td>
+                        <td className="v-column-third">
                                 Part No: {partNo}
-                            </li>
-                            <li className="v-table-ul-row">
-                                Part name: {partName}
-                            </li>
-                            <li className="v-table-ul-row">
-                                Operator: {operator || '\<n/a\>'}
-                            </li>
-                        </ul>
-                    </li>
-                    <li className="v-column-fourth v-table-ul-column">
-                        <ul className="v-relative-wrapper">
-                            <li className="v-table-ul-row">
-                                From: {timeFrom}
-                            </li>
-                            <li className="v-table-ul-row">
-                                To: {timeTo}
-                            </li>
-                            <li className="v-table-ul-row v-table-td-center">
-                                Page: {pageNum} of {total}
-                            </li>
-                        </ul>
-                    </li>
-                    <li className="v-column-fifth v-table-ul-column">
-                        <ul className="v-dimension-info-list">
-                            <li><div className="v-dimension-info-list-item">No.1: {sampleOne}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.2: {sampleTwo}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.3: {sampleThree}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.4: {sampleFour}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.5: {sampleFive}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.6: {sampleSix}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.7: {sampleSeven}</div></li>
-                        </ul>
-                    </li>
-                    <li className="v-column-sixth v-table-ul-column">
-                        <ul className="v-dimension-info-list">
-                            <li><div className="v-dimension-info-list-item">No.8: {sampleEight}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.9: {sampleNine}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.10: {sampleTen}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.11: {sampleEleven}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.12: {sampleTwelve}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.13: {sampleThirteen}</div></li>
-                            <li><div className="v-dimension-info-list-item">No.14: {sampleFourteen}</div></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
+                        </td>
+                        <td className="v-column-fourth">
+                            Client: {client || '\<n/a\>'}
+                        </td>
+                        <td rowSpan={3} className="v-column-fifth">
+                            <ul className="v-dimension-info-list">
+                                <li><div className="v-dimension-info-list-item">No.1: {sampleOne}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.2: {sampleTwo}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.3: {sampleThree}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.4: {sampleFour}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.5: {sampleFive}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.6: {sampleSix}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.7: {sampleSeven}</div></li>
+                            </ul>
+                        </td>
+                        <td rowSpan={3} className="v-column-sixth">
+                            <ul className="v-dimension-info-list">
+                                <li><div className="v-dimension-info-list-item">No.8: {sampleEight}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.9: {sampleNine}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.10: {sampleTen}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.11: {sampleEleven}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.12: {sampleTwelve}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.13: {sampleThirteen}</div></li>
+                                <li><div className="v-dimension-info-list-item">No.14: {sampleFourteen}</div></li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr className="v-sample-info-table-tr">
+                        <td>
+                            Plant: {plantName}
+                        </td>
+                        <td>
+                            Part name: {partName}
+                        </td>
+                        <td>
+                            Operator: {operator || '\<n/a\>'}
+                        </td>
+                    </tr>
+                    <tr className="v-sample-info-table-tr">
+                        <td>
+                            From: {timeFrom}
+                        </td>
+                        <td>
+                            To: {timeTo}
+                        </td>
+                        <td className="v-table-td-center">
+                            Page: {pageNum} of {total}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         )
     }
 

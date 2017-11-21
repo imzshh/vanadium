@@ -124,6 +124,14 @@ html,body,div,ul,li,table,td,input,select {
     z-index: 10;
 }
 
+.v-table-img-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
 .v-text-overflow-ellipsis {
     white-space: nowrap; 
     overflow: hidden; 
