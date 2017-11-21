@@ -64,3 +64,17 @@ export function deleteReportById(reportId) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function checkoutReportById(reportId) {
+    var requestOptions = {
+        endPoint: `/reports/${reportId}/checkout`,
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function checkinReportById(reportId) {
+    var requestOptions = {
+        endPoint: `/reports/${reportId}/checkin`,
+    };
+    return apiUtility.post(requestOptions);
+}

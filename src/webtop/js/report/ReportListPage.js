@@ -70,13 +70,17 @@ class ReportListPage extends Component {
                                                         </span>
                                                     </Tooltip>
                                                 </div>
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.editReport}>
-                                                        <Link to={editReportUrl} target="_blank">
-                                                            <FontAwesome type="edit" />
-                                                        </Link>
-                                                    </Tooltip>
-                                                </div>
+                                                {
+                                                    !item.get('checkoutById') || (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Tooltip placement="top" title={lang.editReport}>
+                                                            <Link onClick={() => this.handleEditReportTemplateClick(item)} to={editReportUrl} target="_blank">
+                                                                <FontAwesome type="edit" />
+                                                            </Link>
+                                                        </Tooltip>
+                                                    </div>
+                                                    : null
+                                                }
                                                 <div className="v-template-btn-menu-item">
                                                     <Tooltip placement="top" title={lang.setArchivesStrategy}>
                                                         <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
@@ -98,6 +102,18 @@ class ReportListPage extends Component {
                                                         </a>
                                                     </Tooltip>
                                                 </div>
+                                                {
+                                                    item.get('checkoutById') && (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Tooltip placement="top" title={lang.checkinReport}>
+                                                            <span onClick={() => this.handleCheckinReportTemplateClick(item)}>
+                                                                <FontAwesome type="check-circle-o" />
+                                                            </span>
+                                                        </Tooltip>
+                                                    </div>
+                                                    : null
+                                                }
+
                                             </div>
                                             <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
                                         </div>
@@ -203,6 +219,20 @@ class ReportListPage extends Component {
 
     handleSureArchiveType(archiveStrategy){
         this.updateReportArchiveStrategy(archiveStrategy);
+    }
+
+    handleCheckinReportTemplateClick(report) {
+        reportApi.checkinReportById(report.get('id'))
+            .then(() => {
+                this.getReportTemplates();
+            });
+    }
+
+    handleEditReportTemplateClick(report) {
+        reportApi.checkoutReportById(report.get('id'))
+            .then(() => {
+                this.getReportTemplates();
+            });
     }
 
     handleSettingCurrentReportTplArchiveType(item){

@@ -153,6 +153,7 @@ export default {
     changeSamplesSetting:'更改样本设置',
     chart: '图表',
     chartType: '图表类型',
+    checkinReport: '签入报告',
     chooseLeadFile:'选择导入文件',
     ciiChartSet:'CII设置',
     ciiReport:'CII报表',
