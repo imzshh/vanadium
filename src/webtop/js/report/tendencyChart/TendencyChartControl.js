@@ -10,7 +10,7 @@ import {getTendencyChartConfig} from './TendencyChartControlConfig';
 class TendencyChartControl extends Component {
 
     render(){
-        const {selected,componentState,component,dataSource,isMoving,isZoom,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,isZoom,lang,dataSourceNames} = this.props;
         const formConfig = getTendencyChartConfig(lang);
         const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor,borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
@@ -19,6 +19,10 @@ class TendencyChartControl extends Component {
 
         let metricSet = null;
         let dataStatus = null;
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) == -1){
+            dataStatus = 600;
+        }
+
         dataSource && dataSource.forEach(item => {
             const {data,name,status,id} = item;
             if(DataSourceName){

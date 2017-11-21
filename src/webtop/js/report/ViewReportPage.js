@@ -23,6 +23,7 @@ class ViewReportPage extends Component {
         this.state = {
             reportTpl: null,
             reportName: '',
+            lastArchiveId: '',
             pageIndex: '',
             isUpdateFormParams: false,
             pageInfo: null,
@@ -37,9 +38,16 @@ class ViewReportPage extends Component {
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey,isHideSettingContainer} = this.state;
+        const {reportTpl,pageIndex,reportName,pageInfo,isLoading,isUpdateFormParams,currentDataSourceKey,isHideSettingContainer,lastArchiveId} = this.state;
         const reportDataSources = this.reportDataSources;
         const {dataSources,attributes,pages,mastPages} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
         let pageAttributes = null;
@@ -73,7 +81,7 @@ class ViewReportPage extends Component {
                 <div className={isHideSettingContainer ? "v-view-report v-hide-setting-container" : "v-view-report"}>
                     <div className="v-report-header">
                         <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
-                                                    router={this.context.router} name={reportName} state='view'
+                                                    router={this.context.router} name={reportName} state='view' lastArchiveId={lastArchiveId}
                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                     </div>
                     <div className="v-make-report-content">
@@ -85,7 +93,7 @@ class ViewReportPage extends Component {
                             <div className="v-report-canvas-content">
                                 <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                     <LoadingControl isLoading={isLoading}/>
-                                    <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources}
+                                    <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={reportDataSources} dataSourceNames={dataSourceNameList}
                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
                                                                     onComponentData={this.handleListenComponentDataRequest.bind(this)}/>
                                 </div>
@@ -212,7 +220,7 @@ class ViewReportPage extends Component {
         const {setError} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
-                const {detail,name} = body.report || {};
+                const {detail,name,lastArchiveId} = body.report || {};
                 const reportTpl = objectUtility.parseReportTemplateData(detail);
                 let reports = detail && detail.pages;
                 this.setState({
@@ -220,6 +228,7 @@ class ViewReportPage extends Component {
                     isUpdateFormParams: !this.state.isUpdateFormParams,
                     pageInfo: {total: reports.length || 1,pageNum:1},
                     reportName: name,
+                    lastArchiveId: lastArchiveId,
                     pageIndex: 0,
                     isLoading: false
                 });

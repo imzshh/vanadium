@@ -5,7 +5,7 @@ import {getBoxPlotChartConfig} from './boxPlotChart/BoxPlotChartConfig';
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
 import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
-import {getDimensionAttributeConfig} from './dimensionAttribute/DimensionAttributeControlConfig';
+import {getSampleInfoConfig} from './sampleInfo/SampleInfoControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
 import {getFMOutOfToleranceDistributionChartConfig} from './FMOutOfToleranceDistributionChart/FMOutOfToleranceDistributionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
@@ -33,7 +33,8 @@ export function getFormConfig(lang,type) {
         'controlChart': getControlChartConfig(lang),
         'ciiChart': getCIIChartConfig(lang),
         'cpOrPpChart': getCpOrPpChartConfig(lang),
-        'dimensionAttribute': getDimensionAttributeConfig(lang),
+        'dimensionAttribute': getSampleInfoConfig(lang),
+        'sampleInfo': getSampleInfoConfig(lang),
         'dimensionChart': getDimensionChartConfig(lang),
         'FMOutOfToleranceDistributionChart': getFMOutOfToleranceDistributionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),

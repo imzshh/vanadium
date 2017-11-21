@@ -638,6 +638,7 @@ export default {
     nominal: '理论值',
     normal: '正常',
     noPointSelect:'未选择测点',
+    noReportArchiveed: '报告尚未归档',
     noSearchedData: '暂无相应数据',
     noSelectedActivity: '未选取事件日志',
     noSelectedAdjustmentRecord: '未选取调整记录',

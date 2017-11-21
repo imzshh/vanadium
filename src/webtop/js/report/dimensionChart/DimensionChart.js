@@ -134,9 +134,9 @@ class DimensionChart extends Component {
         }
         
         const {DataSourceName} = chartConfig || {};
-        if(DataSourceName && !dataStatus){
-            this.setLoadDataTimeout();
-        }
+        
+        this.setLoadDataTimeout();
+        
         if(dataStatus != null && dataStatus != 100){
             const {dimensions} = dataSource || {};
             if(!dimensions || !dimensions[0]){
@@ -146,6 +146,7 @@ class DimensionChart extends Component {
                 this.setDimensionChart();
             }
             if(componentState == 'archived' || componentState  == "export"){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
             return;
@@ -206,10 +207,10 @@ class DimensionChart extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

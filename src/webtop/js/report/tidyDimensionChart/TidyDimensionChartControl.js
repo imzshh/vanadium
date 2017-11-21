@@ -15,39 +15,37 @@ class TidyDimensionChartControl extends Component {
     }
 
     render(){
-        const {selected,componentState,component,dataSource,isMoving,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,lang,dataSourceNames} = this.props;
         const formConfig = getTidyDimensionChartConfig(lang);
         const { top, left, width, height, dimensionName, chartType, DataSourceName, isShowNullValue,
             isShowXLabel, borderColor, borderWidth, borderType, isFunction } = objectUtility.integratedReportComponentData(this.props,formConfig);
         const chartParams = { dimensionName };
-        const chartConfig = { chartType, isShowNullValue, isShowXLabel, isFunction, borderColor, borderWidth, borderType, DataSourceName };
+        const chartConfig = { chartType, isShowNullValue, isShowXLabel, isFunction, borderColor, borderWidth, borderType };
 
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            chartConfig.DataSourceName = DataSourceName;
+        }
+ 
         let metricSet = null;
         let dataStatus = null;
         let dimensionsInfo = null;
         const currentLowerCode = dimensionName && dimensionName.toUpperCase();
-        dataSource && dataSource.forEach(item => {
-            const {data,name,status,id} = item;
-            if(DataSourceName){
-                const {dimensions,cycles} = data || {};
-                if(name == DataSourceName){
-                    dimensionsInfo = dimensions;
-                    dataStatus = status;
-                    const currentDimension = dimensions && dimensions.find(item => {
-                        const lowerCode = item.code && item.code.toUpperCase();
-                        return lowerCode == currentLowerCode;
-                    });
-                    let dimensionsList = currentDimension ? [currentDimension] : [];
-                    metricSet = {dimensions:dimensionsList,cycles:cycles};
-                }
-            }else{
-                const lowerCode = component.code && component.code.toUpperCase();
-                if(lowerCode == currentLowerCode){
-                    metricSet = data;
-                    dataStatus = status;
-                }
-            }
-        });
+        if(chartConfig.DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,name,status,id} = item;
+                    const {dimensions,cycles} = data || {};
+                    if(name == DataSourceName){
+                        dimensionsInfo = dimensions;
+                        dataStatus = status;
+                        const currentDimension = dimensions && dimensions.find(item => {
+                            const lowerCode = item.code && item.code.toUpperCase();
+                            return lowerCode == currentLowerCode;
+                        });
+                        let dimensionsList = currentDimension ? [currentDimension] : [];
+                        metricSet = {dimensions:dimensionsList,cycles:cycles};
+                    }
+            });
+        }
 
         if(componentState == 'archived'){
             return (
@@ -62,9 +60,9 @@ class TidyDimensionChartControl extends Component {
         }
 
         const defaultStyle = {position: 'absolute',top,left};
-        let className = (!componentState || componentState == 'edit') && 'v-normal-border v-cursor-move';
+        let className = (!componentState || componentState == 'edit') && 'v-dimension-normal-border v-cursor-move';
         if(selected){
-            className = 'v-primary-border';
+            className = 'v-dimension-primary-border';
         }
 
         return (

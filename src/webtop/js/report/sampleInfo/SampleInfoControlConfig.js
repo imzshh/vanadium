@@ -3,7 +3,7 @@
  */
 import {borderColor} from '../_reportVariables';
 
-export function getDimensionAttributeConfig(lang) {
+export function getSampleInfoConfig(lang) {
     return [{
         groupName: lang.size,
         groupId: 2,

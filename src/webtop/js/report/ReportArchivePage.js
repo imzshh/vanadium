@@ -40,6 +40,13 @@ class ReportArchivePage extends Component {
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,dataSources,mastPages} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         let pages = reportTpl.pages || [];
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
@@ -82,7 +89,7 @@ class ReportArchivePage extends Component {
             }
             const reportDataSources = this.reportDataSources;
 
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes} dataSourceNames={dataSourceNameList}
                                                         reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                         index={index} state="archived" pageSetting={pageInfo} mastPages={mastPages}
                                                         onComponentData={this.handleListenComponentDataRequest.bind(this)}
@@ -125,7 +132,6 @@ class ReportArchivePage extends Component {
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             console.log("All pages loaded. Preparing to archive.")
             setTimeout(() => {
-                this.archiveReportTimeout && clearTimeout(this.archiveReportTimeout);
                 this.createReportArchive();
             }, 10000);
         }
@@ -203,12 +209,6 @@ class ReportArchivePage extends Component {
                                     clearInterval(this._listenReportArchiveRender);
                                 }
                             },1000);
-
-                            const timeout = rendererUtility.getRenderPageTimeout() || 300000;
-                            this.archiveReportTimeout = setTimeout(() => {
-                                window.dataLoadOverFlag = true;
-                                clearTimeout(this.archiveReportTimeout);
-                            },timeout);
                         });
                     }
                 }).catch(err => {

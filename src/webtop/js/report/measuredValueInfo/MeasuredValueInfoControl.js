@@ -10,14 +10,20 @@ import {getMeasuredValueInfoConfig} from './MeasuredValueInfoControlConfig';
 class MeasuredValueInfoControl extends Component {
 
     render() {
-        const {selected,dataSource,componentState,isMoving,lang} = this.props;
+        const {selected,dataSource,componentState,isMoving,lang,dataSourceNames} = this.props;
         const formConfig = getMeasuredValueInfoConfig(lang);
         const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props,formConfig);
         
         const infoConfig = {labelType,position,top,left,isShowLabelName,isShowDimensionName};
+        const params = {};
+
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            params.DataSourceName = DataSourceName;
+        }
+
         let currentDimension = null;
         let dataStatus = null;
-        if(DataSourceName && dataSource){
+        if(params.DataSourceName && dataSource){
             dataSource.forEach(item => {
                 const {data,name,status} = item;
                 const {dimensions} = data || {};
@@ -34,7 +40,7 @@ class MeasuredValueInfoControl extends Component {
 
         if(componentState == 'archived'){
             return (
-                <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
+                <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig} params={params}
                                dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
             )
         }
@@ -42,7 +48,7 @@ class MeasuredValueInfoControl extends Component {
         let defaultStyle = {position: 'absolute',top,left};
         
         return <div style={defaultStyle} onMouseDown={this.handleMoveMeasuredValueInfo.bind(this)} onClick={this.handleSelectMeasuredValueInfo.bind(this)}>
-            <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
+            <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig} params={params}
                                dataStatus={dataStatus} isMoving={isMoving} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
         </div>
     }

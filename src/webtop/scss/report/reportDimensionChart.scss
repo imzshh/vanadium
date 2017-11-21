@@ -291,3 +291,11 @@
     margin-right: 5px;
     margin-top: 8px;
 }
+
+.v-dimension-normal-border {
+  border: 1px solid #FFFFFF;
+}
+
+.v-dimension-primary-border {
+  border: 1px solid $primary-color !important;
+}

@@ -14,7 +14,7 @@ class MastPageCanvasControl extends Component {
     }
 
     render(){
-        const {pageComponents,state,reportAttributes,pageAttributes,params,dataSource,pageSetting} = this.props;
+        const {pageComponents,state,reportAttributes,pageAttributes,params,dataSource,pageSetting,dataSourceNames} = this.props;
         const pageItems = [];
         pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
@@ -23,7 +23,7 @@ class MastPageCanvasControl extends Component {
                 return null;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params}
-                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
+                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} dataSourceNames={dataSourceNames}
                                           onComponentLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
 

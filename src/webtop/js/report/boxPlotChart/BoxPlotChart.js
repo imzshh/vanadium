@@ -116,16 +116,17 @@ class BoxPlotChart extends Component {
         const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
         const {DataSourceName} = chartConfig || {};
         this.setBoxPlotChart();
+        this.setLoadDataTimeout();
         if(DataSourceName){
-            if(!dataStatus){
-                this.setLoadDataTimeout();
-            }else if(dataStatus != 100){
+            if(dataStatus != 100){
                 if(componentState  == "export" || componentState  == "archived"){
+                    this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
         }else{
             if(componentState  == "export" || componentState  == "archived"){
+                this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
@@ -163,10 +164,10 @@ class BoxPlotChart extends Component {
         if(componentState == "export" || componentState == "archived"){
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
+            this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-                clearTimeout(this.loadDataTimeout);
             },timeout);
         }
     }

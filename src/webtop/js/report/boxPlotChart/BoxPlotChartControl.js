@@ -15,20 +15,24 @@ class BoxPlotChartControl extends Component {
     }
 
     render(){
-        const {selected,componentState,component,dataSource,isMoving,lang} = this.props;
+        const {selected,componentState,component,dataSource,isMoving,lang,dataSourceNames} = this.props;
         const formConfig = getBoxPlotChartConfig(lang);
         const { top, left, width, height, dimensionName, chartType, DataSourceName, borderColor, borderWidth,
                  borderType } = objectUtility.integratedReportComponentData(this.props,formConfig);
         const chartParams = { dimensionName };
-        const chartConfig = { borderColor, borderWidth, borderType, DataSourceName };
+        const chartConfig = { borderColor, borderWidth, borderType };
+
+        if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
+            chartConfig.DataSourceName = DataSourceName;
+        }
 
         let metricSet = null;
         let dataStatus = null;
         let dimensionsInfo = null;
         const currentLowerCode = dimensionName && dimensionName.toUpperCase();
-        dataSource && dataSource.forEach(item => {
-            const {data,name,status,id} = item;
-            if(DataSourceName){
+        if(chartConfig.DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,name,status,id} = item;
                 const {dimensions} = data || {};
                 if(name == DataSourceName){
                     dimensionsInfo = dimensions;
@@ -42,14 +46,8 @@ class BoxPlotChartControl extends Component {
                     });
                     metricSet = {dimensions:dimensionsList};
                 }
-            }else{
-                const lowerCode = component.code && component.code.toUpperCase();
-                if(lowerCode == currentLowerCode){
-                    metricSet = data;
-                    dataStatus = status;
-                }
-            }
-        });
+            });
+        }
 
         if(componentState == 'archived'){
             return (

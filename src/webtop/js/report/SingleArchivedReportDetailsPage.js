@@ -28,7 +28,14 @@ class SingleArchivedReportDetailsPage extends Component {
         const {reportTpl, isLoading, tabSelectedKey } = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSet,mastPages} = reportTpl || {};
+        const {attributes,pages,dataSet,mastPages,dataSources} = reportTpl || {};
+
+        let dataSourceNameList = [];
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const { name } = dataSources[key] || {};
+            name && dataSourceNameList.push(name);
+        });
+
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -69,7 +76,7 @@ class SingleArchivedReportDetailsPage extends Component {
                                 return <TabPane tab={page.name} key={page.id}>
                                     <div className="v-canvas-normal" style={{zoom: 862/1188}}>
                                         <ReportTemplateCanvasControl pageComponents={page.components} pageAttributes={pageAttributes}
-                                                        reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet}
+                                                        reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet} dataSourceNames={dataSourceNameList}
                                                         index={index} state="export" pageSetting={pageInfo} mastPages={mastPages}/> 
                                     </div> 
                                 </TabPane>

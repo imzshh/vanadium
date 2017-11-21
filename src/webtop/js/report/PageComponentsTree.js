@@ -62,7 +62,7 @@ class PageComponentsTree extends Component {
             case 'cpOrPpChart':
                 componentName = lang.cpCpkReport;
                 break;
-            case 'dimensionAttribute':
+            case 'sampleInfo':
                 componentName = lang.sampleInfo;
                 break;
             case 'dimensionChart':
