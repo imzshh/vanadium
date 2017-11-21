@@ -6,26 +6,6 @@ export function getRolePermissionsTree(lang){
             "resourceId": 0,
             "subResourcePermissions": [
                 {
-                    "resourceType": "project",
-                    "resourceName": lang.lblProject,
-                    "actions": [{
-                        label: lang.lblView,
-                        value: "view"
-                    },{
-                        label: lang.lblAdd,
-                        value: "add"
-                    },{
-                        label: lang.lblModify,
-                        value: "modify"
-                    },{
-                        label: lang.lblDelete,
-                        value: "delete"
-                    },{
-                        label: lang.lblSetState,
-                        value: "setting"
-                    }]
-                },
-                {
                     "resourceType": "model",
                     "resourceName": lang.lblModel,
                     "actions": [{
@@ -156,26 +136,6 @@ export function getRolePermissionsTree(lang){
             "resourceName": lang.lblSupplier,
             "resourceId": 0,
             "subResourcePermissions": [
-                {
-                    "resourceType": "project",
-                    "resourceName": lang.lblProject,
-                    "actions": [{
-                        label: lang.lblView,
-                        value: "view"
-                    },{
-                        label: lang.lblAdd,
-                        value: "add"
-                    },{
-                        label: lang.lblModify,
-                        value: "modify"
-                    },{
-                        label: lang.lblDelete,
-                        value: "delete"
-                    },{
-                        label: lang.lblSetState,
-                        value: "setting"
-                    }]
-                },
                 {
                     "resourceType": "model",
                     "resourceName": lang.lblModel,
