@@ -639,6 +639,7 @@ export default {
     nominal: 'Nominal',
     normal: 'Normal',
     noPointSelect:'No dimension selected',
+    noReportArchiveed: 'The report has not been archiveed',
     noSearchedData: 'No data available',
     noSelectedActivity: 'Event log is not selected',
     noSelectedAdjustmentRecord: 'No adjustment records selected',

@@ -466,14 +466,24 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleExportReport(){
-        const {params,state} = this.props;
+        const {params,state,lastArchiveId,lang} = this.props;
         if(state == 'view'){
+
+            if(!lastArchiveId){
+                Modal.info({
+                    title: lang.noReportArchiveed,
+                    onOk() {},
+                });
+                return;
+            }
+
             const { reportName } = this.state;
             const {reportId} = params;
             const queryString = this.parseExportReportUrlParams();
             const protocol = location.protocol;
             const host = location.host;
-            let reportUrl = `/app/#/exportReports/reportTemplate/${reportId}`;
+            // let reportUrl = `/app/#/exportReports/reportTemplate/${reportId}`;
+            let reportUrl = `/app/#/exportReports/reportArchive/${lastArchiveId}`;
             if(queryString){
                 reportUrl = `${reportUrl}?${queryString}`;
             }
@@ -483,7 +493,8 @@ class ReportHeaderToolControl extends Component {
                     reportUrl = `${protocol}//` + reportUrl;
                 }
             }
-            let exportPdfUrl = `/export/pdf?category=Report&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${encodeURIComponent(reportName)}`;
+            // let exportPdfUrl = `/export/pdf?category=Report&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${encodeURIComponent(reportName)}`;
+            let exportPdfUrl = `/export/pdf?name=ReportArchive&ReportArchiveId=${lastArchiveId}&totalPageCount=${this.getTotalPageCount()}&url=${encodeURIComponent(reportUrl)}&fileName=${encodeURIComponent(reportName)}`;
             if(host){
                 exportPdfUrl = `${host}` + exportPdfUrl;
                 if(protocol){
