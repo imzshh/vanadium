@@ -72,12 +72,17 @@ class EditReportPage extends Component {
     }
 
     render(){
-        const {lang,params} = this.props;
-        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents, componentItemType,
+        const {lang,params, appState} = this.props;
+        const {ReportParamsSetBox,currentPageIndex, report, reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents, componentItemType,
             rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition,currentComponentIndex,
             isHideSettingContainer } = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
+
+
+        if (report && report.checkoutById != appState.currentUser.id) {
+            return <div style={{textAlign:'center', fontSize: 24, color: "#ff0000"}}>该报告已被他人签出，无法编辑。</div>;
+        }
 
         let dataSourceNameList = [];
         dataSources && Object.keys(dataSources).forEach(key => {
@@ -1968,6 +1973,7 @@ class EditReportPage extends Component {
                     }];
                 }
                 this.setState({
+                    report: body.report,
                     reportTpl: reportTpl,
                     isUpdateFormParams: !this.state.isUpdateFormParams,
                     currentPageInfo: {total: reports.length || 1,pageNum:1},
@@ -2044,6 +2050,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'parts',
         'repositories',
+        'appState',
     ],
     actionProps: [
         'setError',
