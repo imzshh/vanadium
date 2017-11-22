@@ -4,8 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
-import echarts, {line, bar} from 'echarts';
 
 class CorrelationTrendChart extends Component {
 
@@ -60,8 +60,9 @@ class CorrelationTrendChart extends Component {
     setChart(){
         const {chartData,animation,chartSet} = this.props;
         const {isShowEmpty,tooltip} = chartSet || {};
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         let series = [],xAxis = [],legendData =[];
+        let hasChartData = false;
         if (chartData) {
             const {dimensions,cycles,metrics} = chartData;
             if(!cycles.length || !metrics.length){
@@ -83,6 +84,7 @@ class CorrelationTrendChart extends Component {
                         if(metric.flag == 0 || metric.flag == 2){
                             deviation = '';
                         }
+                        hasChartData = true;
                         dimensionObj['dimension_'+metric.dimensionId].data.push(deviation);
                         xAxis.push(currentCycle.code + ' / ' + currentCycle.startedAt);
                     }
@@ -109,9 +111,9 @@ class CorrelationTrendChart extends Component {
                 left: 'center'
             },
             grid: {
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
+                left: 5,
+                right: 5,
+                bottom: 5,
                 containLabel: true
             },
             xAxis: [
@@ -123,7 +125,9 @@ class CorrelationTrendChart extends Component {
             ],
             yAxis: [
                 {
-                    type: 'value'
+                    type: 'value',
+                    min: hasChartData ? null : 0,
+                    max: hasChartData ? null : 1
                 }
             ],
             series: series

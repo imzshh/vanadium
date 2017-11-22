@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as webtop from '../utilities/webtopUtility';
-import echarts, {line, bar} from 'echarts';
+import * as rendererUtility from '../utilities/rendererUtility';
 
 class CorrelationScatterChart extends Component {
 
@@ -46,7 +46,7 @@ class CorrelationScatterChart extends Component {
     }
 
     setChart(){
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {data,animation} = this.props;
         let yAxis = [],legendData = [],xAxis = [],minValueX = null,maxValueX = 0,minValueY = null,maxValueY = 0;
         if (data) {
@@ -131,6 +131,7 @@ class CorrelationScatterChart extends Component {
                 legendData.push(dimensions[0].name + ':' + dimensions[1].name);
             }
         }
+
         const option = {
             animation: animation,
             tooltip: {
@@ -143,9 +144,9 @@ class CorrelationScatterChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                left: '1%',
-                right: '2%',
-                bottom: '1%',
+                left: 5,
+                right: 5,
+                bottom: 5,
                 containLabel: true
             },
             xAxis: [

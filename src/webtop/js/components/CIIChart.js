@@ -2,8 +2,8 @@
  * Created by jianglei on 2016/4/27.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 
@@ -57,10 +57,11 @@ class CIIChart extends Component {
     }
 
     setChart(){
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {chartData,lang,getClickedStatisticBeginTime,animation,chartSet} =this.props;
         const {targetLineValue,tooltip} = chartSet || {};
         let xAxis = [], yAxis = [], targetLineYAxis = [];
+        let hasCIIData = false;
         if (chartData) {
             chartData.forEach(ciiStatistic=> {
                 let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
@@ -73,6 +74,7 @@ class CIIChart extends Component {
                 if(ciiValue>targetLineValue){
                     colorVal = webtop.getRedColor();
                 }
+                hasCIIData = true;
                 yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
                 targetLineYAxis.push(targetLineValue);
             });
@@ -91,10 +93,10 @@ class CIIChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '10px',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 10,
                 containLabel: true
             },
             xAxis: [
@@ -108,6 +110,8 @@ class CIIChart extends Component {
                 {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
+                    min: hasCIIData ? null : -1,
+                    max: hasCIIData ? null : 1,
                 }
             ],
             series: [

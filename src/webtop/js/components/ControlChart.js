@@ -2,9 +2,9 @@
  * Created by benyue.liu on 2016/6/1.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import {Card,Spin} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class ControlChart extends Component {
@@ -108,13 +108,15 @@ class ControlChart extends Component {
     refreshChart() {
         const {chartData,lang,onDbClick,animation,chartSet} = this.props;
         const {tooltip} = chartSet || {};
-        const topChart = this.topChart = echarts.init(this.refs.topChart);
-        const bottomChart = this.bottomChart = echarts.init(this.refs.bottomChart);
+        const topChart = this.topChart = rendererUtility.renderChart(this.refs.topChart,"canvas");
+        const bottomChart = this.bottomChart = rendererUtility.renderChart(this.refs.bottomChart,"canvas");
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
         let topMin = null,topMax = null;
         let bottomMin = null,bottomMax = null;
+        let hasTopData = false;
+        let hasBottomData = false;
         if(chartData && chartData.length){
             let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
             const lowerLimitTopValue = chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit;
@@ -142,6 +144,7 @@ class ControlChart extends Component {
                     topMin = Math.min(topMin,tValue);
                     topMax = Math.max(topMax,tValue);
                 }
+                hasTopData = true;
                 yTopAxis.push({value:tValue ? parseFloat(tValue).toFixed(2) : tValue, itemStyle: {normal: {color: topColor}}});
             });
             if(topMax - tCenter >= tCenter - topMin){
@@ -178,6 +181,7 @@ class ControlChart extends Component {
                     bottomMin = Math.min(bottomMin,bValue);
                     bottomMax = Math.max(bottomMax,bValue);
                 }
+                hasBottomData = true;
                 yBottomAxis.push({value:bValue ? parseFloat(bValue).toFixed(2) : bValue, itemStyle: {normal: {color: bottomColor}}});
             });
             if(bottomMax - bCenter >= bCenter - bottomMin){
@@ -201,10 +205,10 @@ class ControlChart extends Component {
                 show: tooltip !== undefined ? tooltip : true
             },
             grid: {
-                top: '10px',
-                left: '0.5%',
-                right: '0.5%',
-                bottom: '0.5%',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 10,
                 containLabel: true
             },
             xAxis: {
@@ -214,8 +218,8 @@ class ControlChart extends Component {
                 },
             yAxis:{
                     type: 'value',
-                    min: topMin,
-                    max: topMax,
+                    min: hasTopData ? topMin : -1,
+                    max: hasTopData ? topMax : 1,
                 },
             series: [
                 {
@@ -258,10 +262,10 @@ class ControlChart extends Component {
                 show: tooltip !== undefined ? tooltip : true
             },
             grid:{
-                top: '10px',
-                left: '0.5%',
-                right: '0.5%',
-                bottom: '0.5%',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 10,
                 containLabel: true
             },
             xAxis:{
@@ -271,8 +275,8 @@ class ControlChart extends Component {
                 },
             yAxis: {
                     type: 'value',
-                    min: bottomMin,
-                    max: bottomMax,
+                    min: hasBottomData ? bottomMin : -1,
+                    max: hasBottomData ? bottomMax : 1,
                 },
             series: [
                 {

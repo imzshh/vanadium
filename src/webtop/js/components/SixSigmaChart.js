@@ -2,9 +2,9 @@
  * Created by Administrator on 2016/6/3 0003.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import * as chartUtility from '../utilities/chartUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class SixSigmaChart extends Component {
@@ -63,11 +63,11 @@ class SixSigmaChart extends Component {
     getSixSigmaChart(){
         const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
         const {showFormatter = 'percentage',showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip,statisticPeriodType} = chartSet || {};
-        const myChart = this.myChart = echarts.init(this.refs.sixSigma);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.sixSigma,"canvas");
         let optionGrid = {
-            left: '1%',
-            right: '1%',
-            bottom: '100px',
+            left: 5,
+            right: 5,
+            bottom: 5,
             containLabel: true
         };
         if(grid){
@@ -76,6 +76,7 @@ class SixSigmaChart extends Component {
         const config = {showFormatter, periodType: showType, reportDurationType: statisticPeriodType, spec: sixSigmaSpec,
             reject:sixSigmaReject, reportStatType: '6σ', lang, reportType: "6σ",isShowTooltip: tooltip};
         const options = chartUtility.setRangeStatisticsChart(chartData,subChartData,config);
+        options.xAxis.axisLabel.textStyle.fontSize =  12;
         if(showXAxis != null){
             options.xAxis.show = showXAxis;
         }

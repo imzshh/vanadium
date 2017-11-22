@@ -4,8 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as chartUtility from '../utilities/chartUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
-import echarts, {line, bar} from 'echarts';
 
 class TendencyMetricChart extends Component {
     render() {
@@ -64,7 +64,7 @@ class TendencyMetricChart extends Component {
         if(chartSet){
             chartParams = Object.assign({},chartSet,{lang,isShowActivities: true});
         }
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const option = chartUtility.setMetricChart(chartData,chartParams,activities);
         option.grid.left = 50;
         myChart.setOption(option);

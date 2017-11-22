@@ -7,8 +7,8 @@ function round(number, precision) {
   return Math.round(number * factor) / factor;
 }
 
-export function renderChart(dom){
-    return echarts.init(dom, null, {renderer: "svg"});
+export function renderChart(dom,renderer){
+    return echarts.init(dom, null, {renderer: renderer || "svg"});
 }
 
 export function disposeChart(dom){

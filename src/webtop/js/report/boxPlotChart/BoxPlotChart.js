@@ -9,7 +9,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
-// import echarts, {line, bar} from 'echarts';
+import echarts, {line, bar} from 'echarts';
 
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import FontSizeControl from '../FontSizeControl';

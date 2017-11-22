@@ -2,8 +2,8 @@
  * Created by jianglei on 2016/4/27.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
@@ -60,7 +60,7 @@ class HistogramChart extends Component {
     }
 
     setChart(){
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {chartData,lang,animation,chartSet} =this.props;
         const {tooltip} = chartSet || {};
         let xAxis = [], yAxis = [];
@@ -84,10 +84,10 @@ class HistogramChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '10px',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 5,
                 containLabel: true
             },
             xAxis: [
@@ -101,7 +101,8 @@ class HistogramChart extends Component {
                 {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
-                    min: 0
+                    min: 0,
+                    max: yAxis.length ? null : 1
                 }
             ],
             series: [

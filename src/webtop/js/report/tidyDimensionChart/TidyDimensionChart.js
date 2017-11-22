@@ -10,7 +10,6 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
-import echarts, {line, bar} from 'echarts';
 
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import FontSizeControl from '../FontSizeControl';

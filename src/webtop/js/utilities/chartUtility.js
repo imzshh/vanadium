@@ -1306,7 +1306,10 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: isShowTooltip !== false
+            show: isShowTooltip !== false,
+            formatter: (params) => {
+                return formatTooltip(params,showFormatter);
+            }
         },
         legend: {
             orient: 'horizontal',
@@ -1700,21 +1703,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             trigger: 'axis',
             show: isShowTooltip !== false,
             formatter: (params) => {
-                let tooltipHtml = "";
-                params && params.forEach((param,index) => {
-                    let { seriesType, seriesName, value, color, name } = param || {};
-                    const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color}`
-                    if(seriesType != "line"){
-                        value = value == "NaN" ? "0.00" : value;
-                        value = showFormatter == 'percentage' ?  `${value}%` : value;
-                        if(!tooltipHtml){
-                            tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
-                        }else{
-                            tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
-                        }
-                    }
-                });
-                return tooltipHtml;
+                return formatTooltip(params,showFormatter);
             }
         },
         legend: {
@@ -1776,6 +1765,24 @@ function setLabelShowFormatter(value,showType){
         formatterHtml = '';
     }
     return formatterHtml;
+}
+
+export function formatTooltip(params,format){
+    let tooltipHtml = "";
+    params && params.forEach((param,index) => {
+        let { seriesType, seriesName, value, color, name } = param || {};
+        const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color}`
+        if(seriesType != "line"){
+            value = value == "NaN" ? "0.00" : value;
+            value = format == 'percentage' ?  `${value}%` : value;
+            if(!tooltipHtml){
+                tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+            }else{
+                tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+            }
+        }
+    });
+    return tooltipHtml;
 }
 /*--------------------------------------------- Qualification rate chart setting end ---------------------------------------------*/
 
@@ -1844,7 +1851,8 @@ export function setParetoChart(chartData,chartSet) {
             index++;
         });
     }
-    console.log(yMinValue);
+    
+    const hasChartData = yAxis.length;
     const option = {
         animation: false,
         tooltip: {
@@ -1865,7 +1873,8 @@ export function setParetoChart(chartData,chartSet) {
         },
         yAxis: {
             type: 'value',
-            min: yMinValue,
+            min: hasChartData ? yMinValue : -1,
+            max: hasChartData ? null : 1
         },
         series: [
             {

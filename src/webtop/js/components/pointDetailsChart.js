@@ -2,10 +2,10 @@
  * Created by Administrator on 2016-7-20.
  */
 import React, {Component, ProTypes} from  'react';
-import echarts, {line, bar} from 'echarts';
 import * as chartUtility from '../utilities/chartUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
 import {Dropdown,Menu} from 'antd';
 import {Link} from 'react-router';
@@ -178,6 +178,7 @@ class PointDetailsChart extends Component {
     setChart(){
         const {data,chartType,animation,pointId,isShowNullValue,settings,position,lang} = this.props;
         let series = [],xAxis = [],isShowChart = false;
+        let hasChartData = false;
         if(data){
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
@@ -287,6 +288,7 @@ class PointDetailsChart extends Component {
                 data: lrAxis,
                 itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}}
             });
+            hasChartData = yAxis.length;
         }
 
         const option = {
@@ -312,11 +314,13 @@ class PointDetailsChart extends Component {
             },
             yAxis: {
                 type: 'value',
+                min: hasChartData ? null : -1,
+                max: hasChartData ? null : 1
             },
             series: series
         };
         if(isShowChart){
-            const myChart = this.myChart = echarts.init(this.refs.container);
+            const myChart = this.myChart = rendererUtility.renderChart(this.refs.container);
             myChart.setOption(option);
             window.dataLoadOverFlag = true;
         }

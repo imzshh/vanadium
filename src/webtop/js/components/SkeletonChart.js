@@ -2,10 +2,10 @@
  * Created by benyue.liu on 2016/10/14.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import * as objectUtility from '../utilities/objectUtility';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 
@@ -77,10 +77,11 @@ class SkeletonChart extends Component {
     }
 
     setChartOptions(){
-        const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
+        const skeletonChart = this.skeletonChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {animation,chartData,chartSet} = this.props;
         const {features,deviationScaleTimes = 100,tooltip,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax} = chartSet || {};
         let yAxis = [],series = [];
+        let hasChartData = false;
         let xMinValue = null;
         let xMaxValue = null;
         let yMinValue = null;
@@ -159,6 +160,7 @@ class SkeletonChart extends Component {
                 });
             }
             if(yAxis && yAxis.length){
+                hasChartData = true;
                 series.push({
                     type: 'line',
                     smooth: true,
@@ -197,16 +199,16 @@ class SkeletonChart extends Component {
             },
             xAxis: {
                 type: 'value',
-                min: xMinValue,
-                max: xMaxValue,
+                min: hasChartData ? xMinValue : -1,
+                max: hasChartData ? xMaxValue : 1,
                 axisTick: {
                     show: false
                 }
             },
             yAxis: {
                 type: 'value',
-                min: yMinValue,
-                max: yMaxValue,
+                min: hasChartData ? yMinValue : -1,
+                max: hasChartData ? yMaxValue : 1,
                 axisTick: {
                     show: false
                 }
