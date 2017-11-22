@@ -7,7 +7,6 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -63,10 +62,6 @@ class TendencyChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
-
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.tendencyChart);
-        }
         
         const {DataSourceName} = chartConfig || {};
         this.setLoadDataTimeout();
@@ -106,13 +101,9 @@ class TendencyChart extends Component {
         if(componentState != 'archived'){
             let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.tendencyChart);
-            }
             if(isUpdateChart){
                 this.setTendencyChart();
             }
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == 'archived'){
@@ -148,13 +139,12 @@ class TendencyChart extends Component {
     }
 
     setTendencyChart(){
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.tendencyChart);
         const {lang,params,dataSource,chartConfig,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setMetricChart(dataSource,chartSet);
-        let myChart = this.myChart;
-        if(myChart){
-            myChart.setOption(option);
-        }
+        this.myChart.setOption(option); 
     }
 
     listMetricsRequest(){

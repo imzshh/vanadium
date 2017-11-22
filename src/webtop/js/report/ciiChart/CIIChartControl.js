@@ -15,7 +15,7 @@ class CIIChartControl extends Component {
         const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue,
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {partId,timeFrom,timeTo,statisticPeriodType};
-        const config = {targetLineValue,borderColor,borderWidth,borderType};
+        const config = {width,height,targetLineValue,borderColor,borderWidth,borderType};
 
         let chartData = null;
         let dataStatus = null;

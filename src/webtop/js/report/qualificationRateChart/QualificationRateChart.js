@@ -4,11 +4,11 @@
 import React, {Component} from 'react';
 import reactDOM from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -78,10 +78,6 @@ class QualificationRateChart extends Component {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
 
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.qualificationRateChart);
-        }
-        
         if(dataStatus != null && dataStatus != 100){
 
             if(componentState != 'archived'){
@@ -116,15 +112,11 @@ class QualificationRateChart extends Component {
         if(componentState != "archived"){
             const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                     !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.qualificationRateChart);
-            }
 
             if(isUpdateChart){
                 this.setQualificationRateChart();
             }
             this.setChartLineLabel();
-            this.myChart && this.myChart.resize();
         }
 
         if(componentState == "export" || componentState == "archived"){
@@ -145,10 +137,9 @@ class QualificationRateChart extends Component {
             this.averageLineValue = average && parseFloat(average);
             this.alarmLineValue = alarm;
         });
-        let myChart = this.myChart = echarts.init(this.refs.qualificationRateChart);
-        if (myChart) {
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.qualificationRateChart);
+        this.myChart.setOption(option);
     }
 
     setChartLineLabel(){

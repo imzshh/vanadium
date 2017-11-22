@@ -212,9 +212,10 @@ class BoxPlotChart extends Component {
 
     setBoxPlotChart(){
         const { dataSource } = this.props;
-        const $canvas = echarts.init(this.refs.boxPlotChart);
+        this.chart && rendererUtility.disposeChart(this.chart);
+        this.chart = rendererUtility.renderChart(this.refs.boxPlotChart);
         const options = setBoxPlotChartOptions(null,{echarts});
-        $canvas && $canvas.setOption(options);
+        this.chart.setOption(options);
     }
 }
 export default reduxUtility.connectComponent({

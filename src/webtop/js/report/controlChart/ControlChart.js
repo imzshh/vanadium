@@ -5,8 +5,8 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as controlChartApi from '../../apis/controlChartApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -65,11 +65,6 @@ class ControlChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-
-        if(componentState  != "archived"){
-            this.topChart = echarts.init(this.refs.controlChartTop);
-            this.bottomChart = echarts.init(this.refs.controlChartBottom);
-        }
         
         if(dataStatus != null && dataStatus != 100){
             if(componentState  != "archived"){
@@ -94,23 +89,18 @@ class ControlChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,dataSource,dataStatus,isMoving} = this.props;
+        const {onLoaded,componentState,params,config,dataSource,dataStatus,isMoving} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         if(isUpdateData){
             this.getControlChartsData();
         }
 
         if(componentState  != "archived"){
-            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                                !objectUtility.isEqualObj(config,nextProps.config);
             if(isUpdateChart){
-                if(isMoving != nextProps.isMoving){
-                    this.topChart = echarts.init(this.refs.controlChartTop);
-                    this.bottomChart = echarts.init(this.refs.controlChartBottom);
-                }
                 this.setControlChart();
             }
-            this.topChart && this.topChart.resize();
-            this.bottomChart && this.bottomChart.resize();
         }
 
         if(componentState  == "archived" || componentState == "export"){
@@ -132,10 +122,12 @@ class ControlChart extends Component {
         }
         const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
         const {topOption,bottomOption} = chartUtility.setControlChart(dataSource,chartSet);
-        const topChart = this.topChart;
-        const bottomChart = this.bottomChart;
-        topChart && topChart.setOption(topOption);
-        bottomChart && bottomChart.setOption(bottomOption);
+        this.topChart && rendererUtility.disposeChart(this.topChart);
+        this.topChart = rendererUtility.renderChart(this.refs.controlChartTop);
+        this.bottomChart && rendererUtility.disposeChart(this.bottomChart);
+        this.bottomChart = rendererUtility.renderChart(this.refs.controlChartBottom);
+        this.topChart.setOption(topOption);
+        this.bottomChart.setOption(bottomOption);
     }
 
     getControlChartsData(){

@@ -15,7 +15,7 @@ class ControlChartControl extends Component {
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
             subGroupCapacity,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
-        const config = {borderColor,borderWidth,borderType};
+        const config = {width,height,borderColor,borderWidth,borderType};
 
         let chartData = null;
         let dataStatus = null;

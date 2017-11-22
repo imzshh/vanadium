@@ -3,10 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -63,10 +63,6 @@ class SixSigmaChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.sixSigmaChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
 
@@ -85,15 +81,9 @@ class SixSigmaChartControl extends Component {
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus,componentState} = nextProps;
         if(componentState != 'archived' && dataStatus != this.props.dataStatus){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setState({
-                    isLoading: false
-                });
-            }
+            this.setState({
+                isLoading: dataStatus == 100
+            });
         }
     }
 
@@ -115,15 +105,12 @@ class SixSigmaChartControl extends Component {
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
             const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.sixSigmaChart);
-            }
+
             if(periodType == 16){
                 isUpdateChart && this.setSixSigmaChart();
             }else{
                 isUpdateSubChart && this.setSixSigmaChart();
             }
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -142,10 +129,9 @@ class SixSigmaChartControl extends Component {
         const {chartData,subChartData} = dataSource || {};
         const chartSet = Object.assign({},params,chartConfig,{lang,reportStatType: '6σ',isShowTooltip: !isMoving});
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
-        let myChart = this.myChart = echarts.init(this.refs.sixSigmaChart);
-        if(myChart){
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.sixSigmaChart);
+        this.myChart.setOption(option);
     }
 
     requestSixSigmaReport(){

@@ -16,7 +16,7 @@ class PartSizeQualificationRateControl extends Component {
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit};
-        const config = {showFormatter,borderColor,borderWidth,borderType,DataSourceName};
+        const config = {width,height,showFormatter,borderColor,borderWidth,borderType,DataSourceName};
 
         let modelId = '';
         let regionIdOfPart = '';

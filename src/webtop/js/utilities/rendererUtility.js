@@ -1,9 +1,18 @@
 import React from 'react';
 import {Link} from 'react-router';
+import echarts, {line, bar} from 'echarts';
 
 function round(number, precision) {
   var factor = Math.pow(10, precision);
   return Math.round(number * factor) / factor;
+}
+
+export function renderChart(dom){
+    return echarts.init(dom, null, {renderer: "svg"});
+}
+
+export function disposeChart(dom){
+    echarts.dispose(dom);
 }
 
 var renderComponentTimeout = 180000;

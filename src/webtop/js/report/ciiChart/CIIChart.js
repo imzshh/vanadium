@@ -5,8 +5,8 @@ import React, {Component} from 'react';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as ciiApi from '../../apis/ciiApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -62,9 +62,6 @@ class CIIChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(componentState != 'archived'){
-            this.ciiChart = echarts.init(this.refs.ciiChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
             if(componentState != 'archived'){
@@ -99,12 +96,8 @@ class CIIChart extends Component {
             const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
             if(isUpdateChart){
-                if(isMoving != nextProps.isMoving){
-                    this.ciiChart = echarts.init(this.refs.ciiChart);
-                }
                 this.setCIIChart();
             }
-            this.ciiChart && this.ciiChart.resize();
         }
         
         if(componentState == 'archived' || componentState == "export"){
@@ -126,8 +119,9 @@ class CIIChart extends Component {
         }
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setCIIChart(dataSource,chartSet);
-        const ciiChart = this.ciiChart;
-        ciiChart && ciiChart.setOption(option);
+        this.ciiChart && rendererUtility.disposeChart(this.ciiChart);
+        this.ciiChart = rendererUtility.renderChart(this.refs.ciiChart);
+        this.ciiChart.setOption(option);
     }
 
     getCIIChartData(){

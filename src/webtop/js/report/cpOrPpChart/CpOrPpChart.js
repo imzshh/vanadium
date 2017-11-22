@@ -3,10 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -63,9 +63,6 @@ class CpOrPpChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(componentState != "archived"){
-            this.myChart = echarts.init(this.refs.cpOrPpChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
 
@@ -105,10 +102,6 @@ class CpOrPpChart extends Component {
             !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
             const isUpdateSubChart = subChartData != nextDataSource.subChartData || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.cpOrPpChart);
-            }
             
             let period = periodType ? parseInt(periodType,10) : periodType;
             if(period == 16){
@@ -116,7 +109,7 @@ class CpOrPpChart extends Component {
             }else{
                 isUpdateSubChart && this.setCpOrPpChart();
             }
-            this.myChart && this.myChart.resize();
+            this.setCpOrPpChart();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -160,10 +153,9 @@ class CpOrPpChart extends Component {
         }
         const chartSet = Object.assign({},params,chartConfig,{lang,reportType: 'cp(k)/pp(k)',isShowTooltip: !isMoving});
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
-        let myChart = this.myChart = echarts.init(this.refs.cpOrPpChart);
-        if(myChart){
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.cpOrPpChart);
+        this.myChart.setOption(option);
     }
 
     requestCpPpReport(){

@@ -9,7 +9,6 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -129,10 +128,7 @@ class DimensionChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus,dataSource,chartConfig} = this.props;
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.dimensionChart);
-        }
-        
+
         const {DataSourceName} = chartConfig || {};
         
         this.setLoadDataTimeout();
@@ -179,12 +175,8 @@ class DimensionChart extends Component {
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
 
             if(isUpdateChart){
-                if(isMoving != nextProps.isMoving){
-                    this.myChart = echarts.init(this.refs.dimensionChart);
-                }
                 this.setDimensionChart();
             }
-            this.myChart && this.myChart.resize();
         }
 
         if(componentState == "export" || componentState == 'archived'){
@@ -394,10 +386,9 @@ class DimensionChart extends Component {
         const {lang,params,dataSource,chartConfig,isMoving} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,noTitle: true,isShowTooltip: !isMoving});
         const option = chartUtility.setDimensionChart(dataSource,chartSet);
-        let myChart = this.myChart;
-        if(myChart){
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.dimensionChart);
+        this.myChart.setOption(option);
     }
 
     getDimensionData(){
