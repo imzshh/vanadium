@@ -1,5 +1,11 @@
 @import "../components/variables";
 
+.v-report-canvas-wrapper {
+   div,ul,li,table,td,input,select {
+      font-family: Arial,SimSun;
+  }
+}
+
 .v-make-report-page {
   position: relative;
   width: 100%;
