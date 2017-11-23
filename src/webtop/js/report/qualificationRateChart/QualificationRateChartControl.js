@@ -16,7 +16,7 @@ class QualificationRateChartControl extends Component {
             timeFrom,timeTo,codes,limit,showFormatter,borderColor,borderWidth,borderType,reportGroupType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit,reportGroupType,beginTime,reportDurationType};
-        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+        const chartConfig = {width,height,showFormatter,borderColor,borderWidth,borderType};
 
         let chartData = null;
         let dataStatus = null;

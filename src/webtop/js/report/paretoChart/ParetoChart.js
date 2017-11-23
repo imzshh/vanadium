@@ -3,10 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as paretoApi from '../../apis/paretoApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -62,9 +62,6 @@ class ParetoChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(componentState != 'archived'){
-            this.paretoChart = echarts.init(this.refs.paretoChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
 
@@ -100,10 +97,8 @@ class ParetoChart extends Component {
             const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                         !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
             if(isUpdateChart){
-                this.paretoChart = echarts.init(this.refs.paretoChart);
                 this.setParetoChart();
             }
-            this.paretoChart && this.paretoChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -120,9 +115,10 @@ class ParetoChart extends Component {
     setParetoChart(){
         const {lang,params,chartConfig,isMoving,dataSource} = this.props;
         const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
+        this.paretoChart && rendererUtility.disposeChart(this.paretoChart);
+        this.paretoChart = rendererUtility.renderChart(this.refs.paretoChart);
         const option = chartUtility.setParetoChart(dataSource,chartSet);
-        const paretoChart = this.paretoChart;
-        paretoChart && paretoChart.setOption(option);
+        this.paretoChart.setOption(option);
     }
 
     getParetoChartData(){

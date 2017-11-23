@@ -3,12 +3,12 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as histogramApi from  '../../apis/histogramApi';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
-import echarts, {line, bar} from 'echarts';
 
 class HistogramChart extends Component {
 
@@ -62,9 +62,6 @@ class HistogramChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.histogramChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
 
@@ -90,21 +87,18 @@ class HistogramChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params,isMoving,dataSource,dataStatus} = this.props;
+        const {onLoaded,componentState,params,config,isMoving,dataSource,dataStatus} = this.props;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         if(isUpdateData){
             this.getHistogramData();
         }
 
         if(componentState != 'archived'){
-            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving;
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.histogramChart);
-            }
+            const isUpdateChart = dataSource != nextProps.dataSource || 
+                    isMoving != nextProps.isMoving || !objectUtility.isEqualObj(config,nextProps.config)
             if(isUpdateChart){
                 this.setHistogramChart();
             }
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -122,10 +116,9 @@ class HistogramChart extends Component {
         const {lang,params,isMoving,dataSource} = this.props;
         const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setHistogramChart(dataSource,chartSet);
-        let myChart = this.myChart;
-        if (myChart) {
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.histogramChart);
+        this.myChart.setOption(option);
     }
 
     getHistogramData() {

@@ -38,7 +38,6 @@
     padding-right: 160px;
     .v-textarea {
       font-size: 18px;
-      font-weight: 600;
       
       &:not(:focus) {
         border: 1px solid #ffffff;
@@ -58,7 +57,6 @@
     right: 0;
     bottom: 10px;
     font-size: 16px;
-    font-weight: 600;
   }
 }
 
@@ -72,7 +70,6 @@
     position: absolute;
     right: -50px;
     font-size: 12px;
-    font-weight: 600;
     color: $black-color;
   }
 }
@@ -88,12 +85,11 @@
     position: absolute;
     top: 50%;
     width: 100%;
-    padding-left: 50px;
+    padding-left: 60px;
 
     li {
       float: left;
       font-size: 10px;
-      font-weight: bold;
       color: $black-color;
       text-align: center;
     }

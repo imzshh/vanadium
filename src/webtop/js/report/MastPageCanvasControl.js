@@ -49,7 +49,7 @@ class MastPageCanvasControl extends Component {
             padding: `${marginTop}px ${marginRight}px ${marginBottom}px ${marginLeft}px`
         };
         return (
-            <div className='v-master-canvas-container'  style={canvasStyle}>
+            <div className='v-report-canvas-wrapper v-master-canvas-container'  style={canvasStyle}>
                 <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColor}`}}>
 
                 </div>

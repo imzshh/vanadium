@@ -15,7 +15,7 @@ class SkeletonChartControl extends Component {
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {timeFrom,timeTo,limit,codes};
-        const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
+        const chartConfig = {width,height,axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor,borderWidth,borderType};
 
         let chartData = null;
         let dataStatus = null;

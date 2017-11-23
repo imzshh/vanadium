@@ -4,8 +4,8 @@
 import React, {Component} from 'react';
 import * as chartUtility from '../utilities/chartUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
-import echarts, {line, bar} from 'echarts';
 
 class CpPpReportChart extends Component {
 
@@ -65,11 +65,11 @@ class CpPpReportChart extends Component {
         const {chartData,subChartData,lang,chartSet,grid,animation} = this.props;
         const {showFormatter,showType,spec,reject,statisticPeriodType,
             showXAxis,tooltip,reportStatType} = chartSet || {};
-        const myChart = this.myChart = echarts.init(this.refs.cpPpReportChart);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.cpPpReportChart,"canvas");
         let optionGrid = {
-            left: '1%',
-            right: '1%',
-            bottom: '100px',
+            left: 5,
+            right: 5,
+            bottom: 5,
             containLabel: true
         };
         if(grid){
@@ -78,6 +78,7 @@ class CpPpReportChart extends Component {
         const config = {showFormatter, periodType: showType, reportDurationType: statisticPeriodType, spec, reject,
             reportStatType, lang, reportType: "cp(k)/pp(k)",isShowTooltip: tooltip};
         const options = chartUtility.setRangeStatisticsChart(chartData,subChartData,config);
+        options.xAxis.axisLabel.textStyle.fontSize =  12;
         if(showXAxis != null){
             options.xAxis.show = showXAxis;
         }

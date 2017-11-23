@@ -15,7 +15,7 @@
     "base-64": "~0.1.0",
     "bluebird": "~3.3.4",
     "cookies-js": "~1.2.2",
-    "echarts": "^3.2.3",
+    "echarts": "^3.8.5",
     "font-awesome": "~4.5.0",
     "graceful-fs": "^4.1.11",
     "history": "^3.3.0",

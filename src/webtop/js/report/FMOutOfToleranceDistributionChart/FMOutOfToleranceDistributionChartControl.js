@@ -16,7 +16,7 @@ class FMOutOfToleranceDistributionChartControl extends Component {
         const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
             borderType,title} =objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {regionId};
-        const config = {showFormatter,borderColor,borderWidth,borderType,regionId};
+        const config = {width,height,showFormatter,borderColor,borderWidth,borderType,regionId};
 
         if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
             config.DataSourceName = DataSourceName;

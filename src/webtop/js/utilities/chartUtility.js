@@ -255,17 +255,17 @@ export function setMetricChart(chartData,chartSet,activities){
                 minValue = toleranceValue.minValue;
             }
             let ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
-            ut = ut && ut.toFixed(2);
+            ut = ut && ut.toFixed(2) * 1;
             let lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
-            lt = lt && lt.toFixed(2);
+            lt = lt && lt.toFixed(2) * 1;
             let us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
-            us = us && us.toFixed(2);
+            us = us && us.toFixed(2) * 1;
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
-            ls = ls && ls.toFixed(2);
+            ls = ls && ls.toFixed(2) * 1;
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
-            ur = ur && ur.toFixed(2);
+            ur = ur && ur.toFixed(2) * 1;
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
-            lr = lr && lr.toFixed(2);
+            lr = lr && lr.toFixed(2) * 1;
             if(isShowActivities){
                 activityList = parseDimensionActivities(activities,metrics,cycleJson);
             }
@@ -454,8 +454,8 @@ export function setMetricChart(chartData,chartSet,activities){
         },
         yAxis: {
             type: 'value',
-            min: minValue,
-            max: maxValue
+            min: minValue != null ? minValue : -1,
+            max: maxValue != null ? maxValue : 1
         },
         series: [
             {
@@ -780,10 +780,10 @@ export function setDistributionChart(chartData,chartSet) {
             show: false
         },
         grid: {
-            top: '5px',
-            left: '1%',
-            right: '1%',
-            bottom: '1%',
+            top: 10,
+            left: 2,
+            right: 2,
+            bottom: 2,
             containLabel: true
         },
         xAxis: {
@@ -911,10 +911,10 @@ export function setHistogramChart(chartData,chartSet) {
             selectedMode: false,
         },
         grid: {
-            top: '10px',
-            left: '1%',
-            right: '1%',
-            bottom: '1%',
+            top: 10,
+            left: 2,
+            right: 2,
+            bottom: 2,
             containLabel: true
         },
         xAxis: [
@@ -961,6 +961,8 @@ export function setControlChart(chartData,chartSet) {
     let topSubGroups = [],bottomSubGroups = [];
     let topChartTitle = lang.averageControlChart;
     let bottomChartTitle = lang.rangeControlChart;
+    let hasTopData = false;
+    let hasBottomData = false;
     if(chartData && chartData.length){
         let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
         topSubGroups = chartData[0].subGroups;
@@ -978,6 +980,7 @@ export function setControlChart(chartData,chartSet) {
             if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                 topColor = webtopUtility.getRedColor();
             }
+            hasTopData = true;
             yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
         });
 
@@ -999,6 +1002,7 @@ export function setControlChart(chartData,chartSet) {
             if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                 bottomColor = webtopUtility.getRedColor();
             }
+            hasBottomData = true;
             yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
         });
     }
@@ -1023,8 +1027,8 @@ export function setControlChart(chartData,chartSet) {
         },
         grid: {
             top: 25,
-            left: '0.5%',
-            right: 0,
+            left: 2,
+            right: 2,
             bottom: 5,
             containLabel: true
         },
@@ -1034,7 +1038,9 @@ export function setControlChart(chartData,chartSet) {
             data:topSubGroupCode
         },
         yAxis:{
-            type: 'value'
+            type: 'value',
+            min: hasTopData ? null : -1,
+            max: hasTopData ? null : 1,
         },
         series: [
             {
@@ -1096,7 +1102,9 @@ export function setControlChart(chartData,chartSet) {
             data:bottomSubGroupCode
         },
         yAxis: {
-            type: 'value'
+            type: 'value',
+            min: hasBottomData ? null : -1,
+            max: hasBottomData ? null : 1,
         },
         series: [
             {
@@ -1139,18 +1147,20 @@ export function setControlChart(chartData,chartSet) {
 export function setCIIChart(chartData,chartSet) {
     const {targetLineValue,lang,isShowTooltip} =chartSet || {};
     let xAxis = [], yAxis = [], targetLineYAxis = [];
+    let hasCIIData = false;
     if (chartData) {
         chartData.forEach(ciiStatistic=> {
             let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
             xAxis.push(date);
             let ciiValue =  '';
             if (ciiStatistic.value) {
-                ciiValue = ciiStatistic.value.toFixed(2);
+                ciiValue = ciiStatistic.value.toFixed(2) * 1;
             }
             let colorVal = webtopUtility.getGreenColor();
             if(ciiValue>targetLineValue){
                 colorVal = webtopUtility.getRedColor();
             }
+            hasCIIData = true;
             yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
             targetLineYAxis.push(targetLineValue);
         });
@@ -1164,9 +1174,9 @@ export function setCIIChart(chartData,chartSet) {
         },
         grid: {
             top: 5,
-            left: '1%',
-            right: 0,
-            bottom: 0,
+            left: 2,
+            right: 2,
+            bottom: hasCIIData ? 2 : 5,
             containLabel: true
         },
         xAxis: {
@@ -1177,6 +1187,8 @@ export function setCIIChart(chartData,chartSet) {
         yAxis: {
             type: 'value',
             boundaryGap: ['5%', '5%'],
+            min: hasCIIData ? null : -1,
+            max: hasCIIData ? null : 1
         },
         series: [
             {
@@ -1211,7 +1223,7 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         reportDurationType = parseInt(reportDurationType,10);
     }
     const showType = periodType == 16 ? reportDurationType : periodType;
-    let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
+    let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '40px';
     if(chartData){
         chartData.forEach((menu,index) => {
             legend.push(menu.name);
@@ -1221,10 +1233,10 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                 let dateTime = item.beginTime ? DateTime.parse(item.beginTime).toString() : "";
                 let xData = dateTime.substring(0,10);
                 if(showType == 8){
-                    bottomMargin = '100px';
+                    bottomMargin = '70px';
                     xData = dateTime.substring(0,7);
                 }else if(showType == 1){
-                    bottomMargin = '100px';
+                    bottomMargin = '70px';
                     xData = dateTime;
                 }else if(showType == 4){
                     xData = 'WK'+ getWeekNumber(dateTime);
@@ -1243,7 +1255,7 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                     let xSubData = subDateTime.substring(0,10);
                     if(showType == 2 || showType == 'daily'){
                         xSubData = subDateTime;
-                        bottomMargin = '100px';
+                        bottomMargin = '70px';
                     }else if(showType == 4 || showType == 'weekly'){
                         let dateArray = (subDateTime.substring(0,10)).split('-');
                         let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
@@ -1294,7 +1306,10 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: isShowTooltip !== false
+            show: isShowTooltip !== false,
+            formatter: (params) => {
+                return formatTooltip(params,showFormatter);
+            }
         },
         legend: {
             orient: 'horizontal',
@@ -1305,9 +1320,9 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         },
         grid: {
             top: legend && legend.length ? 30 : 5,
-            left: '1%',
+            left: 5,
             right: 0,
-            bottom: chartData ? bottomMargin : 3,
+            bottom: 5,
             containLabel: true
         },
         xAxis: {
@@ -1324,9 +1339,12 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         yAxis: {
             type: 'value',
             scale: true,
-            min: yMinValue,
-            max: yMaxValue,
+            min: yMinValue != null ? yMinValue : showFormatter == 'percentage' ? 0 : -1,
+            max: yMaxValue != null ? yMaxValue : showFormatter == 'percentage' ? 100 : 1,
             splitNumber: showFormatter == 'percentage' ? 10 : 5,
+            axisLabel: {
+                formatter: showFormatter == 'percentage' ? '{value}%' : '{value}'
+            }
         },
         series: series
     };
@@ -1344,6 +1362,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
     let passRateLine = null,averagePassRateLine = null,averagePassRateYAxis = [],alarmLine = null,alarmYAxis = [];
     let sampleCount = 1;
     let barLabels = [];
+    let hasData = false;
     if (chartData) {
         function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
@@ -1527,7 +1546,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                     },
                     data: [[{
                         type: 'average',
-                        x: 50,
+                        x: 60,
                         symbol: 'none',
                     },{
                         type: 'average',
@@ -1567,7 +1586,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                     },
                     data: [[{
                         type: 'average',
-                        x: 50,
+                        x: 60,
                         symbol: 'none',
                     },{
                         type: 'average',
@@ -1684,21 +1703,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             trigger: 'axis',
             show: isShowTooltip !== false,
             formatter: (params) => {
-                let tooltipHtml = "";
-                params && params.forEach((param,index) => {
-                    let { seriesType, seriesName, value, color, name } = param || {};
-                    const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color}`
-                    if(seriesType != "line"){
-                        value = value == "NaN" ? "0.00" : value;
-                        value = showFormatter == 'percentage' ?  `${value}%` : value;
-                        if(!tooltipHtml){
-                            tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
-                        }else{
-                            tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
-                        }
-                    }
-                });
-                return tooltipHtml;
+                return formatTooltip(params,showFormatter);
             }
         },
         legend: {
@@ -1713,7 +1718,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             borderColor: webtopUtility.getBlackColor(),
             borderWidth: 1,
             top: isShowLegend && legend && legend.length ? 30 : 8,
-            left: 50,
+            left: 60,
             right: 1,
             bottom: 8,
             containLabel: false
@@ -1761,6 +1766,24 @@ function setLabelShowFormatter(value,showType){
     }
     return formatterHtml;
 }
+
+export function formatTooltip(params,format){
+    let tooltipHtml = "";
+    params && params.forEach((param,index) => {
+        let { seriesType, seriesName, value, color, name } = param || {};
+        const spanStyle = `display:inline-block;width:10px;height:10px;border-radius:5px;background-color:${color}`
+        if(seriesType != "line"){
+            value = value == "NaN" ? "0.00" : value;
+            value = format == 'percentage' ?  `${value}%` : value;
+            if(!tooltipHtml){
+                tooltipHtml = `${name}<br/> <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+            }else{
+                tooltipHtml = `${tooltipHtml} <span style=${spanStyle}></span> ${seriesName}: ${value} <br/>`
+            }
+        }
+    });
+    return tooltipHtml;
+}
 /*--------------------------------------------- Qualification rate chart setting end ---------------------------------------------*/
 
 /*--------------------------------------------- Pareto chart setting start ---------------------------------------------*/
@@ -1781,7 +1804,7 @@ function getBaseLineValue(baseLineSet,statType) {
 
 export function setParetoChart(chartData,chartSet) {
     const {displayLine,statType,isShowTooltip} = chartSet || {};
-    let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
+    let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = 0;
     if (chartData) {
         let dataPointList = chartData;
         let baseLineValue = getBaseLineValue(chartSet,statType);
@@ -1796,6 +1819,7 @@ export function setParetoChart(chartData,chartSet) {
                 yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getBlackColor()}}});
             } else {
                 if (statType == "Average") {
+                    yMinValue = null;
                     if (Math.abs(value) <= baseLineValue) {
                         yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
                     } else {
@@ -1827,7 +1851,8 @@ export function setParetoChart(chartData,chartSet) {
             index++;
         });
     }
-
+    
+    const hasChartData = yAxis.length;
     const option = {
         animation: false,
         tooltip: {
@@ -1835,10 +1860,10 @@ export function setParetoChart(chartData,chartSet) {
             show: isShowTooltip !== false
         },
         grid: {
-            top: 5,
-            left: '1%',
-            right: 0,
-            bottom: 0,
+            top: 10,
+            left: 2,
+            right: 2,
+            bottom: yAxis.length ? 2 : 5,
             containLabel: true
         },
         xAxis: {
@@ -1848,7 +1873,8 @@ export function setParetoChart(chartData,chartSet) {
         },
         yAxis: {
             type: 'value',
-            min:yMinValue,
+            min: hasChartData ? yMinValue : -1,
+            max: hasChartData ? null : 1
         },
         series: [
             {

@@ -6,7 +6,6 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
 import FMOutOfToleranceDistributionBox from './FMOutOfToleranceDistributionBox';
@@ -105,9 +104,6 @@ class FMOutOfToleranceDistributionChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
-        if(componentState != "archived"){
-            this.myChart = echarts.init(this.refs.distributionChart);
-        }
 
         const {DataSourceName} = chartConfig || {};
         this.setLoadDataTimeout();
@@ -143,12 +139,11 @@ class FMOutOfToleranceDistributionChart extends Component {
         const {onLoaded,componentState,params,chartConfig,dataSource,dataStatus,isMoving} = this.props;
 
         if(componentState != "archived"){
-            let isUpdateChart = dataSource != nextProps.dataSource ||
+            let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
             if(isUpdateChart){
                 this.setDistributionChart();
             }
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -397,10 +392,9 @@ class FMOutOfToleranceDistributionChart extends Component {
             sampleCode: chartData.sampleCode
         });
         const option = chartUtility.setDistributionChart(chartData,chartSet);
-        let myChart = this.myChart = echarts.init(this.refs.distributionChart);
-        if (myChart) {
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.distributionChart);
+        this.myChart.setOption(option);
     }
 }
 

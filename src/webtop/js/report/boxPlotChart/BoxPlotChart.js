@@ -9,7 +9,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
-// import echarts, {line, bar} from 'echarts';
+import echarts, {line, bar} from 'echarts';
 
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import FontSizeControl from '../FontSizeControl';
@@ -212,9 +212,10 @@ class BoxPlotChart extends Component {
 
     setBoxPlotChart(){
         const { dataSource } = this.props;
-        const $canvas = echarts.init(this.refs.boxPlotChart);
+        this.chart && rendererUtility.disposeChart(this.chart);
+        this.chart = rendererUtility.renderChart(this.refs.boxPlotChart);
         const options = setBoxPlotChartOptions(null,{echarts});
-        $canvas && $canvas.setOption(options);
+        this.chart.setOption(options);
     }
 }
 export default reduxUtility.connectComponent({

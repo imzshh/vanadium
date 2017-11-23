@@ -3,8 +3,8 @@
  */
 import React, {Component} from 'react';
 import * as webtop from '../utilities/webtopUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
-import echarts, {line, bar} from 'echarts';
 
 class CrossCorrelationPartsChart extends Component {
 
@@ -53,7 +53,7 @@ class CrossCorrelationPartsChart extends Component {
 
     setChart(){
         const {data,animation,isShowEmpty,chartType,correlationDimensions} = this.props;
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         let series = [],legend = [],xAxis = [],minValueX = null,maxValueX = 0,minValueY = null,maxValueY = 0;
         if (data) {
             const {dimensions,cycles,metrics} = data[0] || {};
@@ -102,13 +102,13 @@ class CrossCorrelationPartsChart extends Component {
                         deviation = '';
                         return;
                     }
+                    if(!minValueY && minValueY !== 0 && (deviation || deviation === 0)){
+                        minValueY = deviation;
+                    }
+                    minValueY = deviation > minValueY ? minValueY : deviation;
+                    maxValueY = deviation > maxValueY ? deviation : maxValueY;
                     if(chartType == 'scatter'){
                         dimensionObj['dimension2_'+ metric.dimensionId] && dimensionObj['dimension2_'+ metric.dimensionId].push(deviation);
-                        if(!minValueY && minValueY !== 0 && (deviation || deviation === 0)){
-                            minValueY = deviation;
-                        }
-                        minValueY = deviation > minValueY ? minValueY : deviation;
-                        maxValueY = deviation > maxValueY ? deviation : maxValueY;
                         return;
                     }
                     const cDimension = dimensionObj['dimension_'+ metric.dimensionId];
@@ -151,12 +151,11 @@ class CrossCorrelationPartsChart extends Component {
             optionXAxis.max = (maxValueX + 0.1).toFixed(1);
         }
         const optionYAxis = {
-            type: 'value'
+            type: 'value',
+            min: (minValueY ? minValueY - 0.1 : -0.1).toFixed(1),
+            max: (maxValueY + 0.1).toFixed(1)
         };
-        if(chartType == 'scatter'){
-            optionYAxis.min = (minValueY ? minValueY - 0.1 : -0.1).toFixed(1);
-            optionYAxis.max = (maxValueY + 0.1).toFixed(1);
-        }
+   
         const option = {
             animation: animation,
             tooltip: {
@@ -170,9 +169,9 @@ class CrossCorrelationPartsChart extends Component {
                 left: 'center'
             },
             grid: {
-                left: '1%',
-                right: '2%',
-                bottom: '1%',
+                left: 5,
+                right: 5,
+                bottom: 5,
                 containLabel: true
             },
             xAxis: optionXAxis,

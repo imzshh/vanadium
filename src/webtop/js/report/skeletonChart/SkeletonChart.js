@@ -3,10 +3,10 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as rendererUtility from '../../utilities/rendererUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
@@ -63,10 +63,6 @@ class SkeletonChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus} = this.props;
-
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.skeletonChart);
-        }
         
         if(dataStatus != null && dataStatus != 100){
 
@@ -85,15 +81,9 @@ class SkeletonChart extends Component {
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus,componentState} = nextProps;
         if(componentState != "archived" && dataStatus != this.props.dataStatus){
-            if(dataStatus == 100){
-                this.setState({
-                    isLoading: true
-                });
-            }else{
-                this.setState({
-                    isLoading: false
-                });
-            }
+            this.setState({
+                isLoading: dataStatus == 100
+            });
         }
     }
 
@@ -108,13 +98,10 @@ class SkeletonChart extends Component {
         if(componentState != 'archived'){
             const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(config,nextProps.config);
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.skeletonChart);
-            }
+
             if(isUpdateChart){
                 this.setSkeletonChart();
             }
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -154,10 +141,9 @@ class SkeletonChart extends Component {
         const {lang,params,config,componentState,isMoving,dataSource,features} = this.props;
         const chartSet = Object.assign({},params,config,{lang,componentState,features,isShowTooltip: !isMoving});
         const option = chartUtility.setSkeletonChartOption(dataSource,chartSet);
-        let myChart = this.myChart;
-        if(myChart){
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.skeletonChart);
+        this.myChart.setOption(option);
     }
 
     getSkeletonChartDataRequest(){

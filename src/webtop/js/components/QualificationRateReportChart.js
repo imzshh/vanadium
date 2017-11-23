@@ -2,10 +2,11 @@
  * Created by jianglei on 2016/4/14.
  */
 import React, {Component, ProTypes} from  'react';
+import * as chartUtility from '../utilities/chartUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
@@ -63,7 +64,7 @@ class QualificationRateReportChart extends Component {
     }
 
     setChart(){
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {chartData,animation,chartSet,lang} = this.props;
         const {showType = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,tooltip} = chartSet || {};
         let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
@@ -276,7 +277,10 @@ class QualificationRateReportChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: tooltip === undefined ? true : tooltip
+                show: tooltip === undefined ? true : tooltip,
+                formatter: (params) => {
+                    return chartUtility.formatTooltip(params,showType);
+                }
             },
             legend: {
                 data: legend,
@@ -302,7 +306,10 @@ class QualificationRateReportChart extends Component {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
                     min: yMinValue,
-                    max: yMaxValue
+                    max: yMaxValue != null ? yMaxValue : 100,
+                    axisLabel: {
+                        formatter: showType == 'number' ? null : '{value}%'
+                    }
                 }
             ],
             series: series

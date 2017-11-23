@@ -10,7 +10,6 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
-import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 import PartSizeQualificationRateTable from './PartSizeQualificationRateTable';
@@ -83,7 +82,7 @@ class PartSizeQualificationRateChart extends Component {
                             <span>{ beginTime ? `To: ${endTime}` : ''}</span>
                         </div>
                         <div className="v-PartSizeQualificationRate-header-sample">
-                             {lastWeek || 'sdfasfa'}
+                             {lastWeek}
                         </div>
                     </div>
                 </div>
@@ -133,7 +132,7 @@ class PartSizeQualificationRateChart extends Component {
                             <span>{ endTime ? `To: ${endTime}` : ''}</span>
                         </div>
                         <div className="v-PartSizeQualificationRate-header-sample">
-                             {lastWeek || 'sdfasfa'}
+                             {lastWeek}
                         </div>
                     </div>
                     <div className="v-PartSizeQualificationRate-chart">
@@ -159,9 +158,6 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
-        if(componentState != 'archived'){
-            this.myChart = echarts.init(this.refs.partSizeQRChart);
-        }
         
         const {DataSourceName} = chartConfig || {};
         
@@ -207,14 +203,11 @@ class PartSizeQualificationRateChart extends Component {
         if(componentState != 'archived'){
             let isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
                 !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-            if(isMoving != nextProps.isMoving){
-                this.myChart = echarts.init(this.refs.partSizeQRChart);
-            }
+  
             if(isUpdateChart){
                 this.setQualificationRateChart();
             }
             this.setChartLineLabel();
-            this.myChart && this.myChart.resize();
         }
         
         if(componentState == "export" || componentState == "archived"){
@@ -314,10 +307,9 @@ class PartSizeQualificationRateChart extends Component {
                 barLabels: labels
             });
         });
-        let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
-        if (myChart) {
-            myChart.setOption(option);
-        }
+        this.myChart && rendererUtility.disposeChart(this.myChart);
+        this.myChart = rendererUtility.renderChart(this.refs.partSizeQRChart);
+        this.myChart.setOption(option);
     }
 
     setChartLineLabel(){

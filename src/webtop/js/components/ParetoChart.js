@@ -2,9 +2,9 @@
  * Created by jianglei on 2016/4/27.
  */
 import React, {Component} from 'react';
-import echarts, {line, bar} from 'echarts';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class ParetoChart extends Component {
@@ -73,8 +73,8 @@ class ParetoChart extends Component {
     setChartData(){
         const {chartData,animation,lang,chartSet} =this.props;
         const {statisticType,tooltip,targetLineValue,isShowCii} = chartSet || {};
-        const myChart = this.myChart = echarts.init(this.refs.container);
-        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null,notNullValues = [];
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
+        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = 0,notNullValues = [];
         if (chartData) {
             let dataPointList = chartData;
             let baseLineValue = this.getBaseLineValue(chartSet, statisticType);
@@ -99,6 +99,7 @@ class ParetoChart extends Component {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
                     if (statisticType == "Average") {
+                        yMinValue = null;
                         if (Math.abs(value) <= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         } else {
@@ -131,6 +132,7 @@ class ParetoChart extends Component {
             });
         }
 
+        const hasChartData = yAxis.length;
         const option = {
             animation: animation,
             tooltip: {
@@ -144,10 +146,10 @@ class ParetoChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '10px',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 10,
                 containLabel: true
             },
             xAxis: [
@@ -160,7 +162,8 @@ class ParetoChart extends Component {
             yAxis: [
                 {
                     type: 'value',
-                    min:yMinValue,
+                    min: hasChartData ? yMinValue : -1,
+                    max: hasChartData ? null : 1
                 }
             ],
             series: [

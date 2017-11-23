@@ -16,7 +16,7 @@ class SixSigmaChartControl extends Component {
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
         const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
-        const chartConfig = {showFormatter,borderColor,borderWidth,borderType};
+        const chartConfig = {width,height,showFormatter,borderColor,borderWidth,borderType};
 
         let chartData = null;
         let dataStatus = null;

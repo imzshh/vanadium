@@ -4,9 +4,9 @@
 import React, {Component} from 'react';
 import * as chartUtility from '../utilities/chartUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
 class ComparisonOfActivityChart extends Component {
@@ -41,7 +41,7 @@ class ComparisonOfActivityChart extends Component {
     }
 
     setChartOption(){
-        const myChart = this.myChart = echarts.init(this.refs.container);
+        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
         const {animation,data,chartType,isShowNullValue,lang} = this.props;
         let series = [],xAxis = [],isActivity = false;
         let maxValue = null;
@@ -170,6 +170,7 @@ class ComparisonOfActivityChart extends Component {
             }
         }
 
+        const hasChartData = xAxis.length; 
         const option = {
             animation: animation,
             tooltip: {
@@ -177,10 +178,10 @@ class ComparisonOfActivityChart extends Component {
                 confine: true,
             },
             grid: {
-                top: '1.5%',
-                left: '0',
-                right: '0',
-                bottom: '0',
+                top: 10,
+                left: 5,
+                right: 5,
+                bottom: 5,
                 containLabel: true
             },
             xAxis: {
@@ -190,8 +191,8 @@ class ComparisonOfActivityChart extends Component {
             },
             yAxis: {
                 type: 'value',
-                min: minValue,
-                max: maxValue
+                min: hasChartData ? minValue : -1,
+                max: hasChartData ? maxValue : 1
             },
             series: series
         };

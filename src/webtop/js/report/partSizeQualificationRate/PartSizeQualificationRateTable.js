@@ -7,6 +7,7 @@ import * as webtopUtility from '../../utilities/webtopUtility';
 
 import FontSizeControl from '../FontSizeControl';
 import {Table} from 'antd';
+const { Column }  = Table;
 
 class PartSizeQualificationRateTable extends Component {
 
@@ -70,41 +71,54 @@ class PartSizeQualificationRateTable extends Component {
                 }else{
                     title = extraAttributes.LifeStage || extraAttributes.ProductSN || "";
                 }
-                nameObj[name] = title;
-                remarkObj[name] = extraAttributes.Remark;
-                weekObj[name] = extraAttributes.MeasurementSN;
-                redValue[name] = redData;
-                yellowValue[name] = yellowData;
-                greenValue[name] = greenData;
+                dataSource.push({
+                    title,
+                    remark: extraAttributes.Remark,
+                    measurementSN: extraAttributes.MeasurementSN,
+                    redData: redData,
+                    yellowData: yellowData,
+                    greenData: greenData
+                });
             });
-            nameObj && dataSource.push(nameObj);
-            remarkObj && dataSource.push(remarkObj);
-            weekObj && dataSource.push(weekObj);
-            redValue && dataSource.push(redValue);
-            yellowValue && dataSource.push(yellowValue);
-            greenValue && dataSource.push(greenValue);
         }
-        return(
+
+        return (
             <div className="v-report-table">
                 <ul className="v-report-table-title">
                     <li>No.</li>
                     <li>Remark</li>
                     <li>Week</li>
-                    <li style={{backgroundColor: webtopUtility.getRedColor()}}>
-                        <FontSizeControl size={8}>{'>100%Tol.'}</FontSizeControl>
+                    <li>
+                        <div className="v-normal-container" style={{backgroundColor: webtopUtility.getRedColor()}}>
+                            <FontSizeControl size={8}>{'>100%Tol.'}</FontSizeControl>
+                        </div>
                     </li>
-                    <li style={{backgroundColor: webtopUtility.getYellowColor()}}>
-                        <FontSizeControl size={8}>{'>75%Tol.'}</FontSizeControl>
+                    <li>
+                        <div className="v-normal-container" style={{backgroundColor: webtopUtility.getYellowColor()}}>
+                            <FontSizeControl size={8}>{'>75%Tol.'}</FontSizeControl>
+                        </div>
                     </li>
-                    <li style={{backgroundColor: webtopUtility.getGreenColor()}}>
-                        <FontSizeControl size={8}>{'≤75%Tol.'}</FontSizeControl>
+                    <li>
+                        <div className="v-normal-container" style={{backgroundColor: webtopUtility.getGreenColor()}}>
+                            <FontSizeControl size={8}>{'≤75%Tol.'}</FontSizeControl>
+                        </div>
                     </li>
                 </ul>
                 {
                     dataSource && dataSource.length ? <div className="v-report-table-content">
-                        <div style={{width: dataLength > 14 ? "100%" : `${dataLength*100/14}%`}}>
-                            <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
-                            size='small' pagination={false}/>
+                        <div style={{width: dataLength > 14 ? "100%" : `${dataLength*100/14}%`}} className="clearfix">
+                            {
+                                dataSource.map(item => {
+                                    return <ul className="v-part-rate-table" style={{width: `${100/dataLength}%`}}>
+                                        <li>{item.title}</li>
+                                        <li>{item.remark}</li>
+                                        <li>{item.measurementSN}</li>
+                                        <li>{item.redData}</li>
+                                        <li>{item.yellowData}</li>
+                                        <li>{item.greenData}</li>
+                                    </ul>
+                                })
+                            }
                         </div>
                     </div> : ''
                 }

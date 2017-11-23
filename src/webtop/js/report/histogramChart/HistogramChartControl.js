@@ -15,7 +15,7 @@ class HistogramChartControl extends Component {
         const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,
             borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {dimensionId,timeFrom,timeTo,codes,limit};
-        const config = {borderColor,borderWidth,borderType};
+        const config = {width,height,borderColor,borderWidth,borderType};
         
         let chartData = null;
         let dataStatus = null;

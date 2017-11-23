@@ -103,7 +103,7 @@ class ReportTemplateCanvasControl extends Component {
             };
         }
         return (
-            <div className={className} style={isBindMastPage ? null : canvasStyle}>
+            <div className={`v-report-canvas-wrapper ${className}`} style={isBindMastPage ? null : canvasStyle}>
                 {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
