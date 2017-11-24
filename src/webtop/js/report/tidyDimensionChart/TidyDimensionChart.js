@@ -55,10 +55,13 @@ class DimensionChart extends Component {
             position: 'relative'
         };
         let dimensionId = '';
+        let backgroundColor = "#ffffff";
         if(isFunction){
             borderStyle.backgroundColor = "#e0e0e0";
+            backgroundColor = "#e0e0e0";
             titleStyle = {
                 position: 'relative',
+                overflow: 'hidden',
                 backgroundColor: "#80ffff"
             };
         }
@@ -78,7 +81,7 @@ class DimensionChart extends Component {
             specUpper = toleranceJson.SpecUpper != null ? toleranceJson.SpecUpper > 0 ? '+' + toleranceJson.SpecUpper : toleranceJson.SpecUpper : '-';
             specLower = toleranceJson.SpecLower != null ? toleranceJson.SpecLower > 0 ? '+' + toleranceJson.SpecLower : toleranceJson.SpecLower : '-';
         }
-        const chartClassName = isLoading || !dataSource || !dimensions[0] ? 'v-hide-div' : 'v-relative-container';
+        
         let subTitle = '';
         if(!DataSourceName){
             subTitle = lang.unBindDataSource;
@@ -86,11 +89,11 @@ class DimensionChart extends Component {
         if(!dimensionName){
             subTitle = lang.noSettingDimension;
         }
-        let controlTwoClassName = 'v-dimension-control-two';
+        let controlTwoClassName = '';
         if(selected && (!componentState || componentState == 'edit')){
-            controlTwoClassName = "v-dimension-control-two v-cursor-move";
+            controlTwoClassName = "v-cursor-move";
         }
-        let dimensionNameHtml = dimensionName;
+        let dimensionNameHtml = <div className="v-tidy-dimension-table-title">{dimensionName}</div>;
         if(isInput){
             dimensionNameHtml = <input ref="input" className="v-dimension-control-input" value={dimensionName} 
                                     onFocus={this.handleFocus.bind(this)}
@@ -98,59 +101,68 @@ class DimensionChart extends Component {
                                     onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
         if(componentState == 'view' || componentState == 'export'){
-            dimensionNameHtml = dimensionName && <Link className="v-dimension-control-title" 
+            dimensionNameHtml = dimensionName && <Link className="v-tidy-dimension-table-title" 
                                 to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
         }
-       
-        dimensionNameHtml = <FontSizeControl size={9}>{dimensionNameHtml}</FontSizeControl>
 
         return (
-            <ul className={controlTwoClassName} style={borderStyle}>
-                <li onDoubleClick={this.handleSwitchToInput.bind(this)} style={titleStyle}>{dimensionNameHtml}</li>
-                <li>
-                    <ul className="v-dimension-control-header">
-                        <li>
-                            <FontSizeControl size={8}><div className="v-dimension-control-header-item">Range:{rangeValue}</div></FontSizeControl>
-                        </li>
-                        <li>
-                            <FontSizeControl size={8}><div className="v-dimension-control-header-item">Mean:{meanValue}</div></FontSizeControl>
-                        </li>
-                    </ul>
-                </li>
-                {
-                    componentState == 'export' ?
-                        <li>
-                            <div className='v-relative-container'>
-                                <div className="v-tidy-dimension-tol-container">
-                                    <FontSizeControl size={6}>
-                                        <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
-                                    </FontSizeControl>
-                                </div>
-                                  <div className="v-tidy-dimension-chart">
-                                        <DimensionBarChart dataSource={dataSource} isTooltip={!isMoving} />
-                                </div> 
+            <table className={`v-tidy-dimension-table ${controlTwoClassName}`} style={borderStyle}>
+                <tbody>
+                    <tr style={titleStyle} onDoubleClick={this.handleSwitchToInput.bind(this)}>
+                        <td colSpan={2} >
+                            <div style={{height: 15, textAlign: 'center'}}>
+                                <FontSizeControl size={9}>{dimensionNameHtml}</FontSizeControl>
                             </div>
-                        </li> :
-                        <li>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style={{width: '50%'}}>
+                            <div style={{height: 15,paddingLeft: 2}}>
+                                <FontSizeControl size={8}>
+                                    <div className="v-dimension-control-header-item">Range:{rangeValue}</div>
+                                </FontSizeControl>
+                            </div>
+                        </td>
+                        <td style={{width: '50%'}}>
+                            <div style={{height: 15,paddingLeft: 2}}>
+                                <FontSizeControl size={8}><div className="v-dimension-control-header-item">Mean:{meanValue}</div></FontSizeControl>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td rowSpan={4} colSpan={2}>
                             {
-                                isLoading ? <LoadingControl title=" " isLoading={isLoading}/> :
-                                <DefaultContentPromptControl isShow={!dataSource || !dimensions[0]} title={lang.noDimension} 
-                                    subTitle={subTitle} style={{color: webtopUtility.getRedColor()}}/>
-                            }
-                            <div className={chartClassName}>
-                                <div className="v-tidy-dimension-tol-container">
-                                    <FontSizeControl size={6}>
-                                        <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
-                                    </FontSizeControl>
-                                </div>
-                                  <div className="v-tidy-dimension-chart">
+                                componentState == 'export' ? <div className='v-position-relative' style={{height: 60}}>
+                                    <div className="v-tidy-dimension-tol-container">
+                                        <FontSizeControl size={6}>
+                                            <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
+                                        </FontSizeControl>
+                                    </div>
+                                    <div className="v-tidy-dimension-chart">
                                         <DimensionBarChart dataSource={dataSource} isTooltip={!isMoving} />
-                                </div> 
-                            </div>
-                        </li>
-                }
-            </ul>
+                                    </div> 
+                                </div>
+                                : isLoading 
+                                ? <LoadingControl title=" " isLoading={isLoading} style={{height: 60,backgroundColor: backgroundColor}}/> : !dimensions || !dimensions[0] 
+                                ? <div style={{height: 60}}><DefaultContentPromptControl isShow={true} title={lang.noDimension} 
+                                        subTitle={subTitle} style={{color: webtopUtility.getRedColor()}}/></div> 
+                                : <div className='v-position-relative' style={{height: 60}}>
+                                    <div className="v-tidy-dimension-tol-container">
+                                        <FontSizeControl size={6}>
+                                            <div className="v-tidy-dimension-tol">Tol:{specUpper}\{specLower}</div>
+                                        </FontSizeControl>
+                                    </div>
+                                    <div className="v-tidy-dimension-chart">
+                                        <DimensionBarChart dataSource={dataSource} isTooltip={!isMoving} />
+                                    </div> 
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         )
+        
     }
 
     componentDidMount(){

@@ -106,20 +106,19 @@ class FMOutOfToleranceDistributionChart extends Component {
         const {onLoaded,componentState,dataStatus,chartConfig} = this.props;
 
         const {DataSourceName} = chartConfig || {};
+
+        if(componentState != 'archived'){
+            this.setDistributionChart();
+        }
+
         this.setLoadDataTimeout();
-        if(DataSourceName){
-            if(dataStatus != 100){
-                if(componentState != 'archived'){
-                    this.setDistributionChart();
-                }
-                if(componentState == "export" || componentState == "archived"){
+        if(componentState == "export" || componentState == "archived"){
+            if(DataSourceName){
+                if(dataStatus != 100){
                     this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
-            }
-        }else{
-            if(componentState == "archived" || componentState  == "export"){
-                this.setDistributionChart();
+            }else{
                 this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
