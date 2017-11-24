@@ -38,7 +38,7 @@ class PartsSwitch extends Component {
                         }
                         const partId = part.get('id');
                         partsInGroup.push(partId);
-                        if(webtopUtility.hasPartPermission(appState,part)){
+                        if(webtopUtility.hasRightToPerformPlantAction(appState, part, "model", "view")){
                             projectChildren.push({
                                 label: part.get('name'),
                                 value: 'part-' + partId,
