@@ -62,30 +62,17 @@
   }
 }
 
-.v-dimension-control-two {
-  position: relative;
-  width: 138px;
-  height: 92px;
-  border: 1px solid $report-border-color;
-  color: #000;
-  background-color: #FFFFFF;
-  >li{
-    display: block;
-    height: 15px;
-    &:not(:last-child) {
-      box-sizing: border-box;
-      border-bottom: 1px solid $report-border-color;
-    }
-    &:nth-child(1) {
+.v-dimension-control-header {
+    height: 100%;
+    &-item {
+      height: 15px;
       line-height: 15px;
-      text-align: center;
-    }
-    &:last-child {
-      height: 58px;
+      transform: translateX(-16px);
+      -webkit-transform: translateX(-16px);
     }
   }
 
-  .v-tidy-dimension-tol {
+.v-tidy-dimension-tol {
     text-align: right;
     transform: translateX(62px);
     -webkit-transform: translateX(62px);
@@ -101,33 +88,6 @@
     bottom: 0;
     width: 100%;
   }
-
-  // .v-dimension-chart-container {
-  //   width: 264px;
-  //   height: 100px;
-  //   transform: scale(0.5) translate(-126px,-50px);
-  //   -webkit-transform: scale(0.5) translate(-126px,-50px);
-  // }
-
-  .v-dimension-control-header {
-    height: 100%;
-    >li {
-      float: left;
-      width: 50%;
-      &:not(:last-child) {
-        box-sizing: border-box;
-        border-right: 1px solid $report-border-color;
-      }
-    }
-
-    &-item {
-      height: 15px;
-      line-height: 15px;
-      transform: translateX(-16px);
-      -webkit-transform: translateX(-16px);
-    }
-  }
-}
 
 .v-dimension-chart-formula {
   background-color: #e0e0e0;
@@ -268,7 +228,7 @@
 
 .v-dimension-control-input {
     position: absolute;
-    top: -2px;
+    top: 0;
     left: -24px;
     height: 20px;
     width: 184px;
@@ -298,4 +258,35 @@
 
 .v-dimension-primary-border {
   border: 1px solid $primary-color !important;
+}
+
+$table-border-width: 1px;
+
+.v-tidy-dimension-table {
+  width: 138px;
+  height: 92px;
+  border-collapse:collapse;
+  background-color: #FFFFFF;
+  border: $table-border-width solid $report-border-color;
+
+  tr {
+    padding: 0;
+    margin: 0;
+
+    &:not(:last-child) {
+      box-sizing: border-box;
+      border-bottom: $table-border-width solid $report-border-color;
+    }
+
+    td:not(:last-child) {
+      box-sizing: border-box;
+      border-right: $table-border-width solid $report-border-color;
+    }
+  }
+}
+
+.v-tidy-dimension-table-title {
+   display: block;
+   height: 15px;
+   line-height: 15px;
 }
