@@ -9,10 +9,10 @@ import {Table,Spin} from 'antd';
 
 class SamplesTable extends Component {
     render(){
-        let {lang,sampleList,pagination,height,parts,params,appState} = this.props;
+        let {lang,sampleList,pagination,height,parts, plants,params,appState} = this.props;
         const {partId} = params;
         const part = partId && parts.getById(partId);
-        const hasSampleManagementPermission = part && webtopUtility.hasPermissionOfSampleManagement(appState,part);
+        const hasSampleManagementPermission = part && webtopUtility.hasPermissionOfSampleManagement(appState, plants,part);
         let tableHeight = 500;
         if(height) {
             tableHeight = height;
@@ -129,6 +129,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'parts',
+        'plants',
         'appState'
     ],
     actionProps: []

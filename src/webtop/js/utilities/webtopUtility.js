@@ -273,11 +273,11 @@ export function getDetailsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState, plants,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let detailsNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
         detailsNavList = [{
             url: url + 'qualificationRate',
             name: lang.percentageOfPassReport,
@@ -323,11 +323,11 @@ export function getPointsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState,parts, plants,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let pointsNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
         pointsNavList = [{
             url: url + 'tendency',
             name: lang.tendencyChart,
@@ -349,24 +349,24 @@ export function getSamplesSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState,parts, plants,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let samplesNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'cycle', "view")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "view")){
         samplesNavList.push({
             url: url + 'sampleManagement',
             name: lang.sampleManagement,
             id: 'sampleManagement'
         });
-        if(hasRightToPerformPlantAction(appState, part, 'cycle', "add")){
+        if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "add")){
             samplesNavList.push({
                 url: url + 'recordSamples',
                 name: lang.recordSamples,
                 id: 'recordSamples'
             });
         }
-        if(hasRightToPerformPlantAction(appState, part, 'cycle', "add")){
+        if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "add")){
             samplesNavList.push({
                 url: url + 'import',
                 name: lang.importSamples,
@@ -381,12 +381,12 @@ export function getCorrelationSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState,parts, plants,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
     let correlationNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
         correlationNavList = [{
             url: url + 'correlationTrendChart',
             name: lang.correlationTrendChart,
@@ -416,11 +416,11 @@ export function getPartSettingSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState,parts, plants,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let partSettingNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'model', "modify")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "modify")){
         partSettingNavList.push({
             url: url + 'partGroupInfo',
             name: lang.basicInfo,
@@ -428,7 +428,7 @@ export function getPartSettingSubNav(data){
         });
     }
 
-    if(hasRightToPerformPlantAction(appState, part, 'alarmRule', "manage")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'alarmRule', "manage")){
         partSettingNavList.push({
             url: url + 'alarmSetting',
             name: lang.alarmSetting,
@@ -436,7 +436,7 @@ export function getPartSettingSubNav(data){
         });
     }
 
-    if(hasRightToPerformPlantAction(appState, part, 'dimension', "manage")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'dimension', "manage")){
         partSettingNavList.push({
             url: url + 'monitoringManagement',
             name: lang.monitoringManagement,
@@ -455,16 +455,15 @@ export function getPartSettingSubNav(data){
 }
 
 export function getPartsSubNav(data) {
-    console.log(data)
     if(!data){
         return [];
     }
-    const {appState,parts,partId,url,lang} = data;
+    const {appState,parts, plants,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
     let partsNavList = [];
-    if(hasRightToPerformPlantAction(appState, part, 'model', "view")){
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
         partsNavList = [{
             id: 'reports',
             url: isLite ? "" : url + 'reports',
@@ -642,7 +641,7 @@ export function hasRightToAccessSupplierFactory(appState) {
     return true;
 }
 
-export function hasRightToPerformPlantAction(appState, part, resourceType, action) {
+export function hasRightToPerformPlantAction(appState, plants, part, resourceType, action) {
     if (isAdminUser(appState)) {
         return true;
     }
@@ -651,9 +650,26 @@ export function hasRightToPerformPlantAction(appState, part, resourceType, actio
         return false;
     }
 
-    var accessRights = appState.currentUser.accessRights;
+    var plantIdOfPart = part.get('plantId');
+    // 用户只能编辑自己所在工厂的报告
+    if (resourceType == "report" && action == "modify") {
+        var plantOfUser = _.find(appState.currentUser.plants, (item) => item.id == plantIdOfPart);
+        console.log(plantOfUser)
+        if (!plantOfUser) {
+            return false;
+        }
+    }
 
-    var plantCategory = "motorFactory";
+    var accessRights = appState.currentUser.accessRights;
+    var plantOfPart = plants.getById(plantIdOfPart);
+    if (!plantOfPart) {
+        return false;
+    }
+    var plantCategory = plantOfPart.get("category");
+    if (!plantCategory) {
+        plantCategory = "motorFactory";
+    }
+
     var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
     if (!accessRight) {
         return false;
@@ -751,20 +767,20 @@ export function hasRelatedPermission(appState) {
     return isAdmin || sysPermission['DeviceMonitoring'] === 1;
 }
 
-export function hasPermissionOfSampleManagement(appState, part) {
-    return hasRightToPerformPlantAction(appState, part, "sample", "delete");
+export function hasPermissionOfSampleManagement(appState, plants, part) {
+    return hasRightToPerformPlantAction(appState, plants, part, "sample", "delete");
 }
 
-export function hasPermissionOfEventManagement(appState, part) {
-    return hasRightToPerformPlantAction(appState, part, "event", "view");
+export function hasPermissionOfEventManagement(appState, plants, part) {
+    return hasRightToPerformPlantAction(appState, plants, part, "event", "view");
 }
 
-export function hasPermissionOfDimensionManagement(appState, part) {
-    return hasRightToPerformPlantAction(appState, part, "dimension", "manage");
+export function hasPermissionOfDimensionManagement(appState, plants, part) {
+    return hasRightToPerformPlantAction(appState, plants, part, "dimension", "manage");
 }
 
-export function hasPermissionOfTemplateManagement(appState, part) {
-    return hasRightToPerformPlantAction(appState, part, "report", "add");
+export function hasPermissionOfTemplateManagement(appState, plants, part) {
+    return hasRightToPerformPlantAction(appState, plants, part, "report", "add");
 }
 
 export function hasPermission(appState, part, type) {

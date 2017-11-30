@@ -34,13 +34,13 @@ class ReportListPage extends Component {
     }
 
     render(){
-        const { lang, reportTemplates, appState, parts } = this.props;
+        const { lang, reportTemplates, appState, plants, parts } = this.props;
         const { partId, regionId } = this.props.params;
         const { settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, 
                 ArchiveStrategySettingModal, importReportModal } = this.state;
 
         const part = partId && parts.getById(partId);
-        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
 
         return (
             <div className="v-scroll-container">
@@ -64,7 +64,7 @@ class ReportListPage extends Component {
                                         <div className="v-report-template-item" key={item.get('id')}>
                                             <div className="v-template-btn-menu">
                                                 {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "delete") ?
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "delete") ?
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.deleteReport}>
                                                             <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
@@ -75,7 +75,7 @@ class ReportListPage extends Component {
                                                     : null
                                                 }
                                                 {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "modify") &&
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "modify") &&
                                                     !item.get('checkoutById') || (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.editReport}>
@@ -87,7 +87,7 @@ class ReportListPage extends Component {
                                                     : null
                                                 }
                                                 {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "report", "setting") ?
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "setting") ?
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.setArchivesStrategy}>
                                                             <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
@@ -98,7 +98,7 @@ class ReportListPage extends Component {
                                                     : null
                                                 }
                                                 {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, part, "reportArchive", "view") ?
+                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "reportArchive", "view") ?
                                                     <div className="v-template-btn-menu-item">
                                                         <Tooltip placement="top" title={lang.archivedReport}>
                                                             <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
@@ -353,6 +353,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'parts',
+        'plants',
         'reportTemplates'
     ],
     actionProps: [

@@ -28,7 +28,7 @@ class ActivityManagementPage extends Component {
     }
 
     render(){
-        const { lang, appState, parts } = this.props;
+        const { lang, appState, parts, plants } = this.props;
         const { activities, activity, activityFormVisible, comparisonVisible, isLoadingFlag } = this.state;
         if(isLoadingFlag){
             return (
@@ -39,7 +39,7 @@ class ActivityManagementPage extends Component {
         }
         const {partId,regionId} = this.props.params;
         const part = partId && parts.getById(partId);
-        const hasEventManagementPermission = part && webtopUtility.hasPermissionOfEventManagement(appState,part);
+        const hasEventManagementPermission = part && webtopUtility.hasPermissionOfEventManagement(appState, plants, part);
 
         let activitiesTableData = [];
         activities.forEach(activity => {
@@ -253,7 +253,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'parts'
+        'parts',
+        'plants'
     ],
     actionProps: [
         'setError',

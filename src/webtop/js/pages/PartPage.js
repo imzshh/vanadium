@@ -109,9 +109,9 @@ class PartPage extends Component {
     }
 
     changePartIdInLocationUrl(id){
-        const { routes, parts, appState, lang } = this.props;
+        const { routes, parts, plants, appState, lang } = this.props;
         let url = `/parts/${id}`;
-        const navList = webtop.getPartsSubNav({appState,parts,partId:id,url: url + '/',lang});
+        const navList = webtop.getPartsSubNav({appState,parts, plants,partId:id,url: url + '/',lang});
         if(routes){
             if(routes.length == 2){
                 if(navList && navList.length){
@@ -183,6 +183,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'models',
         'parts',
+        'plants',
         'regions'
     ],
     actionProps: [

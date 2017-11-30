@@ -28,7 +28,7 @@ class ArchivedReportListModal extends Component {
     }
 
     render(){
-        const {lang, visible, targetType, onOpen, state, appState, parts} = this.props;
+        const {lang, visible, targetType, onOpen, state, appState, plants, parts} = this.props;
         const {pageNum, totalCount, pageSize, isLoading, reportArchives} = this.state;
 
         const pagination = {
@@ -58,7 +58,7 @@ class ArchivedReportListModal extends Component {
             }
         }];
 
-        if(webtopUtility.hasRightToPerformPlantAction(appState, part, "reportArchive", "approve") &&
+        if(webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "reportArchive", "approve") &&
             !(state != null)){
             columns.push({ 
                 title: lang.operation,
@@ -175,6 +175,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'parts',
+        'plants'
     ],
     actionProps: [
         'setError'

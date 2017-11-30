@@ -81,7 +81,7 @@ class PartGroupInformationPage extends Component {
                         </Form.Item>
                     </Form>
                     {
-                        webtopUtility.hasRightToPerformPlantAction(appState, part, "model", "delete") ?
+                        webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "model", "delete") ?
                         <div className="v-delete-part">
                             <label className="v-delete-part-title">{lang.deletePart}</label>
                             <p>
