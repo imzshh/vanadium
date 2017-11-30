@@ -85,6 +85,7 @@ class DimensionBarChart extends Component {
                 <XAxis dataKey='name' tick={<XAxisTick/>} height={20} interval={interval} tickSize={2} 
                         axisLine={{stroke: blackColor, strokeWidth: lineWidth}} tickLine={{stroke: blackColor, strokeWidth: lineWidth}} />
                 <YAxis domain={[minValue,maxValue]} tick={<YAxisTick/>} width={20} tickSize={2} interval={0}
+                        ticks={[maxValue,specUpper,centerLine,specLower,minValue]}
                         axisLine={{stroke: blackColor, strokeWidth: lineWidth}} tickLine={{stroke: blackColor, strokeWidth: lineWidth}} />
                 {isTooltip && <Tooltip wrapperStyle={{top: -30}} content={<CustomTooltip title={lang.overTolerance}/>}/>}
                 {maxValue && <ReferenceLine y={maxValue} stroke={blackColor} strokeWidth={lineWidth}/>}
