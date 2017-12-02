@@ -58,16 +58,14 @@ class SampleInfoTable extends Component {
         let sampleFourteen = '';
         if(dataSource){
             const { dimensions, cycles } = dataSource;
-            const cycleMap = this.getCycleMap(cycles);
             const { modelId, metrics } = dimensions && dimensions[0] || {};
-            const partObj = this.getObjectOfParts();
             if(modelId){
-                const { code, description } = partObj['part_'+modelId] || {};
-                partName = description;
-                partNo = code;
 
                 const part = parts && parts.find(item => item.get('id') == modelId);
                 if(part){
+                    partName = part.get('description');
+                    partNo = part.get('code');
+
                     const projectId = part.get('projectId');
                     const project = projects && projectId && projects.find(item => item.get('id') == projectId);
                     modelName = project ? project.get('name') : '';
@@ -77,15 +75,17 @@ class SampleInfoTable extends Component {
                     plantName = plant ? plant.get('name') : '';
                 }
             }
-            if(metrics){
-                metrics.forEach((metric,index) => {
-                    const { time } = metric;
-                    const cycle = cycleMap[metric.cycleId];
-                    const code = cycle && cycle.code;
-                    const dateTime = time ? DateTime.parse(time).toString() : time;
+            if(cycles){
+                const cyclesLength = cycles.length;
+                cycles.forEach((cycle,index) => {
+                    const { finishedAt, code } = cycle;
+                    const dateTime = finishedAt && DateTime.parse(finishedAt).toString();
                     if(index == 0){
                         timeFrom = dateTime;
-                    }else if(index == metrics.length - 1){
+                        if(cyclesLength - 1 === 0){
+                            timeTo = dateTime;
+                        }
+                    }else if(index == cyclesLength - 1){
                         timeTo = dateTime;
                     }
                     switch (index){
@@ -158,10 +158,10 @@ class SampleInfoTable extends Component {
                             Model: {modelName}
                         </td>
                         <td className="v-column-third">
-                                Part No: {partNo}
+                            Part No: {partNo}
                         </td>
                         <td className="v-column-fourth">
-                            Client: {client || '\<n/a\>'}
+                            From: {timeFrom}
                         </td>
                         <td rowSpan={3} className="v-column-fifth">
                             <ul className="v-dimension-info-list">
@@ -194,15 +194,15 @@ class SampleInfoTable extends Component {
                             Part name: {partName}
                         </td>
                         <td>
-                            Operator: {operator || '\<n/a\>'}
+                            To: {timeTo}
                         </td>
                     </tr>
                     <tr className="v-sample-info-table-tr">
                         <td>
-                            From: {timeFrom}
+                            Client: {client || '\<n/a\>'}
                         </td>
                         <td>
-                            To: {timeTo}
+                            Operator: {operator || '\<n/a\>'}
                         </td>
                         <td className="v-table-td-center">
                             Page: {pageNum} of {total}
@@ -296,26 +296,6 @@ class SampleInfoTable extends Component {
                 this.listenImageLoaded();
             }
         }
-    }
-
-    getObjectOfParts(){
-        const {parts} = this.props;
-        const partObj = {};
-        parts && parts.forEach(part => {
-            partObj['part_'+part.get('id')] = {
-                code: part.get('code'),
-                description: part.get('description')
-            };
-        });
-        return partObj;
-    }
-
-    getCycleMap(cycles){
-        const cycleMap = {};
-        cycles && cycles.forEach(cycle => {
-            cycleMap[cycle.id] = cycle;
-        });
-        return cycleMap;
     }
 
     listenImageLoaded(){
