@@ -1153,7 +1153,7 @@ export function setCIIChart(chartData,chartSet) {
             let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
             xAxis.push(date);
             let ciiValue =  '';
-            if (ciiStatistic.value) {
+            if (typeUtility.isNumber(ciiStatistic.value)) {
                 ciiValue = ciiStatistic.value.toFixed(2) * 1;
             }
             let colorVal = webtopUtility.getGreenColor();

@@ -31,7 +31,7 @@ class YAxisTick extends Component {
     };
 
     let value = payload && payload.value;
-    if(payload && payload.value != null && typeUtility.isNumber(payload.value)){
+    if(payload && typeUtility.isNumber(payload.value)){
         value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
     }
 
@@ -151,7 +151,7 @@ class DimensionBarChart extends Component {
                                 barColor = webtopUtility.getGrayColor();
                             }
                             let xValue = value;
-                            if(value != null && typeUtility.isNumber(value)){
+                            if(typeUtility.isNumber(value)){
                                 xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
                             }
                             cyclesJSON[metric.cycleId] = {
@@ -165,7 +165,7 @@ class DimensionBarChart extends Component {
                             };
                         }else{
                             let xValue = value;
-                            if(value != null && typeUtility.isNumber(value)){
+                            if(typeUtility.isNumber(value)){
                                 xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
                             }
                             cyclesJSON[metric.cycleId] = {
