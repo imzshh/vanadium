@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
+import * as typeUtility from '../utilities/typeUtility';
 import DateTime from '../utilities/DateTime';
 
 class CIIChart extends Component {
@@ -67,7 +68,7 @@ class CIIChart extends Component {
                 let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
                 xAxis.push(date);
                 let ciiValue =  '';
-                if (ciiStatistic.value) {
+                if (typeUtility.isNumber(ciiStatistic.value)) {
                     ciiValue = ciiStatistic.value.toFixed(2);
                 }
                 let colorVal = webtop.getGreenColor();
