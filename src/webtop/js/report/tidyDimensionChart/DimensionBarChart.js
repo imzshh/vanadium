@@ -30,8 +30,8 @@ class YAxisTick extends Component {
         fontFamily: 'Arial',
     };
 
-    let value = payload.value;
-    if(payload.value != null && typeUtility.isNumber(payload.value)){
+    let value = payload && payload.value;
+    if(payload && payload.value != null && typeUtility.isNumber(payload.value)){
         value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
     }
 
