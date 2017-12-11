@@ -2,6 +2,7 @@ import React, {Component} from 'react';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import { BarChart, XAxis, YAxis, Tooltip, Bar, Label,Line, Text, Cell, ReferenceLine, CartesianAxis } from 'recharts';
 
 class XAxisTick extends Component {
@@ -29,7 +30,10 @@ class YAxisTick extends Component {
         fontFamily: 'Arial',
     };
 
-    const value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
+    let value = payload.value;
+    if(payload.value != null && typeUtility.isNumber(payload.value)){
+        value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
+    }
 
    	return (
     	<g transform={`translate(${x-2},${y})`}>
@@ -146,7 +150,10 @@ class DimensionBarChart extends Component {
                             if(metric.flag == 4 || metric.flag == 8){
                                 barColor = webtopUtility.getGrayColor();
                             }
-                            const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            let xValue = value;
+                            if(value != null && typeUtility.isNumber(value)){
+                                xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            }
                             cyclesJSON[metric.cycleId] = {
                                 data: {
                                     name: xValue,
@@ -157,7 +164,10 @@ class DimensionBarChart extends Component {
                                 barColor: barColor
                             };
                         }else{
-                            const xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            let xValue = value;
+                            if(value != null && typeUtility.isNumber(value)){
+                                xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
+                            }
                             cyclesJSON[metric.cycleId] = {
                                 data: {
                                     name: xValue,
