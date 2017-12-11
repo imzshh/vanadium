@@ -1,4 +1,5 @@
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -81,25 +82,25 @@ class PartSummaryControl extends Component {
                 return null;
             }
             let content = <div>
-                <p>{titleObj.firstTitle}：{value ? ((inSpec/value)*100).toFixed(2) + '%' : ''}</p>
-                <p>{titleObj.secondTitle}：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
-                <p>{titleObj.thirdTitle}：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
+                <p>{titleObj.firstTitle}：{value ? objectUtility.toFixed((inSpec * 100 / value),2) + '%' : ''}</p>
+                <p>{titleObj.secondTitle}：{value ? objectUtility.toFixed((betweenRejectAndSpec * 100 / value),2) + '%' : ''}</p>
+                <p>{titleObj.thirdTitle}：{value ? objectUtility.toFixed((overReject * 100 / value),2) + '%' : ''}</p>
             </div>;
             const firstLi = {
                 display: 'inline-block',
-                width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
+                width: value ? objectUtility.toFixed((inSpec * 100 / value),2) + '%' : '',
                 height: '10px',
                 backgroundColor: webtop.getGreenColor()
             };
             const secondLi = {
                 display: 'inline-block',
-                width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
+                width: value ? objectUtility.toFixed((betweenRejectAndSpec * 100 / value),2) + '%' : '',
                 height: '10px',
                 backgroundColor: webtop.getYellowColor()
             };
             const thirdLi = {
                 display: 'inline-block',
-                width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
+                width: value ? objectUtility.toFixed((overReject * 100 / value),2) + '%' : '',
                 height: '10px',
                 backgroundColor: webtop.getRedColor()
             };

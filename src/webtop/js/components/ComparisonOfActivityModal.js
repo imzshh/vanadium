@@ -412,12 +412,12 @@ class ComparisonOfActivityModal extends Component {
                 };
                 list.forEach(val => {
                     if(val == 'amount'){
-                        obj[val + 'Before'] = comparison.before[val] ? parseFloat(comparison.before[val]).toFixed(2) : '';
-                        obj[val + 'After'] = comparison.after[val] ? parseFloat(comparison.after[val]).toFixed(2) : '';
+                        obj[val + 'Before'] = comparison.before[val] ? objectUtility.toFixed(comparison.before[val],2) : '';
+                        obj[val + 'After'] = comparison.after[val] ? objectUtility.toFixed(comparison.after[val],2) : '';
                     }else{
-                        obj[val + 'Before'] = comparison.before[val] ? parseFloat(comparison.before[val]).toFixed(2) : '';
-                        obj[val + 'After'] = comparison.after[val] ? parseFloat(comparison.after[val]).toFixed(2) : '';
-                        obj[val + 'Diff'] = comparison.diff[val] ? parseFloat(comparison.diff[val]).toFixed(2) : '';
+                        obj[val + 'Before'] = comparison.before[val] ? objectUtility.toFixed(comparison.before[val],2) : '';
+                        obj[val + 'After'] = comparison.after[val] ? objectUtility.toFixed(comparison.after[val],2) : '';
+                        obj[val + 'Diff'] = comparison.diff[val] ? objectUtility.toFixed(comparison.diff[val],2) : '';
                     }
                 });
                 dataSource.push(obj);

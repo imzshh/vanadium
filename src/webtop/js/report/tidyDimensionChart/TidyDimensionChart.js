@@ -76,8 +76,8 @@ class DimensionChart extends Component {
                     toleranceJson[item.code] = item.value;
                 });
             }
-            rangeValue = range ? range.toFixed(2) : '-';
-            meanValue = average ? average.toFixed(2) : '-';
+            rangeValue = range ? objectUtility.toFixed(range,2) : '-';
+            meanValue = average ? objectUtility.toFixed(average,2) : '-';
             specUpper = toleranceJson.SpecUpper != null ? toleranceJson.SpecUpper > 0 ? '+' + toleranceJson.SpecUpper : toleranceJson.SpecUpper : '-';
             specLower = toleranceJson.SpecLower != null ? toleranceJson.SpecLower > 0 ? '+' + toleranceJson.SpecLower : toleranceJson.SpecLower : '-';
         }

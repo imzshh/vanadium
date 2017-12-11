@@ -81,7 +81,7 @@ class ParetoChart extends Component {
             let totalCount = dataPointList.length, index = 0;
             dataPointList.forEach(item => {
                 if(item.value != null){
-                    let value = parseFloat(item.value).toFixed(2);
+                    let value = objectUtility.toFixed(item.value,2);
                     notNullValues.push(value);
                 }
             });
@@ -91,7 +91,7 @@ class ParetoChart extends Component {
             }
             let splitIndex = Math.round(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
-                let value = parseFloat(data.value).toFixed(2);
+                let value = objectUtility.toFixed(data.value,2);
                 yLowBaseLineValue.push(-baseLineValue);
                 yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);

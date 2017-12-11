@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import {Card,Spin} from 'antd';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -119,14 +120,14 @@ class ControlChart extends Component {
         let hasBottomData = false;
         if(chartData && chartData.length){
             let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
-            const lowerLimitTopValue = chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit;
-            const upperLimitTopValue = chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit;
+            const lowerLimitTopValue = chartData[0].lowerLimit ? objectUtility.toFixed(chartData[0].lowerLimit,2) : chartData[0].lowerLimit;
+            const upperLimitTopValue = chartData[0].upperLimit ? objectUtility.toFixed(chartData[0].upperLimit,2) : chartData[0].upperLimit;
             topSubGroups = chartData[0].subGroups;
             topTitle = chartData[0].controlChartMode;
             topSubGroups.forEach(group => {
                 let xName = lang.subGroupCode + ":" + group.name;
                 topSubGroupCode.push(xName);
-                topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
+                topCenter.push(tCenter ? objectUtility.toFixed(tCenter,2) : tCenter);
                 topLowerLimit.push(lowerLimitTopValue);
                 topUpperLimit.push(upperLimitTopValue);
                 let topColor = webtop.getGreenColor();
@@ -145,25 +146,25 @@ class ControlChart extends Component {
                     topMax = Math.max(topMax,tValue);
                 }
                 hasTopData = true;
-                yTopAxis.push({value:tValue ? parseFloat(tValue).toFixed(2) : tValue, itemStyle: {normal: {color: topColor}}});
+                yTopAxis.push({value:tValue ? objectUtility.toFixed(tValue,2) : tValue, itemStyle: {normal: {color: topColor}}});
             });
             if(topMax - tCenter >= tCenter - topMin){
-                topMin = (2*tCenter - topMax - 0.1).toFixed(2);
-                topMax = (topMax + 0.1).toFixed(2);
+                topMin = objectUtility.toFixed(2*tCenter - topMax - 0.1,2);
+                topMax = objectUtility.toFixed(topMax + 0.1,2);
             }else{
-                topMax = (2*tCenter - topMin + 0.1).toFixed(2);
-                topMin = (topMin - 0.1).toFixed(2);
+                topMax = objectUtility.toFixed(2*tCenter - topMin + 0.1,2);
+                topMin = objectUtility.toFixed(topMin - 0.1,2);
             }
 
             bottomSubGroups = chartData[1].subGroups;
             bottomTitle = chartData[1].controlChartMode;
             let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
-            const lowerLimitBottomValue = chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit;
-            const upperLimitBottomValue = chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit;
+            const lowerLimitBottomValue = chartData[1].lowerLimit ? objectUtility.toFixed(chartData[1].lowerLimit,2) : chartData[1].lowerLimit;
+            const upperLimitBottomValue = chartData[1].upperLimit ? objectUtility.toFixed(chartData[1].upperLimit,2) : chartData[1].upperLimit;
             bottomSubGroups.forEach(group => {
                 let xname = lang.subGroupCode + ":" + group.name;
                 bottomSubGroupCode.push(xname);
-                bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
+                bottomCenter.push(bCenter ? objectUtility.toFixed(bCenter,2) : bCenter);
                 bottomLowerLimit.push(lowerLimitBottomValue);
                 bottomUpperLimit.push(upperLimitBottomValue);
                 let bottomColor = webtop.getGreenColor();
@@ -182,14 +183,14 @@ class ControlChart extends Component {
                     bottomMax = Math.max(bottomMax,bValue);
                 }
                 hasBottomData = true;
-                yBottomAxis.push({value:bValue ? parseFloat(bValue).toFixed(2) : bValue, itemStyle: {normal: {color: bottomColor}}});
+                yBottomAxis.push({value:bValue ? objectUtility.toFixed(bValue,2) : bValue, itemStyle: {normal: {color: bottomColor}}});
             });
             if(bottomMax - bCenter >= bCenter - bottomMin){
-                bottomMin = (2*bCenter - bottomMax - 0.1).toFixed(2);
-                bottomMax = (bottomMax + 0.1).toFixed(2);
+                bottomMin = objectUtility.toFixed(2*bCenter - bottomMax - 0.1,2);
+                bottomMax = objectUtility.toFixed(bottomMax + 0.1,2);
             }else{
-                bottomMax = (2*bCenter - bottomMin + 0.1).toFixed(2);
-                bottomMin = (bottomMin - 0.1).toFixed(2);
+                bottomMax = objectUtility.toFixed(2*bCenter - bottomMin + 0.1,2);
+                bottomMin = objectUtility.toFixed(bottomMin - 0.1,2);
             }
         }
 

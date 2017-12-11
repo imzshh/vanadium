@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
+import * as objectUtility from '../../utilities/objectUtility';
 
 import FontSizeControl from '../FontSizeControl';
 import { Input } from "antd";
@@ -224,10 +225,10 @@ class ProductQualityTable extends Component {
                 description: dimension.description,
                 reject: 0,
                 spec: 0,
-                maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
-                minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
-                average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
-                sixSigma: statistic.sixSigma ? parseFloat(statistic.sixSigma).toFixed(2) : statistic.sixSigma
+                maximal: statistic.maximal ? objectUtility.toFixed(statistic.maximal,2) : statistic.maximal,
+                minimal: statistic.minimal ? objectUtility.toFixed(statistic.minimal,2) : statistic.minimal,
+                average: statistic.average ? objectUtility.toFixed(statistic.average,2) : statistic.average,
+                sixSigma: statistic.sixSigma ? objectUtility.toFixed(statistic.sixSigma,2) : statistic.sixSigma
             };
             let usValue = null,lsValue = null;
             tolerances.forEach(tolerance => {

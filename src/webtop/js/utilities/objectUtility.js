@@ -416,3 +416,17 @@ export function adjustReportDataSources(dataSource,dataSources) {
     }
     return newDataSources;
 }
+
+export function toFixed(num,precision = 2){
+    if(typeUtility.isNumber(num)){
+        !num && (num = 0);
+        return num.toFixed(precision);
+    }else if(typeUtility.isString(num)){
+        num = parseFloat(num);
+        !num && (num = 0);
+        return num.toFixed(precision);
+    }else{
+        num = 0;
+        return num.toFixed(precision);
+    }
+}

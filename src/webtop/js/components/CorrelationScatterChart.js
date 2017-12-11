@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 
@@ -152,8 +153,8 @@ class CorrelationScatterChart extends Component {
             xAxis: [
                 {
                     type: 'value',
-                    min: (minValueX ? minValueX - 0.1 : -0.1).toFixed(1),
-                    max: (maxValueX + 0.1).toFixed(1),
+                    min: objectUtility.toFixed(minValueX ? minValueX - 0.1 : -0.1,1),
+                    max: objectUtility.toFixed(maxValueX + 0.1,1),
                     data: xAxis,
                     boundaryGap: true
                 }
@@ -161,8 +162,8 @@ class CorrelationScatterChart extends Component {
             yAxis: [
                 {
                     type: 'value',
-                    min: (minValueY ? minValueY - 0.1 : -0.1).toFixed(1),
-                    max: (maxValueY + 0.1).toFixed(1),
+                    min: objectUtility.toFixed(minValueY ? minValueY - 0.1 : -0.1,1),
+                    max: objectUtility.toFixed(maxValueY + 0.1,1),
                     boundaryGap: true
                 }
             ],

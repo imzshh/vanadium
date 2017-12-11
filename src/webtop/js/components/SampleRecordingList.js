@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/4/17.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Form,message,Input,DatePicker,Spin} from 'antd';
@@ -55,7 +56,7 @@ class SampleItem extends Component {
         let deviation = null;
         const nominal = feature.get('nominal');
         if(actual != null && nominal != null){
-            deviation = (actual - nominal).toFixed(2);
+            deviation = objectUtility.toFixed(actual - nominal,2);
         }
         let color = webtopUtility.getGreenColor();
         if(deviation != null){

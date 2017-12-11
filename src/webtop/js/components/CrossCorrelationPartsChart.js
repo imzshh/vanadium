@@ -2,6 +2,7 @@
  * Created by idas on 2016/8/9.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
@@ -147,13 +148,13 @@ class CrossCorrelationPartsChart extends Component {
         if(chartType == 'scatter'){
             optionXAxis.show = true;
             optionXAxis.type = 'value';
-            optionXAxis.min = (minValueX ? minValueX - 0.1 : -0.1).toFixed(1);
-            optionXAxis.max = (maxValueX + 0.1).toFixed(1);
+            optionXAxis.min = objectUtility.toFixed(minValueX ? minValueX - 0.1 : -0.1,1);
+            optionXAxis.max = objectUtility.toFixed(maxValueX + 0.1,1);
         }
         const optionYAxis = {
             type: 'value',
-            min: (minValueY ? minValueY - 0.1 : -0.1).toFixed(1),
-            max: (maxValueY + 0.1).toFixed(1)
+            min: objectUtility.toFixed(minValueY ? minValueY - 0.1 : -0.1,1),
+            max: objectUtility.toFixed(maxValueY + 0.1,1)
         };
    
         const option = {

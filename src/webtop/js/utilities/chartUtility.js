@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/4/21.
  */
 import * as jsonUtility from './jsonUtility';
+import * as objectUtility from './objectUtility';
 import * as typeUtility from './typeUtility';
 import * as webtopUtility from './webtopUtility';
 import DateTime from './DateTime';
@@ -255,17 +256,17 @@ export function setMetricChart(chartData,chartSet,activities){
                 minValue = toleranceValue.minValue;
             }
             let ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
-            ut = ut && ut.toFixed(2) * 1;
+            ut = ut && objectUtility.toFixed(ut,2) * 1;
             let lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
-            lt = lt && lt.toFixed(2) * 1;
+            lt = lt && objectUtility.toFixed(lt,2) * 1;
             let us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
-            us = us && us.toFixed(2) * 1;
+            us = us && objectUtility.toFixed(us,2) * 1;
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
-            ls = ls && ls.toFixed(2) * 1;
+            ls = ls && objectUtility.toFixed(ls,2) * 1;
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
-            ur = ur && ur.toFixed(2) * 1;
+            ur = ur && objectUtility.toFixed(ur,2) * 1;
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
-            lr = lr && lr.toFixed(2) * 1;
+            lr = lr && objectUtility.toFixed(lr,2) * 1;
             if(isShowActivities){
                 activityList = parseDimensionActivities(activities,metrics,cycleJson);
             }
@@ -412,8 +413,8 @@ export function setMetricChart(chartData,chartSet,activities){
                     }
                 }
             });
-            maxValue = (maxValue + 0.1).toFixed(2);
-            minValue = (minValue - 0.1).toFixed(2);
+            maxValue = maxValue != null ? objectUtility.toFixed(maxValue + 0.1,2) : 0.10;
+            minValue =  minValue != null ? objectUtility.toFixed(minValue - 0.1,2) : -0.10;
             if(isShowActivities && activityList){
                 activityList.forEach(activity => {
                     const {occurredAt,title} = activity;
@@ -607,8 +608,8 @@ export function setDimensionChart(chartData,chartSet){
                     }
                 }
             });
-            maxValue = (maxValue + 0.1).toFixed(2);
-            minValue = (minValue - 0.1).toFixed(2);
+            maxValue = maxValue != null ? objectUtility.toFixed(maxValue + 0.1,2) : 0.10;
+            minValue = minValue != null ? objectUtility.toFixed(minValue - 0.1,2) : -0.10;
             const dataLength = xAxis.length;
             if(dataLength < 14){
                 for(let i=0; i < 14 - dataLength; i++){
@@ -973,15 +974,15 @@ export function setControlChart(chartData,chartSet) {
         topSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
             topSubGroupCode.push(xName);
-            topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
-            topLowerLimit.push(chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit);
-            topUpperLimit.push(chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit);
+            topCenter.push(tCenter ? objectUtility.toFixed(tCenter,2) : tCenter);
+            topLowerLimit.push(chartData[0].lowerLimit ? objectUtility.toFixed(chartData[0].lowerLimit,2) : chartData[0].lowerLimit);
+            topUpperLimit.push(chartData[0].upperLimit ? objectUtility.toFixed(chartData[0].upperLimit,2) : chartData[0].upperLimit);
             let topColor = webtopUtility.getGreenColor();
             if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                 topColor = webtopUtility.getRedColor();
             }
             hasTopData = true;
-            yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
+            yTopAxis.push({value:group.value ? objectUtility.toFixed(group.value,2) : group.value, itemStyle: {normal: {color: topColor}}});
         });
 
         bottomSubGroups = chartData[1].subGroups;
@@ -995,15 +996,15 @@ export function setControlChart(chartData,chartSet) {
         bottomSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
             bottomSubGroupCode.push(xName);
-            bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
-            bottomLowerLimit.push(chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit);
-            bottomUpperLimit.push(chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit);
+            bottomCenter.push(bCenter ? objectUtility.toFixed(bCenter,2) : bCenter);
+            bottomLowerLimit.push(chartData[1].lowerLimit ? objectUtility.toFixed(chartData[1].lowerLimit,2) : chartData[1].lowerLimit);
+            bottomUpperLimit.push(chartData[1].upperLimit ? objectUtility.toFixed(chartData[1].upperLimit,2) : chartData[1].upperLimit);
             let bottomColor = webtopUtility.getGreenColor();
             if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                 bottomColor = webtopUtility.getRedColor();
             }
             hasBottomData = true;
-            yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
+            yBottomAxis.push({value:group.value ? objectUtility.toFixed(group.value,2) : group.value, itemStyle: {normal: {color: bottomColor}}});
         });
     }
 
@@ -1152,10 +1153,8 @@ export function setCIIChart(chartData,chartSet) {
         chartData.forEach(ciiStatistic=> {
             let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
             xAxis.push(date);
-            let ciiValue =  '';
-            if (typeUtility.isNumber(ciiStatistic.value)) {
-                ciiValue = ciiStatistic.value.toFixed(2) * 1;
-            }
+            let ciiValue =  ciiStatistic.value ? objectUtility.toFixed(ciiStatistic.value,2) * 1 : '';
+
             let colorVal = webtopUtility.getGreenColor();
             if(ciiValue>targetLineValue){
                 colorVal = webtopUtility.getRedColor();
@@ -1339,8 +1338,8 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
         yAxis: {
             type: 'value',
             scale: true,
-            min: yMinValue != null ? yMinValue : showFormatter == 'percentage' ? 0 : -1,
-            max: yMaxValue != null ? yMaxValue : showFormatter == 'percentage' ? 100 : 1,
+            min: xAxis.length ? yMinValue : showFormatter == 'percentage' ? 0 : -1,
+            max: xAxis.length ? yMaxValue : showFormatter == 'percentage' ? 100 : 1,
             splitNumber: showFormatter == 'percentage' ? 10 : 5,
             axisLabel: {
                 formatter: showFormatter == 'percentage' ? '{value}%' : '{value}'
@@ -1458,23 +1457,23 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 let greenPercentage = total ? (greenData / total) * 100 : 0.00;
                 let yellowPercentage = total ? (yellowData / total) * 100 : 0.00;
                 yAxisGreen.push({
-                    value: total && greenData ? (greenData * 100 / total).toFixed(2) : '0.00'
+                    value: total && greenData ? objectUtility.toFixed((greenData * 100 / total),2) : '0.00'
                 });
                 yAxisYellow.push({
-                    value: total && yellowData ? (yellowData * 100 / total).toFixed(2) : '0.00'
+                    value: total && yellowData ? objectUtility.toFixed((yellowData * 100 / total),2) : '0.00'
                 });
                 yAxisRed.push({
-                    value: total && redData ? (redData * 100 / total).toFixed(2) : '0.00'
+                    value: total && redData ? objectUtility.toFixed((redData * 100 / total),2) : '0.00'
                 });
                 yAxisFuchsia.push({
-                    value: total && fuchsiaData ? (fuchsiaData * 100 / total).toFixed(2) : '0.00'
+                    value: total && fuchsiaData ? objectUtility.toFixed((fuchsiaData * 100 / total),2) : '0.00'
                 });
                 yAxisGray.push({
-                    value: total && grayData ? (grayData * 100 / total).toFixed(2) : '0.00'
+                    value: total && grayData ? objectUtility.toFixed((grayData * 100 / total),2) : '0.00'
                 });
                 
                 let label = greenPercentage + yellowPercentage;
-                barLabels.push(label ? `${label.toFixed(2)}%` : '');
+                barLabels.push(label ? `${objectUtility.toFixed(label,2)}%` : '');
             }
         }
         if (reportGroupType === "cycle") {
@@ -1499,7 +1498,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
             });
         }
         if(showFormatter == 'percentage'){
-            averagePassRateLine = sampleCount && passRateLine ? (passRateLine/sampleCount).toFixed(2) : '';
+            averagePassRateLine = sampleCount && passRateLine ? objectUtility.toFixed(passRateLine/sampleCount,2) : '';
             alarmLine = averagePassRateLine - 5 || '';
             chartData.forEach(item => {
                 averagePassRateYAxis.push(averagePassRateLine);
@@ -1811,7 +1810,7 @@ export function setParetoChart(chartData,chartSet) {
         let totalCount = dataPointList.length, index = 0;
         let splitIndex = Math.ceil(totalCount * displayLine / 100);
         dataPointList.forEach(data=> {
-            let value = parseFloat(data.value).toFixed(2);
+            let value = objectUtility.toFixed(data.value,2);
             yLowBaseLineValue.push(-baseLineValue);
             yUpBaseLineValue.push(baseLineValue);
             xAxis.push(data.key);
@@ -2068,7 +2067,7 @@ function getFeaturesAxisItem(feature){
     };
     let xValue = specifiedValueX;
     if(!useSpecifiedValueX){
-        xValue = nominalValueX && parseFloat(nominalValueX).toFixed(2);
+        xValue = nominalValueX && objectUtility.toFixed(nominalValueX,2);
         if(offsetValueX){
             if(xValue){
                 xValue = parseFloat(xValue);
@@ -2080,7 +2079,7 @@ function getFeaturesAxisItem(feature){
     }
     let yValue = specifiedValueY;
     if(!useSpecifiedValueY){
-        yValue = nominalValueY && parseFloat(nominalValueY).toFixed(2);
+        yValue = nominalValueY && objectUtility.toFixed(nominalValueY,2);
         if(offsetValueY){
             if(yValue){
                 yValue = parseFloat(yValue);
@@ -2111,9 +2110,9 @@ export function getPercentData(data){
                 if(oneIndex == twoIndex && oneIndex == threeIndex && threeIndex == twoIndex){
                     let total = oneItem + twoItem + threeItem;
                     if(total){
-                        one.push(((oneItem/total) * 100).toFixed(2));
-                        two.push(((twoItem/total) * 100).toFixed(2));
-                        three.push(((threeItem/total) * 100).toFixed(2));
+                        one.push(objectUtility.toFixed((oneItem  * 100 / total),2));
+                        two.push(objectUtility.toFixed((twoItem  * 100 / total),2));
+                        three.push(objectUtility.toFixed((threeItem  * 100 / total),2));
                     }else{
                         one.push(0.00);
                         two.push(0.00);

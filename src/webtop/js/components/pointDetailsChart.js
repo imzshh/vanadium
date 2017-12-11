@@ -3,6 +3,7 @@
  */
 import React, {Component, ProTypes} from  'react';
 import * as chartUtility from '../utilities/chartUtility';
+import * as objectUtility from '../utilities/objectUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
@@ -24,22 +25,22 @@ class PointDetailsChart extends Component {
                 if(dimension.id == pointId){
                     pointName = dimension.name;
                     const {tolerances,statistic} = dimension;
-                    average = statistic.average != null ? parseFloat(statistic.average).toFixed(2) : '-';
-                    cp = statistic.cp != null ? parseFloat(statistic.cp).toFixed(2) : '-';
-                    cpk = statistic.cpk != null ? parseFloat(statistic.cpk).toFixed(2) : '-';
-                    pp = statistic.pp != null ? parseFloat(statistic.pp).toFixed(2) : '-';
-                    ppk = statistic.ppk != null ? parseFloat(statistic.ppk).toFixed(2) : '-';
-                    sixSigma = statistic.sixSigma != null ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
-                    range = statistic.range != null ? parseFloat(statistic.range).toFixed(2) : '-';
-                    percentageInSpec = statistic.percentageInSpec != null ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
+                    average = statistic.average != null ? objectUtility.toFixed(statistic.average,2) : '-';
+                    cp = statistic.cp != null ? objectUtility.toFixed(statistic.cp,2) : '-';
+                    cpk = statistic.cpk != null ? objectUtility.toFixed(statistic.cpk,2) : '-';
+                    pp = statistic.pp != null ? objectUtility.toFixed(statistic.pp,2) : '-';
+                    ppk = statistic.ppk != null ? objectUtility.toFixed(statistic.ppk,2) : '-';
+                    sixSigma = statistic.sixSigma != null ? objectUtility.toFixed(statistic.sixSigma,2) : '-';
+                    range = statistic.range != null ? objectUtility.toFixed(statistic.range,2) : '-';
+                    percentageInSpec = statistic.percentageInSpec != null ? objectUtility.toFixed(statistic.percentageInSpec,2) : '-';
                     tolerances.forEach(tolerance => {
                         if(tolerance.value == null){
                             return;
                         }
                         if(tolerance.code == 'SpecLower'){
-                            specLower = parseFloat(tolerance.value).toFixed(2);
+                            specLower = objectUtility.toFixed(tolerance.value,2);
                         }else if(tolerance.code == 'SpecUpper'){
-                            specUpper = parseFloat(tolerance.value).toFixed(2);
+                            specUpper = objectUtility.toFixed(tolerance.value,2);
                         }else if(tolerance.code == 'CpLower'){
                             cpLower = tolerance.value;
                         }else if(tolerance.code == 'CpUpper'){
@@ -95,7 +96,7 @@ class PointDetailsChart extends Component {
                                 let lastBuildData = this.getLastBuild();
                                 if(lastBuildData){
                                     itemBackgroundColor = lastBuildData.color;
-                                    itemValue = lastBuildData.value != null ? parseFloat(lastBuildData.value).toFixed(2) : '-';
+                                    itemValue = lastBuildData.value != null ? objectUtility.toFixed(lastBuildData.value,2) : '-';
                                 }else{
                                     itemValue = '-';
                                 }
