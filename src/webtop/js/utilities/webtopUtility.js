@@ -1,5 +1,6 @@
 import Cookies from 'cookies-js';
 import _ from "lodash";
+import { debug } from 'util';
 
 const COOKIES_KEY_ACCESS_TOKEN = 'v_access_token';
 
@@ -647,6 +648,10 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
     }
 
     if (!appState.currentUser) {
+        return false;
+    }
+
+    if (!part) {
         return false;
     }
 
