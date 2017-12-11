@@ -2,6 +2,7 @@
  * Created by jianglei on 2016/4/27.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -67,10 +68,8 @@ class CIIChart extends Component {
             chartData.forEach(ciiStatistic=> {
                 let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
                 xAxis.push(date);
-                let ciiValue =  '';
-                if (typeUtility.isNumber(ciiStatistic.value)) {
-                    ciiValue = ciiStatistic.value.toFixed(2);
-                }
+                let ciiValue =  ciiStatistic.value ? objectUtility.toFixed(ciiStatistic.value,2) : "";
+
                 let colorVal = webtop.getGreenColor();
                 if(ciiValue>targetLineValue){
                     colorVal = webtop.getRedColor();

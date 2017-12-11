@@ -243,14 +243,14 @@ class SkeletonChart extends Component {
         };
         let xValue = parseFloat(feature.nominalValueX);
         if(xValue){
-            xValue = xValue.toFixed(2);
+            xValue = objectUtility.toFixed(xValue,2);
         }
         if(feature.offsetValueX){
             xValue = xValue + parseInt(feature.offsetValueX,10);
         }
         let yValue = parseFloat(feature.nominalValueY);
         if(yValue){
-            yValue = yValue.toFixed(2);
+            yValue = objectUtility.toFixed(yValue,2);
         }
         if(feature.offsetValueY){
             yValue = yValue + parseInt(feature.offsetValueY,10);

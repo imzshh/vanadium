@@ -108,7 +108,7 @@ class MakeReportPage extends Component {
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         let canvasZoomValue = 100;
         if(zoom != null){
-            canvasZoomValue = parseFloat(zoom).toFixed(1) * 100;
+            canvasZoomValue = objectUtility.toFixed(zoom,1) * 100;
         }
         const {partId} = params || {};
 

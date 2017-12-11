@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as chartUtility from '../utilities/chartUtility';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -132,8 +133,8 @@ class ComparisonOfActivityChart extends Component {
                     }
                 }
             });
-            maxValue = (maxValue + 0.1).toFixed(2);
-            minValue = (minValue - 0.1).toFixed(2);
+            maxValue = maxValue != null ? objectUtility.toFixed(maxValue + 0.1,2) : 0.10;
+            minValue = maxValue != null ? objectUtility.toFixed(minValue - 0.1,2) : -0.10;
             if(!isActivity && activity){
                 let activityDate = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
                 activitySeries.push(0);

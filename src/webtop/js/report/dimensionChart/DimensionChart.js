@@ -52,7 +52,7 @@ class DimensionChart extends Component {
             partId = modelId;
             const {average} = statistic || {};
             dimensionName = code || name;
-            meanValue = average ? average.toFixed(2) : '-';
+            meanValue = average ? objectUtility.toFixed(average,2) : '-';
             tolerances && tolerances.forEach(tolerance => {
                 if(tolerance.code == 'SpecLower' && tolerance.value != null){
                     specLowerValue = tolerance.value;
@@ -250,14 +250,14 @@ class DimensionChart extends Component {
         if(dimensions && dimensions[0]){
             const {statistic,tolerances} = dimensions[0] || {};
             const {value,color} = this.getLastDimension(dimensions[0]) || {};
-            let lastValue = value != null ? parseFloat(value).toFixed(2) : '-';
-            cpValue = statistic.cp != null ? parseFloat(statistic.cp).toFixed(2) : '-';
-            cpkValue = statistic.cpk != null ? parseFloat(statistic.cpk).toFixed(2) : '-';
-            ppValue = statistic.pp != null ? parseFloat(statistic.pp).toFixed(2) : '-';
-            ppkValue = statistic.ppk != null ? parseFloat(statistic.ppk).toFixed(2) : '-';
-            sixSigmaValue = statistic.sixSigma != null ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
-            rangeValue = statistic.range != null ? parseFloat(statistic.range).toFixed(2) : '-';
-            percentageInSpecValue = statistic.percentageInSpec != null ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
+            let lastValue = value != null ? objectUtility.toFixed(value,2) : '-';
+            cpValue = statistic.cp != null ? objectUtility.toFixed(statistic.cp,2) : '-';
+            cpkValue = statistic.cpk != null ? objectUtility.toFixed(statistic.cpk,2) : '-';
+            ppValue = statistic.pp != null ? objectUtility.toFixed(statistic.pp,2) : '-';
+            ppkValue = statistic.ppk != null ? objectUtility.toFixed(statistic.ppk,2) : '-';
+            sixSigmaValue = statistic.sixSigma != null ? objectUtility.toFixed(statistic.sixSigma,2) : '-';
+            rangeValue = statistic.range != null ? objectUtility.toFixed(statistic.range,2) : '-';
+            percentageInSpecValue = statistic.percentageInSpec != null ? objectUtility.toFixed(statistic.percentageInSpec,2) : '-';
             tolerances && tolerances.forEach(tolerance => {
                 if(tolerance.value == null){
                     return;

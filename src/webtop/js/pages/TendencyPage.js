@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
@@ -156,7 +157,7 @@ class TendencyPage extends Component {
                     name: dimension.name
                 };
                 for(key in statistic){
-                    let value = (statistic[''+ key]).toFixed(2);
+                    let value = objectUtility.toFixed(statistic[''+ key],2);
                     if(key == 'percentageInSpec'){
                         value = value + '%';
                     }else if(key == 'amount'){

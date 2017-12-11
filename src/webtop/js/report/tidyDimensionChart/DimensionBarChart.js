@@ -2,6 +2,7 @@ import React, {Component} from 'react';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as typeUtility from '../../utilities/typeUtility';
 import { BarChart, XAxis, YAxis, Tooltip, Bar, Label,Line, Text, Cell, ReferenceLine, CartesianAxis } from 'recharts';
 
@@ -31,8 +32,9 @@ class YAxisTick extends Component {
     };
 
     let value = payload && payload.value;
-    if(payload && typeUtility.isNumber(payload.value)){
-        value = payload.value > 0 ? "+" + payload.value.toFixed(2) : payload.value.toFixed(2);
+    if(payload){
+        const valueFixed = objectUtility.toFixed(payload.value);
+        value = payload.value > 0 ? "+" + valueFixed : valueFixed;
     }
 
    	return (
@@ -150,10 +152,8 @@ class DimensionBarChart extends Component {
                             if(metric.flag == 4 || metric.flag == 8){
                                 barColor = webtopUtility.getGrayColor();
                             }
-                            let xValue = value;
-                            if(typeUtility.isNumber(value)){
-                                xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
-                            }
+                            let xValue = value && value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2);
+
                             cyclesJSON[metric.cycleId] = {
                                 data: {
                                     name: xValue,
@@ -164,10 +164,8 @@ class DimensionBarChart extends Component {
                                 barColor: barColor
                             };
                         }else{
-                            let xValue = value;
-                            if(typeUtility.isNumber(value)){
-                                xValue = value && value >= 0 ? '+' + value.toFixed(2) : value.toFixed(2);
-                            }
+                            let xValue = value && value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2);
+
                             cyclesJSON[metric.cycleId] = {
                                 data: {
                                     name: xValue,
@@ -230,9 +228,9 @@ class DimensionBarChart extends Component {
             return 0;
         }
         if(value > 0 && (value - specUpper > 0)){
-            return (value - specUpper).toFixed(2);
+            return objectUtility.toFixed(value - specUpper,2);
         }else if(value < 0 && (value - specLower < 0)){
-            return (specLower - value).toFixed(2);
+            return objectUtility.toFixed(specLower - value,2);
         }else{
             return 0;
         }

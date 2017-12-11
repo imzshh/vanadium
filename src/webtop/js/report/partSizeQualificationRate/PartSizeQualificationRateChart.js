@@ -9,6 +9,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
@@ -325,14 +326,14 @@ class PartSizeQualificationRateChart extends Component {
         }
         if(average != null){
             const top = parentHeight * (100 - average)/100;
-            average = average && average.toFixed(2) || '0.00';
+            average = objectUtility.toFixed(average,2);
             $averageLineDOM.style.top = `${top}px`;
             $averageLineDOM.style.color = webtopUtility.getBlackColor();
             $averageLineDOM.innerHTML = showFormatter == "percentage" ? `${average}%` : average;
         }
         if(alarm != null){
             const top = parentHeight * (100 - alarm)/100;
-            alarm = alarm && alarm.toFixed(2) || '0.00';
+            alarm = objectUtility.toFixed(alarm,2);
             $alarmLineDOM.style.top = `${top}px`;
             $alarmLineDOM.style.color = webtopUtility.getBlackColor();
             $alarmLineDOM.innerHTML = showFormatter == "percentage" ? `${alarm}%` : alarm;

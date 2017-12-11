@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import { Link } from 'react-router';
 import * as apiUtility from "../utilities/apiUtility";
+import * as objectUtility from "../utilities/objectUtility";
 import * as reduxUtility from "../utilities/reduxUtility";
 
 import {Table,Spin,Input,message} from 'antd';
@@ -244,7 +245,7 @@ class MonitoringManagementTable extends Component {
         let tolerances = dimension.get('tolerances') || [];
         tolerances.forEach(tolerance => {
             if(tolerance.get('value') || tolerance.get('value') === 0){
-                obj[tolerance.get('code')] = parseFloat(tolerance.get('value')).toFixed(2);
+                obj[tolerance.get('code')] = objectUtility.toFixed(tolerance.get('value'),2);
             }else{
                 obj[tolerance.get('code')] = '';
             }

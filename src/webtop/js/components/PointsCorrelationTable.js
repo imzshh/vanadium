@@ -6,6 +6,8 @@ import {
     Table
 } from 'antd';
 
+import * as objectUtility from "../utilities/objectUtility";
+
 class PointsCorrelationTable extends Component {
 
     render (){
@@ -31,7 +33,6 @@ class PointsCorrelationTable extends Component {
             columns: columns,
             scroll: {x:xValue,y: bodyStyle.height},
             dataSource: [],
-            scroll: {x:xValue},
             bodyStyle: bodyStyle
         };
         if(dataSource && dataSource.length){
@@ -173,7 +174,7 @@ class PointsCorrelationTable extends Component {
             let value = '';
             if(correlation.correlation){
                 if(correlation.correlation != 1){
-                    value = (correlation.correlation).toFixed(4);
+                    value = objectUtility.toFixed(correlation.correlation,4);
                 }else{
                     value = correlation.correlation;
                 }

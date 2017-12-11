@@ -3,6 +3,7 @@
  */
 import React, {Component, ProTypes} from  'react';
 import * as chartUtility from '../utilities/chartUtility';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -154,19 +155,19 @@ class QualificationRateReportChart extends Component {
                     yMaxValue = 100;
                     total = (greenData + yellowData + redData + fuchsiaData + grayData);
                     yAxisGreen.push({
-                        value: (greenData * 100 / total).toFixed(2)
+                        value: objectUtility.toFixed((greenData * 100 / total),2)
                     });
                     yAxisYellow.push({
-                        value: (yellowData * 100 / total).toFixed(2)
+                        value: objectUtility.toFixed((yellowData * 100 / total),2)
                     });
                     yAxisRed.push({
-                        value: (redData * 100 / total).toFixed(2)
+                        value: objectUtility.toFixed((redData * 100 / total),2)
                     });
                     yAxisFuchsia.push({
-                        value: (fuchsiaData * 100 / total).toFixed(2)
+                        value: objectUtility.toFixed((fuchsiaData * 100 / total),2)
                     });
                     yAxisGray.push({
-                        value: (grayData * 100 / total).toFixed(2)
+                        value: objectUtility.toFixed((grayData * 100 / total),2)
                     });
                 }
             }
@@ -306,7 +307,7 @@ class QualificationRateReportChart extends Component {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
                     min: yMinValue,
-                    max: yMaxValue != null ? yMaxValue : 100,
+                    max: xAxis.length ? yMaxValue : 100,
                     axisLabel: {
                         formatter: showType == 'number' ? null : '{value}%'
                     }
