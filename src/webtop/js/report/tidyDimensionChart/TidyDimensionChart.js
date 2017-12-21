@@ -30,7 +30,7 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const { params, chartConfig, componentState, lang, dataSource, selected, dimensionsInfo, isMoving } = this.props;
+        const { params, chartConfig, componentState, lang, dataSource, selected, isMoving } = this.props;
 
         if(componentState == 'archived'){
             return null;

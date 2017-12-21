@@ -49,7 +49,7 @@ class MastPageCanvasControl extends Component {
             padding: `${marginTop}px ${marginRight}px ${marginBottom}px ${marginLeft}px`
         };
         return (
-            <div className='v-report-canvas-wrapper v-master-canvas-container'  style={canvasStyle}>
+            <div className='v-report-canvas-wrapper v-master-canvas-container v-report-pointer-events'  style={canvasStyle}>
                 <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColor}`}}>
 
                 </div>
@@ -73,6 +73,18 @@ class MastPageCanvasControl extends Component {
         if(!componentCount){
             const {onPageLoaded} = this.props;
             onPageLoaded && onPageLoaded();
+        }
+    }
+
+     shouldComponentUpdate(nextProps,nextState){
+        const { state, reportAttributes, pageAttributes, dataSource, params, pageSetting } = this.props;
+        if(!state || state == "edit"){
+            return !objectUtility.isEqualAttributeObj(nextProps.reportAttributes,reportAttributes) ||
+                    !objectUtility.isEqualAttributeObj(nextProps.pageAttributes,pageAttributes) || 
+                    !objectUtility.isEqualAttributeObj(nextProps.pageSetting,pageSetting) || 
+                    params != nextProps.params || dataSource != nextProps.dataSource;
+        }else{
+            return true;
         }
     }
 

@@ -110,7 +110,7 @@ class ReportTemplateCanvasControl extends Component {
                                                state={state} params={params} dataSource={dataSource} pageSetting={pageSetting} dataSourceNames={dataSourceNames}
                                                onComponentData={this.handleListenMastComponentDataRequest.bind(this)}
                                                onPageLoaded={() => this.handleListenMasterLoaded('mast')}/> :
-                        <div className="v-report-chart" style={borderStyle}>
+                        <div className="v-report-chart v-report-pointer-events" style={borderStyle}>
 
                         </div>
                 }

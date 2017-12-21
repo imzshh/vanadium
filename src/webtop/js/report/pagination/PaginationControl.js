@@ -74,6 +74,16 @@ class PaginationControl extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, selected, lang, pageSetting } = this.props;
+        if(!componentState || componentState == "edit"){
+            return !objectUtility.isEqualAttributeObj(component.attributes,nextProps.component.attributes) ||
+                    selected != nextProps.selected || lang != nextProps.lang;
+        }else{
+            return true;
+        }
+    }
+
     handleMovePagination(e){
         e = e || window.event;
         const {onMove,component,index} = this.props;

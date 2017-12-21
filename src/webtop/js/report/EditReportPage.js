@@ -192,14 +192,16 @@ class EditReportPage extends Component {
                             </div>
                         </div>
                     </div>
-                    <div className="v-make-report-set">
-                        <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
-                                            isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
-                                            onChange={this.handleComponentFormParamsChange.bind(this)}
-                                            onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
-                                            onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
-                                            onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
-                    </div>
+                    {
+                        !isHideSettingContainer && <div className="v-make-report-set">
+                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={reportDataSources} reportTpl={reportTpl} pageIndex={currentPageIndex}
+                                                isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo} pageType={pageType}
+                                                onChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                                onDeleteDataSource={this.handleDeleteDataSource.bind(this)}
+                                                onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
+                        </div>
+                    }
                     <div className="v-hide-setting-btn" onClick={this.handleShowOrHideSetting.bind(this)}>
                         <FontAwesome type={isHideSettingContainer ? "angle-double-left" : "angle-double-right"}/>
                     </div>
@@ -295,6 +297,18 @@ class EditReportPage extends Component {
             scrollLeft: e.target.scrollLeft,
         }
         this.setInitCoordinateOfComponent();
+        if(this.currentCoordinate){
+            if(!this.initCanvasScroll){
+                this.initCanvasScroll = {
+                    scrollLeft: 0,
+                    scrollTop: 0
+                };
+            }
+            const { scrollLeft = 0, scrollTop = 0 } = this.initCanvasScroll || {};
+            this.currentCoordinate.scrollLeftDiff = e.target.scrollLeft - scrollLeft || 0;
+            this.currentCoordinate.scrollTopDiff = e.target.scrollTop - scrollTop || 0;
+            this.updateComponentsSizeOrCoordinate(e,this.currentCoordinate);
+        }
     }
 
     setInitCoordinateOfComponent($scroll){
@@ -305,9 +319,9 @@ class EditReportPage extends Component {
         let { isTree } = apiUtility.getParams();
         let partWrapperOffsetTop = 0;
         let partWrapperOffsetLeft = 0;
-        
+
         if(partId){
-            partWrapperOffsetTop = 90;
+            // partWrapperOffsetTop = 90;
             if(isTree && isTree == "true"){
                 partWrapperOffsetLeft = 220;
             }
@@ -931,6 +945,7 @@ class EditReportPage extends Component {
         if(e.button === 2){
             return false;
         }
+        this.initCanvasScroll = this.canvasScroll;
         this.zoomComponentXY = {
             zoomX: e.pageX,
             zoomY: e.pageY,
@@ -992,6 +1007,7 @@ class EditReportPage extends Component {
             this.setRightClickEvent(e,item,index);
             return false;
         }
+        this.initCanvasScroll = this.canvasScroll;
         this.initComponentMoveXY = {
             x: e.pageX,
             y: e.pageY
@@ -1286,6 +1302,7 @@ class EditReportPage extends Component {
             if(this.isComponentInputState){
                 return;
             }
+            this.initCanvasScroll = this.canvasScroll;
             if(this.componentItem && this.state.componentItemType){
                 const { type, attributes } = this.componentItem || {};
                 this.dragOrDropInitXY = {
@@ -1314,8 +1331,10 @@ class EditReportPage extends Component {
                         return false;
                     }
                     this.boxSelectInitPosition = {
-                        top: e.pageY,
-                        left: e.pageX
+                        top: e.pageY - (this.boxCoordinate ? this.boxCoordinate.top : 0),
+                        left: e.pageX - (this.boxCoordinate ? this.boxCoordinate.left : 0),
+                        initPageX: e.pageX,
+                        initPageY: e.pageY
                     };
                 }
             }
@@ -1329,24 +1348,38 @@ class EditReportPage extends Component {
         if(e.button === 2){
             return false;
         }
+        this.currentCoordinate = {
+            pageX: e.pageX,
+            pageY: e.pageY,
+            scrollLeftDiff: 0,
+            scrollTopDiff: 0
+        };
+        if(this.initCanvasScroll){
+            this.currentCoordinate.scrollLeftDiff = this.canvasScroll.scrollLeft - this.initCanvasScroll.scrollLeft || 0;
+            this.currentCoordinate.scrollTopDiff = this.canvasScroll.scrollTop - this.initCanvasScroll.scrollTop || 0;
+        }
+        this.updateComponentsSizeOrCoordinate(e,this.currentCoordinate);
+        return true;
+    }
+
+    updateComponentsSizeOrCoordinate(e,coordinateDiff){
         if(this.boxSelectInitPosition){
-            this.handleBoxSelectingComponents(e);
+            this.handleBoxSelectingComponents(coordinateDiff);
         }
         if(this.zoomComponentType){
-            this.listenComponentZoom(e);
+            this.listenComponentZoom(coordinateDiff);
         }
         if(this.isComponentInputState){
             return;
         }
-        e.preventDefault();
+        e && e.preventDefault();
         if(this.isComponentMove && !this.isStartMoveComponent){
             this.isStartMoveComponent = true;
             return true;
         }
         if(this.isComponentMove && this.isStartMoveComponent){
-            this.changeCurrentComponent(e);
+            this.changeCurrentComponent(coordinateDiff);
         }
-        return true;
     }
 
     handleListenMouseUp(e){
@@ -1393,24 +1426,23 @@ class EditReportPage extends Component {
     /*---------------------------------- listen move event end ---------------------------------*/
 
     /*---------------------------------- box select setting start ---------------------------------*/
-    handleBoxSelectingComponents(e){
+    handleBoxSelectingComponents(coordinateDiff){
+        if(!coordinateDiff || !this.boxSelectInitPosition){
+            return;
+        }
         const $div = ReactDOM.findDOMNode(this.refs['make_report']);
         $div && ($div.onselectstart = function () {
             return false;
         });
-        const pageX = e.pageX; 
-        const pageY = e.pageY;
-        const container = this.boxCoordinate || {}
-        const { top=0, left=0 } = this.boxSelectInitPosition || {};
-        const boxTop = container.top ? top - container.top : top;
-        const boxLeft = container.left ? left - container.left : left;
-        const width = pageX - left;
-        const height = pageY - top;
+        const { pageX, pageY, scrollLeftDiff = 0, scrollTopDiff = 0 } = coordinateDiff;
+        const { top = 0, left = 0, initPageX = 0, initPageY = 0 } = this.boxSelectInitPosition || {};
+        const width = pageX - initPageX + scrollLeftDiff;
+        const height = pageY - initPageY + scrollTopDiff;
         this.setState({
             isMovingComponent: true,
             selectBoxPosition: {
-                top: height > 0 ? boxTop : boxTop + height,
-                left: width > 0 ? boxLeft : boxLeft + width,
+                top: height > 0 ? top : top + height,
+                left: width > 0 ? left : left + width,
                 width: Math.abs(width),
                 height: Math.abs(height)
             }
@@ -1478,7 +1510,10 @@ class EditReportPage extends Component {
         return adjustedValue;
     }
 
-    listenComponentZoom(e){
+    listenComponentZoom(coordinateDiff){
+        if(!coordinateDiff){
+            return;
+        }
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
         const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
         const {pages,mastPages} = tpl;
@@ -1497,8 +1532,8 @@ class EditReportPage extends Component {
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             const componentAttributes = Object.assign({},attributes);
             const changeStyle = this.getZoomComponentValue({
-                zoomX: e.pageX - zoomX,
-                zoomY: e.pageY - zoomY
+                zoomX: Math.round(coordinateDiff.pageX - zoomX + coordinateDiff.scrollLeftDiff),
+                zoomY: Math.round(coordinateDiff.pageY - zoomY + coordinateDiff.scrollTopDiff)
             },type);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(type == 'line'){
@@ -1783,15 +1818,22 @@ class EditReportPage extends Component {
     /*---------------------------------- init component end ---------------------------------*/
 
     /*---------------------------------- move component setting start ---------------------------------*/
-    changeCurrentComponent(e){
+    changeCurrentComponent(coordinateDiff){
+        if(!coordinateDiff){
+            return;
+        }
         const {currentComponentIndex,selectedComponents,reportTpl} = this.state;
         const currentComponentPosition = this.currentComponentXY;
         const initPosition = this.initComponentMoveXY;
-        let deltaX = e.pageX,deltaY = e.pageY;
+        const { pageX = 0, pageY = 0, scrollLeftDiff = 0, scrollTopDiff = 0 } = coordinateDiff;
+        let deltaX = pageX + scrollLeftDiff;
+        let deltaY = pageY + scrollTopDiff;
         if(initPosition){
-            deltaX = e.pageX - initPosition.x;
-            deltaY = e.pageY - initPosition.y;
+            deltaX = deltaX - initPosition.x;
+            deltaY = deltaY - initPosition.y;
         }
+        deltaX = deltaX && Math.round(deltaX);
+        deltaY = deltaY && Math.round(deltaY);
         if(deltaX != null && deltaY != null){
             let tpl = objectUtility.deepCloneObject(reportTpl);
             if(this.ctrlKeyBoardState == 17 && this.isMovePasteSelectedComponents){

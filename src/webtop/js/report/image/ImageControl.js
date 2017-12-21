@@ -69,13 +69,29 @@ class ImageControl extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, selected } = this.props;
+        if(!componentState || componentState == "edit"){
+            const {loadingImage} = this.state;
+            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
+                    selected != nextProps.selected || loadingImage != nextState.loadingImage;
+        }else{
+            return true;
+        }
+    }
+
     handleListenImageLoaded(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();
     }
 
     handleListenUpLoadImage(data){
-        const {onChange,component,index} = this.props;
+        const {onChange,component,index,componentState} = this.props;
+        if(!componentState || componentState == "edit"){
+            this.setState({
+                loadingImage: !this.state.loadingImage
+            });
+        }
         const {attributes} = component || {};
         const {imgData,width,height} = data || {};
         let attributesJson = attributes && Object.assign({},attributes);

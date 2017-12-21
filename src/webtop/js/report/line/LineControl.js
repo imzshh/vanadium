@@ -132,6 +132,15 @@ class LineControl extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, selected } = this.props;
+        if(!componentState || componentState == "edit"){
+            return !objectUtility.isEqualObj(component.attributes,nextProps.component.attributes) || selected != nextProps.selected;
+        }else{
+            return true;
+        }
+    }
+
     handleMoveLine(e){
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
