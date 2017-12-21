@@ -124,6 +124,17 @@ class TextControl extends Component {
         </div>
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, dataSource, selected } = this.props;
+        const { isInput } = this.state;
+        if(!componentState || componentState == "edit"){
+            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
+                    dataSource != nextProps.dataSource || selected != nextProps.selected || isInput != nextState.isInput;
+        }else{
+            return true;
+        }
+    }
+
     handleListenTextComponentLoaded(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();

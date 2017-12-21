@@ -9,6 +9,13 @@ import {getSampleInfoConfig} from './SampleInfoControlConfig';
 
 class SampleInfoControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            upLoadImageState: null
+        }
+    }
+
     render() {
         const {selected,dataSource,pageSetting,componentState,isZoom,lang,dataSourceNames} = this.props;
         const formConfig = getSampleInfoConfig(lang);
@@ -79,13 +86,30 @@ class SampleInfoControl extends Component {
         </div>
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, selected, dataSource, lang } = this.props;
+        if(!componentState || componentState == "edit"){
+            const { upLoadImageState } = this.state;
+            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
+                    selected != nextProps.selected || dataSource != nextProps.dataSource ||
+                    lang != nextProps.lang || upLoadImageState != nextState.upLoadImageState;
+        }else{
+            return true;
+        }
+    }
+
     handleListenAttributeTableLoaded(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();
     }
 
     handleListenImageLoad(data){
-        const {onChange,component,index} = this.props;
+        const {onChange,component,index,componentState} = this.props;
+        if(!componentState || componentState == "edit"){
+            this.setState({
+                upLoadImageState: !this.state.upLoadImageState
+            });
+        }
         const {attributes} = component || {};
         const {imgData} = data || {};
         let attributesJson = attributes && Object.assign({},attributes);

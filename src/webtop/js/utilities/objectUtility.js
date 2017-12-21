@@ -179,6 +179,28 @@ export function isEqualObj(obj1,obj2) {
     return isEqual;
 }
 
+export function isEqualAttributeObj(attributeObj,attributeObj1){
+    let isEqual = true;
+    if(isObject(attributeObj) && isObject(attributeObj1)){
+        Object.keys(attributeObj).forEach(key => {
+            if(!isEqual){
+                return;
+            }
+            const { value, valueSource, sourceFieldName } = attributeObj[key];
+            const attribute1 = attributeObj1[key];
+            if(!attribute1){
+                isEqual = false;
+            }
+            if(sourceFieldName != attribute1.sourceFieldName || valueSource != attribute1.valueSource || value != attribute1.value){
+                isEqual = false;
+            }
+        });
+    }else {
+        isEqual = attributeObj == attributeObj1;
+    }
+    return isEqual;
+}
+
 export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
     const {reportAttributes,pageAttributes,componentState,params} = attributesObj || {};
     let relationFormItems = null,fieldValue = '';

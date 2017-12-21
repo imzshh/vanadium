@@ -11,6 +11,9 @@ class TidyDimensionChartControl extends Component {
 
     constructor(props){
         super(props);
+        this.state = {
+            isUpdateDimensionNameState: false
+        };
         this.isInputState = false;
     }
 
@@ -28,14 +31,12 @@ class TidyDimensionChartControl extends Component {
  
         let metricSet = null;
         let dataStatus = null;
-        let dimensionsInfo = null;
         const currentLowerCode = dimensionName && dimensionName.toUpperCase();
         if(chartConfig.DataSourceName){
             dataSource && dataSource.forEach(item => {
                 const {data,name,status,id} = item;
                     const {dimensions,cycles} = data || {};
                     if(name == DataSourceName){
-                        dimensionsInfo = dimensions;
                         dataStatus = status;
                         const currentDimension = dimensions && dimensions.find(item => {
                             const lowerCode = item.code && item.code.toUpperCase();
@@ -50,7 +51,7 @@ class TidyDimensionChartControl extends Component {
         if(componentState == 'archived'){
             return (
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
-                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
+                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus} 
                                     onChange={this.handleSettingDimensionChange.bind(this)}
                                     onDataRequest={this.handleListenTidyDimensionChartDataRequest.bind(this)}
                                     onFocus={this.handleInputFocus.bind(this)}
@@ -69,7 +70,7 @@ class TidyDimensionChartControl extends Component {
             <div style={defaultStyle} className={className} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)}
                  onClick={this.handleSelectTidyDimensionChart.bind(this)}>
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} dataSource={metricSet}
-                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus} dimensionsInfo={dimensionsInfo}
+                                    isMoving={isMoving} selected={selected} dataStatus={dataStatus}
                                     onChange={this.handleSettingDimensionChange.bind(this)}
                                     onDataRequest={this.handleListenTidyDimensionChartDataRequest.bind(this)}
                                     onFocus={this.handleInputFocus.bind(this)}
@@ -77,6 +78,18 @@ class TidyDimensionChartControl extends Component {
                                     onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, lang, dataSource, selected } = this.props;
+        if(!componentState || componentState == "edit"){
+            const { isUpdateDimensionNameState } = this.state;
+            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
+                    selected != selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
+                    isUpdateDimensionNameState != nextState.isUpdateDimensionNameState;
+        }else{
+            return true;
+        }
     }
 
     handleListenDimensionChartMounted(){
@@ -121,7 +134,12 @@ class TidyDimensionChartControl extends Component {
     }
 
     handleSettingDimensionChange(value){
-        const {component,onChange,index} = this.props;
+        const {component,onChange,index,componentState} = this.props;
+        if(!componentState || componentState == "edit"){
+            this.setState({
+                isUpdateDimensionNameState: !this.state.isUpdateDimensionNameState
+            });
+        }
         const {attributes} = component || {};
         let attributesJson = attributes && Object.assign({},attributes);
         if(attributesJson.dimensionName){
