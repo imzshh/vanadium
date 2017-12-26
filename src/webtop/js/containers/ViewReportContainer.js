@@ -4,23 +4,28 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {message} from 'antd';
+import * as webtopUtility from '../utilities/webtopUtility';
+import {message,LocaleProvider} from 'antd';
+import moment from 'moment';
 
 class ViewReportContainer extends Component {
     render() {
         const {
             appState,
-            lang
+            lang,
+            antdLang
         } = this.props;
 
         if (!appState.appLoaded || !appState.userSettings) {
             return <div>{lang.loading}</div>;
         }
-
+        
         return (
-            <div className="v-report-container">
-                {this.props.children}
-            </div>
+            <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
+                <div className="v-report-container">
+                    {this.props.children}
+                </div>
+            </LocaleProvider>
         )
     }
 
@@ -42,7 +47,16 @@ class ViewReportContainer extends Component {
     }
 
     componentDidMount(){
-
+        let lang = webtopUtility.getLocalStorageItem('languageTypeStorage');
+        let localeValue = 'zh-cn';
+        if(lang == 'language-english'){
+            localeValue = 'en';
+        }
+        if(lang){
+            const {languageTypeSwitch} = this.props;
+            moment.locale(localeValue);
+            languageTypeSwitch && languageTypeSwitch(lang);
+        }
     }
 
     componentWillReceiveProps(newProps) {
@@ -78,11 +92,13 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'error',
-        'lang'
+        'lang',
+        "antdLang"
     ],
     actionProps: [
         'changeAppState',
         'clearError',
-        'loadAppInitialBootData'
+        'loadAppInitialBootData',
+        "languageTypeSwitch"
     ]
 });
