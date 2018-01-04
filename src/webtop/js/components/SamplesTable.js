@@ -32,7 +32,7 @@ class SamplesTable extends Component {
             title:lang.samplesType,
             key:'dataType',
             dataIndex:'dataType',
-            width: hasSampleManagementPermission ? '20%' : "30%"
+            width: hasSampleModifyPermission || hasSampleDeletePermission ? '20%' : "30%"
         },{
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
