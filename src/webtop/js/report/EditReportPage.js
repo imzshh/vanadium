@@ -79,8 +79,7 @@ class EditReportPage extends Component {
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
 
-
-        if (report && report.checkoutById != appState.currentUser.id) {
+        if (report && report.checkoutById && report.checkoutById != appState.currentUser.id) {
             return <div style={{textAlign:'center', fontSize: 24, color: "#ff0000"}}>该报告已被他人签出，无法编辑。</div>;
         }
 

@@ -464,42 +464,39 @@ export function getPartsSubNav(data) {
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
     let partsNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
-        partsNavList = [{
+    if(hasRightToPerformPlantAction(appState, plants, part, 'report', "view")){
+        partsNavList.push({
             id: 'reports',
             url: isLite ? "" : url + 'reports',
             name: lang.reportNav
-        },{
+        });
+    }
+    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
+        partsNavList.push({
             id: 'details',
             url: url + 'details',
             name: lang.details
-        },
-        // {
-        //     id: 'pointChart',
-        //     url: url + 'pointChart',
-        //     name: lang.dimensionChartNav
-        // },{
-        //     id: 'skeleton',
-        //     url: isLite ? "" : url + 'skeleton',
-        //     name: lang.skeletonNav
-        // },
-        {
+        });
+        partsNavList.push({
             id: 'points',
             url:  url + 'points',
             name: lang.monitoringNav
-        },{
+        });
+        partsNavList.push({
             id: 'samples',
             url:  url + 'samples',
             name: lang.sampleNav
-        },{
+        });
+        partsNavList.push({
             id: 'correlation',
             url:  url + 'correlation',
             name: lang.correlationNav
-        },{
+        });
+        partsNavList.push({
             id: 'partSetting',
             url:  url + 'partSetting',
             name: lang.setting
-        }];
+        });
     }
     return partsNavList;
 }
@@ -508,13 +505,12 @@ export function getProjectsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,projects,projectId,url,lang} = data;
+    const {appState, plants, projects,projectId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const permission = getSystemPermissions(appState);
     const project = projectId && projects && projects.getById(projectId);
     let projectsNavList = [];
-    if(isAdmin || permission){
+    if(isAdmin || hasRightToPerformPlantAction(appState, plants, project, 'reportGroup', "view")){
         projectsNavList = [{
             id: 'reports',
             url: isLite ? "" : url + 'reports',
@@ -659,7 +655,6 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
     // 用户只能编辑自己所在工厂的报告
     if (resourceType == "report" && action == "modify") {
         var plantOfUser = _.find(appState.currentUser.plants, (item) => item.id == plantIdOfPart);
-        console.log(plantOfUser)
         if (!plantOfUser) {
             return false;
         }
@@ -770,10 +765,6 @@ export function hasRelatedPermission(appState) {
     const isAdmin = isAdminUser(appState);
     const sysPermission = getSystemPermissions(appState);
     return isAdmin || sysPermission['DeviceMonitoring'] === 1;
-}
-
-export function hasPermissionOfSampleManagement(appState, plants, part) {
-    return hasRightToPerformPlantAction(appState, plants, part, "sample", "delete");
 }
 
 export function hasPermissionOfEventManagement(appState, plants, part) {

@@ -12,7 +12,8 @@ class SamplesTable extends Component {
         let {lang,sampleList,pagination,height,parts, plants,params,appState} = this.props;
         const {partId} = params;
         const part = partId && parts.getById(partId);
-        const hasSampleManagementPermission = part && webtopUtility.hasPermissionOfSampleManagement(appState, plants,part);
+        const hasSampleModifyPermission = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "cycle", "modify");
+        const hasSampleDeletePermission = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "cycle", "delete");
         let tableHeight = 500;
         if(height) {
             tableHeight = height;
@@ -43,13 +44,13 @@ class SamplesTable extends Component {
             dataIndex:'measuredPointsCount',
             width:'15%'
         }];
-        if(hasSampleManagementPermission){
+        if(hasSampleModifyPermission || hasSampleDeletePermission){
             columns.push({
                 title: lang.operation,
                 render: (text,data,index) => {
                     return <span>
-                        <a onClick={(e) => this.handleEditSample(e,data,index)}>{lang.edit}</a>
-                        <a style={{marginLeft: 5}} onClick={(e) => this.handleDelete(e,data,index)}>{lang.delete}</a>
+                        {hasSampleModifyPermission ? <a onClick={(e) => this.handleEditSample(e,data,index)}>{lang.edit}</a> : null}
+                        {hasSampleDeletePermission ? <a style={{marginLeft: 5}} onClick={(e) => this.handleDelete(e,data,index)}>{lang.delete}</a> : null}
                     </span>
                 },
                 width:'10%'
