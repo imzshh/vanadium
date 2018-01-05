@@ -21,7 +21,21 @@ class ProductQualityTable extends Component {
         const tableBodyTr = [];
         const tableFootReject = [],footReject = {};
         const tableFootSpec = [],footSpec = {};
-        dataSource && dataSource.sort((a,b) => b.reject - a.reject);
+        console.log(dataSource);
+        dataSource && dataSource.sort((a,b) => {
+            let result = b.reject - a.reject;
+            if (result != 0) {
+                return result;
+            }
+
+            if (b.function > a.function) {
+                return 1;
+            } else if (b.function == a.function) {
+                return 0;
+            } else {
+                return -1;
+            }
+        });
         const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
             let {us,ls,key} = item || {};
