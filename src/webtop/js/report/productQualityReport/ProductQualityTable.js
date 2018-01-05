@@ -12,6 +12,7 @@ class ProductQualityTable extends Component {
 
     render(){
         const {data,title,componentState,dimensionIdsInRegion} = this.props;
+        const isExportState = componentState == "export"
         const {dimensions,cycles} = data || {};
         const dimensionCount = dimensionIdsInRegion ? dimensionIdsInRegion.length : dimensions ? dimensions.length : 0;
         const {columns,dataSource} = this.getDimensionData() || {};
@@ -97,7 +98,7 @@ class ProductQualityTable extends Component {
                     }
                     value = value != null && value > 0 ? `+${value}` : value === 0 ? `${value}` : value;
                 }
-                tdList.push(<td key={'value'+index} className={tdClassName}><FontSizeControl size={9}>{value}</FontSizeControl></td>);
+                tdList.push(<td key={'value'+index} className={tdClassName}>{isExportState ? value : <FontSizeControl size={9}>{value}</FontSizeControl>}</td>);
             });
             tableBodyTr.push(<tr key={key}>{tdList}</tr>);
         });
