@@ -132,6 +132,13 @@ class BoxPlotChart extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps){
+        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+            return false;
+        }
+        return true;
+    }
+
     componentWillReceiveProps(nextProps,nextState){
         const {dataStatus,componentState} = nextProps;
         if(componentState  != "archived" && dataStatus != this.props.dataStatus){

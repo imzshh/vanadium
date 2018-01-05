@@ -232,6 +232,13 @@ class SampleInfoTable extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps){
+        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+            return false;
+        }
+        return true;
+    }
+
     componentWillReceiveProps(nextProps,nextState){
         const {params,dataStatus,componentState} = nextProps;
         const {DataSourceName} = params || {};

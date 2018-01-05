@@ -125,11 +125,12 @@ class TextControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, dataSource, selected } = this.props;
+        const { componentState, component, dataSource, selected, isUpdate } = this.props;
         const { isInput } = this.state;
         if(!componentState || componentState == "edit"){
-            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
-                    dataSource != nextProps.dataSource || selected != nextProps.selected || isInput != nextState.isInput;
+            return  dataSource != nextProps.dataSource || selected != nextProps.selected || nextProps.isZoom ||
+                    isInput != nextState.isInput || isUpdate != nextProps.isUpdate || nextProps.isMoving ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
         }else{
             return true;
         }

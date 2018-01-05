@@ -78,6 +78,13 @@ class TextAttribute extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps){
+        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+            return false;
+        }
+        return true;
+    }
+
     componentDidUpdate(nextProps,nextState){
         const {params,componentState,onLoaded,dataStatus,isInput} = this.props;
         const {DataSourceName} = params || {};

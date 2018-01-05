@@ -10,7 +10,7 @@ import componentIndex from './reportComponentsIndex';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
+        const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,isUpdate,isUpdateDataSources,
             dataSource,pageSetting,isMoving,mastPages,selectedComponents,children,dataSourceNames} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
@@ -29,6 +29,7 @@ class ReportTemplateCanvasControl extends Component {
             let ComponentType = componentIndex[type];
             let isMovingComponent = false;
             let isZoomComponent = false;
+            let isUpdateComponent = false;
             let selected = false;
             if(!ComponentType){
                 return null;
@@ -40,12 +41,15 @@ class ReportTemplateCanvasControl extends Component {
             if((!state || state == "edit") && selectedComponents){
                 selected = selectedComponents.find(component => component.id == item.id && component.index == index);
             }
+            isUpdateComponent = isUpdateDataSources;
             if(selected){
                 isMovingComponent = isMoving;
+                isUpdateComponent = isUpdate;
             }
+
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={dataSource} params={params} dataSourceNames={dataSourceNames}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMoving={isMoving} isZoom={isZoomComponent}
+                                          isMoving={isMoving} isZoom={isZoomComponent} isUpdate={isUpdateComponent}
                                           onInputFocus={this.handleListenInputFocus.bind(this)}
                                           onInputBlur={this.handleListenInputBlur.bind(this)}
                                           onChange={this.handleListenAttributeChange.bind(this)}

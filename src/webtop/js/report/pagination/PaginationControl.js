@@ -75,10 +75,11 @@ class PaginationControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, selected, lang, pageSetting } = this.props;
+        const { componentState, component, selected, lang, pageSetting, isUpdate } = this.props;
         if(!componentState || componentState == "edit"){
-            return !objectUtility.isEqualAttributeObj(component.attributes,nextProps.component.attributes) ||
-                    selected != nextProps.selected || lang != nextProps.lang;
+            return selected != nextProps.selected || lang != nextProps.lang ||
+                    nextProps.isMoving || nextProps.isZoom || isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualAttributeObj(component.attributes,nextProps.component.attributes);
         }else{
             return true;
         }

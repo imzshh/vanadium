@@ -37,6 +37,7 @@ class DataSourceCollectionControl extends Component {
                 return null;
             }
             dataSourceComponents.push(<DataSourceControl key={index} options={options} 
+                            onUpdateDataSourceName={(name) => this.handleUpdateDataSourceName(name,dataSourceAttribute)}
                             onUpdate={(data,id,dataSourceName,status,options) => this.updateDataSourceData(data,id,dataSourceName,status,type,options)}/>);
         });
 
@@ -54,6 +55,11 @@ class DataSourceCollectionControl extends Component {
     shouldComponentUpdate(nextProps){
         const {dataSourceAttributes,urlParams,reportAttributes} = this.props;
         return nextProps.dataSourceAttributes != dataSourceAttributes || nextProps.reportAttributes != reportAttributes || nextProps.urlParams != urlParams;
+    }
+
+    handleUpdateDataSourceName(name,dataSource){
+        const {onDataSourceChange} = this.props;
+        onDataSourceChange && onDataSourceChange(Object.assign({},dataSource,{name}));
     }
 
     getReportAttributeParam(fieldName){

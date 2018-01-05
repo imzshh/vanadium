@@ -79,15 +79,6 @@ class SelectPointsModal extends Component {
 
     componentDidMount(){
         this.isMountedComponent = true;
-        const {partId} = this.state;
-        if(partId){
-            const {parts,getModelDetailRequest} = this.props;
-            const model = parts.getById(partId);
-            const dimensions = model ? model.get('dimensions') : null;
-            if (!dimensions || !dimensions.count()) {
-                this.getDimensions(partId);
-            }
-        }
     }
 
     componentWillReceiveProps(nextProps){
@@ -100,8 +91,10 @@ class SelectPointsModal extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const { visible } = this.props;
         const {partId} = this.state;
-        if(partId != nextState.partId && partId){
+        console.log(1231231,visible,partId);
+        if(visible && visible != nextProps.visible && partId){
             const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(partId);
             const dimensions = model ? model.get('dimensions') : null;

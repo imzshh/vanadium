@@ -133,9 +133,11 @@ class LineControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, selected } = this.props;
+        const { componentState, component, selected, isUpdate } = this.props;
         if(!componentState || componentState == "edit"){
-            return !objectUtility.isEqualObj(component.attributes,nextProps.component.attributes) || selected != nextProps.selected;
+            return selected != nextProps.selected || nextProps.isMoving || nextProps.isZoom ||
+                    isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualObj(component.attributes,nextProps.component.attributes);
         }else{
             return true;
         }

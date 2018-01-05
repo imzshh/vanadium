@@ -396,14 +396,16 @@ export function deepCloneObject(obj) {
     let result = {};
     if(isObject(obj)){
         for(let key in obj){
-            let item = obj[key];
-            if(isObject(item)){
-                item = Object.assign({},item);
-                result[key] = deepCloneObject(item);
-            }else if(isArray(item)){
-                result[key] = deepCloneArray(item);
-            }else{
-                result[key] = item;
+            if(obj.hasOwnProperty(key)){
+                let item = obj[key];
+                if(isObject(item)){
+                    item = Object.assign({},item);
+                    result[key] = deepCloneObject(item);
+                }else if(isArray(item)){
+                    result[key] = deepCloneArray(item);
+                }else{
+                    result[key] = item;
+                }
             }
         }
         return result;

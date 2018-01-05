@@ -137,6 +137,19 @@ class ThreeDimensionalDeviationVisualizationChartControl extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, lang, dataSource, selected, isUpdate } = this.props;
+        if(!componentState || componentState == "edit"){
+            const { isEditSetting, legendData } = this.state;
+            return  selected != nextProps.selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
+                    nextProps.isZoom || nextProps.isMoving || isUpdate != nextProps.isUpdate ||
+                    isEditSetting != nextState.isEditSetting || legendData != nextState.legendData ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
+        }else{
+            return true;
+        }
+    }
+
     handleTriggerEdit(){
         this.setState({
             isEditSetting: !this.state.isEditSetting

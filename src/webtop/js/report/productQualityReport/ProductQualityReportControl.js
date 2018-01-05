@@ -10,7 +10,7 @@ import {getProductQualityReportConfig} from './ProductQualityReportControlConfig
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {selected,componentState,component,isZoom,lang,dataSource,dataSourceNames} = this.props;
+        const {selected,componentState,component,isZoom,lang,dataSource,dataSourceNames,isMoving} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
         const {top,left,width,height,regionId,borderColor,borderWidth,borderType,title,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const params = {regionId};
@@ -68,7 +68,7 @@ class ProductQualityReportControl extends Component {
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
                      onClick={this.handleSelectProductQuality.bind(this)}>
-                    <ProductQualityControl componentState={componentState} params={params} config={config}
+                    <ProductQualityControl componentState={componentState} params={params} config={config} isMoving={isMoving}
                                            dataSource={tableData} dataStatus={dataStatus} title={title}
                                            onFocus={this.handleListenInputFocus.bind(this)}
                                            onBlur={this.handleListenInputBlur.bind(this)}
@@ -87,6 +87,17 @@ class ProductQualityReportControl extends Component {
                 </div>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, lang, dataSource, selected, isUpdate } = this.props;
+        if(!componentState || componentState == "edit"){
+            return selected != nextProps.selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
+                    nextProps.isMoving || nextProps.isZoom || isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
+        }else{
+            return true;
+        }
     }
 
     handleListenChartMounted(){

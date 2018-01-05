@@ -18,7 +18,7 @@ class ImageControl extends Component {
     }
 
     render() {
-        const {selected,componentState,isZoom,lang} = this.props;
+        const {selected,componentState,isZoom,lang,isMoving} = this.props;
         const formConfig = getImageConfig(lang);
         const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
 
@@ -52,8 +52,9 @@ class ImageControl extends Component {
         return (
             <div style={defaultStyle} className={componentClassName}>
                 <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
-                    <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
-                              onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
+                    <ImageBox params={imageParams} componentState={componentState} isMoving={isMoving}
+                                onLoaded={this.handleListenImageLoaded.bind(this)}
+                                onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'nw',defaultStyle)}></div>
@@ -70,11 +71,12 @@ class ImageControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, selected } = this.props;
+        const { componentState, component, selected, isUpdate } = this.props;
         if(!componentState || componentState == "edit"){
             const {loadingImage} = this.state;
-            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
-                    selected != nextProps.selected || loadingImage != nextState.loadingImage;
+            return  nextProps.isZoom || nextProps.isMoving || isUpdate != nextProps.isUpdate || 
+                    selected != nextProps.selected || loadingImage != nextState.loadingImage ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
         }else{
             return true;
         }

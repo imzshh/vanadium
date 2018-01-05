@@ -72,6 +72,9 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     shouldComponentUpdate(nextProps){
+        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+            return false
+        }
         const {dataStatus,isListenEvent,chartConfig = {}} = this.props;
         const nextConfig = nextProps.chartConfig || {};
         return dataStatus != nextProps.dataStatus || isListenEvent != nextProps.isListenEvent ||

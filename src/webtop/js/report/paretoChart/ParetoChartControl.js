@@ -78,6 +78,17 @@ class ParetoChartControl extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const { componentState, component, lang, dataSource, selected, isUpdate } = this.props;
+        if(!componentState || componentState == "edit"){
+            return selected != nextProps.selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
+                    nextProps.isMoving || nextProps.isZoom || isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
+        }else{
+            return true;
+        }
+    }
+
     handleListenParetoChartMounted(){
         const {onComponentLoaded} = this.props;
         onComponentLoaded && onComponentLoaded();

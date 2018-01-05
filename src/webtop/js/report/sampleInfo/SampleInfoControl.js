@@ -17,7 +17,7 @@ class SampleInfoControl extends Component {
     }
 
     render() {
-        const {selected,dataSource,pageSetting,componentState,isZoom,lang,dataSourceNames} = this.props;
+        const {selected,dataSource,pageSetting,componentState,isZoom,lang,dataSourceNames,isMoving} = this.props;
         const formConfig = getSampleInfoConfig(lang);
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,operator,client,borderColor,borderWidth,
@@ -76,7 +76,7 @@ class SampleInfoControl extends Component {
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
                 <SampleInfoTable componentState={componentState} params={params} dataSource={tableData} config={config} selected={selected}
-                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)}
+                                         dataStatus={dataStatus} onLoaded={this.handleListenAttributeTableLoaded.bind(this)} isMoving={isMoving}
                                          onUpLoadImage={this.handleListenImageLoad.bind(this)}/>
             </div>
             <div className={zoomClassName}>
@@ -87,12 +87,13 @@ class SampleInfoControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, selected, dataSource, lang } = this.props;
+        const { componentState, component, selected, dataSource, lang, isUpdate } = this.props;
         if(!componentState || componentState == "edit"){
             const { upLoadImageState } = this.state;
-            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
-                    selected != nextProps.selected || dataSource != nextProps.dataSource ||
-                    lang != nextProps.lang || upLoadImageState != nextState.upLoadImageState;
+            return  selected != nextProps.selected || dataSource != nextProps.dataSource || 
+                    lang != nextProps.lang || upLoadImageState != nextState.upLoadImageState ||
+                    nextProps.isZoom || nextProps.isMoving || isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
         }else{
             return true;
         }

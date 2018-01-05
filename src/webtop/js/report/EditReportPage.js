@@ -46,6 +46,7 @@ class EditReportPage extends Component {
             isUpdateFormParams: false,
             selectedComponents: null,
             updateCurrentPage: false,
+            updateDataSources: false,
             selectBoxPosition: null,
             componentItemType: '',
             isHideSettingContainer: false
@@ -75,7 +76,7 @@ class EditReportPage extends Component {
         const {lang,params} = this.props;
         const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents, componentItemType,
             rightClickSet,currentReportName,currentPageInfo,currentComponentKey,isZoomingComponent,selectBoxPosition,currentComponentIndex,
-            isHideSettingContainer } = this.state;
+            isHideSettingContainer, updateCurrentPage, updateDataSources } = this.state;
         const reportDataSources = this.reportDataSources;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
 
@@ -167,7 +168,8 @@ class EditReportPage extends Component {
                                     <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={reportDataSources}
                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
-                                                                    isZooming={isZoomingComponent} dataSourceNames={dataSourceNameList}
+                                                                    isZooming={isZoomingComponent} dataSourceNames={dataSourceNameList} isUpdate={updateCurrentPage}
+                                                                    isUpdateDataSources={updateDataSources}
                                                                     onInputFocus={this.handleListenComponentInputFocus.bind(this)}
                                                                     onInputBlur={this.handleListenComponentInputBlur.bind(this)}
                                                                     onAttributeChange={this.handleListenComponentAttributeChange.bind(this)}
@@ -678,7 +680,7 @@ class EditReportPage extends Component {
 
     deleteSelectedComponent(){
         const {reportTpl,currentPageIndex,currentComponentIndex,selectedComponents,pageType} = this.state;
-        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const tpl = Object.assign({},reportTpl);
         const {pages,mastPages} = tpl;
         let pageComponents = null;
         if(pageType == 'mastPage'){
@@ -709,7 +711,8 @@ class EditReportPage extends Component {
                 currentComponentKey: null,
                 currentComponentIndex: null,
                 selectedComponents: null,
-                rightClickSet: null
+                rightClickSet: null,
+                updateCurrentPage: !this.state.updateCurrentPage
             });
         }
     }
@@ -726,7 +729,7 @@ class EditReportPage extends Component {
                 const {dataSources} = reportTpl || {};
                 let newDataSources = {};
                 if(dataSources){
-                    newDataSources = objectUtility.deepCloneObject(dataSources);
+                    newDataSources = Object.assign({},dataSources);
                 }
                 const reportDataSources = this.reportDataSources;
                 const deleteIndex = reportDataSources && reportDataSources.findIndex(source => key == "_"+source.id && name == source.name);
@@ -735,12 +738,12 @@ class EditReportPage extends Component {
                     this.reportDataSources = reportDataSources;
                 }
                 delete newDataSources[key];
-                let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
-                tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
+                let tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
                 this.setState({
                     reportTpl: tpl,
                     currentComponentKey: null,
-                    isUpdateFormParams: !isUpdateFormParams
+                    isUpdateFormParams: !isUpdateFormParams,
+                    updateDataSources: !this.state.updateDataSources
                 });
             },
             onCancel() {},
@@ -753,15 +756,16 @@ class EditReportPage extends Component {
         const {dataSources} = reportTpl || {};
         let newDataSources = {};
         if(dataSources){
-            newDataSources = objectUtility.deepCloneObject(dataSources);
+            newDataSources = Object.assign({},dataSources);
         }
-        newDataSources["_"+dataSource.id] = dataSource;
-        let tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
-        tpl = Object.assign({},reportTpl,{dataSources: newDataSources});
+        newDataSources["_"+dataSource.id] = objectUtility.deepCloneObject(dataSource);
+        let tpl = Object.assign({},reportTpl);
+        tpl.dataSources = newDataSources;
         this.setState({
             reportTpl: tpl,
             currentComponentKey: "_" + dataSource.id,
-            isUpdateFormParams: !isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams,
+            updateDataSources: !this.state.updateDataSources
         });
     }
 
@@ -769,7 +773,7 @@ class EditReportPage extends Component {
         const reportDataSources = this.reportDataSources;
         this.reportDataSources = objectUtility.adjustReportDataSources(dataSource,reportDataSources);
         this.setState({
-            updateCurrentPage: !this.state.updateCurrentPage
+            updateDataSources: !this.state.updateDataSources
         });
     }
     /*---------------------------------- dataSource change end ---------------------------------*/
@@ -790,7 +794,7 @@ class EditReportPage extends Component {
     /*---------------------------------- listen keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
         const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType,selectedComponents} = this.state;
-        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
         if(pageType == 'mastPage'){
@@ -818,7 +822,8 @@ class EditReportPage extends Component {
             }
             this.setState({
                 reportTpl: tpl,
-                isUpdateFormParams: !isUpdateFormParams
+                isUpdateFormParams: !isUpdateFormParams,
+                updateCurrentPage: !this.state.updateCurrentPage
             });
         }
     }
@@ -862,13 +867,16 @@ class EditReportPage extends Component {
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
         const {currentComponentKey,currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
-        const tpl = objectUtility.deepCloneObject(reportTpl);
+        const tpl = Object.assign({},reportTpl);
         const {pages,dataSources,mastPages} = tpl || {};
         let style = {};
         if(tabKey == 'dataSources' && currentComponentKey){
             this.setReportTemplateVersionCaches();
-            const newDataSources = dataSources && objectUtility.deepCloneObject(dataSources);
-            newDataSources && (newDataSources[currentComponentKey].attributes = attrs);
+            const newDataSources = dataSources && Object.assign({},dataSources);
+            if(newDataSources){
+                newDataSources[currentComponentKey].attributes = attrs;
+                newDataSources[currentComponentKey].name = attrs.dataSourceName && attrs.dataSourceName.value;
+            }
             tpl.dataSources = newDataSources;
         }
         if(tabKey == 'components' && currentComponentKey){
@@ -932,7 +940,8 @@ class EditReportPage extends Component {
         this.setState({
             reportTpl: tpl,
             isUpdateFormParams: !isUpdateFormParams,
-            currentComponentStyle: style
+            currentComponentStyle: style,
+            updateCurrentPage: !this.state.updateCurrentPage
         });
     }
     /*---------------------------------- form change end ---------------------------------*/
@@ -941,7 +950,7 @@ class EditReportPage extends Component {
     handleListenZoomComponent(e,type,style){
         e = e || window.event;
         this.zoomComponentType = type;
-        this.cacheReportTemplateInitInfo = this.state;
+        this.cacheReportTemplateInitInfo = objectUtility.deepCloneObject(this.state);
         if(e.button === 2){
             return false;
         }
@@ -962,7 +971,7 @@ class EditReportPage extends Component {
             return;
         }
         const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
-        const tpl = reportTpl && objectUtility.deepCloneObject(reportTpl);
+        const tpl = reportTpl && Object.assign({},reportTpl);
         const {pages,mastPages} = tpl || {};
         let currentPageComponents = null;
         if(pageType == 'mastPage'){
@@ -983,7 +992,8 @@ class EditReportPage extends Component {
                 }
                 this.setState({
                     reportTpl: tpl,
-                    isUpdateFormParams: !isUpdateFormParams
+                    isUpdateFormParams: !isUpdateFormParams,
+                    updateCurrentPage: !this.state.updateCurrentPage
                 });
             }
         }
@@ -1001,7 +1011,7 @@ class EditReportPage extends Component {
         }
         e.stopPropagation();
         this.isComponentMove = true;
-        this.cacheReportTemplateInitInfo = this.state;
+        this.cacheReportTemplateInitInfo = objectUtility.deepCloneObject(this.state);
         if(e.button === 2){
             this.rightClickObj = "component";
             this.setRightClickEvent(e,item,index);
@@ -1096,8 +1106,7 @@ class EditReportPage extends Component {
 
     resetMultipleComponentsInfo(){
         const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
-        const tpl = objectUtility.deepCloneObject(reportTpl);
-        const {pages,mastPages} = tpl;
+        const {pages,mastPages} = reportTpl;
         let pageComponents = [];
         if(pageType == 'mastPage'){
             pageComponents = mastPages[currentPageIndex].components || [];
@@ -1384,7 +1393,7 @@ class EditReportPage extends Component {
 
     handleListenMouseUp(e){
         e = e || window.event;
-        const {isUpdateFormParams,isMovingComponent,isZoomingComponent} = this.state;
+        const {isUpdateFormParams,isMovingComponent,isZoomingComponent,updateCurrentPage} = this.state;
         if((this.isComponentMove && isMovingComponent) || (this.zoomComponentType && isZoomingComponent)){
             if(this.isComponentInputState){
                 return;
@@ -1400,7 +1409,8 @@ class EditReportPage extends Component {
             isMovingComponent: false,
             isZoomingComponent: false,
             selectBoxPosition: null,
-            isUpdateFormParams: !isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams,
+            updateCurrentPage: !updateCurrentPage
         });
         this.isStartMoveComponent = false;
         this.isComponentMove = false;
@@ -1456,8 +1466,7 @@ class EditReportPage extends Component {
         }
 
         const { reportTpl, currentPageIndex, pageType } = this.state;
-        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
-        const { pages, mastPages } = tpl;
+        const { pages, mastPages } = reportTpl;
         let pageComponents = null;
         if(pageType == 'mastPage'){
             pageComponents = mastPages[currentPageIndex].components;
@@ -1515,7 +1524,7 @@ class EditReportPage extends Component {
             return;
         }
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
-        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         const {zoomX=0,zoomY=0} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
@@ -1574,14 +1583,15 @@ class EditReportPage extends Component {
             }
             this.setState({
                 reportTpl: tpl,
-                isZoomingComponent: true
+                isZoomingComponent: true,
+                updateCurrentPage: !this.state.updateCurrentPage
             });
         }
     }
 
     getZoomComponentValue(zoomXY,componentType){
         const {currentComponentStyle} = this.state;
-        const newStyle = currentComponentStyle ? objectUtility.deepCloneObject(currentComponentStyle) : {};
+        const newStyle = currentComponentStyle ? Object.assign({},currentComponentStyle) : {};
         const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
@@ -1740,7 +1750,7 @@ class EditReportPage extends Component {
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
         const {reportTpl,currentPageIndex,pageType} = this.state;
-        const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         this.isEndDragFlag = false;
         let pageComponents = null;
@@ -1807,7 +1817,8 @@ class EditReportPage extends Component {
             currentComponentKey: "_"+component.id,
             currentComponentIndex: componentsLength,
             selectedComponents: null,
-            componentItemType: ''
+            componentItemType: '',
+            updateCurrentPage: !this.state.updateCurrentPage
         }
         !isDrag && (updateState.currentComponentStyle = componentPositionStyle);
         this.setState(updateState,() => {
@@ -1835,7 +1846,7 @@ class EditReportPage extends Component {
         deltaX = deltaX && Math.round(deltaX);
         deltaY = deltaY && Math.round(deltaY);
         if(deltaX != null && deltaY != null){
-            let tpl = objectUtility.deepCloneObject(reportTpl);
+            let tpl = Object.assign({},reportTpl);
             if(this.ctrlKeyBoardState == 17 && this.isMovePasteSelectedComponents){
                 this.isMovePasteSelectedComponents = false;
                 tpl = this.setMovePastePageComponents(tpl);
@@ -1852,6 +1863,7 @@ class EditReportPage extends Component {
             this.setState({
                 reportTpl: tpl,
                 isMovingComponent: true,
+                updateCurrentPage: !this.state.updateCurrentPage
             });
         }
     }
@@ -1905,7 +1917,7 @@ class EditReportPage extends Component {
                     const dimensions = data.dimensions;
                     let dimensionIndex = dimensions && dimensions.findIndex(item => item.code && (item.code.toUpperCase() == valueUpper));
                     if(dimensionIndex > -1){
-                        const newDimensionName = objectUtility.deepCloneObject(attributes.dimensionName);
+                        const newDimensionName = attributes.dimensionName;
                         const nextDimension = dimensions[dimensionIndex + 1];
                         if(nextDimension){
                             component.attributes.dimensionName = Object.assign({},newDimensionName,{value: nextDimension.code});
@@ -1933,7 +1945,7 @@ class EditReportPage extends Component {
                 deltaY = deltaY - (deltaY % 10);
             }
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
-            let componentAttributes = objectUtility.deepCloneObject(attributes);
+            let componentAttributes = attributes;
             if(type == 'line'){
                 if(componentAttributes.beginY){
                     componentAttributes.beginY.value = beginY ? beginY + deltaY : deltaY;
@@ -2037,8 +2049,8 @@ class EditReportPage extends Component {
     }
 
     handleSortCurrentPageComponents(components,index){
-        const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
-        const tpl = objectUtility.deepCloneObject(reportTpl);
+        const {currentPageIndex,reportTpl,isUpdateFormParams,pageType,updateCurrentPage} = this.state;
+        let tpl = Object.assign({},reportTpl);
         const {pages,mastPages} = tpl;
         this.setReportTemplateVersionCaches();
         if(pageType == 'mastPage'){
@@ -2053,6 +2065,7 @@ class EditReportPage extends Component {
             currentComponentIndex: index,
             selectedComponents: null,
             isUpdateFormParams: !isUpdateFormParams,
+            updateCurrentPage: !updateCurrentPage
         });
     }
 

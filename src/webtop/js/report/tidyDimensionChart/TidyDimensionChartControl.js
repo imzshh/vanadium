@@ -81,12 +81,13 @@ class TidyDimensionChartControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const { componentState, component, lang, dataSource, selected } = this.props;
+        const { componentState, component, lang, dataSource, selected, isUpdate } = this.props;
         if(!componentState || componentState == "edit"){
             const { isUpdateDimensionNameState } = this.state;
-            return !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes) || 
-                    selected != nextProps.selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
-                    isUpdateDimensionNameState != nextState.isUpdateDimensionNameState;
+            return  selected != nextProps.selected || lang != nextProps.lang || dataSource != nextProps.dataSource ||
+                    isUpdateDimensionNameState != nextState.isUpdateDimensionNameState || nextProps.isMoving || 
+                    isUpdate != nextProps.isUpdate ||
+                    !objectUtility.isEqualAttributeObj(nextProps.component.attributes,component.attributes);
         }else{
             return true;
         }

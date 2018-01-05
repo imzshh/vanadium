@@ -63,6 +63,13 @@ class ImageBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps){
+        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+            return false
+        }
+        return true;
+    }
+
     componentDidUpdate(nextProps,nextState){
         const {onLoaded,componentState} = this.props;
         const {imageData} = this.props.params || {};

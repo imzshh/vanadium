@@ -19,14 +19,17 @@ class DimensionChartDataSource extends Component {
     }
 
     componentDidUpdate(nextProps){
-        const {options} = this.props;
-        const {timeFrom,timeTo,codes,limit,partId,dimensionIds} = options || {};
+        const {options,onUpdateDataSourceName} = this.props;
+        const {timeFrom,timeTo,codes,limit,partId,dimensionIds, dataSourceName} = options || {};
         const nextOptions = nextProps.options || {};
         const isUpdateData = timeFrom != nextOptions.timeFrom || timeTo != nextOptions.timeTo ||
             codes != nextOptions.codes || limit != nextOptions.limit || partId != nextOptions.partId ||
             !this.isEqualDimensionIds(dimensionIds,nextOptions.dimensionIds);
         if(isUpdateData){
             this.dimensionChartDataRequest(options);
+        }
+        if(dataSourceName != nextOptions.dataSourceName){
+            onUpdateDataSourceName && onUpdateDataSourceName(dataSourceName);
         }
     }
 
