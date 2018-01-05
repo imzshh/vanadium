@@ -23,7 +23,7 @@ class ProductQualityTable extends Component {
         dataSource && dataSource.sort((a,b) => b.reject - a.reject);
         const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
-            const {us,ls,key} = item || {};
+            let {us,ls,key} = item || {};
             const tdList = [];
             columns && columns.forEach((column,index) => {
                 const {dataIndex,width} = column || {};
@@ -337,14 +337,25 @@ class ProductQualityTable extends Component {
         let amountOutOfSpec = 0;
         let subAmountOutOfSpec = 0;
         cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
+            if (key.indexOf('cycle_') == -1) {
+                return;
+            }
             const deviation = cyclesOfDimension[key];
             const subLowerTol = lowerTol && lowerTol * 0.75;
             const subUpperTol = upperTol && upperTol * 0.75;
+
+            if (upperTol) {
+                upperTol += 0.05;
+            }
+            if (lowerTol) {
+                lowerTol -= 0.05;
+            }
+
             if(deviation != null){
                 if(lowerTol != null && upperTol != null){
-                    if(lowerTol > deviation || deviation > upperTol){
+                    if(deviation < lowerTol || deviation > upperTol){
                         amountOutOfSpec ++;
-                    }else if(subLowerTol > deviation || deviation > subUpperTol){
+                    }else if(deviation < subLowerTol || deviation > subUpperTol){
                         subAmountOutOfSpec ++;
                     }
                 }else if(lowerTol != null && upperTol == null){
