@@ -93,7 +93,6 @@ class SelectPointsModal extends Component {
     componentDidUpdate(nextProps,nextState){
         const { visible } = this.props;
         const {partId} = this.state;
-        console.log(1231231,visible,partId);
         if(visible && visible != nextProps.visible && partId){
             const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(partId);
