@@ -12,6 +12,7 @@ class ProductQualityTable extends Component {
 
     render(){
         const {data,title,componentState,dimensionIdsInRegion} = this.props;
+        const isExportState = componentState == "export"
         const {dimensions,cycles} = data || {};
         const dimensionCount = dimensionIdsInRegion ? dimensionIdsInRegion.length : dimensions ? dimensions.length : 0;
         const {columns,dataSource} = this.getDimensionData() || {};
@@ -20,10 +21,24 @@ class ProductQualityTable extends Component {
         const tableBodyTr = [];
         const tableFootReject = [],footReject = {};
         const tableFootSpec = [],footSpec = {};
-        dataSource && dataSource.sort((a,b) => b.reject - a.reject);
+        console.log(dataSource);
+        dataSource && dataSource.sort((a,b) => {
+            let result = b.reject - a.reject;
+            if (result != 0) {
+                return result;
+            }
+
+            if (b.function > a.function) {
+                return 1;
+            } else if (b.function == a.function) {
+                return 0;
+            } else {
+                return -1;
+            }
+        });
         const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
-            const {us,ls,key} = item || {};
+            let {us,ls,key} = item || {};
             const tdList = [];
             columns && columns.forEach((column,index) => {
                 const {dataIndex,width} = column || {};
@@ -55,6 +70,14 @@ class ProductQualityTable extends Component {
                     if(value != null){
                         const subUS = us && us * 0.75;
                         const subLS = ls && ls * 0.75;
+                
+                        if (us) {
+                            us += 0.05;
+                        }
+                        if (ls) {
+                            ls -= 0.05;
+                        }
+
                         if(us != null && ls != null){
                             if(subUS >= value && value >= subLS){
                                 tdClassName = 'v-td-bg-green';
@@ -89,7 +112,7 @@ class ProductQualityTable extends Component {
                     }
                     value = value != null && value > 0 ? `+${value}` : value === 0 ? `${value}` : value;
                 }
-                tdList.push(<td key={'value'+index} className={tdClassName}><FontSizeControl size={9}>{value}</FontSizeControl></td>);
+                tdList.push(<td key={'value'+index} className={tdClassName}>{isExportState ? value : <FontSizeControl size={9}>{value}</FontSizeControl>}</td>);
             });
             tableBodyTr.push(<tr key={key}>{tdList}</tr>);
         });
@@ -329,14 +352,25 @@ class ProductQualityTable extends Component {
         let amountOutOfSpec = 0;
         let subAmountOutOfSpec = 0;
         cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
+            if (key.indexOf('cycle_') == -1) {
+                return;
+            }
             const deviation = cyclesOfDimension[key];
             const subLowerTol = lowerTol && lowerTol * 0.75;
             const subUpperTol = upperTol && upperTol * 0.75;
+
+            if (upperTol) {
+                upperTol += 0.05;
+            }
+            if (lowerTol) {
+                lowerTol -= 0.05;
+            }
+
             if(deviation != null){
                 if(lowerTol != null && upperTol != null){
-                    if(lowerTol > deviation || deviation > upperTol){
+                    if(deviation < lowerTol || deviation > upperTol){
                         amountOutOfSpec ++;
-                    }else if(subLowerTol > deviation || deviation > subUpperTol){
+                    }else if(deviation < subLowerTol || deviation > subUpperTol){
                         subAmountOutOfSpec ++;
                     }
                 }else if(lowerTol != null && upperTol == null){

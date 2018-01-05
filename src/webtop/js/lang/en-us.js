@@ -156,6 +156,7 @@ export default {
     changeSamplesSetting:'Change samples setting',
     chart: 'Chart',
     chartType: 'Chart type',
+    checkinReport: 'Checkin report',
     chooseLeadFile:'Choose import file',
     ciiChartSet:'CII set',
     ciiReport:'CII report',

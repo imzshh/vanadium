@@ -11,9 +11,9 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 class CorrelationPage extends Component {
 
     render(){
-        const {routes,lang,parts,params,appState} = this.props;
+        const {routes,lang,parts, plants,params,appState} = this.props;
         let url = this.getUrl();
-        const data = webtop.getCorrelationSubNav({appState,parts,partId:params.partId,url,lang});
+        const data = webtop.getCorrelationSubNav({appState,parts, plants,partId:params.partId,url,lang});
 
         return(
             <div className="v-relative-container">
@@ -58,6 +58,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'parts',
+        'plants',
         'appState'
     ],
     actionProps: [

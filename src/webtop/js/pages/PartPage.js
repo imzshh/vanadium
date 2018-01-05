@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import { Icon, Tooltip, Form } from 'antd';
 
 import AddPartSetModal from '../components/AddPartSetModal';
@@ -25,7 +25,7 @@ class PartPage extends Component {
     }
 
     render(){
-        const {lang,routes,params,parts} = this.props;
+        const {lang,routes,params,parts, appState, plants} = this.props;
         const {partId} = this.props.params;
         const { isShowPartsTree, addPartModalVisible, AddPartSetModal } = this.state;
         let current = '';
@@ -33,13 +33,20 @@ class PartPage extends Component {
             current = routes[2] ? routes[2].path : partId;
         }
 
+       const part = partId && parts.getById(partId);
+       const canAddPart = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "model", "add")
+
         return(
             <div className="v-relative-container">
                 <div className={isShowPartsTree ? "v-part-tree-container" : "v-hide-container"}>
                     <div className="v-part-tree-btn">
-                        <Tooltip placement="top" title={lang.addPart}>
-                            <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
-                        </Tooltip>
+                        {
+                            canAddPart ? 
+                            <Tooltip placement="top" title={lang.addPart}>
+                                <Icon type='plus' onClick={this.handleAddPartClick.bind(this)}></Icon>
+                            </Tooltip>
+                            : null
+                        }
                         <Tooltip placement="top" title={lang.closeNavigation}>
                             <Icon type='cross' onClick={this.handleTriggerShowPartTree.bind(this)}></Icon>
                         </Tooltip>
@@ -109,9 +116,9 @@ class PartPage extends Component {
     }
 
     changePartIdInLocationUrl(id){
-        const { routes, parts, appState, lang } = this.props;
+        const { routes, parts, plants, appState, lang } = this.props;
         let url = `/parts/${id}`;
-        const navList = webtop.getPartsSubNav({appState,parts,partId:id,url: url + '/',lang});
+        const navList = webtopUtility.getPartsSubNav({appState,parts, plants,partId:id,url: url + '/',lang});
         if(routes){
             if(routes.length == 2){
                 if(navList && navList.length){
@@ -183,6 +190,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'models',
         'parts',
+        'plants',
         'regions'
     ],
     actionProps: [

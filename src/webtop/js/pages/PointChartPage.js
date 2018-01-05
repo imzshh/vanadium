@@ -19,10 +19,10 @@ class PointChartPage extends Component {
     }
 
     render(){
-        const {lang,dimensionsReports,parts,appState} = this.props;
+        const {lang,dimensionsReports,parts, plants,appState} = this.props;
         const {reportId,partId} = this.props.params;
         const part = partId && parts.getById(partId);
-        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
         let leftNavStyle = "v-point-chart-only-view";
         if(hasTemplateManagementPermission){
             leftNavStyle = "v-pointchart-left-nav";
@@ -205,6 +205,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'parts',
+        'plants',
         'dimensionsReports'
     ],
     actionProps: [

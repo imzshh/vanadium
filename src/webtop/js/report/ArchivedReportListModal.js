@@ -12,6 +12,7 @@ import {Link} from 'react-router';
 import {Modal, Table} from 'antd';
 
 import * as reportArchivesApi from '../apis/reportArchivesApi';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 class ArchivedReportListModal extends Component {
 
@@ -27,7 +28,7 @@ class ArchivedReportListModal extends Component {
     }
 
     render(){
-        const {lang, visible, targetType, onOpen, state} = this.props;
+        const {lang, visible, targetType, onOpen, state, appState, plants, parts} = this.props;
         const {pageNum, totalCount, pageSize, isLoading, reportArchives} = this.state;
 
         const pagination = {
@@ -36,6 +37,9 @@ class ArchivedReportListModal extends Component {
             total: totalCount,
             onChange: this.handlePageNumChange.bind(this)
         };
+
+        const {partId} = this.props.params;
+        const part = parts && parts.find(item => item.get('id') == partId);
 
         const columns = [{
             title: lang.name,
@@ -54,7 +58,8 @@ class ArchivedReportListModal extends Component {
             }
         }];
 
-        if(!(state != null)){
+        if(webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "reportArchive", "approve") &&
+            !(state != null)){
             columns.push({ 
                 title: lang.operation,
                 dataIndex: 'state',
@@ -168,7 +173,9 @@ export default reduxUtility.connectComponent({
     component: ArchivedReportListModal,
     stateProps: [
         'lang',
-        'appState'
+        'appState',
+        'parts',
+        'plants'
     ],
     actionProps: [
         'setError'

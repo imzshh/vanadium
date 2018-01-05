@@ -12,10 +12,10 @@ import NavMenu from '../components/NavMenu';
 class PartMiddleNav extends Component {
 
     render() {
-        const { lang, appState, routes, parts, current, context, showPartsCascader } = this.props;
+        const { lang, appState, routes, parts, plants, current, context, showPartsCascader } = this.props;
         const { partId } = this.props.params;
         const url = `/parts/${partId}/`;
-        const data = webtop.getPartsSubNav({appState,parts,partId,url,lang});
+        const data = webtop.getPartsSubNav({appState,parts, plants,partId,url,lang});
         let selectKey = current;
         if(data && data.length){
             selectKey = current || data[0].id;
@@ -62,6 +62,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'parts',
+        'plants',
         'appState'
     ],
     actionProps: [

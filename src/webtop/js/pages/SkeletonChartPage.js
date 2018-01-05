@@ -27,11 +27,11 @@ class SkeletonChartPage extends Component {
     }
 
     render(){
-        const {lang,params,parts,appState} = this.props;
+        const {lang,params,parts, plants,appState} = this.props;
         const {partId} = params;
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart,metricSet} = this.state;
         const part = partId && parts.getById(partId);
-        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
         let skeletonId = '',leftNavStyle = "v-point-chart-only-view";
         if(hasTemplateManagementPermission){
             leftNavStyle = "v-pointchart-left-nav";
@@ -342,7 +342,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'parts'
+        'parts',
+        'plants'
     ],
     actionProps: [
         'setError'

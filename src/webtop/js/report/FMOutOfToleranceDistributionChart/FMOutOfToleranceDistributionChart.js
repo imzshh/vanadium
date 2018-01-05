@@ -267,6 +267,16 @@ class FMOutOfToleranceDistributionChart extends Component {
                         trendUpper = tolerance.value;
                     }
                 });
+
+                if (specUpper) {
+                    trendUpper = specUpper * 0.75;
+                    specUpper += 0.05;
+                }
+                if (specLower) {
+                    trendLower = specLower * 0.75;
+                    specLower -= 0.05;
+                }
+
                 const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
                 const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
                 if(isTrendToleranceSet && isSpecToleranceSet){

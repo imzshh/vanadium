@@ -118,23 +118,6 @@ class UserForm extends Component {
                 fieldOptions.initialValue = fieldOptions.initialValue ? fieldOptions.initialValue + '' : '';
                 return fieldOptions;
             }
-        },
-        {
-            id: 'permittedFunctionCodes',
-            label: lang.permission,
-            controlType: SystemFunctionTree,
-            valuePropName: 'selectedKeys',
-            trigger: 'onSelectedKeysChange',
-            controlValueMapper: (data) => {
-                let permittedFunctionCodes = [];
-                const systemPermissions = objectUtility.getValue(data, 'systemPermissions');
-                if (systemPermissions) {
-                    systemPermissions.forEach(systemPermission => {
-                        permittedFunctionCodes.push(objectUtility.getValue(systemPermission, 'functionCode'));
-                    });
-                }
-                return permittedFunctionCodes;
-            }
         }];
 
         const layout = {
@@ -443,8 +426,6 @@ class UserManagementPage extends Component {
             this.context.router.push(`/admin/users/${userId}`);
             message.success(lang.addSuccessfully);
         }).then(() => {
-            this.saveSystemPermissionsOfUser(userId, permittedFunctionCodes);
-        }).then(() => {
             this.getUsers();
         }).catch(err => {
             setError(err);
@@ -461,8 +442,6 @@ class UserManagementPage extends Component {
                 });
                 message.success(lang.editSuccessfully);
             }
-        }).then(() => {
-            this.saveSystemPermissionsOfUser(userId, permittedFunctionCodes);
         }).then(() => {
             this.getUsers();
         }).catch(err => {

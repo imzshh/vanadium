@@ -24,7 +24,7 @@ class PointsDetailsPage extends Component {
 
 
     render(){
-        const { lang, routes, parts, appState } = this.props;
+        const { lang, routes, parts, plants, appState } = this.props;
         const { pointId, partId } = this.props.params;
         const { isLoading } = this.state;
         
@@ -35,7 +35,7 @@ class PointsDetailsPage extends Component {
             selectedKey = routes[3].path;
         }
         
-        const navList = webtop.getPointsSubNav({appState,parts,partId,url,lang}),menuItem = [];
+        const navList = webtop.getPointsSubNav({appState, plants,parts,partId,url,lang}),menuItem = [];
         if(navList && navList.length){
             navList.forEach(item => {
                 menuItem.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
@@ -155,10 +155,10 @@ class PointsDetailsPage extends Component {
         if(array[0] != "dimension"){
             return;
         }
-        const { appState, routes, parts, lang } = this.props;
+        const { appState, routes, plants, parts, lang } = this.props;
         const { partId } = this.props.params;
         let url = `/parts/${partId}/points/${array[1]}/`;
-        const navList = webtop.getPointsSubNav({appState,parts,partId,url,lang});
+        const navList = webtop.getPointsSubNav({appState, plants,parts,partId,url,lang});
         if(routes.length == 3){
             if(navList && navList.length){
                 url = navList[0].url;
@@ -179,6 +179,7 @@ export default reduxUtility.connectComponent({
     component: PointsDetailsPage,
     stateProps: [
         'parts',
+        'plants',
         'appState',
         'lang'
     ],

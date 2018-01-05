@@ -6,23 +6,6 @@ export function getRolePermissionsTree(lang){
             "resourceId": 0,
             "subResourcePermissions": [
                 {
-                    "resourceType": "project",
-                    "resourceName": lang.lblProject,
-                    "actions": [{
-                        label: lang.lblView,
-                        value: "view"
-                    },{
-                        label: lang.lblAdd,
-                        value: "add"
-                    },{
-                        label: lang.lblModify,
-                        value: "modify"
-                    },{
-                        label: lang.lblDelete,
-                        value: "delete"
-                    }]
-                },
-                {
                     "resourceType": "model",
                     "resourceName": lang.lblModel,
                     "actions": [{
@@ -37,9 +20,6 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblDelete,
                         value: "delete"
-                    },{
-                        label: lang.lblSetState,
-                        value: "setting"
                     }]
                 },
                 {
@@ -141,9 +121,6 @@ export function getRolePermissionsTree(lang){
                     "actions": [{
                         label: lang.lblView,
                         value: "view"
-                    },{
-                        label: lang.lblDownload,
-                        value: "download"
                     },{
                         label: lang.lblApprove,
                         value: "approve"
@@ -157,23 +134,6 @@ export function getRolePermissionsTree(lang){
             "resourceId": 0,
             "subResourcePermissions": [
                 {
-                    "resourceType": "project",
-                    "resourceName": lang.lblProject,
-                    "actions": [{
-                        label: lang.lblView,
-                        value: "view"
-                    },{
-                        label: lang.lblAdd,
-                        value: "add"
-                    },{
-                        label: lang.lblModify,
-                        value: "modify"
-                    },{
-                        label: lang.lblDelete,
-                        value: "delete"
-                    }]
-                },
-                {
                     "resourceType": "model",
                     "resourceName": lang.lblModel,
                     "actions": [{
@@ -188,9 +148,6 @@ export function getRolePermissionsTree(lang){
                     },{
                         label: lang.lblDelete,
                         value: "delete"
-                    },{
-                        label: lang.lblSetState,
-                        value: "setting"
                     }]
                 },
                 {
@@ -292,9 +249,6 @@ export function getRolePermissionsTree(lang){
                     "actions": [{
                         label: lang.lblView,
                         value: "view"
-                    },{
-                        label: lang.lblDownload,
-                        value: "download"
                     },{
                         label: lang.lblApprove,
                         value: "approve"

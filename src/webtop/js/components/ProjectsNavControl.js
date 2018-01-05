@@ -16,7 +16,7 @@ class ProjectsNavControl extends Component {
             url = `/projects/${projectId}/`;
         }
 
-        const data = webtop.getProjectsSubNav({appState,projects,projectId,url,lang});
+        const data = webtop.getProjectsSubNav({appState, plants,projects,projectId,url,lang});
         let selectKey = current;
         if(data && data.length){
             selectKey = current || data[0].id;

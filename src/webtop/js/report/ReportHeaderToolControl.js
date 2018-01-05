@@ -26,7 +26,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex,state,parts,appState,pageType,pageComponents} = this.props;
+        const {lang,reportTpl,pageIndex,state,parts, plants,appState,pageType,pageComponents} = this.props;
         const {partId} = this.props.params;
         const { reportName, selectReportPageModalVisible } = this.state;
         const {pages,mastPages} = reportTpl || {};
@@ -49,7 +49,7 @@ class ReportHeaderToolControl extends Component {
             });
         }
         const part = partId && parts.getById(partId);
-        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
         if(state == 'view'){
             return <ul className="v-report-header-content">
                 <li className="v-header-tool-li">
@@ -732,7 +732,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'parts'
+        'parts',
+        'plants'
     ],
     actionProps: [
         
