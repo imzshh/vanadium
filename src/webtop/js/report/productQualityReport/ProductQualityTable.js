@@ -55,6 +55,14 @@ class ProductQualityTable extends Component {
                     if(value != null){
                         const subUS = us && us * 0.75;
                         const subLS = ls && ls * 0.75;
+                
+                        if (us) {
+                            us += 0.05;
+                        }
+                        if (ls) {
+                            ls -= 0.05;
+                        }
+
                         if(us != null && ls != null){
                             if(subUS >= value && value >= subLS){
                                 tdClassName = 'v-td-bg-green';

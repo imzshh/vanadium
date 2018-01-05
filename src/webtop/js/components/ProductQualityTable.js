@@ -286,6 +286,14 @@ class ProductQualityTable extends Component {
         let bgColor = null;
         const subUS = us && us * 0.75;
         const subLS = ls && ls * 0.75;
+
+        if (us) {
+            us += 0.05;
+        }
+        if (ls) {
+            ls -= 0.05;
+        }
+
         if(value != null){
             if(us != null && ls != null && ur != null && lr != null){
                 if(subUS >= value && value >= subLS){
