@@ -22,7 +22,7 @@ class MonitoringManagementTable extends Component {
     }
 
     render(){
-        let { lang, parts } = this.props;
+        let { lang, parts, queryValue } = this.props;
         const { partId, regionId } = this.props.params || {};
         let dimensions = null;
         let regions = null;
@@ -50,6 +50,9 @@ class MonitoringManagementTable extends Component {
                     if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
                         return;
                     }
+                    if (!this.isMatchQueryCondition(dimension, queryValue)) {
+                        return;
+                    }
                     let obj = this.handleInteData(dimension);
                     dataSource.push(obj);
                 });
@@ -59,12 +62,13 @@ class MonitoringManagementTable extends Component {
         if(!regionId && dimensions){
             dataSource = [];
             dimensions.forEach(dimension => {
+                if (!this.isMatchQueryCondition(dimension, queryValue)) {
+                    return;
+                }
                 let obj = this.handleInteData(dimension);
                 dataSource.push(obj);
             });
         }
-
-        dataSource = this.getQueryFeatures(dataSource);
 
         const pagination = {
             pageSize:50,
@@ -191,6 +195,18 @@ class MonitoringManagementTable extends Component {
             return features;
         }
         return data;
+    }
+
+    isMatchQueryCondition(dimension, query) {
+        if (query == null || query === "") {
+            return true;
+        }
+
+        if (dimension.get('name').toLowerCase().indexOf(query.toLowerCase()) !== -1) {
+            return true;
+        }
+
+        return false;
     }
 
     settingRowStyle(value){
