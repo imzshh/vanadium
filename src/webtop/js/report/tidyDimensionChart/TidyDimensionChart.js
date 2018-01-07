@@ -116,16 +116,14 @@ class DimensionChart extends Component {
                         </td>
                     </tr>
                     <tr>
-                        <td style={{width: '50%'}}>
-                            <div style={{height: 15,paddingLeft: 2}}>
-                                <FontSizeControl size={8}>
-                                    <div className="v-dimension-control-header-item">Range:{rangeValue}</div>
-                                </FontSizeControl>
+                        <td>
+                            <div style={{width: 68, height: 15, lineHeight: '15px', overflow: 'hidden'}}>
+                                <FontSizeControl size={8} width={68} keepPosition>Range:{rangeValue}</FontSizeControl>
                             </div>
                         </td>
-                        <td style={{width: '50%'}}>
-                            <div style={{height: 15,paddingLeft: 2}}>
-                                <FontSizeControl size={8}><div className="v-dimension-control-header-item">Mean:{meanValue}</div></FontSizeControl>
+                        <td>
+                            <div style={{width: 68, height: 15, lineHeight: '15px', overflow: 'hidden'}}>
+                                <FontSizeControl size={8} width={68} keepPosition>Mean:{meanValue}</FontSizeControl>
                             </div>
                         </td>
                     </tr>
