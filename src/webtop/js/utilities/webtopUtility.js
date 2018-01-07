@@ -653,7 +653,8 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
 
     var plantIdOfPart = part.get('plantId');
     // 用户只能编辑自己所在工厂的报告
-    if (resourceType == "report" && (action == "modify" || action == "delete")) {
+    if ((resourceType == "report" && (action == "modify" || action == "delete")) ||
+        (resourceType == "cycle" && (action == "modify" || action == "delete"))) {
         var plantOfUser = _.find(appState.currentUser.plants, (item) => item.id == plantIdOfPart);
         if (!plantOfUser) {
             return false;
