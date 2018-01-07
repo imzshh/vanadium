@@ -21,7 +21,6 @@ class ProductQualityTable extends Component {
         const tableBodyTr = [];
         const tableFootReject = [],footReject = {};
         const tableFootSpec = [],footSpec = {};
-        console.log(dataSource);
         dataSource && dataSource.sort((a,b) => {
             let result = b.reject - a.reject;
             if (result != 0) {
