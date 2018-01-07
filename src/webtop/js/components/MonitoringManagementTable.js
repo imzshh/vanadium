@@ -90,7 +90,7 @@ class MonitoringManagementTable extends Component {
             width:200
         },{
             title:lang.theoreticalValue,
-            dataIndex:'Nominal',
+            dataIndex:'nominal',
             width:150
         },{
             title:lang.trendUpperLimit,
@@ -219,6 +219,10 @@ class MonitoringManagementTable extends Component {
     }
 
     handleInteData(dimension){
+        if (dimension.nativeData) {
+            return dimension.nativeData;
+        }
+
         const {monitoringLevels} = this.state;
         let monitoringLevel = '';
         let monitoringLevelId = dimension.get('monitoringLevelId');
@@ -253,6 +257,7 @@ class MonitoringManagementTable extends Component {
             description: dimension.get('description'),
             name: featureName,
             key: dimension.get('id'),
+            nominal: objectUtility.toFixed(dimension.get('nominal'), 2),
             formula:formula,
             parentCode:dimension.get('name'),
             childrenCode:dimension.get('code'),
@@ -266,6 +271,8 @@ class MonitoringManagementTable extends Component {
                 obj[tolerance.get('code')] = '';
             }
         });
+
+        dimension.nativeData = obj;
         return obj;
     }
 
