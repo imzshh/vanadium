@@ -200,6 +200,7 @@
     &-item {
       font-size: 12px;
       line-height: 8px;
+      width: 200%;
       transform: scale(0.5) translateX(-50%);
       -webkit-transform: scale(0.5) translateX(-50%);
     }
@@ -267,6 +268,7 @@ $table-border-width: 1px;
     &-item {
       font-size: 12px;
       line-height: 8px;
+      width: 200%;
       transform: scale(0.5) translateX(-50%);
       -webkit-transform: scale(0.5) translateX(-50%);
     }
