@@ -5,15 +5,21 @@ import VColor from './VColor';
 import {borderColor,textFontColor,textBackGroundColor,lineColor} from '../report/_reportVariables';
 
 export function getValue(obj, fieldName, noSetValue) {
+    var val = null;
     if (typeUtility.isFunction(obj.get)) {
-        return obj.get(fieldName, noSetValue);
+        val = obj.get(fieldName, noSetValue);
     } else {
         if (obj.hasOwnProperty(fieldName)) {
-            return obj[fieldName];
+            val = obj[fieldName];
         } else {
-            return noSetValue;
+            val = noSetValue;
         }
     }
+
+    if (val && val.toJS) {
+        return val.toJS();
+    }
+    return val;
 }
 
 

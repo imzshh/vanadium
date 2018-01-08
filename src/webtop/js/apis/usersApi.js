@@ -41,6 +41,14 @@ export function editUserPwd(options) {
     return apiUtility.post(requestOptions);
 }
 
+export function setRolesOfUser(options) {
+    var requestOptions = {
+        endPoint: `/users/${options.userId}/roles`,
+        body: options
+    };
+    return apiUtility.put(requestOptions);
+}
+
 export function getUserSystemPermissions(userId) {
 
 }

@@ -16,6 +16,7 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import * as usersApi from '../apis/usersApi';
+import * as rolesApi from '../apis/rolesApi';
 import * as permissionApi from '../apis/permissionApi';
 
 class UserName extends Component {
@@ -118,6 +119,25 @@ class UserForm extends Component {
                 fieldOptions.initialValue = fieldOptions.initialValue ? fieldOptions.initialValue + '' : '';
                 return fieldOptions;
             }
+        },
+        {
+            id: 'roleIds',
+            label: lang.role,
+            controlType: Select,
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.mode = 'multiple';
+                return controlProps;
+            },
+            controlChildren: this.getRolesSelectOptions(),
+            controlValueMapper: function (data) {
+                let roleIds = objectUtility.getValue(data, 'roleIds');
+                return (roleIds || []).map(item => item.toString());
+            },
+            fieldOptionsMapper: (fieldOptions, data) => {
+                fieldOptions.value = fieldOptions.value || [];
+                fieldOptions.initialValue = fieldOptions.initialValue || [];
+                return fieldOptions;
+            }
         }];
 
         const layout = {
@@ -142,6 +162,16 @@ class UserForm extends Component {
         });
         return options;
     }
+    
+    getRolesSelectOptions() {
+        const {roles, lang} = this.props;
+        let options = [];
+        roles && roles.forEach((item) => {
+            let optHtml = <Option key={ item.id } value={ item.id + '' }> { item.name } </Option>;
+            options.push(optHtml);
+        });
+        return options;
+    }
 }
 
 class UserManagementPage extends Component {
@@ -161,7 +191,7 @@ class UserManagementPage extends Component {
     render() {
         const {lang, users, departments} = this.props;
         const {userId} = this.props.params;
-        const {setPwdVisible, newPassword, rePassword, isUsersLoading, isDeleting, isSubmitting} = this.state;
+        const {setPwdVisible, newPassword, rePassword, isUsersLoading, isDeleting, isSubmitting, roles} = this.state;
 
         let userData = {};
         if (userId && users) {
@@ -213,7 +243,7 @@ class UserManagementPage extends Component {
 
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">
-                        <UserForm lang={ lang } data={ userData } loading={isSubmitting} departments={ departments }
+                        <UserForm lang={ lang } data={ userData } loading={isSubmitting} departments={ departments } roles={roles}
                                   onSubmitData={ this.handleUserFormSubmitData.bind(this) }/>
                     </div>
                 </div>
@@ -223,15 +253,15 @@ class UserManagementPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {users, userListDataRequest, departmentsListRequest} = this.props;
+        const {users, userListDataRequest, departmentsListRequest } = this.props;
         if (!users.count()) {
             userListDataRequest();
         }
         departmentsListRequest();
+        this.listRolesRequest();
     }
 
     componentDidUpdate(nextProps){
-        this.getUserSystemPermissions();
     }
 
     getUserSystemPermissions() {
@@ -248,7 +278,25 @@ class UserManagementPage extends Component {
         this.isMountedFlag = false;
     }
 
+    listRolesRequest(){
+        rolesApi.listRoles().then(({response,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    roles: body.roles
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isRolesLoading: false,
+                });
+                this.props.setError(err);
+            }
+        });
+    }
+
     handleUserFormSubmitData(formData, originData) {
+        console.log(formData);
         const {userId} = this.props.params;
         const {isSubmitting} = this.state;
         let user = {
@@ -258,6 +306,7 @@ class UserManagementPage extends Component {
             email: formData.email,
             mobile: formData.mobile,
             departmentId: formData.departmentId && parseInt(formData.departmentId, 10),
+            roleIds: (formData.roleIds || []).map(item => parseInt(item, 10)),
         };
         const options = {
             user: user
@@ -426,6 +475,11 @@ class UserManagementPage extends Component {
             this.context.router.push(`/admin/users/${userId}`);
             message.success(lang.addSuccessfully);
         }).then(() => {
+            usersApi.setRolesOfUser({
+                userId: userId,
+                roleIds: options.user.roleIds
+            });
+        }).then(() => {
             this.getUsers();
         }).catch(err => {
             setError(err);
@@ -442,6 +496,11 @@ class UserManagementPage extends Component {
                 });
                 message.success(lang.editSuccessfully);
             }
+        }).then(() => {
+            usersApi.setRolesOfUser({
+                userId: userId,
+                roleIds: options.user.roleIds
+            });
         }).then(() => {
             this.getUsers();
         }).catch(err => {
@@ -464,7 +523,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'users',
-        'departments'
+        'departments',
+        'roles'
     ],
     actionProps: [
         'setError',
