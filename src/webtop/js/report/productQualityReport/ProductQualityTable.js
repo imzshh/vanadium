@@ -28,11 +28,11 @@ class ProductQualityTable extends Component {
             }
 
             if (b.function > a.function) {
-                return 1;
+                return -1;
             } else if (b.function == a.function) {
                 return 0;
             } else {
-                return -1;
+                return 1;
             }
         });
         const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
