@@ -205,7 +205,7 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     getCurrentPartData(){
         const {dataSource,parts} = this.props;
-        const {regionId} = this.props.params || {};
+        const {regionName,regionId} = this.props.params || {};
         const greenDimensionsOfFM = [];
         const yellowDimensionsOfFM = [];
         const redDimensionsOfFM = [];
@@ -227,16 +227,18 @@ class FMOutOfToleranceDistributionChart extends Component {
                 regions = part && part.get('regions');
             }
             let dimensionIdsInRegion = [];
-            regionId && regions && regions.forEach(region => {
-                if(region.get('id') == regionId){
-                    dimensionIdsInRegion = region.get('dimensionIds') || [];
-                }
-            });
+            if(regionName || regionId){
+                regions && regions.forEach(region => {
+                    if(regionName == region.get('name') || region.get('id') == regionId){
+                        dimensionIdsInRegion = region.get('dimensionIds') || [];
+                    }
+                });
+            }
 
             dimensions && dimensions.forEach(dimension => {
                 const dimensionId = dimension.id;
 
-                if(regionId && dimensionIdsInRegion.indexOf(dimensionId) == -1){
+                if((regionId || regionName) && dimensionIdsInRegion.indexOf(dimensionId) == -1){
                     return;
                 }
 

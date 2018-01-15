@@ -183,7 +183,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         groupId: 4,
         label: lang.region,
         name: 'regionId',
-        controlType: 'region',
+        controlType: 'regionId',
         valueSource: 'specified',
         relevanceSource: 'DataSourceName',
         relevanceFields: "",

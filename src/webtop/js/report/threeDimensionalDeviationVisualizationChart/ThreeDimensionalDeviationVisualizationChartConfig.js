@@ -93,7 +93,7 @@ export function getThreeDimensionalDeviationVisualizationChartConfig(lang) {
         groupId: 7,
         label: lang.region,
         name: 'regionId',
-        controlType: 'region',
+        controlType: 'regionId',
         valueSource: 'specified',
         value: ''
     },{

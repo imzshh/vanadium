@@ -27,17 +27,17 @@ class ProductQualityControl extends Component {
         }
 
         const {isLoading} = this.state;
-        const {regionId,DataSourceName} = params || {};
+        const {regionId,DataSourceName,regionName} = params || {};
         const {dimensions} = dataSource || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
         let dimensionIdsInRegion = null;
         if(dimensions && dimensions.length){
-            if(regionId){
+            if(regionId || regionName){
                 const { parts } = this.props;
                 const partId = dimensions[0].modelId;
                 const part = parts && parts.getById(partId);
                 const regions = part && part.get('regions');
-                const region = regions && regions.find(item => item.get('id') == regionId);
+                const region = regions && regions.find(item => item.get("name") == regionName || item.get('id') == regionId);
                 dimensionIdsInRegion = region && region.get('dimensionIds');
             }
         }
@@ -57,7 +57,8 @@ class ProductQualityControl extends Component {
 
         if(componentState == 'export'){
             return <div className="v-report-chart" style={borderStyle}>
-                <ProductQualityTable data={dataSource} title={title} componentState={componentState} regionId={regionId} dimensionIdsInRegion={dimensionIdsInRegion}/>
+                <ProductQualityTable data={dataSource} title={title} componentState={componentState}
+                                        regionName={regionName} dimensionIdsInRegion={dimensionIdsInRegion}/>
             </div>
         }
 
@@ -66,7 +67,8 @@ class ProductQualityControl extends Component {
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
-                    <ProductQualityTable data={dataSource} title={title} componentState={componentState} regionId={regionId} dimensionIdsInRegion={dimensionIdsInRegion}
+                    <ProductQualityTable data={dataSource} title={title} componentState={componentState}
+                                    regionName={regionName} dimensionIdsInRegion={dimensionIdsInRegion}
                                     onChange={this.handleTableTitleChange.bind(this)}
                                     onFocus={this.handleComponentFocus.bind(this)} onBlur={this.handleComponentBlur.bind(this)}/>
                 </div>

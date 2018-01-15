@@ -15,6 +15,7 @@ import PartIdSelectFormControl from './PartIdSelectFormControl';
 import RadioButtonFormControl from './RadioButtonFormControl';
 import RadioFormControl from './RadioFormControl';
 import RegionIdSelectFormControl from './RegionIdSelectFormControl';
+import RegionSelectControl from './RegionSelectControl';
 import SelectFormControl from './SelectFormControl';
 import SliderFormControl from './SliderFormControl';
 import StatisticParamsSelectFormControl from './StatisticParamsSelectFormControl';
@@ -32,7 +33,8 @@ module.exports = {
     'image': UpLoadFormControl,
     'number': NumberFormControl,
     'part': PartIdSelectFormControl,
-    'region': RegionIdSelectFormControl,
+    'regionId': RegionIdSelectFormControl,
+    'region': RegionSelectControl,
     'radio': RadioFormControl,
     'radioGroup': RadioButtonFormControl,
     'select': SelectFormControl,

@@ -243,7 +243,7 @@ class AttributesForm extends Component {
 
     handleListenFormItemChange(item,width,height){
         const {formItems} = this.props;
-        const {name,controlProps} = item || {};
+        const {name,controlProps,controlType} = item || {};
         const {type,originalSize} = controlProps || {};
         const newFormItems = Object.assign({},formItems);
         if(type == 'image' && originalSize){
@@ -255,6 +255,10 @@ class AttributesForm extends Component {
             }
         }
         newFormItems[name] = Object.assign({},item);
+        if(controlType == "region" && newFormItems.regionId){
+            newFormItems.regionId.valueSource = "";
+            newFormItems.regionId.value = "";
+        }
         this.handleSureFormSetting(newFormItems);
     }
 }

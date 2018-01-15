@@ -12,8 +12,8 @@ class ProductQualityReportControl extends Component {
     render(){
         const {selected,componentState,component,isZoom,lang,dataSource,dataSourceNames,isMoving} = this.props;
         const formConfig = getProductQualityReportConfig(lang);
-        const {top,left,width,height,regionId,borderColor,borderWidth,borderType,title,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {regionId};
+        const {top,left,width,height,regionId,regionName,borderColor,borderWidth,borderType,title,DataSourceName} = objectUtility.integratedReportComponentData(this.props,formConfig);
+        const params = {regionId,regionName};
         const config = {borderColor,borderWidth,borderType};
 
         if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
