@@ -7,11 +7,16 @@ class ExportReportContainer extends Component {
     render() {
         const {
             appState,
+            parts,
             lang
         } = this.props;
 
         if (!appState.appLoaded || !appState.userSettings) {
             return <div>{lang.loading}</div>;
+        }
+
+        if(!parts || !parts.count()){
+            return null;
         }
 
         return (
@@ -39,7 +44,16 @@ class ExportReportContainer extends Component {
     }
 
     componentDidMount(){
-
+        const { listPartsRequest } = this.props;
+        listPartsRequest && listPartsRequest((err,data) => {
+            if(err){
+                window.dataLoadOverFlag = true;
+                return;
+            }
+            if(!data || !data.parts || !data.parts.length){
+                window.dataLoadOverFlag = true;
+            }
+        });
     }
 
     componentWillReceiveProps(newProps) {
@@ -75,11 +89,13 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'error',
+        "parts",
         'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
+        "listPartsRequest",
         'loadAppInitialBootData'
     ]
 });
