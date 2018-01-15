@@ -72,6 +72,7 @@ class MakeReportPage extends Component {
         this.IsPasteComponents = false;
         this.isComponentInputState = false;
         this.copyComponentsPageIndex = null; 
+        this._currentPage = null;
     }
 
     render(){
@@ -1086,7 +1087,7 @@ class MakeReportPage extends Component {
     handleListenZoomComponent(e,type,style){
         e = e || window.event;
         this.zoomComponentType = type;
-        this.cacheReportTemplateInitInfo = objectUtility.deepCloneObject(this.state);
+        this.cloneCurrentReportPage();
         if(e.button === 2){
             return false;
         }
@@ -1149,7 +1150,7 @@ class MakeReportPage extends Component {
         }
         e.stopPropagation();
         this.isComponentMove = true;
-        this.cacheReportTemplateInitInfo = objectUtility.deepCloneObject(this.state);
+        this.cloneCurrentReportPage();
         if(e.button === 2){
             this.rightClickObj = "component";
             this.setRightClickEvent(e,item,index);
@@ -1183,6 +1184,18 @@ class MakeReportPage extends Component {
             }
             this.setState(currentState);
         }
+    }
+
+    cloneCurrentReportPage(){
+        const { pageType, currentPageIndex } = this.state;
+        const { mastPages, pages } = this.state.reportTpl;
+        let currentPage = null;
+        if(pageType == 'mastPage'){
+            currentPage = mastPages[currentPageIndex];
+        }else {
+            currentPage = pages[currentPageIndex];
+        }
+        this._currentPage = objectUtility.deepCloneObject(currentPage);
     }
 
     getCurrentComponentCoordinate(item){
@@ -1529,6 +1542,20 @@ class MakeReportPage extends Component {
         }
     }
 
+    getReportSnapshot(){
+        const currentState = objectUtility.deepCloneObject(this.state);
+        if(currentState && this._currentPage){
+            const { pageType, currentPageIndex } = this.state;
+            const { mastPages, pages } = currentState.reportTpl;
+            if(pageType == 'mastPage'){
+                mastPages[currentPageIndex] = this._currentPage;
+            }else {
+                pages[currentPageIndex] = this._currentPage;
+            }
+        }
+        return currentState;
+    }
+
     handleListenMouseUp(e){
         e = e || window.event;
         const {isUpdateFormParams,isMovingComponent,isZoomingComponent,updateCurrentPage} = this.state;
@@ -1536,7 +1563,7 @@ class MakeReportPage extends Component {
             if(this.isComponentInputState){
                 return;
             }
-            const currentState = this.cacheReportTemplateInitInfo;
+             const currentState = this.getReportSnapshot();
             currentState && this.setReportTemplateVersionCaches(currentState);
         }
         e.preventDefault();
@@ -1550,6 +1577,7 @@ class MakeReportPage extends Component {
             isUpdateFormParams: !isUpdateFormParams,
             updateCurrentPage: !updateCurrentPage
         });
+        this._currentPage = null;
         this.isStartMoveComponent = false;
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
