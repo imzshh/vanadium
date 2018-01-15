@@ -217,19 +217,19 @@ class SelectOtherReportPageModal extends Component {
         if(pageType == "mastPage"){
             mastPages && mastPages.forEach(page => {
                 if(selectedReportPages && selectedReportPages.indexOf(page.id) != -1){
-                    selectedMastPages.push(page);
+                    selectedMastPages.push(Object.assign({}, page, {id: uuid.v1()}));
                 }
             });
         }else{
             if(masterValue){
                 const mastPage = mastPages && mastPages.find(page => page.id == masterValue);
-                mastPage && selectedMastPages.push(mastPage);
+                mastPage && selectedMastPages.push(Object.assign({}, mastPage, {id: uuid.v1()}));
             }
             pages && pages.forEach(page => {
                 if(selectedReportPages && selectedReportPages.indexOf(page.id) != -1){
                     const { attributes={} } = page || {};
                     attributes.master && (attributes.master.value = '');
-                    selectedPages.push(page);
+                    selectedPages.push(Object.assign({}, page, {id: uuid.v1()}));
                     // const masterValue = attributes.master && attributes.master.value;
                     // if(masterValue){
                     //     const masterPage = mastPages && mastPages.find(item => item.id == masterValue);
