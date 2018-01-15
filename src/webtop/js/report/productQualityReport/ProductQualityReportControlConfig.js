@@ -89,11 +89,17 @@ export function getProductQualityReportConfig(lang) {
         },
         value: ''
     },{
+        name: 'regionId',
+        value: ''
+    },{
         groupName: lang.region,
         groupId: 3,
         label: lang.region,
-        name: 'regionId',
+        name: 'regionName',
         controlType: 'region',
+        controlProps: {
+            regionId: ""
+        },
         valueSource: 'specified',
         value: ''
     },{

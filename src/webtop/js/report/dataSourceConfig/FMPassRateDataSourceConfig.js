@@ -84,7 +84,7 @@ export function getFMPassRateConfig(lang) {
     },{
         label: lang.region,
         name: 'regionId',
-        controlType: 'region',
+        controlType: 'regionId',
         valueSource: 'specified',
         value: ''
     }];

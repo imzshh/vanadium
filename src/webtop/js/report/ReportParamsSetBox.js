@@ -127,6 +127,9 @@ class ReportParamsSetBox extends Component {
             if(item.controlProps){
                 controlProps = Object.assign({},controlProps,item.controlProps)
             }
+            if(item.controlType == "region" && attributeObj.regionId){
+                controlProps = Object.assign({},controlProps,item.controlProps,{regionId: attributeObj.regionId.value})
+            }
             const {type} = controlProps || {};
             if(currentComponentType == 'pagination' && item.name == 'paginationType'){
                 const {pageNum = 1,total = 1} = pageSetting || {};

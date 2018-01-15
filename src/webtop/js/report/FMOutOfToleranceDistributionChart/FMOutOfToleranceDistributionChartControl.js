@@ -13,10 +13,10 @@ class FMOutOfToleranceDistributionChartControl extends Component {
     render(){
         const {component,selected,componentState,dataSource,isMoving,isZoom,lang,dataSourceNames} = this.props;
         const formConfig = getFMOutOfToleranceDistributionChartConfig(lang);
-        const {top,left,width,height,showFormatter,partId,regionId,DataSourceName,borderColor,borderWidth,
+        const {top,left,width,height,showFormatter,partId,regionId,regionName,DataSourceName,borderColor,borderWidth,
             borderType,title} =objectUtility.integratedReportComponentData(this.props,formConfig);
-        const params = {regionId};
-        const config = {width,height,showFormatter,borderColor,borderWidth,borderType,regionId};
+        const params = {regionId,regionName};
+        const config = {width,height,showFormatter,borderColor,borderWidth,borderType,regionId,regionName};
 
         if(dataSourceNames && DataSourceName && dataSourceNames.indexOf(DataSourceName) > -1){
             config.DataSourceName = DataSourceName;
