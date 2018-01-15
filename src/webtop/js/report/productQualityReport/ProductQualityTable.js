@@ -27,6 +27,11 @@ class ProductQualityTable extends Component {
                 return result;
             }
 
+            result = b.spec - a.spec;
+            if (result != 0) {
+                return result;
+            }
+
             if (b.function > a.function) {
                 return -1;
             } else if (b.function == a.function) {
