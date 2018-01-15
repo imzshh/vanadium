@@ -171,7 +171,7 @@ class PreviewReportTemplatePage extends Component {
         this.loadedPagesCount = loadedPagesCount + 1;
         console.log(loadedPagesCount + " pages loaded.")
 
-        console.log(22222,this.pageDataLoadCount,type);
+        console.log(this.pageDataLoadCount,type);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
         }

@@ -85,16 +85,16 @@ class ReportArchivePage extends Component {
                 });
             }
             if(index == 0){
-                reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+                reportItems.push(<div key={"placeholder-first"} className="v-report-canvas-placeholder"></div>);
             }
             const reportDataSources = this.reportDataSources;
 
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes} dataSourceNames={dataSourceNameList}
+            reportItems.push(<ReportTemplateCanvasControl pageName={pageAttributes.pageName.value} pageComponents={page.components} key={index + ""} pageAttributes={pageAttributes} dataSourceNames={dataSourceNameList}
                                                         reportAttributes={reportAttributes} params={urlParams} dataSource={reportDataSources}
                                                         index={index} state="archived" pageSetting={pageInfo} mastPages={mastPages}
                                                         onComponentData={this.handleListenComponentDataRequest.bind(this)}
                                                         onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-            reportItems.push(<div className="v-report-canvas-placeholder"></div>);
+            reportItems.push(<div key={"placeholder-" + index} className="v-report-canvas-placeholder"></div>);
         }
 
         console.log('reportItems count: ' + reportItems.length);
@@ -128,7 +128,7 @@ class ReportArchivePage extends Component {
         this.loadedPagesCount = loadedPagesCount + 1;
         console.log(loadedPagesCount + " pages loaded.")
 
-        console.log(22222,this.pageDataLoadCount,type);
+        console.log(this.pageDataLoadCount,type);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             console.log("All pages loaded. Preparing to archive.")
             setTimeout(() => {

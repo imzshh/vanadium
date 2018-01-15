@@ -140,7 +140,7 @@ class ReportTemplateCanvasControl extends Component {
     }
 
     componentDidMount(){
-        const {pageComponents,mastPages,pageAttributes} = this.props;
+        const {pageComponents,mastPages,pageAttributes,pageName} = this.props;
         let componentCount = pageComponents ? pageComponents.length : 0;
         const {value} = pageAttributes && pageAttributes.master || {};
         mastPages && mastPages.forEach(mastPage => {
@@ -150,7 +150,7 @@ class ReportTemplateCanvasControl extends Component {
         });
         if(!componentCount){
             const {onPageLoaded} = this.props;
-            onPageLoaded && onPageLoaded();
+            onPageLoaded && onPageLoaded(`Loaded page name: ${pageName}`);
         }
     }
 
@@ -177,16 +177,16 @@ class ReportTemplateCanvasControl extends Component {
     handleListenMasterLoaded(type){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
-            const {onPageLoaded} = this.props;
-            onPageLoaded && onPageLoaded(type);
+            const {onPageLoaded,pageName} = this.props;
+            onPageLoaded && onPageLoaded(`Loaded page name: ${pageName}`);
         }
     }
 
     handleListenComponentLoadingCount(type){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
         if(!this.loadingComponentDataCount){
-            const {onPageLoaded} = this.props;
-            onPageLoaded && onPageLoaded(type);
+            const {onPageLoaded,pageName} = this.props;
+            onPageLoaded && onPageLoaded(`Loaded page name: ${pageName}`);
         }
     }
 
