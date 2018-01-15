@@ -21,6 +21,7 @@ class ProductQualityTable extends Component {
         const tableBodyTr = [];
         const tableFootReject = [],footReject = {};
         const tableFootSpec = [],footSpec = {};
+
         dataSource && dataSource.sort((a,b) => {
             let result = b.reject - a.reject;
             if (result != 0) {
@@ -126,7 +127,7 @@ class ProductQualityTable extends Component {
                 tableHeadTitleTd.push(<td key={'title'+index}><div style={{width:width}}><FontSizeControl size={10}>{title}</FontSizeControl></div></td>);
             }else{
                 tableHeadTd.push(<td rowSpan={5} key={'td'+index}>
-                    <div style={{width:width,height: 100}} className={componentState == 'export' ? "v-td-border-left" : ''}>
+                    <div style={{width:width,height: isExportState ? "100%" : 100}} className={componentState == 'export' ? "v-td-border-left" : ''}>
                         <div style={{whiteSpace: 'nowrap'}} className='v-sample-code-rotate'>{title}</div>
                     </div>
                 </td>);
@@ -153,7 +154,7 @@ class ProductQualityTable extends Component {
                             <thead className="v-product-quality-table-thead v-table-border-bottom">
                             <tr>
                                 <td colSpan={11} rowSpan={4} className="v-relative-wrapper">
-                                    <div className="v-relative-container" style={{height: 80}}>
+                                    <div className="v-relative-container" style={isExportState ? null : {height: 80}}>
                                         <Input type="textarea" value={title} className="v-table-textarea v-text-center v-text-input v-produce-input-layout" autosize={{ maxRows: 1 }}
                                             onFocus={this.handleInputFocus.bind(this)}
                                             onBlur={this.handleInputBlur.bind(this)}
