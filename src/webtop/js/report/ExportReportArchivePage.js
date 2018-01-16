@@ -74,7 +74,7 @@ class ExportReportArchivePage extends Component {
                     }
                 });
             }
-            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
+            reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={index + ""} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={dataSet} dataSourceNames={dataSourceNameList}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onPageLoaded={this.handleComponentDataLoaded.bind(this)}/>);
