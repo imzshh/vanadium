@@ -523,6 +523,7 @@ export default {
     measurementFileFormatSaicOptCsv: 'SAIC Optical CSV File',
     measurementFileFormatSaicOptDmo: 'SAIC Optical DMO File',
     measurementFileFormatSaicZeissRtf: 'SAIC Zeiss CMM RTF File',
+    measurementFileFormatSaicAntingDualArmBlueOptCsv: 'SAIC Anting Dual Arm Blue Optical CSV File',
     measuringData:'Measuring data',
     measuringEndTime:'Measuring end time',
     measuringStartTime:'Measuring start time',

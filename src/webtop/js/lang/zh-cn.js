@@ -522,6 +522,7 @@ export default {
     measurementFileFormatSaicOptCsv: 'SAIC 白光 CSV 格式',
     measurementFileFormatSaicOptDmo: 'SAIC 白光 DMO 格式',
     measurementFileFormatSaicZeissRtf: 'SAIC 蔡司三坐标 RTF 格式',
+    measurementFileFormatSaicAntingDualArmBlueOptCsv: 'SAIC 安亭双臂蓝光 CSV 格式',
     measuringData:'测量数据',
     measuringEndTime:'测量结束时间',
     measuringStartTime:'测量开始时间',

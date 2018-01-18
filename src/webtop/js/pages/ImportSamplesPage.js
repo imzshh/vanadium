@@ -92,6 +92,7 @@ class ImportSamplesPage extends Component {
                                 <Option value="SaicOptCsv">{lang.measurementFileFormatSaicOptCsv}</Option>
                                 <Option value="SaicOptDmo">{lang.measurementFileFormatSaicOptDmo}</Option>
                                 <Option value="SaicZeissRtf">{lang.measurementFileFormatSaicZeissRtf}</Option>
+                                <Option value="SaicAntingDualArmBlueOptCsv">{lang.measurementFileFormatSaicAntingDualArmBlueOptCsv}</Option>
                             </Select>
                             <div className="v-upload-sample-btn">
                                 <div className="v-toolbar">
