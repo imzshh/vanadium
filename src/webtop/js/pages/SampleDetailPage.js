@@ -109,6 +109,10 @@ class SampleDetailPage extends Component {
         const metrics = cycle.metrics;
         if(metrics && metrics.length){
             metrics.forEach((metric) => {
+                if (!metric.dimension) {
+                    return;
+                }
+
                 let dimension = {
                     name : metric.dimension.name,
                     deviation : metric.deviation || metric.deviation === 0 ? parseFloat(metric.deviation).toFixed(2) : metric.deviation,
