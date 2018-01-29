@@ -1457,23 +1457,23 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 let greenPercentage = total ? (greenData / total) * 100 : 0.00;
                 let yellowPercentage = total ? (yellowData / total) * 100 : 0.00;
                 yAxisGreen.push({
-                    value: total && greenData ? objectUtility.toFixed((greenData * 100 / total),2) : '0.00'
+                    value: total && greenData ? objectUtility.toFixed((greenData * 100 / total),1) : '0.0'
                 });
                 yAxisYellow.push({
-                    value: total && yellowData ? objectUtility.toFixed((yellowData * 100 / total),2) : '0.00'
+                    value: total && yellowData ? objectUtility.toFixed((yellowData * 100 / total),1) : '0.0'
                 });
                 yAxisRed.push({
-                    value: total && redData ? objectUtility.toFixed((redData * 100 / total),2) : '0.00'
+                    value: total && redData ? objectUtility.toFixed((redData * 100 / total),1) : '0.0'
                 });
                 yAxisFuchsia.push({
-                    value: total && fuchsiaData ? objectUtility.toFixed((fuchsiaData * 100 / total),2) : '0.00'
+                    value: total && fuchsiaData ? objectUtility.toFixed((fuchsiaData * 100 / total),1) : '0.0'
                 });
                 yAxisGray.push({
-                    value: total && grayData ? objectUtility.toFixed((grayData * 100 / total),2) : '0.00'
+                    value: total && grayData ? objectUtility.toFixed((grayData * 100 / total),1) : '0.0'
                 });
                 
                 let label = greenPercentage + yellowPercentage;
-                barLabels.push(label ? `${objectUtility.toFixed(label,2)}%` : '');
+                barLabels.push(label ? `${objectUtility.toFixed(label,1)}%` : '');
             }
         }
         if (reportGroupType === "cycle") {
@@ -1743,6 +1743,7 @@ export function setQualificationRateChart(chartData,chartSet,callback) {
                 show: false
             },
             splitLine: {
+                show: false,
                 lineStyle: {
                     color: webtopUtility.getBlackColor()
                 }
