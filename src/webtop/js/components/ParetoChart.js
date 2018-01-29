@@ -202,6 +202,10 @@ class ParetoChart extends Component {
                 data: yUpBaseLineValue,
             });
         }
+
+        if (statisticType == "SixSigma" || statisticType == "Sigma") {
+            option.yAxis[0].max = 30;
+        }
         myChart.setOption(option);
     }
 }
