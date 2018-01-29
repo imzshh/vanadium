@@ -208,7 +208,7 @@ class DimensionList extends Component {
                                 </div>
                                 <ul className={isShrink && 'v-hide-container'}>
                                     {
-                                        dimensionIds && dimensionIds.map(id => {
+                                        dimensionIds && dimensionIds.map((id, index) => {
                                             let selectedStyle = '';
                                             const dimensionItem = dimensionJson[id];
                                             if(!dimensionItem){
@@ -233,8 +233,8 @@ class DimensionList extends Component {
                                                         {iconHtml}
                                                         {
                                                             description ? <Popover content={description} placement="rightTop" trigger="hover">
-                                                                <span>{code}</span>
-                                                            </Popover> : code
+                                                                <span>{(index + 1).toString() + ". " + code}</span>
+                                                            </Popover> : (index + 1).toString() + ". " + code
                                                         }
                                                     </li>;
                                         })
@@ -254,7 +254,7 @@ class DimensionList extends Component {
                             </div>
                             <ul className={isShrinkNoRegion && 'v-hide-container'}>
                                 {
-                                    dimensionNoRegion.map(item => {
+                                    dimensionNoRegion.map((item, index) => {
                                         let selectedStyle = '';
                                         let iconHtml = '';
                                         if(type){
@@ -273,8 +273,8 @@ class DimensionList extends Component {
                                                     {iconHtml}
                                                     {
                                                         item.description ? <Popover content={item.description} placement="rightTop" trigger="hover">
-                                                            {item.code}
-                                                        </Popover> : item.code
+                                                            {(index + 1).toString() + ". " + item.code}
+                                                        </Popover> : (index + 1).toString() + ". " + item.code
                                                     }
                                         </li>;
                                     })
