@@ -45,8 +45,8 @@ export const issueTypesOrReasons = reducerUtility.createReducer([], listHandlers
 import metricsSetHandlers from './metricsSetHandlers';
 export const metrics = reducerUtility.createDataTableReducer(metricsSetHandlers);
 
-import modelHandlers from './modelHandlers';
-export const models = reducerUtility.createDataTableReducer(modelHandlers);
+// import modelHandlers from './modelHandlers';
+// export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
 import notificationHandlers from './notificationHandlers';
 export const notifications = reducerUtility.createReducer({}, notificationHandlers);

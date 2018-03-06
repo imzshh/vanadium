@@ -55,7 +55,9 @@ class SingleArchivedReportDetailsPage extends Component {
 
         return (
             <div className="v-single-archive-page">
-                <div className="v-tabs">
+                <div className="v-tabs"
+                        onMouseEnter={this.handleMouseEnter.bind(this)}
+                        onMouseLeave={this.handleMouseLeave.bind(this)}>
                     <Tabs activeKey={tabSelectedKey + ''}>
                         {
                             pages && pages.map((page,index) => {
@@ -137,6 +139,9 @@ class SingleArchivedReportDetailsPage extends Component {
             total = total > 3 ? 3 : total;
             this.tabsSwitchInterval && clearInterval(this.tabsSwitchInterval);
             this.tabsSwitchInterval = setInterval(() => {
+                if (this._mouseIn) {
+                    return;
+                }
                 const { tabSelectedKey } = this.state;
                 let currentIndex = pages.findIndex(item => item.id == tabSelectedKey);
                 currentIndex = currentIndex > -1 && currentIndex < total - 1 ? currentIndex + 1 : 0;
@@ -146,6 +151,14 @@ class SingleArchivedReportDetailsPage extends Component {
                 });
             },5000);
         }
+    }
+
+    handleMouseEnter() {
+        this._mouseIn = true;
+    }
+
+    handleMouseLeave() {
+        this._mouseIn = false;
     }
 
     getReportsTemplate(){

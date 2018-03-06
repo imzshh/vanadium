@@ -672,7 +672,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'dimensions',
         'parts',
         'regions'
     ],

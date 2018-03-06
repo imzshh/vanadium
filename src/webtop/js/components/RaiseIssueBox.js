@@ -586,7 +586,6 @@ export default reduxUtility.connectComponent({
     component: RaiseIssueBox,
     stateProps: [
         'lang',
-        'models',
         'groups',
         'parts',
         'partGroups',

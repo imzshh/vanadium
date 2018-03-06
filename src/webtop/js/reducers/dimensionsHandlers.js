@@ -5,6 +5,7 @@ import DataTable from '../utilities/DataTable'
 
 const handlers = {
     getModelDetailSuccess(state, action) {
+        console.log('dimensionsHandler.getModelDetailSuccess')
         return DataTable.upsert(state, action.model.dimensions);
     },
 

@@ -72,7 +72,7 @@ class ProductQualityPage extends Component {
                 <div className='v-part-chart-container'>
                     <Card className='productQualityExport'>
                         <div className='v-pull-right'>
-                            <a href={exportUrl}>{lang.export}</a>
+                            {/* <a href={exportUrl}>{lang.export}</a> */}
                         </div>
                      </Card>
                     <div className='v-table-td'>

@@ -133,7 +133,8 @@ class CIIPage extends Component {
                         <LoadingControl isLoading={isLoading}/>
                     </div> :
                     <div className='v-part-chart-container'>
-                        <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
+                        {/* <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}> */}
+                        <Card title={ciiCardTitleHtml}>
                             <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
                                     chartSet={{targetLineValue: targetLineValue}}
                                     getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>

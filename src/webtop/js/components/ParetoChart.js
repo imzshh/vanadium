@@ -74,7 +74,7 @@ class ParetoChart extends Component {
         const {chartData,animation,lang,chartSet} =this.props;
         const {statisticType,tooltip,targetLineValue,isShowCii} = chartSet || {};
         const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
-        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = 0,notNullValues = [];
+        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = 0, yMaxValue = Number.MIN_VALUE,notNullValues = [];
         if (chartData) {
             let dataPointList = chartData;
             let baseLineValue = this.getBaseLineValue(chartSet, statisticType);
@@ -92,6 +92,9 @@ class ParetoChart extends Component {
             let splitIndex = Math.round(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = objectUtility.toFixed(data.value,2);
+                if (value > yMaxValue) {
+                    yMaxValue = value;
+                }
                 yLowBaseLineValue.push(-baseLineValue);
                 yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
@@ -204,7 +207,10 @@ class ParetoChart extends Component {
         }
 
         if (statisticType == "SixSigma" || statisticType == "Sigma") {
-            option.yAxis[0].max = 30;
+            if (yMaxValue > 15) {
+                yMaxValue = 15;
+            }
+            option.yAxis[0].max = yMaxValue;
         }
         myChart.setOption(option);
     }

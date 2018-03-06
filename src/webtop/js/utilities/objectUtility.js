@@ -460,3 +460,30 @@ export function toFixed(num,precision = 2){
         return num.toFixed(precision);
     }
 }
+
+export function tableToObjectArray(table) {
+    if (!table) {
+        return table;
+    }
+
+    if (isArray(table)) {
+        return table;
+    }
+
+    var columns = table.columns;
+    var array = [];
+    if (table.rows) {
+        table.rows.forEach(function (row) {
+            var obj = {};
+            columns.forEach(function (columnName, index) {
+                var val = row[index];
+                if (val && val.columns && val.rows) {
+                    val = tableToObjectArray(val);
+                }
+                obj[columnName] = val;
+            })
+            array.push(obj);
+        })
+    }
+    return array;
+}

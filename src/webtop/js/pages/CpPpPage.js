@@ -120,7 +120,8 @@ class CpPpPage extends Component {
                 <div className='v-part-chart-container'>
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> : 
-                        <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        // <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        <Card title={cardSwitchHtml}>
                              <CpPpReportChart chartData={reportChartData} subChartData={subChartData} animation={false} chartSet={chartSet}/> 
                         </Card>
                     }

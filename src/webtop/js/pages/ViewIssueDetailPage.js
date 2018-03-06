@@ -608,7 +608,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'models',
         'users',
         'issueTypesOrReasons'
     ],

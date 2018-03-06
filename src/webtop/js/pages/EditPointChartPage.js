@@ -759,7 +759,6 @@ export default reduxUtility.connectComponent({
         'partGroups',
         'parts',
         'dimensionsReports',
-        'dimensions',
         'repositories'
     ],
     actionProps: [

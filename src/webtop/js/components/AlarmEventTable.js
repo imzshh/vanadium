@@ -98,7 +98,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'dimensions',
         'parts'
     ],
     actionProps: [

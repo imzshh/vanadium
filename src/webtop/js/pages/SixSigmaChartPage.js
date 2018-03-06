@@ -88,7 +88,8 @@ class SixSigmaChartPage extends Component {
                 <div className='v-part-chart-container'>
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> : 
-                        <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        // <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                        <Card title={cardSwitchHtml}>
                             <SixSigmaChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} animation={false}/>
                         </Card>
                     }
@@ -272,7 +273,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'dimensions'
     ],
     actionProps: [
         'setError',

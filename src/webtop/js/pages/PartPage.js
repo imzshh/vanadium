@@ -188,7 +188,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'models',
         'parts',
         'plants',
         'regions'

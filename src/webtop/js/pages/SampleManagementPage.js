@@ -214,7 +214,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'models',
         'regions'
     ],
     actionProps: [
