@@ -22,13 +22,14 @@ class AddProjectModal extends Component {
             projectCode: project && project.get('code') || '', 
             projectState: project && project.get('state') || 1, 
             projectDescription: project && project.get('description') || '',
-            pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
+            pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || '',
+            ilReportsLocation: extraAttributes && extraAttributes.get('ilReportsLocation') || ''
         }
     }
 
     render(){
         const { lang, visible, loading=false, plants } = this.props;
-        const { plantId, projectName, projectCode, projectState, projectDescription, pdfReportsLocation } = this.state;
+        const { plantId, projectName, projectCode, projectState, projectDescription, pdfReportsLocation, ilReportsLocation } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -83,6 +84,9 @@ class AddProjectModal extends Component {
                         <FormItem {...formItemLayout} label={lang.pdfReportsLocation}>
                             <Input value={pdfReportsLocation} onChange={this.handleListenPDFReportsLocationChange.bind(this)}/>
                         </FormItem>
+                        <FormItem {...formItemLayout} label={lang.ilReportsLocation}>
+                            <Input value={ilReportsLocation} onChange={this.handleListenILReportsLocationChange.bind(this)}/>
+                        </FormItem>
                         <FormItem {...btnLayout}>
                             <Button type="primary" loading={loading} disabled={loading} 
                                     onClick={this.handleOkProjectSetting.bind(this)}>{lang.save}</Button>
@@ -105,7 +109,8 @@ class AddProjectModal extends Component {
                 projectState: project && project.get('state') || 1,
                 projectDescription: project && project.get('description') || '',
                 plantId: project.get('plantId') || '',
-                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || ''
+                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation') || '',
+                ilReportsLocation: extraAttributes && extraAttributes.get('ilReportsLocation') || ''
             });
         }
     }
@@ -146,9 +151,15 @@ class AddProjectModal extends Component {
         });
     }
 
+    handleListenILReportsLocationChange(e){
+        this.setState({
+            ilReportsLocation: e.target.value
+        });
+    }
+
     handleOkProjectSetting(){
         const { onSure } = this.props;
-        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation } = this.state;
+        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation, ilReportsLocation } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -157,7 +168,7 @@ class AddProjectModal extends Component {
             message.error(lang.nameNotNull);
             return;
         }
-        onSure && onSure({ plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation });
+        onSure && onSure({ plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation, ilReportsLocation });
     }
 
     handleCancelProjectModal(){

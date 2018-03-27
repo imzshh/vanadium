@@ -44,6 +44,9 @@ class ProjectManagementPage extends Component{
             title: lang.pdfReportsLocation,
             dataIndex: 'pdfReportsLocation'
         },{
+            title: lang.ilReportsLocation,
+            dataIndex: 'ilReportsLocation'
+        },{
             title: lang.state,
             dataIndex: "state"
         }];
@@ -65,7 +68,8 @@ class ProjectManagementPage extends Component{
                 code: item.get('code'),
                 state: projectStates[item.get('state')],
                 plant: plant && plant.get('name'),
-                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation')
+                pdfReportsLocation: extraAttributes && extraAttributes.get('pdfReportsLocation'),
+                ilReportsLocation: extraAttributes && extraAttributes.get('ilReportsLocation')
             });
         });
 
@@ -208,7 +212,7 @@ class ProjectManagementPage extends Component{
     handleSureSaveProject(data){
         const {lang} = this.props;
         const { projectId, isSubmitting, modalStatus } = this.state;
-        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation } = data || {};
+        const { plantId, projectCode, projectName, projectState, projectDescription, pdfReportsLocation, ilReportsLocation } = data || {};
         if(isSubmitting){
             return;
         }
@@ -225,7 +229,8 @@ class ProjectManagementPage extends Component{
                     description: projectDescription,
                     detail: {
                         extraAttributes: {
-                            pdfReportsLocation: pdfReportsLocation
+                            pdfReportsLocation: pdfReportsLocation,
+                            ilReportsLocation: ilReportsLocation
                         }
                     }
                 }

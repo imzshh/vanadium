@@ -404,6 +404,7 @@ export default {
     importSamples:'Import measurement report',
     importSuccessfully: 'Import successfully',
     importingFeedManagement: 'import setting',
+    ilReportsLocation: 'IL报告共享文件夹',
     in: 'in',
     invalid: 'invalid',
     invitation:'Invite others',

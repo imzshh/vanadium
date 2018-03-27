@@ -391,6 +391,7 @@ export default {
     horizontalCenter: '水平居中',
     horizontalDir: '横向',
     hourly:'小时',
+    ilReportsLocation: 'IL报告共享文件夹',
     image: '图片',
     immediate: '即',
     impactOnProduction: '对生产的影响',
