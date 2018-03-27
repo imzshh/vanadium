@@ -9,6 +9,7 @@ import SelectPointsForm from '../components/SelectPointsForm';
 import LoadingControl from 'LoadingControl';
 
 import * as modelApi from '../apis/modelApi';
+import * as objectUtility from '../utilities/objectUtility';
 
 class SelectDimensionsTable extends Component {
 
@@ -116,6 +117,7 @@ class SelectDimensionsTable extends Component {
                 isFirstDimensionsLoading: true
             },() => {
                 modelApi.getModelDetail({modelId: firstPartId}).then(({request,body}) => {
+                    body.model.dimensions = objectUtility.tableToObjectArray(body.model.dimensions);
                     if(this.isMountedFlag){
                         const {secondDimensions} = this.state;
                         body.model && this.trimDimensionsList(body.model.dimensions,secondDimensions);
@@ -144,6 +146,7 @@ class SelectDimensionsTable extends Component {
                 isSecondDimensionsLoading: true
             },() => {
                 modelApi.getModelDetail({modelId: secondPartId}).then(({request,body}) => {
+                    body.model.dimensions = objectUtility.tableToObjectArray(body.model.dimensions);
                     if(this.isMountedFlag){
                         const {firstDimensions} = this.state;
                         body.model && this.trimDimensionsList(firstDimensions,body.model.dimensions);

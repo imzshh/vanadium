@@ -54,6 +54,9 @@ class MathTypeModal extends Component {
         const operationBtn2 = {
             width:95
         };
+        const operationBtn6 = {
+            width:200
+        };
         const rowMarginTop = {
             marginTop:5
         };
@@ -68,12 +71,21 @@ class MathTypeModal extends Component {
         const operaations1 = ["+","-","*","/","(",")"];
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
+        const operaations4 = ["POINTTOLINE","POINTTOPLANE"];
         let operaationsArray = (data,num) => data.map((item) => {
             let title = item,btnStyle = operationBtn;
             if(num == 3){
                 title = item + "()";
             }else if(num == 4){
                 btnStyle = operationBtn2;
+            } else if (num == 6) {
+                if (item == "POINTTOLINE") {
+                    title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9})"
+                }
+                else if (item == "POINTTOPLANE") {
+                    title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9}, {F10}, {F11}, {F12})"
+                }
+                btnStyle = operationBtn6;
             }
             return <Col span={3} key={item}>
                 <Button style={btnStyle} key={item} onClick={this.handleClickOperations.bind(this,title)}>{item}</Button>
@@ -120,6 +132,9 @@ class MathTypeModal extends Component {
                     </Row>
                     <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
                         {operaationsArray(operaations3,3)}
+                    </Row>
+                    <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
+                        {operaationsArray(operaations4,6)}
                     </Row>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
@@ -212,13 +227,20 @@ class MathTypeModal extends Component {
             array = [].concat(formulaData.parameters);
             equation = formulaData.equation;
         }
-        let isExit = this.arrayIsElement(array,value);
-        if(!isExit){
-            let obj = {
-                name: value,
-                pointId: ''
-            };
-            array.push(obj);
+
+        for (var i=1; i< 21; i++) {
+            var varName = "{F" + i + "}";
+            var parName = "F" + i + "";
+            if (equation.indexOf(varName) != -1) {
+                let isExit = this.arrayIsElement(array, varName);
+                if(!isExit){
+                    let obj = {
+                        name: parName,
+                        pointId: ''
+                    };
+                    array.push(obj);
+                }
+            }
         }
         this.setState({
             formulaData: {
@@ -282,14 +304,35 @@ class MathTypeModal extends Component {
         let {formulaData} = this.state;
         let equation = '';
         let parameters = [];
+        let array = [];
         if(formulaData){
             equation = formulaData.equation;
             parameters = formulaData.parameters;
+            array = [].concat(formulaData.parameters);
         }
+
+        debugger;
+        equation = equation + text;
+
+        for (var i=1; i< 21; i++) {
+            var varName = "{F" + i + "}";
+            var parName = "F" + i + "";
+           if (equation.indexOf(varName) != -1) {
+                let isExit = this.arrayIsElement(array, varName);
+                if(!isExit){
+                    let obj = {
+                        name: parName,
+                        pointId: ''
+                    };
+                    array.push(obj);
+                }
+            }
+        }
+
         this.setState({
             formulaData: {
-                equation: equation + text,
-                parameters: parameters
+                equation: equation,
+                parameters: array
             }
         });
     }
