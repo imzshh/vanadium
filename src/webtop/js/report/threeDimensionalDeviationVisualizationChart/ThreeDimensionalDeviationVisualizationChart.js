@@ -240,7 +240,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const geometry = new THREE.OctahedronGeometry(size, 3);
         const material = new THREE.MeshPhongMaterial({ color: color });
         const cube = new THREE.Mesh(geometry,material);
-        cube.position.set(position.x * ratio, position.z * ratio, position.y * ratio);
+        cube.position.set(position.x * ratio, position.y * ratio, position.z * ratio);
         scene.add(cube);
     }
 
@@ -446,8 +446,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             cameraRate = width / height;
         }
         const camera = new THREE.PerspectiveCamera(45, cameraRate, 0.1, 1000);
-        const {x = 0, y = 0, z = 10} = this.setCameraPosition() || {};
-        camera.position.set(x || 0, y || 0, z || 10);
+        const {x = 0, y = -10, z = 0} = this.setCameraPosition() || {};
+        camera.position.set(x, y, z);
         camera.lookAt(new THREE.Vector3(0, 0, 0));
         this.camera = camera;
         scene.add(camera);
@@ -461,8 +461,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         // floor.position.y = minPos.y * this.ratio;
         // floor.rotation.x = Math.PI * 0.5;
 
-        var axisHelper = new THREE.AxisHelper();
-        scene.add(axisHelper);
+        // var axisHelper = new THREE.AxisHelper();
+        // scene.add(axisHelper);
 
         if ( this.hasWebGLRenderingContext(canvas) ) {
             this.renderer = new THREE.WebGLRenderer({

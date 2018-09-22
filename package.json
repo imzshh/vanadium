@@ -1,6 +1,6 @@
 {
   "name": "vanadium",
-  "version": "0.2.48",
+  "version": "0.2.54",
   "description": "",
   "main": "index.js",
   "scripts": {

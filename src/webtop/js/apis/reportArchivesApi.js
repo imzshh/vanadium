@@ -37,6 +37,13 @@ export function getReportArchiveDetails(reportArchiveId) {
     });
 }
 
+export function listReportArchiveScreenshots(reportArchiveId) {
+    var requestOptions = {
+        endPoint: `/reportArchives/${reportArchiveId}/screenshots`
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function updateReportArchiveState(reportArchiveId, state) {
     var requestOptions = {
         endPoint: `/reportArchives/${reportArchiveId}/state`,
