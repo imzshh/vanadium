@@ -231,11 +231,13 @@ class MathTypeModal extends Component {
             equation = formulaData.equation;
         }
 
+        equation = equation + text;
+
         for (var i=1; i< 21; i++) {
             var varName = "{F" + i + "}";
             var parName = "F" + i + "";
             if (equation.indexOf(varName) != -1) {
-                let isExit = this.arrayIsElement(array, varName);
+                let isExit = this.arrayIsElement(array, parName);
                 if(!isExit){
                     let obj = {
                         name: parName,
@@ -247,7 +249,7 @@ class MathTypeModal extends Component {
         }
         this.setState({
             formulaData: {
-                equation: equation + text,
+                equation: equation,
                 parameters: array
             }
         });
@@ -320,7 +322,7 @@ class MathTypeModal extends Component {
             var varName = "{F" + i + "}";
             var parName = "F" + i + "";
            if (equation.indexOf(varName) != -1) {
-                let isExit = this.arrayIsElement(array, varName);
+                let isExit = this.arrayIsElement(array, parName);
                 if(!isExit){
                     let obj = {
                         name: parName,

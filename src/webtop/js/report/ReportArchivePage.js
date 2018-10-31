@@ -115,6 +115,12 @@ class ReportArchivePage extends Component {
             listPartsRequest();
         }
         this.getReportsTemplate();
+        setTimeout(() => {
+            console.log("Timeout. Preparing to archive.")
+            this.pageDataLoadCount = 0;
+            this.createReportArchive();
+        }, 200000);
+
     }
 
     componentWillUnmount(){

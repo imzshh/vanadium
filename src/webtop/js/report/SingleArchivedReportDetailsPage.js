@@ -25,7 +25,7 @@ class SingleArchivedReportDetailsPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {reportTpl, isLoading, tabSelectedKey } = this.state;
+        const {reportTpl, isLoading, tabSelectedKey, screenshots } = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSet,mastPages,dataSources} = reportTpl || {};
@@ -51,6 +51,47 @@ class SingleArchivedReportDetailsPage extends Component {
             return (<div className="v-single-archive-page">
                 <LoadingControl isLoading={isLoading}/>
             </div>)
+        }
+
+        if (screenshots && screenshots.length) {
+            return (
+                <div className="v-single-archive-page">
+                    <div className="v-tabs" style={{overflow: "hidden"}}
+                            onMouseEnter={this.handleMouseEnter.bind(this)}
+                            onMouseLeave={this.handleMouseLeave.bind(this)}>
+                        <Tabs activeKey={tabSelectedKey + ''}>
+                            {
+                                screenshots && screenshots.map((screenshot, index) => {
+                                    if(index > 2){
+                                        return null;
+                                    }
+                                    let imageUrl = `/download/local?filePath=${encodeURIComponent(screenshot)}`;
+                                    
+                                    return <TabPane tab={screenshot} key={screenshot}>
+                                        <a href={imageUrl} target={"_blank"}>
+                                            <img style={{width:"100%"}} src={imageUrl} />
+                                        </a>
+                                    </TabPane>
+                                })
+                            }
+                        </Tabs>
+                    </div>
+                    <ul className="v-tabs-footer">
+                        {
+                            screenshots && screenshots.map((screenshot,index) => {
+                                if(index > 2){
+                                    return null;
+                                }
+                                let liClassName = "v-tabs-item";
+                                if(screenshot == tabSelectedKey){
+                                    liClassName = "v-tabs-item v-tabs-item-selected";
+                                }
+                                return <li key={screenshot} className={liClassName} onClick={(e) => this.handleSwitchTab(e, screenshot)}></li>
+                            })
+                        }
+                    </ul>
+                </div>
+            )
         }
 
         return (
@@ -96,7 +137,7 @@ class SingleArchivedReportDetailsPage extends Component {
                             if(tab.id == tabSelectedKey){
                                 liClassName = "v-tabs-item v-tabs-item-selected";
                             }
-                            return <li key={tab.id} className={liClassName} onClick={(e) => this.handleSwitchTab(e,tab || {})}></li>
+                            return <li key={tab.id} className={liClassName} onClick={(e) => this.handleSwitchTab(e,tab.id || {})}></li>
                         })
                     }
                 </ul>
@@ -126,9 +167,9 @@ class SingleArchivedReportDetailsPage extends Component {
         this.tabsSwitchInterval && clearInterval(this.tabsSwitchInterval);
     }
 
-    handleSwitchTab(e,item){
+    handleSwitchTab(e,tabKey){
         this.setState({
-            tabSelectedKey: item.id
+            tabSelectedKey: tabKey
         });
     }
 
@@ -168,26 +209,49 @@ class SingleArchivedReportDetailsPage extends Component {
             this.setState({
                 isLoading: true
             },() => {
-                reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
-                    if(this.isMountedReportTplFlag){
-                        const {detail, name, revisionId} = body.reportArchive || {};
-                        const { dataSet } = objectUtility.parseReportTemplateData(detail);
-                        return {dataSet,revisionId};
+                reportArchivesApi.listReportArchiveScreenshots(reportArchiveId).then(({response, body}) => {
+                    let screenshots = body.screenshots;
+                    if (screenshots && screenshots.length) {
+                        this.setState({
+                            isLoading: false,
+                            tabSelectedKey: screenshots[0],
+                            screenshots: screenshots
+                        });
+                        this.listenSetInterval({
+                            pages: screenshots.map((screenshot) => {
+                                    return {id: screenshot};
+                                })
+                        });
+                        return;
                     }
-                }).then(({dataSet,revisionId}) => {
-                    reportRevisionsApi.loadReportRevision(revisionId).then(({response,body}) => {
+                    reportArchivesApi.getReportArchiveDetails(reportArchiveId).then(({response,body}) => {
                         if(this.isMountedReportTplFlag){
-                            const {detail} = body.reportRevision || {};
-                            const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
-                            reportTpl.dataSet = dataSet;
-                            const { pages = [] } = reportTpl;
-                            this.listenSetInterval(reportTpl);
-                            this.setState({
-                                reportTpl: reportTpl,
-                                tabSelectedKey: pages[0] && pages[0].id || '',
-                                isLoading: false
-                            });
+                            const {detail, name, revisionId} = body.reportArchive || {};
+                            const { dataSet } = objectUtility.parseReportTemplateData(detail);
+                            return {dataSet,revisionId};
                         }
+                    }).then(({dataSet,revisionId}) => {
+                        reportRevisionsApi.loadReportRevision(revisionId).then(({response,body}) => {
+                            if(this.isMountedReportTplFlag){
+                                const {detail} = body.reportRevision || {};
+                                const reportTpl = objectUtility.parseReportTemplateData(detail) || {};
+                                reportTpl.dataSet = dataSet;
+                                const { pages = [] } = reportTpl;
+                                this.listenSetInterval(reportTpl);
+                                this.setState({
+                                    reportTpl: reportTpl,
+                                    tabSelectedKey: pages[0] && pages[0].id || '',
+                                    isLoading: false
+                                });
+                            }
+                        }).catch(err => {
+                            if(this.isMountedReportTplFlag){
+                                setError && setError(err);
+                                this.setState({
+                                    isLoading: false
+                                });
+                            }
+                        });
                     }).catch(err => {
                         if(this.isMountedReportTplFlag){
                             setError && setError(err);
@@ -196,13 +260,6 @@ class SingleArchivedReportDetailsPage extends Component {
                             });
                         }
                     });
-                }).catch(err => {
-                    if(this.isMountedReportTplFlag){
-                        setError && setError(err);
-                        this.setState({
-                            isLoading: false
-                        });
-                    }
                 });
             });
         }

@@ -246,7 +246,8 @@ class FMOutOfToleranceDistributionChart extends Component {
                 const deviation = lastMetric && lastMetric.deviation;
 
                 if(deviation == null){
-                    greenDimensionsOfFM.push(0);
+                    // 未测量点不参与统计
+                    // greenDimensionsOfFM.push(0);
                     return;
                 }
                 const tolerances = dimension.tolerances;

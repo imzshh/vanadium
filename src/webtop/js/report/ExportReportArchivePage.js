@@ -98,7 +98,11 @@ class ExportReportArchivePage extends Component {
             listPartsRequest();
         }
         this.getReportsTemplate();
-    }
+        setTimeout(() => {
+            console.log("Timeout. set dataLoadOverFlag.")
+            window.dataLoadOverFlag = true;
+        }, 200000);
+   }
 
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
