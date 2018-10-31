@@ -71,7 +71,7 @@ class MathTypeModal extends Component {
         const operaations1 = ["+","-","*","/","(",")"];
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
-        const operaations4 = ["POINTTOLINE","POINTTOPLANE"];
+        const operaations4 = ["POINTTOLINE","POINTTOPLANE", "DEVRANGE"];
         let operaationsArray = (data,num) => data.map((item) => {
             let title = item,btnStyle = operationBtn;
             if(num == 3){
@@ -84,6 +84,9 @@ class MathTypeModal extends Component {
                 }
                 else if (item == "POINTTOPLANE") {
                     title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9}, {F10}, {F11}, {F12})"
+                }
+                else {
+                    title = item + "({F1}, {F2}, {F3}, {F4})";
                 }
                 btnStyle = operationBtn6;
             }
@@ -311,7 +314,6 @@ class MathTypeModal extends Component {
             array = [].concat(formulaData.parameters);
         }
 
-        debugger;
         equation = equation + text;
 
         for (var i=1; i< 21; i++) {
