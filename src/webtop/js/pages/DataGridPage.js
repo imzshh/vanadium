@@ -70,8 +70,17 @@ class DataGridPage extends Component {
                     </div> : 
                     <div className='v-part-chart-container'>
                         <div className='v-export-link'>
-                            <a href={exportUrl}>{lang.export}</a>
+                            <a onClick={this.__exportLinkClick.bind(this)} href="javascript:;">{lang.export}</a>
                         </div>
+                        <form ref="dataGridExportForm" method="POST" target="_blank" action="/export/metricSet">
+                            <input type="hidden" name="modelId" value={partId} />
+                            <input type="hidden" name="dimensionIds" value={"" + dimensionIds} />
+                            <input type="hidden" name="timeFrom" value={"" + sampleFormData.timeFrom} />
+                            <input type="hidden" name="timeTo" value={"" + sampleFormData.timeTo} />
+                            <input type="hidden" name="limit" value={sampleFormData.limit} />
+                            <input type="hidden" name="codes" value={"" + sampleFormData.codes} />
+                        </form>
+                        <iframe name="dataGridExportIFrame" width="0" height="0" frameborder="0"></iframe>
                         <DataGridTable cycles={cycles} dimensions={dimensions} metrics={metrics} dimensionIds={dimensionIds}
                                     onChange={this.getGridData.bind(this)}/>
                     </div>
@@ -101,6 +110,10 @@ class DataGridPage extends Component {
         this.setState({
             dimensionIds: values
         });
+    }
+
+    __exportLinkClick() {
+        this.refs.dataGridExportForm.submit();
     }
 
     getSamplesSettingFormData(values){
