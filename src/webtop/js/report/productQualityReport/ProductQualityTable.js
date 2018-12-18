@@ -41,9 +41,18 @@ class ProductQualityTable extends Component {
                 return 1;
             }
         });
-        const topTwentyDataSource = dataSource && dataSource.length > 20 && dataSource.splice(0,20);
+        let spliceLength = dataSource ? (dataSource.length > 20 ? 20 : dataSource.length) : 0;
+        const topTwentyDataSource = dataSource && dataSource.length && dataSource.splice(0,spliceLength);
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
             let {us,ls,key} = item || {};
+
+            if (us) {
+                us += 0.05;
+            }
+            if (ls) {
+                ls -= 0.05;
+            }
+
             const tdList = [];
             columns && columns.forEach((column,index) => {
                 const {dataIndex,width} = column || {};
@@ -75,18 +84,11 @@ class ProductQualityTable extends Component {
                     if(value != null){
                         const subUS = us && us * 0.75;
                         const subLS = ls && ls * 0.75;
-                
-                        if (us) {
-                            us += 0.05;
-                        }
-                        if (ls) {
-                            ls -= 0.05;
-                        }
 
                         if(us != null && ls != null){
                             if(subUS >= value && value >= subLS){
                                 tdClassName = 'v-td-bg-green';
-                            }else if((subUS < value && value <= us) || (ls < value && value <= subLS)){
+                            }else if((subUS < value && value <= us) || (ls <= value && value < subLS)){
                                 tdClassName = 'v-td-bg-yellow';
                                 footSpec[dataIndex] = footSpec[dataIndex] + 1
                             }else if(us < value || value < ls){
