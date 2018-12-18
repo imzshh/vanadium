@@ -95,7 +95,7 @@ class DimensionBarChart extends Component {
                         axisLine={{stroke: blackColor, strokeWidth: lineWidth}} tickLine={{stroke: blackColor, strokeWidth: lineWidth}} />
                 {isTooltip && <Tooltip wrapperStyle={{top: -30}} content={<CustomTooltip title={lang.overTolerance}/>}/>}
                 {maxValue && <ReferenceLine y={maxValue} stroke={blackColor} strokeWidth={lineWidth}/>}
-                <ReferenceLine y={centerLine} stroke={blackColor} strokeWidth={lineWidth}/>
+                <ReferenceLine y={0} stroke={blackColor} strokeWidth={lineWidth}/>
                 <ReferenceLine y={specUpper} stroke={redColor} strokeWidth={lineWidth} strokeDasharray="3 3" />
                 <ReferenceLine y={specLower} stroke={redColor} strokeWidth={lineWidth} strokeDasharray="3 3" />
                 <Bar dataKey="deviation" isAnimationActive={false}>
@@ -127,11 +127,11 @@ class DimensionBarChart extends Component {
                     tolerances.forEach(item => {
                         tolerance[item.code] = item.value;
                     });
-                    maxValue = tolerance.SpecUpper && tolerance.SpecUpper * 2;
-                    minValue = tolerance.SpecLower && tolerance.SpecLower * 2;
                     specUpper = tolerance.SpecUpper || 0;
                     specLower = tolerance.SpecLower || 0;
                     centerLine = (specUpper + specLower) / 2;
+                    maxValue = tolerance.SpecUpper && tolerance.SpecUpper + (specUpper - centerLine);
+                    minValue = tolerance.SpecLower && tolerance.SpecLower - (centerLine - specLower);
                 }
                 const cyclesJSON = {};
                 metrics && metrics.forEach((metric) => {
