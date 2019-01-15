@@ -66,7 +66,7 @@ class AddProjectModal extends Component {
                         <FormItem {...formItemLayout} label={lang.name} required>
                             <Input value={projectName} onChange={this.handleListenNameChange.bind(this)}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label={lang.NO}>
+                        <FormItem {...formItemLayout} label={lang.NO} required>
                             <Input value={projectCode} onChange={this.handleListenCodeChange.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.state}>
