@@ -23,21 +23,22 @@ class PartGroupInformationPage extends Component {
             name: part && part.get('name'),
             plantId: part && part.get('plantId') || undefined,
             projectId: part && part.get('projectId') || undefined,
+            convention: part && part.get('convention') || undefined,
             description: part && part.get('description')
         };
     }
 
     render(){
         const { appState, plants, parts, lang } = this.props;
-        const { name, code, plantId, projectId, description } = this.state;
+        const { name, code, plantId, projectId, description, convention } = this.state;
 
         const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 15 },
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16 },
         };
 
         const formItemLayoutNotLabel = {
-            wrapperCol: { span: 15 ,offset: 3},
+            wrapperCol: { span: 16 ,offset: 8},
         };
 
         const {partId} = this.props.params;
@@ -72,6 +73,12 @@ class PartGroupInformationPage extends Component {
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.name} required>
                             <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.conventionOfDimensionNames} required>
+                            <Select onChange={this.handleSelectConventionChange.bind(this)} value={convention}>
+                                <Option key="SMPV" value="SMPV">SMPV</Option>
+                                <Option key="SMCV" value="SMCV">SMCV</Option>
+                            </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.description}>
                             <Input value={description} type="textarea" placeholder={lang.description} onChange={this.handlePartDescriptionChange.bind(this)}/>
@@ -115,6 +122,7 @@ class PartGroupInformationPage extends Component {
                 name: part.get('name'),
                 plantId: part.get('plantId') || undefined,
                 projectId: part.get('projectId') || undefined,
+                convention: part.get('convention'),
                 description: part.get('description')
             });
         }
@@ -168,6 +176,12 @@ class PartGroupInformationPage extends Component {
         });
     }
 
+    handleSelectConventionChange(value){
+        this.setState({
+            convention: value
+        });
+    }
+
     handleDeletePartClick(){
         const {lang,listPartsRequest,setError} = this.props;
         const {partId} = this.props.params;
@@ -202,7 +216,7 @@ class PartGroupInformationPage extends Component {
 
     updatePart(){
         const { params, setError, lang, listPartsRequest } = this.props;
-        const { name, code, plantId, projectId, description } = this.state;
+        const { name, code, plantId, projectId, description, convention } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -226,7 +240,8 @@ class PartGroupInformationPage extends Component {
                 name: name,
                 plantId: plantId,
                 projectId: projectId,
-                description: description
+                description: description,
+                convention
             }
         };
         modelApi.editModel(options).then(() => {

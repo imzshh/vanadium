@@ -224,6 +224,7 @@ export default {
     centreLineAlarm:"Centre line alarm",
     chartSwitch: 'Chart switch',
     controlChartModel:'Control model',
+    conventionOfDimensionNames: 'Convention of dimension names',
     cooperatePersonOrInfluenceOfProductLine: 'Cooperate person or influence Of product line,etc',
     copy: 'Copy',
     copyReportPage: 'Copy page',

@@ -17,6 +17,7 @@ class AddPartSetModal extends Component {
         this.state = {
             code: null,
             name: null,
+            convention: 'SMPV',
             plantId: null,
             projectId: null,
             isLoading: false
@@ -25,15 +26,15 @@ class AddPartSetModal extends Component {
 
     render(){
         const { lang, visible, projects, plants } = this.props;
-        const { name, code, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
+        const { name, code, convention, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
 
         const formItemLayout = {
-            labelCol: { span: 5 },
-            wrapperCol: { span: 14 },
+            labelCol: { span: 12 },
+            wrapperCol: { span: 12 },
         };
 
         const formBtnLayout = {
-            wrapperCol: { span: 14, offset: 5 },
+            wrapperCol: { span: 12, offset: 12 },
         };
 
         const projectOptions = [];
@@ -49,7 +50,7 @@ class AddPartSetModal extends Component {
         return (
             <ModalControl maskClosable={false} title={lang.partMessage} visible={visible} footer={null} 
                                     onCancel={this.handleCancelPartModal.bind(this)}>
-                <Form horizontal style={{padding: '10px 0'}}>
+                <Form horizontal style={{padding: '20px'}}>
                     <Form.Item {...formItemLayout} label={lang.plant} required>
                         <Select value={plantId} style={{width: '100%'}}
                                 onChange={this.handleSelectPlantChange.bind(this)}>
@@ -77,7 +78,13 @@ class AddPartSetModal extends Component {
                     <Form.Item {...formItemLayout} label={lang.name} required>
                         <Input value={name} onChange={this.handlePartNameChange.bind(this)}/>
                     </Form.Item>
-                    <Form.Item {...formBtnLayout}>
+                    <Form.Item {...formItemLayout} label={lang.conventionOfDimensionNames} required>
+                        <Select onChange={this.handleSelectConventionChange.bind(this)} value={convention}>
+                            <Option key="SMPV" value="SMPV">SMPV</Option>
+                            <Option key="SMCV" value="SMCV">SMCV</Option>
+                        </Select>
+                    </Form.Item>
+                   <Form.Item {...formBtnLayout}>
                         <div className="v-toolbar">
                             <Button type="primary" onClick={this.handleSurePartSetting.bind(this)} loading={isLoading} disabled={isLoading}>{lang.ok}</Button>
                             <Button onClick={this.handleCancelPartModal.bind(this)}>{lang.cancel}</Button>
@@ -98,7 +105,8 @@ class AddPartSetModal extends Component {
             nextState.code != this.state.code || 
             nextState.name != this.state.name || 
             nextState.projectId != this.state.projectId ||
-            nextState.plantId != this.state.plantId;
+            nextState.plantId != this.state.plantId ||
+            nextState.convention != this.state.convention;
     }
 
     componentWillUnmount(){
@@ -130,6 +138,12 @@ class AddPartSetModal extends Component {
         });
     }
 
+    handleSelectConventionChange(value){
+        this.setState({
+            convention: value
+        });
+    }
+
     handleCancelPartModal(){
         const {onCancel} = this.props;
         onCancel && onCancel();
@@ -137,7 +151,7 @@ class AddPartSetModal extends Component {
 
     handleSurePartSetting(){
         const { onCancel, setError, lang, listPartsRequest } = this.props;
-        const { name, code, plantId, projectId } = this.state;
+        const { name, code, convention, plantId, projectId } = this.state;
         if(!plantId){
             message.error(lang.noSelectedPlant);
             return;
@@ -159,6 +173,7 @@ class AddPartSetModal extends Component {
                 category: 'Part',
                 code: code,
                 name: name,
+                convention: convention,
                 plantId: plantId,
                 projectId: projectId
             }
