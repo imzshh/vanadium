@@ -85,7 +85,7 @@ class PartSizeQualificationRateTable extends Component {
         return (
             <div className="v-report-table">
                 <ul className="v-report-table-title">
-                    <li>No.</li>
+                    <li style={{height: "30px", lineHeight: "30px"}}>No.</li>
                     <li>Remark</li>
                     <li>Week</li>
                     <li>
@@ -110,7 +110,7 @@ class PartSizeQualificationRateTable extends Component {
                             {
                                 dataSource.map(item => {
                                     return <ul className="v-part-rate-table" style={{width: `${100/dataLength}%`}}>
-                                        <li>{item.title}</li>
+                                        <li style={{height: "30px", lineHeight: "15px", fontSize: "10px"}}>{renderTitle(item.title)}</li>
                                         <li>{item.remark}</li>
                                         <li>{item.measurementSN}</li>
                                         <li>{item.redData}</li>
@@ -126,6 +126,23 @@ class PartSizeQualificationRateTable extends Component {
         )
     }
 }
+
+function renderTitle(title) {
+    if (!title) {
+        return title;
+    }
+
+    var pos = title.indexOf('-');
+    if (pos === -1) {
+        return title;
+    }
+
+    var firstLine = title.substr(0, pos + 1);
+    var secondLine = title.substr(pos + 1);
+
+    return <span>{firstLine}<br />{secondLine}</span>
+}
+
 
 export default reduxUtility.connectComponent({
     component: PartSizeQualificationRateTable,
