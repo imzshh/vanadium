@@ -71,8 +71,6 @@ class ArchivedReportListModal extends Component {
             });
         }
 
-        pagination.total = reportArchives && reportArchives.length || 0;
-
         let isShowPrompt = false;
         if(!isLoading && !pagination.total){
             isShowPrompt = true;
@@ -131,7 +129,7 @@ class ArchivedReportListModal extends Component {
         const options = {
             reportId: reportId,
             pageNum: pageNum,
-            pageSize: this.state.pageSize || 50
+            pageSize: this.state.pageSize
         };
         if(state){
             options.state = state;
