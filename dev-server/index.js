@@ -65,22 +65,22 @@ app.use(express.static(path.join(__dirname, "../")));
 
 var proxy = httpProxy.createProxyServer({});
 app.use('/api/v1', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/api/v1'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/api/v1', changeOrigin: true});
 });
 app.use('/download', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/download'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/download', changeOrigin: true});
 });
 app.use('/exportReport', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/Export'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/Export', changeOrigin: true});
 });
 app.use('/upload', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/upload'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/upload', changeOrigin: true});
 });
 app.use('/export', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/export'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/export', changeOrigin: true});
 });
 app.use('/import', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/import'});
+    proxy.web(req, res, {target: config.apiEndPoint + '/import', changeOrigin: true});
 });
 
 app.get('/app/index.js', function (req, res) {
