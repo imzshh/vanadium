@@ -280,8 +280,9 @@ class FMOutOfToleranceDistributionChart extends Component {
                     specLower -= 0.05;
                 }
 
-                const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
                 const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
+                const isTrendToleranceSet = isSpecToleranceSet;
+                // const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
                 if(isTrendToleranceSet && isSpecToleranceSet){
                     if(trendLower <= deviation && deviation <= trendUpper){
                         greenDimensionsOfFM.push(0);
