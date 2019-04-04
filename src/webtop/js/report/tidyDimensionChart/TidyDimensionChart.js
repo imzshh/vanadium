@@ -101,8 +101,7 @@ class DimensionChart extends Component {
                                     onChange={this.handleDimensionNameSetting.bind(this)}/>
         }
         if(componentState == 'view' || componentState == 'export'){
-            dimensionNameHtml = dimensionName && <Link className="v-tidy-dimension-table-title" 
-                                to={`parts/${partId}/points/${dimensionId}/tendency`} target="_blank">{dimensionName}</Link>;
+            dimensionNameHtml = dimensionName && <span className="v-tidy-dimension-table-title">{dimensionName}</span>;
         }
 
         return (
