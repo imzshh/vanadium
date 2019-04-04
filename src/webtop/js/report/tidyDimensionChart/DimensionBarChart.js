@@ -130,8 +130,8 @@ class DimensionBarChart extends Component {
                     specUpper = tolerance.SpecUpper || 0;
                     specLower = tolerance.SpecLower || 0;
                     centerLine = (specUpper + specLower) / 2;
-                    maxValue = tolerance.SpecUpper && tolerance.SpecUpper + (specUpper - centerLine);
-                    minValue = tolerance.SpecLower && tolerance.SpecLower - (centerLine - specLower);
+                    maxValue = specUpper + (specUpper - centerLine);
+                    minValue = specLower - (centerLine - specLower);
                 }
                 const cyclesJSON = {};
                 metrics && metrics.forEach((metric) => {
