@@ -46,6 +46,9 @@ class ProductQualityTable extends Component {
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
             let {us,ls,key} = item || {};
 
+            let originUS = us;
+            let originLS = ls;
+
             if (us) {
                 us += 0.05;
             }
@@ -82,8 +85,8 @@ class ProductQualityTable extends Component {
                     !footReject[dataIndex] && (footReject[dataIndex] = 0);
                     !footSpec[dataIndex] && (footSpec[dataIndex] = 0);
                     if(value != null){
-                        const subUS = us && us * 0.75;
-                        const subLS = ls && ls * 0.75;
+                        const subUS = originUS && originUS * 0.75;
+                        const subLS = originLS && originLS * 0.75;
 
                         if(us != null && ls != null){
                             if(subUS >= value && value >= subLS){
@@ -355,7 +358,17 @@ class ProductQualityTable extends Component {
         return columns;
     }
 
-    getAmountOutOfSpecAndSub(lowerTol,upperTol,cyclesOfDimension){
+    getAmountOutOfSpecAndSub(ls, us, cyclesOfDimension){
+        let originUS = us;
+        let originLS = ls;
+
+        if (us) {
+            us += 0.05;
+        }
+        if (ls) {
+            ls -= 0.05;
+        }
+
         let amountOutOfSpec = 0;
         let subAmountOutOfSpec = 0;
         cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
@@ -363,33 +376,26 @@ class ProductQualityTable extends Component {
                 return;
             }
             const deviation = cyclesOfDimension[key];
-            const subLowerTol = lowerTol && lowerTol * 0.75;
-            const subUpperTol = upperTol && upperTol * 0.75;
-
-            if (upperTol) {
-                upperTol += 0.05;
-            }
-            if (lowerTol) {
-                lowerTol -= 0.05;
-            }
+            const ut = originUS && originUS * 0.75;
+            const lt = originLS && originLS * 0.75;
 
             if(deviation != null){
-                if(lowerTol != null && upperTol != null){
-                    if(deviation < lowerTol || deviation > upperTol){
+                if(ls != null && us != null){
+                    if(deviation < ls || deviation > us){
                         amountOutOfSpec ++;
-                    }else if(deviation < subLowerTol || deviation > subUpperTol){
+                    }else if(deviation < lt || deviation > ut){
                         subAmountOutOfSpec ++;
                     }
-                }else if(lowerTol != null && upperTol == null){
-                    if(lowerTol > deviation){
+                }else if(ls != null && us == null){
+                    if(ls > deviation){
                         amountOutOfSpec ++;
-                    }else if(subLowerTol > deviation){
+                    }else if(lt > deviation){
                         subAmountOutOfSpec ++;
                     }
-                }else if(lowerTol == null && upperTol != null){
-                    if(deviation > upperTol){
+                }else if(ls == null && us != null){
+                    if(deviation > us){
                         amountOutOfSpec ++;
-                    }else if(deviation > subUpperTol){
+                    }else if(deviation > ut){
                         subAmountOutOfSpec ++;
                     }
                 }
