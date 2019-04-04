@@ -20,9 +20,17 @@ export function loadAppInitialBootData(option, callback) {
         applicationBootDataApi.getApplicationBootData().then(({response, body}) => {
             const appBootData = body.applicationBootData;
             let currentUser = appBootData.userProfile;
-            if (currentUser && currentUser.id) {
-                appState.currentUser = currentUser;
+            if (currentUser) {
+                if (currentUser.account === "guest" && location.href.indexOf("/#/widgets") === -1) {
+                    // guest 用户只能看报告
+                    currentUser = null;
+                    appState.currentUser = null;
+                    appState.userSettings = null;
+                } else if (currentUser.id) {
+                    appState.currentUser = currentUser;
+                }
             }
+
             if(appBootData.userSettings){
                 appState.userSettings = appBootData.userSettings;
             }
