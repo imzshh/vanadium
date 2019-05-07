@@ -235,6 +235,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                 });
             }
 
+            var dimensionCount = 0;
             dimensions && dimensions.forEach(dimension => {
                 const dimensionId = dimension.id;
 
@@ -271,12 +272,16 @@ class FMOutOfToleranceDistributionChart extends Component {
                     }
                 });
 
-                if (specUpper) {
-                    trendUpper = specUpper * 0.75;
+                if (specUpper !== null) {
+                    if (trendUpper === null) {
+                        trendUpper = Math.round(specUpper * 0.75 * 10000) / 10000;
+                    }
                     specUpper += 0.05;
                 }
-                if (specLower) {
-                    trendLower = specLower * 0.75;
+                if (specLower !== null) {
+                    if (trendLower === null) {
+                        trendLower = Math.round(specLower * 0.75 * 10000) / 10000;
+                    }
                     specLower -= 0.05;
                 }
 
@@ -284,11 +289,11 @@ class FMOutOfToleranceDistributionChart extends Component {
                 const isTrendToleranceSet = isSpecToleranceSet;
                 // const isTrendToleranceSet = chartUtility.isTrendToleranceSet(toleranceJson);
                 if(isTrendToleranceSet && isSpecToleranceSet){
-                    if(trendLower <= deviation && deviation <= trendUpper){
+                    if(deviation >= trendLower && deviation <= trendUpper){
                         greenDimensionsOfFM.push(0);
-                    }else if((trendUpper < deviation && deviation <= specUpper) || (specLower <= deviation && deviation < trendLower)){
+                    } else if(deviation >= specLower && deviation <= specUpper){
                         yellowDimensionsOfFM.push(0);
-                    }else if(deviation < specLower || specUpper < deviation){
+                    } else {
                         redDimensionsOfFM.push(0);
                     }
                 }
@@ -309,7 +314,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                 if(!isTrendToleranceSet && !isSpecToleranceSet){
                     greenDimensionsOfFM.push(0);
                 }
-                if(specUpper != null && specUpper < deviation){
+                if(specUpper !== null && specUpper < deviation){
                     const diffValue = deviation - specUpper;
                     if(0 < diffValue && diffValue <= 0.5){
                         outOfToleranceOneGroup.push({
@@ -343,7 +348,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                         });
                     }
                 }else{
-                    if(specLower != null && specLower > deviation){
+                    if(specLower !== null && specLower > deviation){
                         const diffValue = specLower - deviation;
                         if(0 < diffValue && diffValue <= 0.5){
                             outOfToleranceOneGroup.push({
