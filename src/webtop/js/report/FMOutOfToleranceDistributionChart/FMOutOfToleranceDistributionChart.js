@@ -6,6 +6,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
 import FMOutOfToleranceDistributionBox from './FMOutOfToleranceDistributionBox';
@@ -272,14 +273,14 @@ class FMOutOfToleranceDistributionChart extends Component {
                     }
                 });
 
-                if (specUpper !== null) {
-                    if (trendUpper === null) {
+                if (typeUtility.isNullOrUndefined(specUpper)) {
+                    if (typeUtility.isNullOrUndefined(trendUpper)) {
                         trendUpper = Math.round(specUpper * 0.75 * 10000) / 10000;
                     }
                     specUpper += 0.05;
                 }
-                if (specLower !== null) {
-                    if (trendLower === null) {
+                if (typeUtility.isNullOrUndefined(specLower)) {
+                    if (typeUtility.isNullOrUndefined(trendLower)) {
                         trendLower = Math.round(specLower * 0.75 * 10000) / 10000;
                     }
                     specLower -= 0.05;
