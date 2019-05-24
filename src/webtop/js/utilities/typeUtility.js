@@ -18,6 +18,14 @@ export function isUndefined(obj) {
     return typeof obj === 'undefined';
 }
 
+export function isNull(obj) {
+    return obj === null;
+}
+
+export function isNullOrUndefined(obj) {
+    return obj === null || typeof obj === 'undefined';
+}
+
 export function isObject(obj) {
     const getType = Object.prototype.toString;
     const type = getType.call(obj);

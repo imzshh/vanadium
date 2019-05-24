@@ -2,7 +2,7 @@ import React from 'react';
 import {Link} from 'react-router';
 import echarts, {line, bar} from 'echarts';
 
-function round(number, precision) {
+export function round(number, precision) {
   var factor = Math.pow(10, precision);
   return Math.round(number * factor) / factor;
 }
