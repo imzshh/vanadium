@@ -1,7 +1,7 @@
 /**
  * Created by Fossil on 2015/1/1.
  */
-var Promise = require('bluebird');
+// var Promise = require('bluebird');
 var objectUtility = require('./objectUtility');
 
 var requestSeed = 0;
@@ -103,6 +103,16 @@ function doRequest(options, resolve, reject) {
         requestMethod = 'POST';
         options.headers['X-HTTP-Method-Override'] = options.method;
     }
+    if(options.method === 'UPLOAD'){
+        requestMethod = 'POST';
+    }
+
+    if (url.indexOf('?') === -1) {
+        url += '?';
+    } else {
+        url += '&';
+    }
+    url += 'format=json';
 
     // Deal with browser cache for GET request
     if (requestMethod === 'GET') {
@@ -132,7 +142,9 @@ function doRequest(options, resolve, reject) {
         options.password);
 
     var dataType = options.dataType || 'json';
-    xhr.setRequestHeader('Content-Type', definedContentTypes[dataType]);
+    if(options.method !== 'UPLOAD'){
+        xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
+    }
 
     var headers = options.headers;
     if (headers) {
@@ -155,7 +167,13 @@ function doRequest(options, resolve, reject) {
 
     if (options.method === 'GET' || !options.data) {
         xhr.send('');
-    } else {
+    }else if(options.method === 'UPLOAD' && options.data){
+        let formData = new FormData();
+        for (var key in options.data) {
+            formData.append(key, options.data[key]);
+        }
+        xhr.send(formData);
+    }else {
         var body = serializeToBody(options.data, dataType);
         xhr.send(body);
     }
@@ -180,3 +198,4 @@ export const get = generateRequestFunction('GET');
 export const post = generateRequestFunction('POST');
 export const put = generateRequestFunction('PUT');
 export const del = generateRequestFunction('DELETE');
+export const upload = generateRequestFunction('UPLOAD');

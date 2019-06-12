@@ -1,0 +1,295 @@
+@import "../components/variables";
+
+.v-dimension-control {
+  position: relative;
+  width: 180px;
+  cursor: move;
+  border: 1px solid $report-border-color;
+  background-color: #FFFFFF;
+  >li{
+    display: block;
+    height: 15px;
+    font-size: 9px;
+    box-sizing: border-box;
+    border-bottom: 1px solid $report-border-color;
+    &:nth-child(1) {
+      line-height: 15px;
+      text-align: center;
+      font-weight: 800;
+    }
+    &:nth-child(3) {
+      height: 100px;
+    }
+    &:nth-child(5) {
+      border-bottom: none;
+    }
+  }
+
+  &-title {
+    color: $report-border-color;
+  }
+
+  .v-dimension-control-header {
+    height: 100%;
+    color: #000;
+
+    >li {
+      display: inline-block;
+      line-height: 15px;
+      text-align: center;
+      box-sizing: border-box;
+      font-size: 9px;
+      width: 50px;
+      &:not(:last-child) {
+        border-right: 1px solid $report-border-color;
+      }
+      &:nth-child(2) {
+        width: 78px;
+      }
+    }
+  }
+
+  .v-dimension-control-footer {
+    height: 100%;
+    >li {
+      float: left;
+      line-height: 15px;
+      text-align: center;
+      box-sizing: border-box;
+      width: 25%;
+      &:not(:last-child) {
+        border-right: 1px solid $report-border-color;
+      }
+    }
+  }
+}
+
+.v-dimension-control-header {
+    height: 100%;
+    &-item {
+      height: 15px;
+      line-height: 15px;
+      transform: translateX(-16px);
+      -webkit-transform: translateX(-16px);
+    }
+  }
+
+.v-tidy-dimension-tol {
+    text-align: right;
+    transform: translateX(62px);
+    -webkit-transform: translateX(62px);
+    &-container {
+      height: 8px;
+      line-height: 8px;
+    }
+  }
+
+  .v-tidy-dimension-chart {
+    position: absolute;
+    top: 8px;
+    bottom: 0;
+    width: 100%;
+  }
+
+.v-dimension-chart-formula {
+  background-color: #e0e0e0;
+   &-title {
+     background-color: #80ffff;
+   }
+}
+
+.v-dimension-chart-font {
+  font-size: 10px;
+  transform: scale(0.8);
+}
+
+.v-measured-info-wrapper {
+  &:hover {
+    .v-measured-info-modal {
+      display: block;
+    }
+  }
+}
+
+.v-measured-info-modal {
+  display: none;
+  position: absolute;
+  width: 200px;
+  min-height: 50px;
+  z-index: 10000;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.v-measured-info-list {
+  > li {
+    display: block;
+    font-size: 12px;
+    padding: 2px;
+  }
+}
+
+.v-measured-info {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  &:hover {
+    border: 1px solid $primary-color;
+  }
+}
+
+.v-measured-info-top-label {
+  position: absolute;
+  top: -20px;
+  left: -45px;
+  .v-measured-info-label {
+    text-align: center;
+  }
+}
+
+.v-measured-info-left-label {
+  position: absolute;
+  left: -105px;
+  top: -5px;
+  .v-measured-info-label {
+    text-align: right;
+  }
+}
+
+.v-measured-info-right-label {
+  position: absolute;
+  top: -5px;
+  right: -105px;
+}
+
+.v-measured-info-bottom-label {
+  position: absolute;
+  bottom: -20px;
+  left: -45px;
+  .v-measured-info-label {
+    text-align: center;
+  }
+}
+
+.v-measured-info-label {
+  min-width: 100px;
+  min-height: 20px;
+  background-color: #fff;
+}
+
+.v-measured-info-label-wrapper {
+  .v-measured-info-top-label {
+    top: -40px;
+  }
+
+  .v-measured-info-left-label {
+    top: -15px;
+  }
+
+  .v-measured-info-right-label {
+    top: -15px;
+  }
+
+  .v-measured-info-bottom-label {
+    bottom: -40px;
+  }
+}
+
+.v-dimension-fm-info-container {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $report-border-color;
+  background-color: #FFFFFF;
+  overflow: auto;
+
+  .v-dimension-fm-info-title {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 8px;
+  }
+
+  .v-dimension-fm-info-list {
+    display: block;
+    padding: 5px 8px;
+    li {
+      display: block;
+      font-size: 10px;
+    }
+  }
+}
+
+.v-dimension-fm-info-control {
+  float: left;
+  width: auto;
+  padding: 5px;
+  height: 100%;
+}
+
+.v-dimension-control-input {
+    position: absolute;
+    top: 0;
+    left: -24px;
+    height: 20px;
+    width: 184px;
+    text-align: center;
+    border: none;
+}
+
+.v-custom-tooltip-container {
+    padding: 8px;
+    border-radius: 5px;
+    color: #FFFFFF;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.v-custom-tooltip-mark {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    margin-right: 5px;
+    margin-top: 8px;
+}
+
+.v-dimension-normal-border {
+  border: 1px solid transparent;
+}
+
+.v-dimension-primary-border {
+  border: 1px solid $primary-color !important;
+}
+
+$table-border-width: 1px;
+
+.v-tidy-dimension-table {
+  width: 138px;
+  height: 92px;
+  border-collapse:collapse;
+  background-color: #FFFFFF;
+  border: $table-border-width solid $report-border-color;
+
+  tr {
+    padding: 0;
+    margin: 0;
+
+    &:not(:last-child) {
+      box-sizing: border-box;
+      border-bottom: $table-border-width solid $report-border-color;
+    }
+
+    td:not(:last-child) {
+      box-sizing: border-box;
+      border-right: $table-border-width solid $report-border-color;
+    }
+  }
+}
+
+.v-tidy-dimension-table-title {
+   display: block;
+   height: 15px;
+   line-height: 15px;
+   color: #000;
+}

@@ -1,0 +1,71 @@
+@import "../components/variables";
+
+.v-form-item-before {
+  margin-right: 5px;
+}
+
+.v-form-item-after {
+  margin-left: 5px;
+}
+
+.v-report-setting {
+  .v-report-setting-title {
+    padding: 5px 8px;
+    width: 100%;
+    cursor: pointer;
+    background-color: $border-color;
+    box-sizing: border-box;
+    label {
+      font-size: 12px;
+    }
+    a,span {
+      color: $primary-color;
+      float: right;
+    }
+  }
+}
+
+.v-attribute-component-tree {
+  width: 299px;
+  height: 200px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid $border-color;
+  overflow: auto;
+}
+
+.v-attribute-component-form {
+  position: absolute;
+  top: 200px;
+  bottom: 0;
+  width: 299px;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-attribute-component-form-content {
+  position: absolute;
+  top: 0;
+  bottom: 40px;
+  width: 100%;
+  border-bottom: 1px solid $border-color;
+  overflow: auto;
+}
+
+.v-attribute-component-btn {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 40px;
+  padding: 6px 8px;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-attributes-form-init {
+  .v-attribute-component-form-content {
+    bottom: 0;
+  }
+  .v-attribute-component-btn {
+    display: none;
+  }
+}

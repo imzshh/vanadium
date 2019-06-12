@@ -1,7 +1,22 @@
+import { message } from "antd";
+
+let clearErrorTimer;
+
 export function setError(error) {
-    return {
-        type: 'setError',
-        error: error
+    return (dispatch) => {
+        dispatch({
+            type: 'setError',
+            error: error
+        });
+        error && message.error(error.message);
+        if (clearErrorTimer) {
+            clearTimeout(clearErrorTimer);
+        }
+        clearErrorTimer = setTimeout(() => {
+            dispatch({
+                type: 'clearError'
+            });
+        }, 5000);
     };
 }
 

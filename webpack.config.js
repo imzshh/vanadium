@@ -9,7 +9,13 @@ var nodeRoot = path.join(__dirname, 'node_modules');
 var __DEV__ = !JSON.parse(process.env.BUILD_RELEASE || 'false') && process.env.NODE_ENV != 'production';
 var __MOCK_API__ = !!JSON.parse(process.env.MOCK_API || 'false');
 
+console.log('NODE_ENV', process.env.NODE_ENV);
+console.log('__DEV__: ', __DEV__);
+
 var definePlugin = new webpack.DefinePlugin({
+    'process.env': {
+        NODE_ENV: JSON.stringify(process.env.NODE_ENV)
+    },
     __DEV__: __DEV__,
     __MOCK_API__: __MOCK_API__
 });
@@ -17,21 +23,42 @@ var definePlugin = new webpack.DefinePlugin({
 var entry;
 if (__DEV__) {
     entry = [
-        //'webpack-dev-server/client?http://localhost:8081',
-        //'webpack/hot/dev-server',
+        //'webpack-dev-server/client?http://localhost:8080',
+        //'webpack/hot/only-dev-server',
+        'matchmedia-polyfill',
         'app.js'
     ];
 } else {
     entry = [
+        'matchmedia-polyfill',
         'app.js'
     ];
 }
+
+var sourceMapFilename = '[file].map';
+
+var devtool = 'source-map';
+
+var externals = {
+    antd: 'antd',
+    'babel-polyfill': 'babel-polyfill',
+    echarts: 'echarts',
+    history: 'history',
+    immutable: 'immutable',
+    moment: 'moment',
+    react: 'react',
+    'react-dom': 'react-dom',
+    'react-redux': 'react-redux',
+    'react-router': 'react-router',
+    redux: 'redux',
+    three: 'three',
+};
 
 var plugins = [
     definePlugin
 ];
 if (__DEV__) {
-    plugins.push(new webpack.HotModuleReplacementPlugin());
+    //plugins.push(new webpack.HotModuleReplacementPlugin());
 } else {
     plugins.push(new webpack.optimize.UglifyJsPlugin({
         compress: {
@@ -44,6 +71,15 @@ if (__DEV__) {
 }
 
 
+var jsxLoaders = [];
+if (__DEV__) {
+    //jsxLoaders = ['react-hot', 'babel'];
+    jsxLoaders = ['babel'];
+} else {
+    jsxLoaders = ['babel'];
+}
+
+
 module.exports = {
     entry: entry,
     output: {
@@ -52,23 +88,17 @@ module.exports = {
         path: path.resolve('./build/webtop/lib/vanadium-' + version + '/js'),
         publicPath: '/build/webtop/lib/vanadium-' + version + '/js',
         filename: 'vanadium-webtop.js',
-        sourceMapFilename: '[file].map'
+        sourceMapFilename: sourceMapFilename
     },
-    devtool: 'source-map',
-    externals: {
-        'babel-polyfill': 'babel-polyfill',
-        history: 'history',
-        immutable: 'immutable',
-        react: 'react',
-        'react-bootstrap': 'react-bootstrap',
-        'react-dom': 'react-dom',
-        'react-redux': 'react-redux',
-        'react-router': 'react-router',
-        redux: 'redux',
-    },
+    devtool: devtool,
+    externals: externals,
     resolve: {
         root: [libRoot, nodeRoot],
-        extensions: ['', '.js', '.jsx']
+        extensions: ['', '.js', '.jsx'],
+        alias: {
+            "LoadingControl": libRoot + '/report/LoadingControl',
+            "FontAwesome": libRoot + '/components/FontAwesome',
+        }
     },
     resolveLoader: {
         root: nodeRoot
@@ -78,12 +108,12 @@ module.exports = {
         loaders: [
             {
                 test: /\.js$/,
-                loaders: ['react-hot', 'babel'],
+                loaders: jsxLoaders,
                 exclude: /node_modules/
             },
             {
                 test: /\.jsx$/,
-                loaders: ['react-hot', 'babel'],
+                loaders: jsxLoaders,
                 exclude: /node_modules/
             }
         ]

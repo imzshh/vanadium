@@ -1,9 +1,57 @@
 import React from 'react';
 import {Link} from 'react-router';
+import echarts, {line, bar} from 'echarts';
 
-function round(number, precision) {
+export function round(number, precision) {
   var factor = Math.pow(10, precision);
   return Math.round(number * factor) / factor;
+}
+
+export function renderChart(dom,renderer){
+    return echarts.init(dom, null, {renderer: renderer || "svg"});
+}
+
+export function disposeChart(dom){
+    echarts.dispose(dom);
+}
+
+var renderComponentTimeout = 180000;
+
+export function getRenderComponentTimeout(){
+    return renderComponentTimeout;
+}
+
+export function setRenderComponentTimeout(timeout){
+    if(typeof timeout === "number"){
+        renderComponentTimeout = timeout;
+    }else{
+        throw new Error('Params "timeout" types are not Numbers');
+    }
+}
+
+var renderPageTimeout = 300000;
+
+export function getRenderPageTimeout(){
+    return renderPageTimeout;
+}
+
+export function setRenderPageTimeout(timeout){
+    if(typeof timeout === "number"){
+        renderPageTimeout = timeout;
+    }else{
+        throw new Error('Params "timeout" types are not Numbers');
+    }
+}
+
+export function listenComponentRendered(props,callback){
+    const { onLoaded, componentState } = props || {};
+    if(componentState == "export" || componentState == "archived"){
+        const timeout = getRenderComponentTimeout();
+        return setTimeout(() => {
+            callback && callback();
+            onLoaded && onLoaded();
+        },timeout);
+    }
 }
 
 export function enumRenderer(enumType, lang) {

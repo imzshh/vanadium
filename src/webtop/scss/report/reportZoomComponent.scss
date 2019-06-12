@@ -1,0 +1,103 @@
+@import "../components/variables";
+
+.v-zoom-nw-resize {
+  cursor: nw-resize;
+  left: -4px;
+  top: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-n-resize {
+  cursor: n-resize;
+  left: 50%;
+  top: -4px;
+  margin-left: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-ne-resize {
+  cursor: ne-resize;
+  right: -4px;
+  top: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-w-resize {
+  cursor: w-resize;
+  left: -4px;
+  top: 50%;
+  margin-top: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-e-resize {
+  cursor: e-resize;
+  right: -4px;
+  top: 50%;
+  margin-top: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-sw-resize {
+  cursor: sw-resize;
+  left: -4px;
+  bottom: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-s-resize {
+  cursor: s-resize;
+  left: 50%;
+  bottom: -4px;
+  margin-left: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-se-resize {
+  cursor: se-resize;
+  right: -4px;
+  bottom: -4px;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-line-resize {
+  cursor: move;
+  &:after {
+    @extend .v-zoom-point-after;
+  }
+}
+
+.v-zoom-point-after {
+  position: relative;
+  top: -7px;
+  left: -7px;
+  display: block;
+  content: '';
+  width: 20px;
+  height: 20px;
+}
+
+.v-report-zoom-pointer {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  z-index: 10;
+  background-color: #FFFFFF;
+  border: 1px solid $primary-color;
+}

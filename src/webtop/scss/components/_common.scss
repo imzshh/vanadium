@@ -1,4 +1,141 @@
+@import "./variables";
+
+#app_container {
+    width: 100%;
+    height: 100%;
+}
+
+.v-pull-left {
+    float: left;
+}
+
+.v-pull-right {
+    float: right;
+}
+
+.v-margin-top {
+    margin-top: 10px;
+}
+
 .v-mini-page {
     width: 500px;
-    margin: 100px auto 0;
+    margin: 100px auto 50px;
+}
+
+.v-app-wrap {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.v-main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.v-main-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 10px 0;
+    overflow: hidden;
+}
+
+.v-right-center {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    top: 50px;
+    left: 220px;
+    overflow: auto;
+}
+
+.v-parts-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+}
+
+.v-normal-page-container {
+    position: relative;
+    padding: 0;
+    margin: 0;
+    height: 100%;
+}
+
+.v-nav-no-border-right {
+    .ant-menu-vertical {
+        border-right: none;
+    }
+    li {
+        border-right: none !important;
+    }
+}
+
+.v-nav-no-border-bottom {
+    margin-left: 70px;
+    li {
+        border-bottom: none !important;
+    }
+}
+
+.v-no-company-show {
+    color: $normal-color;
+}
+
+.v-record-sample-span {
+    display: inline-block;
+    width: 100px;
+    text-align: center;
+}
+
+.v-update-file-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    z-index: 10;
+    opacity: 0;
+}
+
+.ant-table-pagination {
+    margin: 10px 0;
+}
+
+.v-line-pointer {
+    position: absolute;
+    z-index: 1;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    border: 2px solid #FAC200;
+    background-color: #ffffff;
+}
+
+.v-parts-tree-container {
+    position: relative;
+    height: 100%;
+}
+
+.v-parts-tree-nodes {
+    position: absolute;
+    top: 38px;
+    bottom: 0;
+    width: 100%;
+    overflow: auto;
+}
+
+.v-operation-btn {
+    color: $primary-color;
+    cursor: pointer;
 }

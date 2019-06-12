@@ -1,5 +1,7 @@
 node_modules/
 .idea/
+1.idea/
+.vscode/
 build/
 
 *.swp

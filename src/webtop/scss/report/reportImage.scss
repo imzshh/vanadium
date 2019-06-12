@@ -1,0 +1,29 @@
+@import "../components/variables";
+
+.v-report-image {
+  border: 1px solid $border-color;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-report-image-text {
+  display: table;
+  width: 100%;
+  height: 100%;
+}
+
+.v-report-image-center {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.v-report-upload-input {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}

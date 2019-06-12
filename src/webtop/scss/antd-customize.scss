@@ -1,0 +1,5 @@
+@import "components/variables";
+
+.ant-menu-horizontal > .ant-menu-item-selected > a {
+  color: $primary-color;
+}

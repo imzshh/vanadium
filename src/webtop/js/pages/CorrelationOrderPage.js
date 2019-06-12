@@ -1,0 +1,273 @@
+/**
+ * Created by jianglei on 2016/4/27.
+ */
+import React, {Component} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+
+import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
+import LoadingControl from 'LoadingControl';
+import SamplesSettingCard from  '../components/SamplesSettingCard';
+import {Card, Form, Button, InputNumber, Radio, message} from 'antd';
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
+const FormItem = Form.Item;
+
+import * as correlationApi from '../apis/correlationApi';
+import ExportAction from '../actions/exportActions';
+
+class CorrelationOrderPage extends Component {
+
+    constructor(props) {
+        super(props);
+        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
+        this.state = {
+            sampleFormData: {
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes || '',
+                limit: limit || 50
+            },
+            isLoading : false,
+            correlationData: null,
+            topNOrGreatThan: 'topN',
+            isPositive: false,
+            topN: 3,
+            greatThan: 0.5,
+            dimensionIds : null
+        };
+    }
+
+    render() {
+        const {lang} = this.props;
+        const {regionId, partId} = this.props.params;
+        const {sampleFormData, topN, greatThan, topNOrGreatThan, dimensionIds=[], isLoading, correlationArrangements} = this.state;
+
+        const disabled = topNOrGreatThan == 'greatThan';
+
+        const formItemLayout = {
+            labelCol: { span: 5 },
+            wrapperCol: { span: 19}
+        };
+        const correlationFormItemLayout = {
+            wrapperCol: { span: 24}
+        };
+        const treeStyle = {
+            minHeight: 'calc(100vh - 580px)',
+            maxHeight: 'calc(100vh - 520px)',
+            overflow:'auto'
+        };
+
+        const topNum = disabled ? 0 : topN;
+        const greatThanNum = disabled ? greatThan : 0;
+        const exportData = this.getExportData(greatThanNum,topNum);
+        const exportUrl =`/export/CorrelationOrderExport?${exportData}`;
+
+        return (
+            <div className="v-normal-container">
+                <div className='v-part-form-container'>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
+                    <Card>
+                        <Form horizontal>
+                            <FormItem {...formItemLayout}>
+                                <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
+                                    <Radio key="topN" value='topN'>
+                                        {lang.showTop}
+                                        <InputNumber value={topN} disabled={disabled}
+                                                    onChange={this.onTopNChanged.bind(this)}/>
+                                        {lang.dimensions}
+                                    </Radio>
+                                    <Radio key="greatThan" value='greatThan'>
+                                        {lang.displayFactorGT}
+                                        <InputNumber value={greatThan} step={0.01} disabled={!disabled}
+                                                    onChange={this.onGreatThanChanged.bind(this)}/>
+                                        {lang.dimensions}
+                                    </Radio>
+                                </RadioGroup>
+                            </FormItem>
+                            <FormItem {...correlationFormItemLayout}>
+                                {lang.correlation}：
+                                <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
+                                    <RadioButton key="true" value={true}>{lang.positiveCorrelation}</RadioButton>
+                                    <RadioButton key="false" value={false}>{lang.negativeCorrelation}</RadioButton>
+                                </RadioGroup>
+                            </FormItem>
+                        </Form>
+                    </Card>
+                    <Card title={lang.pointSelect}>
+                            <FeaturesMultipleTree style={treeStyle} multiple={true} regionId={regionId}
+                                                current={dimensionIds} partId={partId}
+                                                onPointIdChange={this.getDimensionIds.bind(this)}/>
+                    </Card>
+                    <div className="v-query-btn">
+                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    </div>
+                </div>
+                {
+                    isLoading ? <div className='v-part-chart-container'>
+                        <LoadingControl isLoading={isLoading}/>
+                    </div> :
+                    <div className='v-part-chart-container'>
+                        <div className="v-export-link">
+                            <a href={exportUrl}>{lang.export}</a>
+                        </div>
+                        <CorrelationArrangementGrid dataSource={correlationArrangements}/>
+                    </div>
+                }
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillReceiveProps(nextProps) {
+        const {partId,regionId} = nextProps.params;
+        const isUpdate = partId != this.props.params.partId ||
+                regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.setState({
+                dimensionIds: null
+            });
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
+    handleExportPdf() {
+        const options = this.setRequestParams();
+        options && ExportAction('correlationReport', options);
+    }
+
+    handleAmountChanged(e){
+        this.setState({
+            topNOrGreatThan: e.target.value
+        });
+    }
+
+    onTopNChanged(value) {
+        this.setState({
+            topN: value
+        });
+    }
+
+    onGreatThanChanged(value) {
+        this.setState({
+            greatThan: value
+        });
+    }
+
+    onPositiveChanged(e) {
+        this.setState({
+            isPositive: e.target.value
+        });
+    }
+
+    getCorrelationData(){
+        if (this.state.isLoading) {
+            return false;
+        }
+        const options = this.setRequestParams();
+        options && this.setState({
+            isLoading : true
+        },() => {
+            correlationApi.getCorrelationData(options).then(({response, body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        correlationArrangements: body.correlationArrangements,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading : false
+                    });
+                    this.props.setError(err);
+                }
+            });
+        });
+    }
+
+    handleQuery() {
+        this.getCorrelationData();
+    }
+
+    setRequestParams() {
+        const {lang} = this.props;
+        const {partId} = this.props.params;
+        const {sampleFormData,topN,isPositive,greatThan,topNOrGreatThan, dimensionIds} = this.state;
+
+        if(!partId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return null;
+        }
+
+        return {
+            modelId: partId,
+            limit: sampleFormData.limit,
+            codes: sampleFormData.codes,
+            measuredAtFrom: sampleFormData.timeFrom,
+            measuredAtTo: sampleFormData.timeTo,
+            topN: topNOrGreatThan == 'topN' ? topN : 0,
+            isPositive: isPositive,
+            greatThan: topNOrGreatThan == 'greatThan' ? greatThan : 0,
+            dimensionIds: dimensionIds
+        };
+    }
+
+    getDimensionIds(value){
+        this.setState({
+            dimensionIds: value
+        });
+    }
+
+     getExportData (greatThanNum,topNum){
+        const {sampleFormData,isPositive,dimensionIds} = this.state;
+        const {partId,regionId} = this.props.params;
+        
+         const options = {
+            "PartId" : partId,
+            "IsPositive" : isPositive,
+            "GreatThan" : greatThanNum,
+            "TopN" : topNum,
+            "Codes" : sampleFormData.codes,
+            "Limit" : sampleFormData.limit,
+            "TimeFrom" : sampleFormData.timeFrom,
+            "TimeTo" : sampleFormData.timeTo,
+            "dimensionIds" : dimensionIds,
+            "regionId" : regionId
+         };
+         let queryUrl = '';
+         Object.keys(options).forEach((key,index) => {
+             queryUrl += index == 0 ? `${key}=${options[key]}` : `&${key}=${options[key]}`;
+         });
+         return queryUrl;
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: CorrelationOrderPage,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

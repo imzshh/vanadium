@@ -1,4 +1,5 @@
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 
@@ -13,56 +14,58 @@ class SignoutPage extends Component {
   }
 
   renderSignoutStatus() {
-    const {currentUser} = this.props;
+    const {lang} = this.props;
+    const {currentUser} = this.props.appState;
 
     if (!currentUser) {
       return;
     }
 
     return (
-      <div>正在退出……</div>
+      <div>{lang.signOuting}</div>
     )
   }
 
   renderSigninActions() {
-    const {currentUser} = this.props;
+    const {lang} = this.props;
+    const {currentUser} = this.props.appState;
 
     if (currentUser) {
       return;
     }
 
     return (
-      <Link to="/signin">登录</Link>
+      <Link to="/signin">{lang.login}</Link>
     )
   }
 
   componentDidMount() {
-    const {currentUser} = this.props;
+    const {currentUser} = this.props.appState;
     if (!currentUser) {
-      this.context.history.pushState(null, '/signin');
+      this.context.router.push('/signin');
       return;
     }
 
     this.props.signoutRequest(() => {
-      this.context.history.pushState(null, '/signin');
+      this.context.router.push('/signin');
     });
   }
 
   componentWillReceiveProps(nextProps) {
-    const currentUser = nextProps.currentUser || this.props.currentUser;
+    const {currentUser} = nextProps.appState;
     if (!currentUser) {
     }
   }
 }
 
 SignoutPage.contextTypes = {
-  history: PropTypes.object.isRequired
+  router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
   component: SignoutPage,
   stateProps: [
-    'currentUser',
+    'appState',
     'lang'
   ],
   actionProps: [

@@ -15,7 +15,7 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     contentBase: 'build/webtop/',
     // or: contentBase: "http://localhost/",
 
-    hot: false,
+    hot: true,
     // Enable special support for Hot Module Replacement
     // Page is no longer updated, but a "webpackHotUpdate" message is send to the content
     // Use "webpack/hot/dev-server" as additional module in your entry point
@@ -44,10 +44,11 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     },
     publicPath: webpackConfig.output.publicPath,
     //headers: { "X-Custom-Header": "yes" },
-    stats: { colors: true }
+    stats: {colors: true}
 });
 
-WebpackDevServer.listen(config.port, '0.0.0.0', function() {});
+WebpackDevServer.listen(config.port, '0.0.0.0', function () {
+});
 
 
 var express = require('express');
@@ -56,17 +57,34 @@ var path = require('path');
 
 var app = express();
 
+app.get('/', function (req, res) {
+    res.redirect('/app/');
+});
+
 app.use(express.static(path.join(__dirname, "../")));
 
 var proxy = httpProxy.createProxyServer({});
 app.use('/api/v1', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/api/v1' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/api/v1', changeOrigin: true});
 });
 app.use('/download', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/download' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/download', changeOrigin: true});
+});
+app.use('/exportReport', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/Export', changeOrigin: true});
 });
 app.use('/upload', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/upload' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/upload', changeOrigin: true});
+});
+app.use('/export', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/export', changeOrigin: true});
+});
+app.use('/import', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/import', changeOrigin: true});
+});
+
+app.get('/app/index.js', function (req, res) {
+    res.sendFile(path.join(__dirname, '../src/webtop/index.js'));
 });
 
 app.get('/app/*', function (req, res) {
@@ -77,10 +95,17 @@ app.get('/app', function (req, res) {
     res.redirect('/app/');
 });
 
-console.log("try to starting server at port #{port}");
+console.log("try to starting server at port " + port);
 var appServer = app.listen(port + 1, '0.0.0.0', function () {
     var address = appServer.address();
     var host = address.address;
     var port = address.port;
     console.log("Vanadium is listening at http://%s:%s", host, port);
+});
+
+process.on('uncaughtException', function (err) {
+    console.error("UncaughtException: ", {
+        message: err.message,
+        stack: err.stack
+    });
 });

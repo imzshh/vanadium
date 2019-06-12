@@ -1,0 +1,56 @@
+.v-form-container {
+    max-width: 600px;
+    &:before,
+    &:after {
+        content: " "; // 1
+        display: table; // 2
+    }
+    &:after {
+        clear: both;
+    }
+}
+
+.v-form-container-sm {
+    padding: 10px;
+    max-width: 400px;
+}
+
+.v-form-container-lg {
+    max-width: 800px;
+}
+
+.v-form-title {
+    font-size: 24px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    text-align: center;
+    color: $primary-color;
+}
+
+.v-form-group {
+    position: relative;
+    margin-bottom: 16px;
+
+    .v-form-group-title {
+        font-size: 16px;
+    }
+
+    .v-form-group-actions {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+}
+
+.ant-form-item + .v-form-group {
+    margin-top: 32px;
+}
+
+
+.v-form-actions {
+    margin-top: 15px;
+
+    a + a {
+        margin-left: 10px;
+    }
+}
