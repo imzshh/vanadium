@@ -698,6 +698,7 @@ export default {
     organizationNullError:'组织名称不能为空',
     others: '其他',
     otherSetting: '其他配置',
+    ouputManagment:'输出管理',
     overall: '总体',
     overTolerance: '超差值',
     overview:'概览',

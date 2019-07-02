@@ -215,6 +215,13 @@ export function getSystemManagementNav(data) {
                 id: 'monitoringLevels'
             });
         }
+        if(hasRightToPerformSystemAction(appState, 'ouputManagment', "manage")){
+            systemManagementNavList.push({
+                url: '/admin/ouputManagment',
+                name: lang.ouputManagment,
+                id: 'ouputManagment'
+            });
+        }
         if(hasRightToPerformSystemAction(appState, 'issueType', "manage")){
             systemManagementNavList.push({
                 url: '/admin/issueTypes',

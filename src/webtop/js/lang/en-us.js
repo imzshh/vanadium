@@ -699,6 +699,7 @@ export default {
     organizationNullError:'The organization name can not be empty',
     others: 'Other',
     otherSetting: 'Other configurations',
+    ouputManagment: 'Output management',
     overall: 'Overall',
     overTolerance: 'over-tolerance',
     overview:'Overview',
