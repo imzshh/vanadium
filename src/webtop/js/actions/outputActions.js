@@ -3,9 +3,9 @@
  */
 import * as outputApi from "../apis/outputApi";
 
-export function departmentsListRequest(callback){
+export function targetListRequest(callback){
     return dispatch => {
-        departmentsApi.listDepartments().then(({response, body}) => {
+        outputApi.ListTargets().then(({response, body}) => {
                 const err = body.error;
                 if (err) {
                     dispatch({
@@ -16,10 +16,10 @@ export function departmentsListRequest(callback){
                     return;
                 }
                 dispatch({
-                    type: 'departmentsListReqSuccess',
-                    departmentsList: body.departments
+                    type: 'targetListReqSuccess',
+                    targetsList: body.targets
                 });
-                callback && callback(null,body.departments);
+                callback && callback(null,body.targets);
             }
         );
     }

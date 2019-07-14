@@ -61,7 +61,8 @@ import NotificationDetailsPage from './pages/NotificationDetailsPage';
 import NotificationListPage from './pages/NotificationListPage';
 import NotificationPage from './pages/NotificationPage';
 import OperationLogPage from './pages/OperationLogPage';
-import OutputManagementPage from './pages/OutputManagementPage';
+import OutputTargetManagementPage from './pages/OutputTargetManagementPage';
+import OutputTaskManagementPage from './pages/OutputTaskManagementPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
@@ -253,7 +254,8 @@ class Root extends Component {
                         <Route path="plants" component={PlantManagementPage}>
                             <Route path=":plantId" component={PlantManagementPage}/>
                         </Route>
-                        <Route path="ouputManagment" component={OutputManagementPage}/>
+                        <Route path="ouputTargetManagment" component={OutputTargetManagementPage}/>
+                        <Route path="ouputTaskManagment" component={OutputTaskManagementPage}/>
                         <Route path="plantUsers" component={PlantUsersManagementPage}>
                             <Route path=":plantId" component={PlantUsersManagementPage}/>
                         </Route>

@@ -5,37 +5,45 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function CreateTarget(options) {
     var requestOptions = {
-        endPoint: `/admin/target/${tokenId}`
+        endPoint: `/admin/target`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
 
 export function RemoveTarget(targetId) {
     var requestOptions = {
-        endPoint: `/admin/target/${targetId}`
+        endPoint: `/admin/target?id=${targetId}`
     };
     return apiUtility.del(requestOptions);
 }
 
 export function EnabledTarget(targetId) {
     var requestOptions = {
-        endPoint: `/admin/target/${targetId}`
+        endPoint: `/admin/target?id=${targetId}`
     };
     return apiUtility.put(requestOptions);
 }
 
+export function GetTarget(targetId) {
+    var requestOptions = {
+        endPoint: `/admin/target?id=${targetId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function UpdateTarget(targetId, options) {
     var requestOptions = {
-        endPoint: `/admin/target/${targetId}`
+        endPoint: `/admin/target?id=${targetId}`
     };
-    return apiUtility.put(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 export function ListTargets() {
     var requestOptions = {
         endPoint: `/admin/targets`
     };
-    return apiUtility.put(requestOptions);
+    return apiUtility.get(requestOptions);
 }
 
 export function CreateTask(options) {
@@ -54,9 +62,10 @@ export function UpdateTask(taskId, options) {
     return apiUtility.put(requestOptions);
 }
 
-export function ListTasks(targetId) {
+export function ListTasks(options) {
     var requestOptions = {
-        endPoint: `/admin/tasks/${targetId}`
+        endPoint: `/admin/tasks`,
+        body: options
     };
     return apiUtility.get(requestOptions);
 }

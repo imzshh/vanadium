@@ -5,10 +5,193 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-class OutputTaskManagementPage extends Component { 
+import { Table, DatePicker, Select, Row, Col } from 'antd';
+import * as outputApi from "../apis/outputApi";
+import * as plantApi from "../apis/plantApi";
 
-    render(){
-        return <div>OutputTaskManagementPage</div>
+class OutputTaskManagementPage extends Component {
+
+    constructor(props) {
+        super(props);
+        this.state = {
+            tasks: [],
+            plants: [],
+            pagination: {
+                current: 1,
+                pageSize: 10
+            },
+            plantId: -1,
+            state: -1
+        };
+    }
+
+    componentWillMount() {
+        this.handleListTasks({
+            PageNum: this.state.pagination.current,
+            PageSize: this.state.pagination.pageSize
+        });
+        this.handleListPlants();
+    }
+
+    handleTableChange(pagination, filters, sorter) {
+        let pager = this.state.pagination;
+        pager.current = pagination.current;
+        this.setState({
+            pagination: pager,
+        });
+
+        this.handleListTasks({
+            PageNum: pager.current,
+            PageSize: pager.pageSize
+        });
+        this.handleListPlants();
+    };
+
+    render() {
+        const { lang } = this.props;
+        const { tasks, plants } = this.state;
+        const columns = [
+            {
+                title: `${lang.plant}`,
+                dataIndex: 'plantName',
+                key: 'plantName',
+            },
+            {
+                title: `${lang.outputTarget}`,
+                dataIndex: 'targetId',
+                key: 'targetId',
+            },
+            {
+                title: `${lang.outputObject}`,
+                dataIndex: 'sourceId',
+                key: 'sourceId',
+            },
+            {
+                title: `${lang.timeOfPlan}`,
+                dataIndex: 'scheduleTime',
+                key: 'scheduleTime',
+            },
+            {
+                title: `${lang.timesOfExcute}`,
+                dataIndex: 'executeTimes',
+                key: 'executeTimes',
+            },
+            {
+                title: `${lang.lastExecutedAt}`,
+                dataIndex: 'lastExecutedAt',
+                key: 'lastExecutedAt',
+            },
+            {
+                title: `${lang.state}`,
+                dataIndex: 'state',
+                key: 'state',
+                render: (text, record, index) => {
+                    switch (text) {
+                        case 0:
+                            return lang.pending;
+                        case 1:
+                            return lang.processing;
+                        case 2:
+                            return lang.success;
+                        case 3:
+                            return lang.failed;
+                    }
+                }
+            }, {
+                title: `${lang.operation}`,
+                key: 'operation',
+                render: (text, record) => (
+                    <span>
+                        <a href="javascript:;" onClick={this.handleShowLog.bind(this)}>{lang.viewLog}</a>
+                        &nbsp;&nbsp;
+                        {record['state'] == 3 ?
+                            <a href="javascript:;" onClick={this.handleReExcute.bind([this, record['targetId']])}>{lang.excuteAgain}</a> : ''}
+
+                    </span>
+                ),
+            },
+        ];
+
+        return (
+            <div>
+                <div style={{ padding: "5px" }}>
+                    <Select defaultValue="-1" style={{ width: 120, float: "left" }} onChange={this.handleTargetSelectChange.bind(this)}>
+                        <Option value="-1">{lang.allPlants}</Option>
+                        {plants.map(d => <Option key={d.id}>{d.name}</Option>)}
+                    </Select>
+                    <Select defaultValue="-1" style={{ width: 120 }} onChange={this.handleStateSelectChange.bind(this)}>
+                        <Option value="-1">{lang.allState}</Option>
+                        <Option value="0">{lang.pending}</Option>
+                        <Option value="1">{lang.processing}</Option>
+                        <Option value="2">{lang.success}</Option>
+                        <Option value="3">{lang.failed}</Option>
+                    </Select>
+                    <DatePicker style={{ width: 120 }} />
+                </div>
+                <div>
+                    <Table
+                        dataSource={tasks.list}
+                        columns={columns}
+                        pagination={this.state.pagination}
+                        loading={this.state.loading}
+                        onChange={this.handleTableChange.bind(this)}
+                    /></div>
+            </div >
+        )
+    }
+
+    handleShowLog() {
+
+    }
+
+    handleReExcute() {
+
+    }
+
+    handleListTasks(options) {
+        outputApi.ListTasks(options).then(data => {
+            let pager = this.state.pagination;
+            pager.pageSize = options.PageSize;
+            pager.current = options.PageNum;
+            pager.total = data.body.taskModels.totalCount;
+            this.setState({
+                loading: false,
+                tasks: data.body.taskModels,
+                pagination: pager,
+            });
+        });
+    }
+
+    handleListPlants() {
+        plantApi.listPlants().then(data => {
+            this.setState({ plants: data.body.plants })
+        });
+    }
+
+    handleTargetSelectChange(value) {
+        let option = {};
+        option.plantId = value;
+        option.pageNum = this.state.pagination.current;
+        option.pageSize = this.state.pagination.pageSize;
+        if (this.state.state > -1) {
+            option.state = this.state.state;
+            this.handleListTasks(option);
+        } else {
+            this.handleListTasks(option);
+        }
+    }
+
+    handleStateSelectChange(value) {
+        let option = {};
+        option.state = value;
+        option.pageNum = this.state.pagination.current;
+        option.pageSize = this.state.pagination.pageSize;
+        if (this.state.plantId > -1) {
+            option.plantId = this.state.plantId;
+            this.handleListTasks(option);
+        } else {
+            this.handleListTasks(option);
+        }
     }
 }
 
@@ -21,11 +204,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
-        'parts',
-        'plants'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest',
     ]
 });
