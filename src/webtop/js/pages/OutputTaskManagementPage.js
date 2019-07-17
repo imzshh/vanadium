@@ -8,6 +8,7 @@ import * as webtopUtility from '../utilities/webtopUtility';
 import { Table, DatePicker, Select, Row, Col } from 'antd';
 import * as outputApi from "../apis/outputApi";
 import * as plantApi from "../apis/plantApi";
+import moment from 'moment';
 
 class OutputTaskManagementPage extends Component {
 
@@ -21,7 +22,8 @@ class OutputTaskManagementPage extends Component {
                 pageSize: 10
             },
             plantId: -1,
-            state: -1
+            state: -1,
+            lastExecutedAt: ''
         };
     }
 
@@ -126,7 +128,7 @@ class OutputTaskManagementPage extends Component {
                         <Option value="2">{lang.success}</Option>
                         <Option value="3">{lang.failed}</Option>
                     </Select>
-                    <DatePicker style={{ width: 120 }} />
+                    <DatePicker style={{ width: 120 }} onChange={this.handleLastExecutedAtChange.bind(this)} value={this.state.lastExecutedAt} />
                 </div>
                 <div>
                     <Table
@@ -170,28 +172,46 @@ class OutputTaskManagementPage extends Component {
 
     handleTargetSelectChange(value) {
         let option = {};
-        option.plantId = value;
         option.pageNum = this.state.pagination.current;
         option.pageSize = this.state.pagination.pageSize;
         if (this.state.state > -1) {
             option.state = this.state.state;
-            this.handleListTasks(option);
-        } else {
-            this.handleListTasks(option);
+        } else if (value > -1) {
+            option.plantId = value;
+        } else if (lastExecutedAt != '') {
+            option.lastExecutedAt = this.state.lastExecutedAt.format('YYYY-MM-DD');
         }
+        this.handleListTasks(option);
     }
 
     handleStateSelectChange(value) {
         let option = {};
-        option.state = value;
         option.pageNum = this.state.pagination.current;
         option.pageSize = this.state.pagination.pageSize;
         if (this.state.plantId > -1) {
             option.plantId = this.state.plantId;
-            this.handleListTasks(option);
-        } else {
-            this.handleListTasks(option);
+        } else if (value > -1) {
+            option.state = value;
+        } else if (lastExecutedAt != '') {
+            option.lastExecutedAt = this.state.lastExecutedAt.format('YYYY-MM-DD');
         }
+        this.handleListTasks(option);
+    }
+
+    handleLastExecutedAtChange(value) {
+        this.setState({ lastExecutedAt: value });
+
+        let option = {};
+        option.pageNum = this.state.pagination.current;
+        option.pageSize = this.state.pagination.pageSize;
+        if (value > -1) {
+            option.lastExecutedAt = value.format('YYYY-MM-DD');
+        } else if (this.state.plantId > -1) {
+            option.plantId = this.state.plantId;
+        } else if (this.state.state > -1) {
+            option.state = this.state.state;
+        }
+        this.handleListTasks(option);
     }
 }
 
