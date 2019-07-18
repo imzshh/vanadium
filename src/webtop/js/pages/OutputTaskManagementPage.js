@@ -104,10 +104,10 @@ class OutputTaskManagementPage extends Component {
                 key: 'operation',
                 render: (text, record) => (
                     <span>
-                        <a href="javascript:;" onClick={this.handleShowLog.bind(this)}>{lang.viewLog}</a>
+                        <a href="javascript:;" onClick={this.handleShowLog.bind([this, record['id']])}>{lang.viewLog}</a>
                         &nbsp;&nbsp;
                         {record['state'] == 3 ?
-                            <a href="javascript:;" onClick={this.handleReExcute.bind([this, record['targetId']])}>{lang.excuteAgain}</a> : ''}
+                            <a href="javascript:;" onClick={this.handleReExcute.bind([this, record['id']])}>{lang.excuteAgain}</a> : ''}
 
                     </span>
                 ),
@@ -147,7 +147,7 @@ class OutputTaskManagementPage extends Component {
     }
 
     handleReExcute() {
-
+        outputApi.TaskStart(this[1]);
     }
 
     handleListTasks(options) {

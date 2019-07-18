@@ -76,3 +76,10 @@ export function ListLogs(taskId) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function TaskStart(taskId) {
+    var requestOptions = {
+        endPoint: `/admin/Task?taskId=${taskId}`
+    };
+    return apiUtility.get(requestOptions);
+}
