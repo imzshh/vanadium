@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 
 import FontSizeControl from '../FontSizeControl';
@@ -121,9 +122,15 @@ class ProductQualityTable extends Component {
                             }
                         }
                     }
-                    value = value != null && value > 0 ? `+${value}` : value === 0 ? `${value}` : value;
+                    if (!typeUtility.isNullOrUndefined(value)) {
+                        if (value > 0) {
+                            value = `+${rendererUtility.round(value, 2)}`;
+                        } else {
+                            value = rendererUtility.round(value, 2);
+                        }
+                    }
                 }
-                tdList.push(<td key={'value'+index} className={tdClassName}>{isExportState ? value : <FontSizeControl size={9}>{rendererUtility.round(value, 2)}</FontSizeControl>}</td>);
+                tdList.push(<td key={'value'+index} className={tdClassName}>{isExportState ? value : <FontSizeControl size={9}>{value}</FontSizeControl>}</td>);
             });
             tableBodyTr.push(<tr key={key}>{tdList}</tr>);
         });

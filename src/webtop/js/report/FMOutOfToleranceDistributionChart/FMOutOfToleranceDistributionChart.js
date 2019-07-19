@@ -273,13 +273,13 @@ class FMOutOfToleranceDistributionChart extends Component {
                     }
                 });
 
-                if (typeUtility.isNullOrUndefined(specUpper)) {
+                if (!typeUtility.isNullOrUndefined(specUpper)) {
                     if (typeUtility.isNullOrUndefined(trendUpper)) {
                         trendUpper = Math.round(specUpper * 0.75 * 10000) / 10000;
                     }
                     specUpper += 0.05;
                 }
-                if (typeUtility.isNullOrUndefined(specLower)) {
+                if (!typeUtility.isNullOrUndefined(specLower)) {
                     if (typeUtility.isNullOrUndefined(trendLower)) {
                         trendLower = Math.round(specLower * 0.75 * 10000) / 10000;
                     }
