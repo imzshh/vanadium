@@ -73,6 +73,10 @@ class CorrelationTrendChart extends Component {
             const dimensionObj = dimensionData.dimensionObj;
             legendData = dimensionData.legendData;
 
+            cycles.forEach(cycle => {
+                xAxis.push(cycle.code + ' / ' + cycle.startedAt);
+            });
+
             metrics.forEach(metric => {
                 const currentCycle = cycleObj['cycle_'+ metric.cycleId];
                 let deviation = metric.deviation;
@@ -86,7 +90,6 @@ class CorrelationTrendChart extends Component {
                         }
                         hasChartData = true;
                         dimensionObj['dimension_'+metric.dimensionId].data.push(deviation);
-                        xAxis.push(currentCycle.code + ' / ' + currentCycle.startedAt);
                     }
                 }
             });
