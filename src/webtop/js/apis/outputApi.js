@@ -72,7 +72,7 @@ export function ListTasks(options) {
 
 export function ListLogs(taskId) {
     var requestOptions = {
-        endPoint: `/admin/logs/${taskId}`
+        endPoint: `/admin/logs?taskId=${taskId}`
     };
     return apiUtility.get(requestOptions);
 }

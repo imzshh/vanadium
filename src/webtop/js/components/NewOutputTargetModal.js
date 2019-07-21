@@ -225,9 +225,7 @@ export default reduxUtility.connectComponent({
     component: NewOutputTargetModal,
     stateProps: [
         'lang',
-        'appState',
-        'regions',
-        'parts'
+        'appState'
     ],
     actionProps: []
 });

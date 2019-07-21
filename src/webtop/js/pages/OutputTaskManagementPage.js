@@ -9,6 +9,7 @@ import { Table, DatePicker, Select, Row, Col } from 'antd';
 import * as outputApi from "../apis/outputApi";
 import * as plantApi from "../apis/plantApi";
 import moment from 'moment';
+import OutputLogModal from '../components/OutputLogModal';
 
 class OutputTaskManagementPage extends Component {
 
@@ -23,7 +24,10 @@ class OutputTaskManagementPage extends Component {
             },
             plantId: -1,
             state: -1,
-            lastExecutedAt: ''
+            lastExecutedAt: '',
+            logVisibleModel: false,
+            taskSelectId: -1,
+            modalRandom: 0,
         };
     }
 
@@ -137,13 +141,21 @@ class OutputTaskManagementPage extends Component {
                         pagination={this.state.pagination}
                         loading={this.state.loading}
                         onChange={this.handleTableChange.bind(this)}
-                    /></div>
+                    />
+                </div>
+                <OutputLogModal visible={this.state.logVisibleModel} taskId={this.state.taskSelectId}
+                    modalRandom={this.state.modalRandom} ></OutputLogModal>
             </div >
         )
     }
 
     handleShowLog() {
-
+        const randomValue = Math.random();
+        this[0].setState({
+            logVisibleModel: true,
+            taskSelectId: this[1],
+            modalRandom: randomValue
+        })
     }
 
     handleReExcute() {
