@@ -22,7 +22,9 @@ class ModifyOutputTargetModal extends React.Component {
             apiKey: '',
             apiSecret: '',
             dbAddress: '',
+            dbPort: '',
             userName: '',
+            dbName: '',
             password: '',
             scheduleTime: moment('00:00:00', 'HH:mm:ss'),
             handleListTargets: {}
@@ -42,6 +44,8 @@ class ModifyOutputTargetModal extends React.Component {
                 break;
             case "oracle":
                 targetConfig.DbAddress = this.state.dbAddress;
+                targetConfig.DbName = this.state.dbName;
+                targetConfig.DbPort = this.state.dbPort;
                 targetConfig.UserName = this.state.userName;
                 targetConfig.Password = this.state.password;
                 targetConfig.Prefix = 'Cycle';
@@ -49,6 +53,8 @@ class ModifyOutputTargetModal extends React.Component {
                 break;
             case "sqlserver":
                 targetConfig.DbAddress = this.state.dbAddress;
+                targetConfig.DbName = this.state.dbName;
+                targetConfig.DbPort = this.state.dbPort;
                 targetConfig.UserName = this.state.userName;
                 targetConfig.Password = this.state.password;
                 targetConfig.Prefix = 'Cycle';
@@ -59,6 +65,7 @@ class ModifyOutputTargetModal extends React.Component {
         target.scheduleTime = this.state.scheduleTime.format('YYYY-MM-DD HH:mm:ss');
         target.enabled = true;
         target.targetConfig = JSON.stringify(targetConfig);
+        console.log(target);
         if (this.state.targetId > -1) {
             outputApi.UpdateTarget(this.state.targetId, target).then(x => {
                 this.setState({
@@ -103,7 +110,9 @@ class ModifyOutputTargetModal extends React.Component {
                     case "oracle":
                         this.setState({
                             dbAddress: config.DbAddress,
+                            dbPort: config.DbPort,
                             userName: config.UserName,
+                            dbName:config.DbName,
                             password: config.Password,
                             plantId: target.plantId,
                             scheduleTime: moment(target.scheduleTime),
@@ -115,7 +124,9 @@ class ModifyOutputTargetModal extends React.Component {
                     case "sqlserver":
                         this.setState({
                             dbAddress: config.DbAddress,
+                            dbPort: config.DbPort,
                             userName: config.UserName,
+                            dbName:config.DbName,
                             password: config.Password,
                             plantId: target.plantId,
                             scheduleTime: moment(target.scheduleTime),
@@ -198,6 +209,18 @@ class ModifyOutputTargetModal extends React.Component {
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
+                            <Col span={6}>{lang.dbPort}</Col>
+                            <Col span={10}><Input placeholder={lang.dbPort} onChange={this.handleDbPortChanged.bind(this)} value={this.state.dbPort} /></Col>
+                            <Col span={4}></Col>
+                        </Row>
+                        <Row style={this.state.dbStyle}>
+                            <Col span={4}></Col>
+                            <Col span={6}>{lang.dbName}</Col>
+                            <Col span={10}><Input placeholder={lang.dbName} onChange={this.handleDbNameChanged.bind(this)} value={this.state.dbName} /></Col>
+                            <Col span={4}></Col>
+                        </Row>
+                        <Row style={this.state.dbStyle}>
+                            <Col span={4}></Col>
                             <Col span={6}>{lang.userName}</Col>
                             <Col span={10}><Input placeholder={lang.userName} onChange={this.handleUserNameChanged.bind(this)} value={this.state.userName} /></Col>
                             <Col span={4}></Col>
@@ -254,6 +277,14 @@ class ModifyOutputTargetModal extends React.Component {
 
     handleDbAddressChanged(e) {
         this.setState({ dbAddress: e.target.value });
+    }
+
+    handleDbPortChanged(e) {
+        this.setState({ dbPort: e.target.value });
+    }
+
+    handleDbNameChanged(e) {
+        this.setState({ dbName: e.target.value });
     }
 
     handleApiSecretChanged(e) {

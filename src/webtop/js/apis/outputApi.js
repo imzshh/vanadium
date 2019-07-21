@@ -20,7 +20,7 @@ export function RemoveTarget(targetId) {
 
 export function EnabledTarget(targetId) {
     var requestOptions = {
-        endPoint: `/admin/target?id=${targetId}`
+        endPoint: `/admin/target/enable/${targetId}`
     };
     return apiUtility.put(requestOptions);
 }
@@ -34,9 +34,10 @@ export function GetTarget(targetId) {
 
 export function UpdateTarget(targetId, options) {
     var requestOptions = {
-        endPoint: `/admin/target?id=${targetId}`
+        endPoint: `/admin/target/${targetId}`,
+        body: options
     };
-    return apiUtility.post(requestOptions);
+    return apiUtility.put(requestOptions);
 }
 
 export function ListTargets() {

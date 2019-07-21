@@ -22,6 +22,8 @@ class NewOutputTargetModal extends React.Component {
             apiKey: '',
             apiSecret: '',
             dbAddress: '',
+            dbPort:'',
+            dbName:'',
             userName: '',
             password: '',
             scheduleTime: moment('00:00:00', 'HH:mm:ss'),
@@ -42,6 +44,8 @@ class NewOutputTargetModal extends React.Component {
                 break;
             case "oracle":
                 targetConfig.DbAddress = this.state.dbAddress;
+                targetConfig.DbName = this.state.dbName;
+                targetConfig.DbPort = this.state.dbPort;
                 targetConfig.UserName = this.state.userName;
                 targetConfig.Password = this.state.password;
                 targetConfig.Prefix = 'Cycle';
@@ -49,6 +53,8 @@ class NewOutputTargetModal extends React.Component {
                 break;
             case "sqlserver":
                 targetConfig.DbAddress = this.state.dbAddress;
+                targetConfig.DbName = this.state.dbName;
+                targetConfig.DbPort = this.state.dbPort;
                 targetConfig.UserName = this.state.userName;
                 targetConfig.Password = this.state.password;
                 targetConfig.Prefix = 'Cycle';
@@ -150,6 +156,18 @@ class NewOutputTargetModal extends React.Component {
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
+                            <Col span={6}>{lang.dbPort}</Col>
+                            <Col span={10}><Input placeholder={lang.dbPort} onChange={this.handleDbPortChanged.bind(this)} value={this.state.dbPort} /></Col>
+                            <Col span={4}></Col>
+                        </Row>
+                        <Row style={this.state.dbStyle}>
+                            <Col span={4}></Col>
+                            <Col span={6}>{lang.dbName}</Col>
+                            <Col span={10}><Input placeholder={lang.dbName} onChange={this.handleDbNameChanged.bind(this)} value={this.state.dbName} /></Col>
+                            <Col span={4}></Col>
+                        </Row>
+                        <Row style={this.state.dbStyle}>
+                            <Col span={4}></Col>
                             <Col span={6}>{lang.userName}</Col>
                             <Col span={10}><Input placeholder={lang.userName} onChange={this.handleUserNameChanged.bind(this)} value={this.state.userName} /></Col>
                             <Col span={4}></Col>
@@ -204,8 +222,16 @@ class NewOutputTargetModal extends React.Component {
         this.setState({ userName: e.target.value });
     }
 
+    handleDbNameChanged(e) {
+        this.setState({ dbName: e.target.value });
+    }
+
     handleDbAddressChanged(e) {
         this.setState({ dbAddress: e.target.value });
+    }
+
+    handleDbPortChanged(e) {
+        this.setState({ dbPort: e.target.value });
     }
 
     handleApiSecretChanged(e) {
