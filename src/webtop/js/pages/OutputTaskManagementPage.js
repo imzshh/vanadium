@@ -56,6 +56,7 @@ class OutputTaskManagementPage extends Component {
     render() {
         const { lang } = this.props;
         const { tasks, plants } = this.state;
+        console.log(tasks);
         const columns = [
             {
                 title: `${lang.plant}`,
@@ -64,18 +65,21 @@ class OutputTaskManagementPage extends Component {
             },
             {
                 title: `${lang.outputTarget}`,
-                dataIndex: 'targetId',
-                key: 'targetId',
+                dataIndex: 'targetAddress',
+                key: 'targetAddress',
             },
             {
                 title: `${lang.outputObject}`,
-                dataIndex: 'sourceId',
-                key: 'sourceId',
+                dataIndex: 'sourceName',
+                key: 'sourceName',
             },
             {
                 title: `${lang.timeOfPlan}`,
                 dataIndex: 'scheduleTime',
                 key: 'scheduleTime',
+                render: (text, record, index) => {
+                    return moment(text).format('YYYY-MM-DD HH:mm:ss');
+                }
             },
             {
                 title: `${lang.timesOfExcute}`,
