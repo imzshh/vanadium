@@ -51,12 +51,7 @@ class ProductQualityTable extends Component {
             let originUS = us;
             let originLS = ls;
 
-            if (us) {
-                us += 0.05;
-            }
-            if (ls) {
-                ls -= 0.05;
-            }
+            // TODO: MeasurementUncertainty功能实现
 
             const tdList = [];
             columns && columns.forEach((column,index) => {
@@ -370,12 +365,7 @@ class ProductQualityTable extends Component {
         let originUS = us;
         let originLS = ls;
 
-        if (us) {
-            us += 0.05;
-        }
-        if (ls) {
-            ls -= 0.05;
-        }
+        // TODO: MeasurementUncertainty功能实现
 
         let amountOutOfSpec = 0;
         let subAmountOutOfSpec = 0;

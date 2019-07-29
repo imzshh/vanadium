@@ -140,12 +140,12 @@ class DimensionBarChart extends Component {
                         if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                             let barColor = webtopUtility.getGreenColor();
                             if(chartUtility.isSpecToleranceSet(tolerance) && value > tolerance.SpecUpper){
-                                if(value - tolerance.SpecUpper > 0.05){
+                                if(value > tolerance.SpecUpper){
                                     barColor = webtopUtility.getRedColor();
                                 }
                             }
                             if(chartUtility.isSpecToleranceSet(tolerance) && tolerance.SpecLower > value){
-                                if(tolerance.SpecLower - value > 0.05){
+                                if(value < tolerance.SpecLower){
                                     barColor = webtopUtility.getBlueColor();
                                 }
                             }
