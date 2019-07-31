@@ -273,17 +273,16 @@ class FMOutOfToleranceDistributionChart extends Component {
                     }
                 });
 
+                // TODO: MeasurementUncertainty功能实现
                 if (!typeUtility.isNullOrUndefined(specUpper)) {
                     if (typeUtility.isNullOrUndefined(trendUpper)) {
-                        trendUpper = Math.round(specUpper * 0.75 * 10000) / 10000;
+                        trendUpper = Math.round(specUpper * 0.75 * 100) / 100;
                     }
-                    specUpper += 0.05;
                 }
                 if (!typeUtility.isNullOrUndefined(specLower)) {
                     if (typeUtility.isNullOrUndefined(trendLower)) {
-                        trendLower = Math.round(specLower * 0.75 * 10000) / 10000;
+                        trendLower = Math.round(specLower * 0.75 * 100) / 100;
                     }
-                    specLower -= 0.05;
                 }
 
                 const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
