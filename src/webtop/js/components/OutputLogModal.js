@@ -50,11 +50,11 @@ class OutputLogModal extends React.Component {
                     if (text == undefined)
                         return "";
                     else if (text.length > 20) {
-                        return <Popover content={text} trigger="hover" placement="topRight" >
+                        return <Popover content={`${text.substr(0, 300)}...`} trigger="hover" placement="topRight" >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {
-                        return `${text.substr(0, 100)}...`;
+                        return text;
                     }
                 }
             },
@@ -66,11 +66,11 @@ class OutputLogModal extends React.Component {
                     if (text == undefined)
                         return "";
                     else if (text.length > 20) {
-                        return <Popover content={text} trigger="hover" placement="topRight"  >
+                        return <Popover content={`${text.substr(0, 300)}...`} trigger="hover" placement="topRight"  >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {
-                        return `${text.substr(0, 100)}...`;
+                        return text;
                     }
                 }
             },
