@@ -7,10 +7,10 @@ import cpPpReportsHandlers from './cpPpReportsHandlers';
 export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
 
 import departmentsHandlers from './departmentsHandlers';
-export const departments = reducerUtility.createReducer([],departmentsHandlers);
+export const departments = reducerUtility.createReducer([], departmentsHandlers);
 
 import devicesHandlers from './devicesHandlers';
-export const devicesList = reducerUtility.createReducer([],devicesHandlers);
+export const devicesList = reducerUtility.createReducer([], devicesHandlers);
 
 import dimensionHandlers from './dimensionHandlers';
 export const dimension = reducerUtility.createReducer({}, dimensionHandlers);
@@ -19,7 +19,7 @@ import dimensionsHandlers from './dimensionsHandlers';
 export const dimensions = reducerUtility.createDataTableReducer(dimensionsHandlers);
 
 import dimensionsReportsHandlers from './dimensionsReportsHandlers';
-export const dimensionsReports = reducerUtility.createReducer([],dimensionsReportsHandlers);
+export const dimensionsReports = reducerUtility.createReducer([], dimensionsReportsHandlers);
 
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
@@ -53,6 +53,9 @@ export const notifications = reducerUtility.createReducer({}, notificationHandle
 
 import partHandlers from './partHandlers';
 export const parts = reducerUtility.createDataTableReducer(partHandlers);
+
+import outputHandlers from './outputHandlers';
+export const output = reducerUtility.createDataTableReducer(outputHandlers);
 
 import partGroupHandlers from './partGroupHandlers';
 export const partGroups = reducerUtility.createDataTableReducer(partGroupHandlers);

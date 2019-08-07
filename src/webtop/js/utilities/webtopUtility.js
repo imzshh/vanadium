@@ -215,6 +215,20 @@ export function getSystemManagementNav(data) {
                 id: 'monitoringLevels'
             });
         }
+        if(hasRightToPerformSystemAction(appState, 'ouputTargetManagment', "manage")){
+            systemManagementNavList.push({
+                url: '/admin/ouputTargetManagment',
+                name: lang.ouputTargetManagment,
+                id: 'ouputTargetManagment'
+            });
+        }
+        if(hasRightToPerformSystemAction(appState, 'ouputTaskManagment', "manage")){
+            systemManagementNavList.push({
+                url: '/admin/ouputTaskManagment',
+                name: lang.ouputTaskManagment,
+                id: 'ouputTaskManagment'
+            });
+        }
         if(hasRightToPerformSystemAction(appState, 'issueType', "manage")){
             systemManagementNavList.push({
                 url: '/admin/issueTypes',
