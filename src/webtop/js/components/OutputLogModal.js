@@ -47,12 +47,14 @@ class OutputLogModal extends React.Component {
                 dataIndex: 'request',
                 key: 'request',
                 render: (text, record, index) => {
-                    if (text.length > 20) {
+                    if (text == undefined)
+                        return "";
+                    else if (text.length > 20) {
                         return <Popover content={text} trigger="hover" placement="topRight" >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {
-                        return text;
+                        return `${text.substr(0, 100)}...`;
                     }
                 }
             },
@@ -61,13 +63,14 @@ class OutputLogModal extends React.Component {
                 dataIndex: 'response',
                 key: 'response',
                 render: (text, record, index) => {
-
-                    if (text.length > 20) {
+                    if (text == undefined)
+                        return "";
+                    else if (text.length > 20) {
                         return <Popover content={text} trigger="hover" placement="topRight"  >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {
-                        return text;
+                        return `${text.substr(0, 100)}...`;
                     }
                 }
             },
