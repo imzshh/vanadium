@@ -47,8 +47,10 @@ class OutputLogModal extends React.Component {
                 dataIndex: 'request',
                 key: 'request',
                 render: (text, record, index) => {
-                    if (text.length > 20) {
-                        return <Popover content={text} trigger="hover" placement="topRight" >
+                    if (text == undefined)
+                        return "";
+                    else if (text.length > 20) {
+                        return <Popover content={`${text.substr(0, 300)}...`} trigger="hover" placement="topRight" >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {
@@ -61,9 +63,10 @@ class OutputLogModal extends React.Component {
                 dataIndex: 'response',
                 key: 'response',
                 render: (text, record, index) => {
-
-                    if (text.length > 20) {
-                        return <Popover content={text} trigger="hover" placement="topRight"  >
+                    if (text == undefined)
+                        return "";
+                    else if (text.length > 20) {
+                        return <Popover content={`${text.substr(0, 300)}...`} trigger="hover" placement="topRight"  >
                             `${text.substr(0, 20)}...`
                         </Popover>
                     } else {

@@ -194,9 +194,11 @@ class OutputTaskManagementPage extends Component {
             option.state = this.state.state;
         } else if (value > -1) {
             option.plantId = value;
-        } else if (lastExecutedAt != '') {
+        } else if (this.state.lastExecutedAt != '') {
             option.lastExecutedAt = this.state.lastExecutedAt.format('YYYY-MM-DD');
         }
+        console.log(value)
+        console.log(option)
         this.handleListTasks(option);
     }
 
