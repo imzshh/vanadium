@@ -16,7 +16,7 @@ class NewOutputTargetModal extends React.Component {
             dbStyle: { display: "none", marginTop: 5 },
             targetId: -1,
             targetType: 'api',
-            plantId: -1,
+            plantId: undefined,
             outputWay: '',
             targetServerAddress: '',
             apiKey: '',
