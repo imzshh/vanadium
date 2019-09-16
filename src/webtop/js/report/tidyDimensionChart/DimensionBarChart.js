@@ -136,7 +136,7 @@ class DimensionBarChart extends Component {
                 const cyclesJSON = {};
                 metrics && metrics.forEach((metric) => {
                     if (metric.dimensionId == dimension.id) {
-                        let value = metric.deviation || 0;
+                        let value = metric.deviation;
                         if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                             let barColor = webtopUtility.getGreenColor();
                             if(chartUtility.isSpecToleranceSet(tolerance) && value > tolerance.SpecUpper){
@@ -152,7 +152,7 @@ class DimensionBarChart extends Component {
                             if(metric.flag == 4 || metric.flag == 8){
                                 barColor = webtopUtility.getGrayColor();
                             }
-                            let xValue = value && value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2);
+                            let xValue = typeUtility.isNullOrUndefined(value) ? "" : (value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2));
 
                             cyclesJSON[metric.cycleId] = {
                                 data: {
@@ -164,7 +164,7 @@ class DimensionBarChart extends Component {
                                 barColor: barColor
                             };
                         }else{
-                            let xValue = value && value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2);
+                            let xValue = typeUtility.isNullOrUndefined(value) ? "" : (value >= 0 ? '+' + objectUtility.toFixed(value,2) : objectUtility.toFixed(value,2));
 
                             cyclesJSON[metric.cycleId] = {
                                 data: {
