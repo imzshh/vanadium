@@ -8,6 +8,7 @@ import * as webtop from '../utilities/webtopUtility';
 import LoadingControl from 'LoadingControl';
 import ParetoChart from '../components/ParetoChart';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
+import  RegionSelectCard from  '../components/RegionSelectCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import { Card, Form, Button, InputNumber, Radio, message } from 'antd';
 const RadioGroup = Radio.Group;
@@ -46,11 +47,21 @@ class ParetoPage extends Component {
         const { lang } = this.props;
         const { regionId, partId } = this.props.params;
         const { sampleFormData, chartType, orderByDesc, displayLine, avgLine, rangeLine, sigmaLine,
-                sixSigmaLine, cpLine, cpkLine, specLine, isLoading } = this.state;
+                sixSigmaLine, cpLine, cpkLine, specLine, isLoading, selectedRegionId } = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
         };
+        const { parts, setError, getModelDetailRequest } = this.props;
+        const model = parts && partId && parts.getById(partId);
+        let regions;
+        if(model){
+            regions = model.get('regions');
+            if(!regions){
+                getModelDetailRequest({modelId: partId});
+            }
+        }
+
         let baseLine = '';
         if(chartType == 'Average'){
             baseLine = avgLine;
@@ -86,7 +97,7 @@ class ParetoPage extends Component {
         };
 
         const exportUrl =`/export/dimensionPareto?limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}
-                        &timeTo=${sampleFormData.timeTo}&codes=${sampleFormData.codes}&regionId=${regionId}&modelId=${partId}
+                        &timeTo=${sampleFormData.timeTo}&codes=${sampleFormData.codes}&regionId=${selectedRegionId}&modelId=${partId}
                         &orderByDesc=${orderByDesc}&sigmaLine=${sigmaLine}&sixSigmaLine=${sixSigmaLine}&cpLine=${cpLine}
                         &cpkLine=${cpkLine}&displayline=${displayLine}&avgLine=${avgLine}&rangeLine=${rangeLine}&statType=${chartType}`;
 
@@ -95,6 +106,7 @@ class ParetoPage extends Component {
                 <div className='v-part-form-container'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}/>
+                    <RegionSelectCard regions={regions} selectedRegionId={selectedRegionId} onChange={this.handleSelectedRegionIdChange.bind(this)} />
                     <Card title={lang.baseLine}>
                         <Form horizontal>
                             <Form.Item label={lang.verticalLine} {...layoutFormat}>
@@ -165,8 +177,12 @@ class ParetoPage extends Component {
     componentDidUpdate(nextProps){
         const {partId} = this.props.params;
         if(partId != nextProps.params.partId){
-            const options = this.setRequestParams();
-            options && this.getParetoData(options);
+            this.setState({
+                selectedRegionId: null
+            }, () => {
+                const options = this.setRequestParams();
+                options && this.getParetoData(options);
+            });
         }
     }
 
@@ -223,6 +239,12 @@ class ParetoPage extends Component {
         this.setState({
             chartType: e.target.value
         });
+    }
+
+    handleSelectedRegionIdChange(value) {
+        this.setState({
+            selectedRegionId: value
+        })
     }
 
     getSortTypeValue(e) {
@@ -300,7 +322,7 @@ class ParetoPage extends Component {
             message.error(lang.noSelectedPart);
             return null;
         }
-        const {sampleFormData,chartType,orderByDesc} = this.state;
+        const {sampleFormData,chartType,orderByDesc, selectedRegionId} = this.state;
         return {
             timeFrom: sampleFormData.timeFrom,
             timeTo: sampleFormData.timeTo,
@@ -309,6 +331,7 @@ class ParetoPage extends Component {
             orderByDesc: orderByDesc,
             statType: chartType,
             modelId: partId,
+            regionId: selectedRegionId,
         };
     }
 }
@@ -316,9 +339,11 @@ class ParetoPage extends Component {
 export default reduxUtility.connectComponent({
     component: ParetoPage,
     stateProps: [
+        'parts',
         'lang',
     ],
     actionProps: [
         'setError',
+        'getModelDetailRequest'
     ]
 });
