@@ -112,7 +112,7 @@ class ModifyOutputTargetModal extends React.Component {
                             dbAddress: config.DbAddress,
                             dbPort: config.DbPort,
                             userName: config.UserName,
-                            dbName:config.DbName,
+                            dbName: config.DbName,
                             password: config.Password,
                             plantId: target.plantId,
                             scheduleTime: moment(target.scheduleTime),
@@ -126,7 +126,7 @@ class ModifyOutputTargetModal extends React.Component {
                             dbAddress: config.DbAddress,
                             dbPort: config.DbPort,
                             userName: config.UserName,
-                            dbName:config.DbName,
+                            dbName: config.DbName,
                             password: config.Password,
                             plantId: target.plantId,
                             scheduleTime: moment(target.scheduleTime),
@@ -164,8 +164,8 @@ class ModifyOutputTargetModal extends React.Component {
                             <Col span={4}></Col>
                             <Col span={6}>{lang.factory}</Col>
                             <Col span={10}>
-                                <Select style={{ width: 120, float: "left" }} onChange={this.handleSelectTargetChanged.bind(this)} value={this.state.plantId}>
-                                    {plants.map(d => <Option key={d.id}>{d.name}</Option>)}
+                                <Select style={{ width: 120, float: "left" }} onChange={this.handleSelectTargetChanged.bind(this)} defaultValue={this.state.plantiId} value={this.state.plantId}>
+                                    {plants.map(d => <Option value={d.id}>{d.name}</Option>)}
                                 </Select>
                             </Col>
                             <Col span={4}></Col>
