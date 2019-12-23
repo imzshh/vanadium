@@ -6,10 +6,12 @@ import DateTime from '../../utilities/DateTime';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as typeUtility from '../../utilities/typeUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
+import * as numberUtility from '../../utilities/numberUtility';
 
 import FontSizeControl from '../FontSizeControl';
 import { Input } from "antd";
 
+// 地毯图
 class ProductQualityTable extends Component {
 
     render(){
@@ -46,10 +48,7 @@ class ProductQualityTable extends Component {
         let spliceLength = dataSource ? (dataSource.length > 20 ? 20 : dataSource.length) : 0;
         const topTwentyDataSource = dataSource && dataSource.length && dataSource.splice(0,spliceLength);
         topTwentyDataSource && topTwentyDataSource.forEach(item => {
-            let {us,ls,key} = item || {};
-
-            let originUS = us;
-            let originLS = ls;
+            let {us, ls, ut, lt, key} = item || {};
 
             // TODO: MeasurementUncertainty功能实现
 
@@ -82,13 +81,10 @@ class ProductQualityTable extends Component {
                     !footReject[dataIndex] && (footReject[dataIndex] = 0);
                     !footSpec[dataIndex] && (footSpec[dataIndex] = 0);
                     if(value != null){
-                        const subUS = originUS && originUS * 0.75;
-                        const subLS = originLS && originLS * 0.75;
-
-                        if(us != null && ls != null){
-                            if(subUS >= value && value >= subLS){
+                        if(!typeUtility.isNullOrUndefined(us) && !typeUtility.isNullOrUndefined(ls)) {
+                            if(ut >= value && value >= lt){
                                 tdClassName = 'v-td-bg-green';
-                            }else if((subUS < value && value <= us) || (ls <= value && value < subLS)){
+                            }else if((ut < value && value <= us) || (ls <= value && value < lt)){
                                 tdClassName = 'v-td-bg-yellow';
                                 footSpec[dataIndex] = footSpec[dataIndex] + 1
                             }else if(us < value || value < ls){
@@ -96,9 +92,9 @@ class ProductQualityTable extends Component {
                                 tdClassName = 'v-td-bg-red';
                             }
                         }else if(us != null && ls == null){
-                            if(subUS >= value){
+                            if(ut >= value){
                                 tdClassName = 'v-td-bg-green';
-                            }else if(subUS < value && value <= us){
+                            }else if(ut < value && value <= us){
                                 tdClassName = 'v-td-bg-yellow';
                                 footSpec[dataIndex] = footSpec[dataIndex] + 1
                             }else if(us < value){
@@ -106,9 +102,9 @@ class ProductQualityTable extends Component {
                                 tdClassName = 'v-td-bg-red';
                             }
                         }else if(us == null && ls != null){
-                            if(value >= subLS){
+                            if(value >= lt){
                                 tdClassName = 'v-td-bg-green';
-                            }else if(ls < value && value <= subLS){
+                            }else if(ls < value && value <= lt){
                                 tdClassName = 'v-td-bg-yellow';
                                 footSpec[dataIndex] = footSpec[dataIndex] + 1
                             }else if(value < ls){
@@ -266,29 +262,61 @@ class ProductQualityTable extends Component {
                 average: statistic.average ? objectUtility.toFixed(statistic.average,2) : statistic.average,
                 sixSigma: statistic.sixSigma ? objectUtility.toFixed(statistic.sixSigma,2) : statistic.sixSigma
             };
-            let usValue = null,lsValue = null;
+
+            let us = null;
+            let ls = null;
+            let ut = null;
+            let lt = null;
             tolerances.forEach(tolerance => {
                 const value = tolerance.value ? tolerance.value : null;
                 if(tolerance.code == 'SpecUpper'){
-                    usValue = value;
-                    dataSourceItem.us = value;
+                    us = value;
                 }else if(tolerance.code == 'SpecLower'){
-                    lsValue = value;
+                    ls = value;
                     dataSourceItem.ls = value;
+                }else if(tolerance.code == 'TrendLower'){
+                    lt = value;
+                    dataSourceItem.lt = value;
+                }else if(tolerance.code == 'TrendUpper'){
+                    ut = value;
+                    dataSourceItem.ut = value;
                 }
             });
-            
+
+            if(!typeUtility.isNullOrUndefined(us) && !typeUtility.isNullOrUndefined(ls)) {
+                if (typeUtility.isNullOrUndefined(ut)) {
+                    ut = numberUtility.round(us - (us - ls) / 4, 2); // 0.75 spec
+                }
+                if (typeUtility.isNullOrUndefined(lt)) {
+                    lt = numberUtility.round(ls + (us - ls) / 4, 2); // 0.75 spec
+                }
+            } else if(!typeUtility.isNullOrUndefined(us) && typeUtility.isNullOrUndefined(ls)){
+                if (typeUtility.isNullOrUndefined(ut)) {
+                    ut = us * 0.75;
+                }
+            } else if(!typeUtility.isNullOrUndefined(ls) && typeUtility.isNullOrUndefined(us)){
+                if (typeUtility.isNullOrUndefined(lt)) {
+                    lt = ls * 0.75;
+                }
+            }
+
+            dataSourceItem.us = us;
+            dataSourceItem.ls = ls;
+            dataSourceItem.ut = ut;
+            dataSourceItem.lt = lt;
+
             if(metrics){
                 metrics.forEach(metric => {
                     dataSourceItem["cycle_" + metric.cycleId] = metric.deviation;
                 });
-                const {amountOutOfSpec,subAmountOutOfSpec} = this.getAmountOutOfSpecAndSub(lsValue,usValue,dataSourceItem);
+                const {amountOutOfSpec,subAmountOutOfSpec} = this.getAmountOutOfSpecAndSub(dataSourceItem);
                 dataSourceItem.reject = amountOutOfSpec;
                 dataSourceItem.spec = subAmountOutOfSpec;
             }
-            lsValue = lsValue != null ? (lsValue > 0 ? `+${lsValue}` : lsValue) : '--';
-            usValue = usValue != null ? (usValue > 0 ? `+${usValue}` : usValue) : '--';
-            dataSourceItem.tol = usValue + '/' + lsValue;
+
+            ls = ls != null ? (ls > 0 ? `+${ls}` : ls) : '--';
+            us = us != null ? (us > 0 ? `+${us}` : us) : '--';
+            dataSourceItem.tol = us + '/' + ls;
             dataSource.push(dataSourceItem);
         });
         return {dataSource,columns};
@@ -361,21 +389,15 @@ class ProductQualityTable extends Component {
         return columns;
     }
 
-    getAmountOutOfSpecAndSub(ls, us, cyclesOfDimension){
-        let originUS = us;
-        let originLS = ls;
-
-        // TODO: MeasurementUncertainty功能实现
-
+    getAmountOutOfSpecAndSub(cyclesOfDimension){
         let amountOutOfSpec = 0;
         let subAmountOutOfSpec = 0;
+        let {ls, us, lt, ut} = cyclesOfDimension;
         cyclesOfDimension && Object.keys(cyclesOfDimension).forEach(key => {
             if (key.indexOf('cycle_') == -1) {
                 return;
             }
             const deviation = cyclesOfDimension[key];
-            const ut = originUS && originUS * 0.75;
-            const lt = originLS && originLS * 0.75;
 
             if(deviation != null){
                 if(ls != null && us != null){
