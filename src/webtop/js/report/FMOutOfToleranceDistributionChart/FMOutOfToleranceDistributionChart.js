@@ -6,7 +6,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
-import * as typeUtility from '../../utilities/typeUtility';
+import * as dimensionUtility from '../../utilities/dimensionUtility';
 import * as toleranceUtility from '../../utilities/toleranceUtility';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
@@ -223,9 +223,11 @@ class FMOutOfToleranceDistributionChart extends Component {
             const lastCycle = cycles && cycles.length && cycles[cycles.length - 1];
             lastCycle && (sampleCode = lastCycle.code);
 
+            let part;
+
             let regions = null;
             if(dimensions && dimensions[0]){
-                const part = parts && parts.getById(dimensions[0].modelId);
+                part = parts && parts.getById(dimensions[0].modelId);
                 regions = part && part.get('regions');
             }
             let dimensionIdsInRegion = [];
@@ -237,9 +239,17 @@ class FMOutOfToleranceDistributionChart extends Component {
                 });
             }
 
+            const partConvention = part.get("convention");
+
             var dimensionCount = 0;
             dimensions && dimensions.forEach(dimension => {
                 const dimensionId = dimension.id;
+
+                if (partConvention == "SMPV") {
+                    if (!dimensionUtility.shouldCountForQualityStatisticForSMPV(dimension)) {
+                        return;
+                    }
+                }
 
                 if((regionId || regionName) && dimensionIdsInRegion.indexOf(dimensionId) == -1){
                     return;
