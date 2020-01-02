@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as typeUtility from '../../utilities/typeUtility';
+import * as toleranceUtility from '../../utilities/toleranceUtility';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from 'LoadingControl';
 import FMOutOfToleranceDistributionBox from './FMOutOfToleranceDistributionBox';
@@ -266,24 +267,16 @@ class FMOutOfToleranceDistributionChart extends Component {
                         specLower = tolerance.value;
                     }else if(tolerance.code == 'SpecUpper'){
                         specUpper = tolerance.value;
-                    }else if(tolerance.code == 'TrendLower'){
-                        trendLower = tolerance.value;
-                    }else if(tolerance.code == 'TrendUpper'){
-                        trendUpper = tolerance.value;
+                    // }else if(tolerance.code == 'trendlower'){
+                    //     trendlower = tolerance.value;
+                    // }else if(tolerance.code == 'trendupper'){
+                    //     trendupper = tolerance.value;
                     }
                 });
 
                 // TODO: MeasurementUncertainty功能实现
-                if (!typeUtility.isNullOrUndefined(specUpper)) {
-                    if (typeUtility.isNullOrUndefined(trendUpper)) {
-                        trendUpper = Math.round(specUpper * 0.75 * 100) / 100;
-                    }
-                }
-                if (!typeUtility.isNullOrUndefined(specLower)) {
-                    if (typeUtility.isNullOrUndefined(trendLower)) {
-                        trendLower = Math.round(specLower * 0.75 * 100) / 100;
-                    }
-                }
+                trendLower = toleranceUtility.calcLowerTrend(specLower, specUpper);
+                trendUpper = toleranceUtility.calcUpperTrend(specLower, specUpper);
 
                 const isSpecToleranceSet = chartUtility.isSpecToleranceSet(toleranceJson);
                 const isTrendToleranceSet = isSpecToleranceSet;

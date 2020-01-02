@@ -7,6 +7,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as typeUtility from '../../utilities/typeUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as numberUtility from '../../utilities/numberUtility';
+import * as toleranceUtility from '../../utilities/toleranceUtility';
 
 import FontSizeControl from '../FontSizeControl';
 import { Input } from "antd";
@@ -273,32 +274,11 @@ class ProductQualityTable extends Component {
                     us = value;
                 }else if(tolerance.code == 'SpecLower'){
                     ls = value;
-                    dataSourceItem.ls = value;
-                }else if(tolerance.code == 'TrendLower'){
-                    lt = value;
-                    dataSourceItem.lt = value;
-                }else if(tolerance.code == 'TrendUpper'){
-                    ut = value;
-                    dataSourceItem.ut = value;
                 }
             });
 
-            if(!typeUtility.isNullOrUndefined(us) && !typeUtility.isNullOrUndefined(ls)) {
-                if (typeUtility.isNullOrUndefined(ut)) {
-                    ut = numberUtility.round(us - (us - ls) / 4, 2); // 0.75 spec
-                }
-                if (typeUtility.isNullOrUndefined(lt)) {
-                    lt = numberUtility.round(ls + (us - ls) / 4, 2); // 0.75 spec
-                }
-            } else if(!typeUtility.isNullOrUndefined(us) && typeUtility.isNullOrUndefined(ls)){
-                if (typeUtility.isNullOrUndefined(ut)) {
-                    ut = us * 0.75;
-                }
-            } else if(!typeUtility.isNullOrUndefined(ls) && typeUtility.isNullOrUndefined(us)){
-                if (typeUtility.isNullOrUndefined(lt)) {
-                    lt = ls * 0.75;
-                }
-            }
+            lt = toleranceUtility.calcLowerTrend(ls, us);
+            ut = toleranceUtility.calcUpperTrend(ls, us);
 
             dataSourceItem.us = us;
             dataSourceItem.ls = ls;
