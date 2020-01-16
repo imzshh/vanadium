@@ -3,3 +3,7 @@
 .ant-menu-horizontal > .ant-menu-item-selected > a {
   color: $primary-color;
 }
+
+.ant-row-flex+.v-form-group {
+  margin-top: 10px;
+}

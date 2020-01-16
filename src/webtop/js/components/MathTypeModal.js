@@ -72,6 +72,7 @@ class MathTypeModal extends Component {
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
         const operaations4 = ["POINTTOLINE","POINTTOPLANE", "DEVRANGE"];
+        const operaations5 = ["AXISDISTANCE"];
         let operaationsArray = (data,num) => data.map((item) => {
             let title = item,btnStyle = operationBtn;
             if(num == 3){
@@ -81,11 +82,11 @@ class MathTypeModal extends Component {
             } else if (num == 6) {
                 if (item == "POINTTOLINE") {
                     title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9})"
-                }
-                else if (item == "POINTTOPLANE") {
+                } else if (item == "POINTTOPLANE") {
                     title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9}, {F10}, {F11}, {F12})"
-                }
-                else {
+                } else if (item == "AXISDISTANCE") {
+                    title = item + "({F1}, {F2})"
+                } else {
                     title = item + "({F1}, {F2}, {F3}, {F4})";
                 }
                 btnStyle = operationBtn6;
@@ -138,6 +139,9 @@ class MathTypeModal extends Component {
                     </Row>
                     <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
                         {operaationsArray(operaations4,6)}
+                    </Row>
+                    <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
+                        {operaationsArray(operaations5,6)}
                     </Row>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
