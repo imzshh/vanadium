@@ -7,7 +7,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import AddProjectModal from '../components/AddProjectModal';
 import LoadingControl from 'LoadingControl';
-import {Button, message, Modal, Form, Table} from 'antd';
+import {Button, message, Modal, Form, Table, Select} from 'antd';
+const FormItem = Form.Item;
 const confirm = Modal.confirm;
 
 import * as projectApi from '../apis/projectApi';
@@ -29,7 +30,7 @@ class ProjectManagementPage extends Component{
 
     render(){
         const { lang, projects, plants } = this.props;
-        const { isSubmitting, isDeleting, isProjectsLoading, projectModalVisible, projectId, AddProjectModal, modalStatus } = this.state;
+        const { isSubmitting, isDeleting, isProjectsLoading, projectModalVisible, projectId, AddProjectModal, modalStatus, selectedPlantId } = this.state;
 
         const projectColumns = [{
             title: lang.plant,
@@ -61,6 +62,12 @@ class ProjectManagementPage extends Component{
         projects && projects.forEach(item => {
             const detail = item.get('detail');
             const extraAttributes = detail && detail.get('extraAttributes');
+
+            const projectPlantId = item.get('plantId');
+            if (selectedPlantId && projectPlantId != selectedPlantId) {
+                return;
+            }
+
             const plant = plants && plants.find(el => el.get('id') == item.get('plantId'));
             projectDataSource.push({
                 key: item.get('id'),
@@ -73,6 +80,11 @@ class ProjectManagementPage extends Component{
             });
         });
 
+        const formItemLayout = {
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
+        };
+
         return (
             <div>
                 <div className="v-management-tools">
@@ -82,6 +94,14 @@ class ProjectManagementPage extends Component{
                     <AddProjectModal visible={projectModalVisible} loading={isSubmitting} projectId={modalStatus == "update" ? projectId: ''}
                                         onSure={this.handleSureSaveProject.bind(this)} 
                                         onCancel={this.handleCancelProjectModal.bind(this)}/>
+                    <Select allowClear style={{width: '200px'}} placeholder={lang.filterProjectByPlant} value={selectedPlantId} onChange={this.handleSelectedPlantChange.bind(this)}>
+                        {
+                            plants ? plants.map(plant => {
+                                let value = plant.get('id') +'';
+                                return <Option key={value} value={value}>{plant.get('name')}</Option>;
+                            }) : []
+                        }
+                    </Select>
                 </div>
                  <div className="v-management-table">
                      {
@@ -286,6 +306,12 @@ class ProjectManagementPage extends Component{
                 });
                 setError(err);
             }
+        });
+    }
+
+    handleSelectedPlantChange(value) {
+        this.setState({
+            selectedPlantId: value
         });
     }
 }

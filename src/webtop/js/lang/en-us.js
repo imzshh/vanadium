@@ -359,6 +359,7 @@ export default {
     fieldNameNotNull: 'Field name not null',
     fileFormatDmo: 'dmo format',
     fileName: 'File name',
+    filterProjectByPlant: 'Filter model by plant',
     first: 'First',
     firstDay: 'First day',
     firstItem: 'First item',

@@ -357,6 +357,7 @@ export default {
     fieldNameNotNull: '字段名不能为空',
     fileFormatDmo: 'dmo格式',
     fileName: '文件名',
+    filterProjectByPlant: '按工厂筛选车型',
     first: '第一个',
     firstDay: '第一天',
     firstItem: '第一项',
