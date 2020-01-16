@@ -82,7 +82,7 @@ class MonitoringManagementPage extends Component {
                         </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
-                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} params={params}/>
+                    <MonitoringManagementTable queryValue={queryValue} onRowSelectionChange={this.handleRowSelectionChange.bind(this)} onClickRow={this.handleGetFeature.bind(this)} params={params}/>
                 </div>
             </div>
         )
@@ -98,6 +98,7 @@ class MonitoringManagementPage extends Component {
         const {partId} = this.props.params;
         const isUpdate = nextProps.params.partId != partId && partId;
         if(isUpdate){
+            this._selectedDimensionIds = [];
             reduxUtility.getModelDetailsByModelId(partId,this.props);
         }
     }
@@ -126,12 +127,11 @@ class MonitoringManagementPage extends Component {
 
     handlerDeleteFeature(){
         const {lang, setError} = this.props;
-        const {feature} = this.state;
-        if(feature.key){
+        if(this._selectedDimensionIds.length){
             confirm({
-                title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
+                title: lang.sureDeletePoint,
                 onOk: () => {
-                    deleteDimensions(feature.key).then(({response, body}) => {
+                    deleteDimensions(this._selectedDimensionIds).then(({response, body}) => {
                         if(this.isMountedFlag){
                             message.success(lang.deletedSuccessfully);
                         }
@@ -139,6 +139,7 @@ class MonitoringManagementPage extends Component {
                         if(this.isMountedFlag){
                             const {partId} = this.props.params;
                             partId && this.props.getModelDetailRequest({modelId: partId});
+                            this._selectedDimensionIds = [];
                         }
                     }).catch(err => {
                         this.isMountedFlag && setError(err);
@@ -241,6 +242,11 @@ class MonitoringManagementPage extends Component {
         this.setState({
             deviceVisible: visible
         });
+    }
+
+    handleRowSelectionChange(selectedRowKeys, selectedRows) {
+        this._selectedDimensionIds = selectedRowKeys;
+        console.log('selectedRowKeys: ', selectedRowKeys, 'selectedRows: ', selectedRows);
     }
 }
 

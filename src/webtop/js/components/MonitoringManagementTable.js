@@ -163,8 +163,13 @@ class MonitoringManagementTable extends Component {
                 pagination: pagination
             };
         }
+        const rowSelection = {
+            onChange: this.props.onRowSelectionChange,
+            getCheckboxProps: record => ({
+            }),
+        };
         return(
-            <Table {...tableParams} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)}
+            <Table {...tableParams} rowClassName={this.settingRowStyle.bind(this)} rowSelection={rowSelection} onRowClick={this.handlerRowClick.bind(this)}
                    size='middle'/>
         )
     }

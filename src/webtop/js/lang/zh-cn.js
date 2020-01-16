@@ -1099,7 +1099,7 @@ export default {
     sureDeleteCurrentSummaryChart: '您确认要删除当前概览图吗？',
     sureDeleteDataSource: (name) => `确认要删除“${name}”数据源？`,
     sureDeleteFormItem: (name) => { return `您确认要删除“${name}”表单项？` },
-    sureDeletePoint: '您确认要删除测点',
+    sureDeletePoint: '您确认要删除选中测点吗？',
     sureDeleteReportPage: '确认要删除当前报表设置页？',
     sureDeleteReportTemplate: (name) => { return `确认要删除“${name}”？` },
     sureDeleteSelectedAdjustment: '您确认要删除当前选中的调整项吗？',
