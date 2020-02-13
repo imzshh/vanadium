@@ -12,10 +12,10 @@ class SixSigmaChartControl extends Component {
     render(){
         const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getSixSigmaChartConfig(lang);
-        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,reportTime,
+        const {top,left,width,height,partId, regionId,timeFrom,timeTo,periodType,reportDurationType,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
-        const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
+        const sixSigmaParams = {partId, regionId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
         const chartConfig = {width,height,showFormatter,borderColor,borderWidth,borderType};
 
         let chartData = null;

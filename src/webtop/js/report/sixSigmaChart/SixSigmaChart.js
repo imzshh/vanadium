@@ -202,7 +202,7 @@ class SixSigmaChartControl extends Component {
     }
 
     setRequestArgs(level){
-        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,spec,reject} = chartUtility.getDateValues(this.props.params || {});
+        let {partId, regionId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,spec,reject} = chartUtility.getDateValues(this.props.params || {});
         let options = null;
         if(periodType){
             periodType = parseInt(periodType,10);
@@ -235,6 +235,7 @@ class SixSigmaChartControl extends Component {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
                 modelId: partId,
+                regionId,
                 periodType: period,
                 functionName: 'SixSigma',
                 dimensionCategories: [],

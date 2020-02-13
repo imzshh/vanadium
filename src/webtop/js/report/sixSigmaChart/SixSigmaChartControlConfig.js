@@ -195,6 +195,16 @@ export function getSixSigmaChartConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 3,
+        label: lang.region,
+        name: 'regionId',
+        controlType: 'regionId',
+        valueSource: 'specified',
+        relevanceSource: 'DataSourceName',
+        relevanceFields: "",
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.showFormatter,
         name: 'showFormatter',
         valueSource: 'specified',
