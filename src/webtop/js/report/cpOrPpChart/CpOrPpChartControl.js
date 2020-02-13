@@ -12,10 +12,10 @@ class CpOrPpChartControl extends Component {
     render(){
         const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getCpOrPpChartConfig(lang);
-        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
+        const {top,left,width,height,partId, regionId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
-        const cpOrPpParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
+        const cpOrPpParams = {partId, regionId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
         const chartConfig = {width,height,showFormatter,borderColor,borderWidth,borderType};
 
         let chartData = null;

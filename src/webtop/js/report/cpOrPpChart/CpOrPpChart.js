@@ -225,7 +225,7 @@ class CpOrPpChart extends Component {
 
     setRequestArgs(level){
         const {directionSelected} = this.props;
-        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,
+        let {partId, regionId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,
             reportStatType,spec,reject} = chartUtility.getDateValues(this.props.params || {});
         let options = null;
         if(periodType){
@@ -264,6 +264,7 @@ class CpOrPpChart extends Component {
                 timeFrom : timeFrom,
                 timeTo : timeTo,
                 modelId: partId,
+                regionId,
                 includeTimeTo: true
             };
             if(level == 'sub'){
