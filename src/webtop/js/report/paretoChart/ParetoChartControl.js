@@ -12,9 +12,9 @@ class ParetoChartControl extends Component {
     render(){
         const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getParetoChartConfig(lang);
-        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor,borderWidth,borderType,
+        const {top,left,width,height,partId, regionId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor,borderWidth,borderType,
             avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props,formConfig);
-        const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
+        const paretoParams = {partId, regionId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
         const paretoChartConfig = {width,height,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine,borderColor,borderWidth,borderType};
 
         let chartData = null;

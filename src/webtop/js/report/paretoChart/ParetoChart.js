@@ -149,7 +149,7 @@ class ParetoChart extends Component {
     }
 
     setRequestAgs(){
-        const {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType} = this.props.params || {};
+        const {partId, regionId,timeFrom,timeTo,codes,limit,orderByDesc,statType} = this.props.params || {};
         let options = null;
         if(partId && ((timeFrom && timeTo) || limit || codes)){
             if(!statType){
@@ -157,6 +157,7 @@ class ParetoChart extends Component {
             }
             options = {
                 modelId: partId,
+                regionId: regionId,
                 timeFrom: timeFrom,
                 timeTo: timeTo,
                 codes: codes,
