@@ -34,11 +34,12 @@ export function addDimensions(options) {
     return apiUtility.post(requestOptions);
 }
 
-export function deleteDimensions(dimensionIds) {
+export function deleteDimensions(dimensionIds, permanently) {
     var requestOptions = {
         endPoint: `/dcas/dimensions/deleted`,
         body: {
-            dimensionIds: dimensionIds
+            dimensionIds: dimensionIds,
+            permanently: !!permanently
         }
     };
     return apiUtility.post(requestOptions);

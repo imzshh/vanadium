@@ -12,6 +12,7 @@ import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
 import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
 import DeviceModal from '../components/DeviceModal';
+import ModalControl from '../components/ModalControl';
 import {Button, message, Input, Modal} from 'antd';
 const confirm = Modal.confirm;
 
@@ -32,6 +33,7 @@ class MonitoringManagementPage extends Component {
             feature: {},
             fixtures: [],
             IsCreateDimension: false,
+            deleteConfirmVisible: false,
         };
     }
     render(){
@@ -79,6 +81,20 @@ class MonitoringManagementPage extends Component {
                             <DeviceModal deviceVisible={deviceVisible} fixtures={fixtures} feature={feature}
                                          onShowModal={this.handleDisplayDeviceModal.bind(this)}
                                          onListDevices={this.getDevicesList.bind(this)}/>
+                            <ModalControl
+                                maskClosable={true}
+                                title={lang.sureDeletePoint}
+                                visible={this.state.deleteConfirmVisible}
+                                footer={null}
+                                onCancel={() => this.setState({deleteConfirmVisible: false})}>
+                                <div className="v-toolbar v-btn-list-padding" style={{textAlign: "right"}}>
+                                    <Button
+                                        onClick={() => this.setState({deleteConfirmVisible: false})}
+                                    >{lang.cancel}</Button>
+                                    <Button type="danger" onClick={() => this.handleDeleteDimensions(true)}>{lang.permanentlyDelete}</Button>
+                                    <Button type="primary" onClick={() => this.handleDeleteDimensions(false)}>{lang.moveToDimensionRecycleBin}</Button>
+                                </div>
+                            </ModalControl>
                         </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
@@ -126,28 +142,33 @@ class MonitoringManagementPage extends Component {
     }
 
     handlerDeleteFeature(){
-        const {lang, setError} = this.props;
-        if(this._selectedDimensionIds.length){
-            confirm({
-                title: lang.sureDeletePoint,
-                onOk: () => {
-                    deleteDimensions(this._selectedDimensionIds).then(({response, body}) => {
-                        if(this.isMountedFlag){
-                            message.success(lang.deletedSuccessfully);
-                        }
-                    }).then(() => {
-                        if(this.isMountedFlag){
-                            const {partId} = this.props.params;
-                            partId && this.props.getModelDetailRequest({modelId: partId});
-                            this._selectedDimensionIds = [];
-                        }
-                    }).catch(err => {
-                        this.isMountedFlag && setError(err);
-                    });
-                },
-                onCancel() {}
-            });
+        if(!this._selectedDimensionIds.length){
+            return;
         }
+
+        this.setState({
+            deleteConfirmVisible: true
+        });
+    }
+
+    handleDeleteDimensions(permanently) {
+        const {lang, setError} = this.props;
+        deleteDimensions(this._selectedDimensionIds, permanently).then(({response, body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            if(this.isMountedFlag){
+                const {partId} = this.props.params;
+                partId && this.props.getModelDetailRequest({modelId: partId});
+                this._selectedDimensionIds = [];
+            }
+            this.setState({
+                deleteConfirmVisible: false
+            });
+        }).catch(err => {
+            this.isMountedFlag && setError(err);
+        });
     }
 
     handleLeadMonitoringMessageClick(){

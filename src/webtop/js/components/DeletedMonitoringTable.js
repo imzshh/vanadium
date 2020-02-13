@@ -40,8 +40,8 @@ class DeletedMonitoringTable extends Component {
             width: 150
         },{
             title: lang.operation,
-            width: 80,
-            render: this.handleClick.bind(this)
+            width: 160,
+            render: this.operationColumnRenderer.bind(this)
         }];
         const bodyStyle = {
             height: 300,
@@ -57,11 +57,11 @@ class DeletedMonitoringTable extends Component {
                 dataSource: dataSource,
                 columns: columns,
                 bodyStyle: bodyStyle,
-                scroll: {x:480,y:bodyStyle.height}
+                scroll: {x:560,y:bodyStyle.height}
             };
         }
         return(
-            <ModalControl maskClosable={false} title={lang.deletedMonitoring} visible={visible}
+            <ModalControl width={600} maskClosable={false} title={lang.deletedMonitoring} visible={visible}
                    footer={null} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
                 {
                     isLoading ? <div style={{height: 340}}>
@@ -93,9 +93,14 @@ class DeletedMonitoringTable extends Component {
         this.isMountedFlag = false;
     }
 
-    handleClick(text,data,index){
+    operationColumnRenderer(text,data,index){
         const {lang} = this.props;
-        return  <a onClick={(e) => this.recoverDimensions(e,data)}>{lang.recovery}</a>;
+        return (
+            <div>
+                <a onClick={(e) => this.recoverDimensions(e,data)}>{lang.recovery}</a>&nbsp;
+                <a onClick={(e) => this.permanentlyDeleteDimensions(e,data)}>{lang.permanentlyDelete}</a>
+            </div>
+        )
     }
 
     recoverDimensions(e,data){
@@ -107,6 +112,26 @@ class DeletedMonitoringTable extends Component {
             };
             dimensionsApi.recoverDimension(options).then(({response,body}) => {
                 message.success(lang.recoverSuccessfully);
+            }).then(() => {
+                this.isMountedFlag && this.setState({
+                    isLoading: true
+                },() => {
+                    this.getDeletedMonitoringList();
+                });
+            }).then(() => {
+                partId && getModelDetailRequest({modelId: partId});
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
+    }
+
+    permanentlyDeleteDimensions(e,data){
+        e.preventDefault();
+        const {lang, partId, getModelDetailRequest} = this.props;
+        if(data.key){
+            dimensionsApi.deleteDimensions([data.key], true).then(({response,body}) => {
+                message.success(lang.deletedSuccessfully);
             }).then(() => {
                 this.isMountedFlag && this.setState({
                     isLoading: true
