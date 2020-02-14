@@ -10,6 +10,7 @@ import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
 import ShowFormatterCard from '../components/ShowFormatterCard';
+import RegionSelectCard from  '../components/RegionSelectCard';
 import LoadingControl from 'LoadingControl';
 
 import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
@@ -47,7 +48,8 @@ class CpPpPage extends Component {
             reject: 1.33,
             directionSelected: ['x','y','z'],
             reportChartData : null,
-            subChartData: null
+            subChartData: null,
+            selectedRegionId: null,
         };
     }
 
@@ -55,8 +57,16 @@ class CpPpPage extends Component {
         const { lang } = this.props;
         const { regionId, partId } = this.props.params;
         const { reportDurationType, reportStatType, stackedBarDisplayType, timeFrom, timeTo, statisticPeriodType, reportChartData,
-            directionSelected, isLabel, subChartData, spec, reject, isLoading } = this.state;
-
+            directionSelected, isLabel, subChartData, spec, reject, isLoading, selectedRegionId } = this.state;
+        const { parts, setError, getModelDetailRequest } = this.props;
+        const model = parts && partId && parts.getById(partId);
+        let regions;
+        if(model){
+            regions = model.get('regions');
+            if(!regions){
+                getModelDetailRequest({modelId: partId});
+            }
+        }
         let showFormatter = stackedBarDisplayType == "1" ? 'percentage' : 'number';
       
         let data = {
@@ -76,7 +86,7 @@ class CpPpPage extends Component {
 
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}
                         &ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}
-                        &DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
+                        &DirectionSelected=${directionSelected}&PartId=${partId}&RegionId=${selectedRegionId}`
         
         const cardSwitchHtml = <div className="sixSigmaButton">
             <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
@@ -106,6 +116,7 @@ class CpPpPage extends Component {
                             </RadioGroup>
                         </div>
                     </Card>
+                    <RegionSelectCard regions={regions} selectedRegionId={selectedRegionId} onChange={this.handleSelectedRegionIdChange.bind(this)} />
                     <Card title={lang.directionSelect}>
                         <div className='v-text-center'>
                             <CheckboxGroup options={options} value={directionSelected} onChange={this.handleDirectionCheckedChanged.bind(this)}>
@@ -190,6 +201,12 @@ class CpPpPage extends Component {
         this.setState({
             reportStatType: e.target.value
         });
+    }
+
+    handleSelectedRegionIdChange(value) {
+        this.setState({
+            selectedRegionId: value
+        })
     }
 
     handleDirectionCheckedChanged(checkedKeys) {
@@ -309,8 +326,8 @@ class CpPpPage extends Component {
             dimensionCategories: directionSelected,
             timeFrom : timeFrom,
             timeTo : timeTo,
-            regionId: regionId && parseInt(regionId,10),
             modelId: partId && parseInt(partId,10),
+            regionId: this.state.selectedRegionId,
             includeTimeTo: true
         };
         if(level == 'sub'){
@@ -326,8 +343,10 @@ export default reduxUtility.connectComponent({
     component: CpPpPage,
     stateProps: [
         'lang',
+        "parts",
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest',
     ]
 });

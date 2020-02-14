@@ -10,6 +10,7 @@ import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import SixSigmaChart from '../components/SixSigmaChart';
 import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
 import ShowFormatterCard from '../components/ShowFormatterCard';
+import RegionSelectCard from  '../components/RegionSelectCard';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import {Button,Card} from 'antd';
 
@@ -36,6 +37,7 @@ class SixSigmaChartPage extends Component {
             chartsData: [],
             subChartsData: [],
             isLoading : false,
+            selectedRegionId: null,
         };
     }
 
@@ -43,7 +45,16 @@ class SixSigmaChartPage extends Component {
         const { lang } = this.props;
         const { partId } = this.props.params;
         let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,
-            isLoading,subTimeFrom,subTimeTo} = this.state;
+            isLoading,subTimeFrom,subTimeTo, selectedRegionId} = this.state;
+        const { parts, setError, getModelDetailRequest } = this.props;
+        const model = parts && partId && parts.getById(partId);
+        let regions;
+        if(model){
+            regions = model.get('regions');
+            if(!regions){
+                getModelDetailRequest({modelId: partId});
+            }
+        }
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -61,7 +72,7 @@ class SixSigmaChartPage extends Component {
             sixSigmaReject: sixSigmaReject
         };
       
-        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}
+        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&RegionId=${selectedRegionId}&statisticPeriodType=${statisticPeriodType}
                         &showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}
                         &Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
         
@@ -81,6 +92,7 @@ class SixSigmaChartPage extends Component {
                     <Card title={lang.time}>
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
+                    <RegionSelectCard regions={regions} selectedRegionId={selectedRegionId} onChange={this.handleSelectedRegionIdChange.bind(this)} />
                     <div className="v-query-btn">
                         <Button type="primary" loading={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                     </div>
@@ -122,6 +134,12 @@ class SixSigmaChartPage extends Component {
             sixSigmaSpec: values.sixSigmaSpec,
             sixSigmaReject : values.sixSigmaReject
         });
+    }
+
+    handleSelectedRegionIdChange(value) {
+        this.setState({
+            selectedRegionId: value
+        })
     }
 
     getShowFormatterValue(e){
@@ -194,7 +212,7 @@ class SixSigmaChartPage extends Component {
             timeFrom: timeFrom,
             timeTo: timeTo,
             modelId: partId,
-            regionId: regionId,
+            regionId: this.state.selectedRegionId,
             periodType: type,
             functionName: 'SixSigma',
             dimensionCategories: [],
@@ -272,6 +290,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
+        'parts',
         'regions',
     ],
     actionProps: [
