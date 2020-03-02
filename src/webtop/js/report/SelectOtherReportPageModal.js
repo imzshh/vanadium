@@ -303,7 +303,8 @@ class SelectOtherReportPageModal extends Component {
         const options = {
             targetType: 'part',
             targetId: partId,
-            category: 'PartReport'
+            category: 'PartReport',
+            includeDetail: true,
         };
         reportApi.listReports(options).then(({response,body}) => {
             if(this.isMountedComponent){
