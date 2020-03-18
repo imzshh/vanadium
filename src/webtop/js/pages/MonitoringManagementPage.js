@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/5/4.
  */
 import React, {Component} from 'react';
+import ReactDOM from "react-dom";
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -13,7 +14,8 @@ import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
 import DeviceModal from '../components/DeviceModal';
 import ModalControl from '../components/ModalControl';
-import {Button, message, Input, Modal} from 'antd';
+import {Button, message, Form, Input, Modal} from 'antd';
+const FormItem = Form.Item;
 const confirm = Modal.confirm;
 
 import {deleteDimensions,listFixtures} from '../apis/dimensionsApi';
@@ -34,12 +36,18 @@ class MonitoringManagementPage extends Component {
             fixtures: [],
             IsCreateDimension: false,
             deleteConfirmVisible: false,
+            importFunctionalDimensionsModalVisible: false,
+            isImportingFunctionalDimensions: false,
+            hasFile: false,
         };
     }
     render(){
         const {lang, params, appState, parts, plants} = this.props;
         const {feature, regionVisible, deviceVisible, DeletedMonitoringVisible, fixtures, functionSizeVisible,
-            queryValue, leadDimensionsModalVisible, isCreateDimension, isUpdateDimension} = this.state;
+            queryValue, leadDimensionsModalVisible, isCreateDimension, isUpdateDimension,
+            importFunctionalDimensionsModalVisible,
+            isImportingFunctionalDimensions,
+            hasFile} = this.state;
         const {partId='', regionId=''} = this.props.params;
 
         const part = parts && partId && parts.getById(partId);
@@ -51,6 +59,17 @@ class MonitoringManagementPage extends Component {
             regions = part.get('regions');
         }
         const exportDimensionsUrl = `/export/dimensions?modelId=${partId}`;
+        const exportFunctionalDimensionsUrl = `/export/functionalDimensions?modelId=${partId}`;
+        const actionUrl = `/import/functionalDimensions?modelId=${partId}&callback=parent.__callback`;
+    
+        const formItemLayout = {
+            labelCol: {span: 8},
+            wrapperCol: {span: 12},
+        };
+
+        const formBtnLayout = {
+            wrapperCol: {span: 12, offset: 8},
+        };
 
         return (
             <div ref='container'>
@@ -63,8 +82,10 @@ class MonitoringManagementPage extends Component {
                             <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                             <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
                             <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.deletedMonitoring}</Button>
-                            <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
                             <Button><a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a></Button>
+                            <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
+                            <Button><a href={exportFunctionalDimensionsUrl}>{lang.exportFunctionalDimensions}</a></Button>
+                            <Button onClick={() => this.setState({importFunctionalDimensionsModalVisible: true})}>{lang.importFunctionalDimensions}</Button>
                             <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
                             <div className='v-points-query-input'>
                                 <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
@@ -95,6 +116,23 @@ class MonitoringManagementPage extends Component {
                                     <Button type="primary" onClick={() => this.handleDeleteDimensions(false)}>{lang.moveToDimensionRecycleBin}</Button>
                                 </div>
                             </ModalControl>
+                            <ModalControl visible={importFunctionalDimensionsModalVisible} title={lang.importFunctionalDimensions} footer={false}
+                                onCancel={() => this.setState({importFunctionalDimensionsModalVisible: false})}>
+                                <div className="v-import-report-container">
+                                    <FormItem {...formItemLayout} label={lang.selectFile}>
+                                        <form method="post" ref="importFunctionDimensionsForm" encType="multipart/form-data" target="importFunctionDimensionsTarget" action={actionUrl}>
+                                            <Button type="primary" disabled={isImportingFunctionalDimensions} className="v-position-relative">
+                                                {lang.selectFile}
+                                                <input type="file" name='file' className="v-upload-file" onChange={this.handleExportedDimensionsFileChange.bind(this)}/>
+                                            </Button>
+                                        </form>
+                                        <iframe name="importFunctionDimensionsTarget" style={{display: 'none'}}></iframe>
+                                    </FormItem>
+                                    <FormItem {...formBtnLayout}>
+                                        <Button type="primary" loading={isImportingFunctionalDimensions} disabled={isImportingFunctionalDimensions || !hasFile} onClick={this.handleImportFunctionalDimensions.bind(this)}>{lang.lead}</Button>
+                                    </FormItem>
+                                </div>
+                            </ModalControl>
                         </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
@@ -121,6 +159,57 @@ class MonitoringManagementPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleExportedDimensionsFileChange(e){
+        if(e && e.target && e.target.files[0]){
+            let fileName = e.target.files[0].name;
+            if(fileName){
+                let lastIndex = fileName.lastIndexOf('.');
+                if(lastIndex){
+                    fileName = fileName.slice(0,lastIndex);
+                }
+            }
+            this.setState({
+                hasFile: true,
+            });
+        }
+    }
+
+    handleImportFunctionalDimensions(){
+        const { lang } = this.props;
+        window.__callback = (data) => {
+            this.setState({
+                isImportingFunctionalDimensions: false,
+            });
+            if(data && data.error){
+                message.error(data.error);
+                return;
+            }
+            else
+            {
+                this.setState({
+                    importFunctionalDimensionsModalVisible: false,
+                });
+                message.success(lang.importSuccessfully);
+            }
+            const $form = ReactDOM.findDOMNode(this.refs.importFunctionDimensionsForm);
+            $form && $form.reset();
+            const {partId} = this.props.params;
+            partId && this.props.getModelDetailRequest({modelId: partId});
+            this._selectedDimensionIds = [];
+        }
+
+        const { isImportingFunctionalDimensions, hasFile } = this.state;
+        if(isImportingFunctionalDimensions || !hasFile){
+            return;
+        }
+        this.setState({
+            isImportingFunctionalDimensions: true
+        },() => {
+            const $form = ReactDOM.findDOMNode(this.refs.importFunctionDimensionsForm);
+            $form && $form.submit();
+        });
     }
 
     handleShowOrHideLeadDimensionsModal(visible){

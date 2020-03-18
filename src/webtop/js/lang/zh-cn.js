@@ -344,6 +344,8 @@ export default {
     existField: '字段名已存在',
     exitMasterEditor: '退出母版编辑',
     exportMonitoringMessage: '导出测点信息',
+    exportFunctionalDimensions: '导出功能尺寸',
+    importFunctionalDimensions: '导入功能尺寸',
     exportPDF: '导出PDF',
     exportReport: '导出报告',
     exportToExcel: '导出到Excel',
