@@ -26,6 +26,14 @@ export function createModel(options) {
     return apiUtility.post(requestOptions);
 }
 
+export function cloneModel(options) {
+    var requestOptions = {
+        endPoint: `/dcas/models/clone`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
 export function editModel(options) {
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}`,

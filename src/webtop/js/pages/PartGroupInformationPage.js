@@ -10,6 +10,7 @@ const confirm = Modal.confirm;
 
 import * as modelApi from '../apis/modelApi';
 import * as webtopUtility from '../utilities/webtopUtility';
+import ClonePartModal from '../components/ClonePartModal';
 
 class PartGroupInformationPage extends Component {
 
@@ -24,13 +25,14 @@ class PartGroupInformationPage extends Component {
             plantId: part && part.get('plantId') || undefined,
             projectId: part && part.get('projectId') || undefined,
             convention: part && part.get('convention') || undefined,
-            description: part && part.get('description')
+            description: part && part.get('description'),
+            clonePartModalVisible: false,
         };
     }
 
     render(){
         const { appState, plants, parts, lang } = this.props;
-        const { name, code, plantId, projectId, description, convention } = this.state;
+        const { name, code, plantId, projectId, description, convention, clonePartModalVisible } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -87,6 +89,14 @@ class PartGroupInformationPage extends Component {
                             <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
                         </Form.Item>
                     </Form>
+                    <div className="v-delete-part">
+                        <Button onClick={this.handleClonePartClick.bind(this)}>{lang.clonePart}</Button>
+                        <ClonePartModal
+                            visible={clonePartModalVisible}
+                            onCancel={() => this.setState({clonePartModalVisible: false})}
+                            sourcePartId={partId}
+                        />
+                    </div>
                     {
                         webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "model", "delete") ?
                         <div className="v-delete-part">
@@ -208,6 +218,10 @@ class PartGroupInformationPage extends Component {
             },
             onCancel() {},
         });
+    }
+
+    handleClonePartClick() {
+        this.setState({clonePartModalVisible: true});
     }
 
     handleSavePartGroupClick(){
