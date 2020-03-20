@@ -198,6 +198,8 @@ class ClonePartModal extends Component {
             plantId: plantId,
             projectId: projectId,
             sourceModelId: sourcePartId,
+            cloneDimensions: cloneDimensions,
+            cloneReports: cloneReports,
         };
         this.setState({
             isLoading: true
