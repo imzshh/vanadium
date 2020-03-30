@@ -228,17 +228,6 @@ export function getCpOrPpChartConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 3,
-        label: lang.directionSelect,
-        name: 'directionSelected',
-        valueSource: 'specified',
-        controlType: 'checkboxGroup',
-        controlProps: {
-            children: [{ name: 'X', value: 'x' },{ name: 'Y', value: 'y' },{ name: 'Z', value: 'z' }],
-        },
-        value: ['x','y','z']
-    },{
-        groupName: lang.basic,
-        groupId: 3,
         label: lang.showFormatter,
         name: 'showFormatter',
         valueSource: 'specified',

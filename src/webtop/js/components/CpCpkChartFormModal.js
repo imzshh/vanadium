@@ -17,14 +17,13 @@ class CpCpkChartFormModal extends Component {
         this.state = {
             showFormatter: 'percentage',
             reportStatType: 'Cp',
-            directionSelected: ['x','y','z'],
             isLabel: true
         }
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {showFormatter,reportStatType,directionSelected,isLabel} = this.state;
+        const {showFormatter,reportStatType,isLabel} = this.state;
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
         const formItemLayout = {
             labelCol: { span: 8 },
@@ -41,11 +40,6 @@ class CpCpkChartFormModal extends Component {
                                 <RadioButton key="pp" value='Pp'>PP</RadioButton>
                                 <RadioButton key="ppk" value='Ppk'>PPK</RadioButton>
                             </RadioGroup>
-                        </Form.Item>
-                        <Form.Item {...formItemLayout} label={lang.arguments}>
-                            <CheckboxGroup options={options} value={directionSelected} onChange={this.handleDirectionCheckedChanged.bind(this)}>
-
-                            </CheckboxGroup>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.showFormatter}>
                             <RadioGroup value={showFormatter} onChange={this.handleShowTypeChanged.bind(this)}>
@@ -65,11 +59,10 @@ class CpCpkChartFormModal extends Component {
     componentWillMount(){
         const {formData} = this.props;
         if(formData){
-            const {showFormatter,reportStatType,directionSelected,isLabel} = formData;
+            const {showFormatter,reportStatType,isLabel} = formData;
             this.setState({
                 showFormatter: showFormatter || 'percentage',
                 reportStatType: reportStatType || 'Cp',
-                directionSelected: directionSelected || ['x','y','z'],
                 isLabel: isLabel === undefined ? true : isLabel
             });
         }
@@ -95,15 +88,14 @@ class CpCpkChartFormModal extends Component {
 
     handleDirectionCheckedChanged(checkedKeys) {
         this.setState({
-            directionSelected: checkedKeys
         });
     }
 
     handleSureFormData(){
         const {onChange,onShowModal} = this.props;
         if(onChange){
-            const {showFormatter,reportStatType,directionSelected,isLabel} = this.state;
-            const options = {showFormatter,reportStatType,directionSelected,isLabel};
+            const {showFormatter,reportStatType,isLabel} = this.state;
+            const options = {showFormatter,reportStatType,isLabel};
             onChange(options);
         }
         if(onShowModal){

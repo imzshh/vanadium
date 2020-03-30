@@ -46,7 +46,6 @@ class CpPpPage extends Component {
             isLabel: true,
             spec: 1,
             reject: 1.33,
-            directionSelected: ['x','y','z'],
             reportChartData : null,
             subChartData: null,
             selectedRegionId: null,
@@ -57,7 +56,7 @@ class CpPpPage extends Component {
         const { lang } = this.props;
         const { regionId, partId } = this.props.params;
         const { reportDurationType, reportStatType, stackedBarDisplayType, timeFrom, timeTo, statisticPeriodType, reportChartData,
-            directionSelected, isLabel, subChartData, spec, reject, isLoading, selectedRegionId } = this.state;
+            isLabel, subChartData, spec, reject, isLoading, selectedRegionId } = this.state;
         const { parts, setError, getModelDetailRequest } = this.props;
         const model = parts && partId && parts.getById(partId);
         let regions;
@@ -86,7 +85,7 @@ class CpPpPage extends Component {
 
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}
                         &ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}
-                        &DirectionSelected=${directionSelected}&PartId=${partId}&RegionId=${selectedRegionId}`
+                        &PartId=${partId}&RegionId=${selectedRegionId}`
         
         const cardSwitchHtml = <div className="sixSigmaButton">
             <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
@@ -117,13 +116,6 @@ class CpPpPage extends Component {
                         </div>
                     </Card>
                     <RegionSelectCard regions={regions} selectedRegionId={selectedRegionId} onChange={this.handleSelectedRegionIdChange.bind(this)} />
-                    <Card title={lang.directionSelect}>
-                        <div className='v-text-center'>
-                            <CheckboxGroup options={options} value={directionSelected} onChange={this.handleDirectionCheckedChanged.bind(this)}>
-
-                            </CheckboxGroup>
-                        </div>
-                    </Card>
                     <div className="v-query-btn">
                         <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
                     </div>
@@ -211,7 +203,6 @@ class CpPpPage extends Component {
 
     handleDirectionCheckedChanged(checkedKeys) {
         this.setState({
-            directionSelected: checkedKeys
         });
     }
 
@@ -289,7 +280,7 @@ class CpPpPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom, timeTo, reportStatType, directionSelected, statisticPeriodType, reportDurationType,
+        const {timeFrom, timeTo, reportStatType, statisticPeriodType, reportDurationType,
             spec, reject, subTimeFrom, subTimeTo} = this.state;
         if(!timeFrom || !timeTo){
             message.error(lang.noSettingTime);
@@ -323,7 +314,6 @@ class CpPpPage extends Component {
             periodType: periodType,
             functionName: reportStatType,
             ranges: ranges,
-            dimensionCategories: directionSelected,
             timeFrom : timeFrom,
             timeTo : timeTo,
             modelId: partId && parseInt(partId,10),

@@ -95,11 +95,11 @@ class CpOrPpChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus,directionSelected} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving,dataSource,dataStatus} = this.props;
         const {chartData,subChartData} = dataSource || {};
         const nextDataSource = nextProps.dataSource || {};
         const {periodType} = params || {};
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params) || !this.isEqualDirectionSelected(directionSelected,nextProps.directionSelected);
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         if(isUpdateData){
             this.requestCpPpReport();
         }
@@ -128,27 +128,6 @@ class CpOrPpChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    isEqualDirectionSelected(directionSelected,nextDirectionSelected){
-        let isEqual = true;
-        if(!directionSelected && !nextDirectionSelected){
-            return isEqual;
-        }
-        if(objectUtility.isArray(directionSelected) && objectUtility.isArray(nextDirectionSelected)){
-            if(directionSelected.length == nextDirectionSelected.length){
-                directionSelected.forEach(item => {
-                    if(nextDirectionSelected.indexOf(item) == -1){
-                        isEqual = false;
-                    }
-                });
-            }else {
-                isEqual = false;
-            }
-        }else{
-            isEqual = directionSelected == nextDirectionSelected;
-        }
-        return isEqual;
     }
 
     setCpOrPpChart(){
@@ -224,7 +203,6 @@ class CpOrPpChart extends Component {
     }
 
     setRequestArgs(level){
-        const {directionSelected} = this.props;
         let {partId, regionId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,
             reportStatType,spec,reject} = chartUtility.getDateValues(this.props.params || {});
         let options = null;
@@ -260,7 +238,6 @@ class CpOrPpChart extends Component {
                 periodType: period,
                 functionName: reportStatType,
                 ranges: ranges,
-                dimensionCategories: directionSelected,
                 timeFrom : timeFrom,
                 timeTo : timeTo,
                 modelId: partId,

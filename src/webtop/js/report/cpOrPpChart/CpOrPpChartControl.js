@@ -12,7 +12,7 @@ class CpOrPpChartControl extends Component {
     render(){
         const {selected,componentState,component,isMoving,isZoom,lang,dataSource} = this.props;
         const formConfig = getCpOrPpChartConfig(lang);
-        const {top,left,width,height,partId, regionId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
+        const {top,left,width,height,partId, regionId,timeFrom,timeTo,periodType,reportDurationType,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props,formConfig);
         const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
         const cpOrPpParams = {partId, regionId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,reportStatType,spec,reject};
@@ -31,7 +31,7 @@ class CpOrPpChartControl extends Component {
         if(componentState == 'archived'){
             return (
                 <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
-                             dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                             dataSource={chartData} dataStatus={dataStatus}
                              onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}
                              onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
             )
@@ -48,7 +48,7 @@ class CpOrPpChartControl extends Component {
         if(componentState == 'archived' || componentState == 'export'){
             return <div style={defaultStyle}>
                 <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
-                             dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                             dataSource={chartData} dataStatus={dataStatus}
                              onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}
                              onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
             </div>
@@ -65,7 +65,7 @@ class CpOrPpChartControl extends Component {
                 <div className="v-report-chart" onMouseDown={this.handleMoveCpOrPpChart.bind(this)}
                      onClick={this.handleSelectCpOrPpChart.bind(this)}>
                     <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig} isMoving={isMoving}
-                                 dataSource={chartData} dataStatus={dataStatus} directionSelected={directionSelected}
+                                 dataSource={chartData} dataStatus={dataStatus}
                                  onDataRequest={this.handleListenCpOrCpkChartDataRequest.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>

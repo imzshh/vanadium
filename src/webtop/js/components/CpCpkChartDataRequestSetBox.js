@@ -27,7 +27,6 @@ class CpCpkChartDataRequestSetBox extends Component {
             },
             cpCpkSetData: {
                 reportStatType: 'Cp',
-                directionSelected: ['x','y','z'],
                 showFormatter: 'percentage',
                 isLabel: true
             },
@@ -106,7 +105,7 @@ class CpCpkChartDataRequestSetBox extends Component {
 
     initStateSet(chartSet){
         if(chartSet){
-            const {showFormatter,reportStatType,directionSelected,isLabel,statisticPeriodType,
+            const {showFormatter,reportStatType,isLabel,statisticPeriodType,
                     showType,timeFrom,timeTo,subTimeFrom,subTimeTo,spec,reject} = chartSet;
             this.setState({
                 timeCondition: {
@@ -119,7 +118,6 @@ class CpCpkChartDataRequestSetBox extends Component {
                 },
                 cpCpkSetData: {
                     reportStatType: reportStatType,
-                    directionSelected: directionSelected,
                     showFormatter: showFormatter,
                     isLabel: isLabel
                 },
@@ -214,7 +212,7 @@ class CpCpkChartDataRequestSetBox extends Component {
             return;
         }
         const {cpCpkSetData,timeCondition,thresholdSetData} = this.state;
-        const {reportStatType,directionSelected} = cpCpkSetData;
+        const {reportStatType} = cpCpkSetData;
         const {statisticPeriodType,showType,timeFrom,timeTo,subTimeFrom,subTimeTo} = timeCondition;
         const {spec,reject} = thresholdSetData;
         const rangeName = reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType;
@@ -242,7 +240,6 @@ class CpCpkChartDataRequestSetBox extends Component {
             periodType: periodType,
             functionName: reportStatType,
             ranges: ranges,
-            dimensionCategories: directionSelected,
             timeFrom : timeFrom,
             timeTo : timeTo,
             regionId: regionId,
