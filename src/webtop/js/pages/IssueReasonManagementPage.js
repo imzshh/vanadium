@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import ModalControl from '../components/ModalControl';
 import {Button, Form, Input, Table, message, Modal} from 'antd';
@@ -25,7 +26,7 @@ class IssueReasonManagementPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang, appState} = this.props;
         const {visible, listItemValue, modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
@@ -40,6 +41,12 @@ class IssueReasonManagementPage extends Component {
         issueReasons.forEach(level => {
             level.key = level.id;
         });
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "issueReason", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-setting-page">
                 <div className="v-setting-tools">
@@ -222,6 +229,7 @@ export default reduxUtility.connectComponent({
     component: IssueReasonManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'issueTypesOrReasons'
     ],
     actionProps: [

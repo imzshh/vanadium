@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 import {Button,Form,Input,Table,message,Modal} from 'antd';
 import {lists,addListItem,editListItem,deleteListItem} from '../apis/listApi';
 
@@ -24,7 +25,7 @@ class IssueTypeManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang, appState} = this.props;
         let {visible,listItemValue,modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
@@ -39,6 +40,12 @@ class IssueTypeManagementPage extends Component {
         issueTypes.forEach(level => {
             level.key = level.id;
         });
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "issueType", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-setting-page">
                 <div className="v-setting-tools">
@@ -223,6 +230,7 @@ export default reduxUtility.connectComponent({
     component: IssueTypeManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'issueTypesOrReasons'
     ],
     actionProps: [

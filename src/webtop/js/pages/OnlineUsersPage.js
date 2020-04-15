@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 import DateTime from '../utilities/DateTime';
 
 import LoadingControl from 'LoadingControl';
@@ -23,7 +24,7 @@ class OnlineUsersPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang, appState} = this.props;
         const {onlineUsers, isLoading} = this.state;
 
         const columns = [{
@@ -69,6 +70,11 @@ class OnlineUsersPage extends Component {
                 scroll: {x:true,y:tableStyle.height},
                 bodyStyle: tableStyle
             };
+        }
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "onlineUser", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
         }
 
         return (
@@ -164,6 +170,7 @@ export default reduxUtility.connectComponent({
     component: OnlineUsersPage,
     stateProps: [
         'lang',
+        'appState',
     ],
     actionProps: [
         'setError'

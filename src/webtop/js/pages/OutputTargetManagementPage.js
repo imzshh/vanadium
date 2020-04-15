@@ -30,7 +30,7 @@ class OutputTargetManagementPage extends Component {
     }
 
     render() {
-        const { lang } = this.props;
+        const { lang, appState } = this.props;
         const columns = [
             {
                 title: `${lang.plant}`,
@@ -107,6 +107,12 @@ class OutputTargetManagementPage extends Component {
                 ),
             },
         ];
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "monitoringLevel", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div>
                 <div style={{ padding: "5px" }}>

@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 import {saveSystemSettings, testSmsSetting, testEmailSetting} from '../apis/systemSettingApi';
 
 import ModalControl from '../components/ModalControl';
@@ -254,7 +255,13 @@ SystemSettingForm = createForm()(SystemSettingForm);
 
 class SystemSettingPage extends Component{
     render() {
-        const {lang,systemSettings} = this.props;
+        const {lang,systemSettings, appState} = this.props;
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "systemSetting", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <SystemSettingForm lang={lang} systemSettings={systemSettings} onSubmit={this.__hSystemSettingFormSubmit.bind(this)}/>
         )
@@ -294,6 +301,7 @@ export default reduxUtility.connectComponent({
     component: SystemSettingPage,
     stateProps: [
         'lang',
+        'appState',
         'systemSettings'
     ],
     actionProps: [

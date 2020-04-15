@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import VForm from '../components/VForm';
 import LoadingControl from 'LoadingControl';
@@ -54,9 +55,14 @@ class DepartmentManagementPage extends Component{
     }
 
     render(){
-        const {lang, departments} = this.props;
+        const {lang, departments, appState} = this.props;
         const {departmentId} = this.props.params;
         const {department, isDeleting, isDepartmentsLoading, isSubmitting} = this.state;
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "department", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div className="v-setting-page">
@@ -280,6 +286,7 @@ export default reduxUtility.connectComponent({
     component: DepartmentManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'departments'
     ],
     actionProps: [

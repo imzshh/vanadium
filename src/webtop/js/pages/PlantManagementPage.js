@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import LoadingControl from 'LoadingControl';
 import {Button, Menu, message, Modal, Form, Input, InputNumber, Select} from 'antd';
@@ -29,7 +30,7 @@ class PlantManagementPage extends Component{
     }
 
     render(){
-        const {lang, plants} = this.props;
+        const {lang, plants, appState} = this.props;
         const {plantId} = this.props.params;
         const {plantCode, plantName, plantOrder, plantCategory, isSubmitting, isDeleting, isPlantsLoading} = this.state;
 
@@ -40,6 +41,11 @@ class PlantManagementPage extends Component{
         const btnLayout = {
             wrapperCol: { span: 16,offset: 8}
         };
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "plant", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div className="v-setting-page">
@@ -320,6 +326,7 @@ export default reduxUtility.connectComponent({
     component: PlantManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'plants'
     ],
     actionProps: [

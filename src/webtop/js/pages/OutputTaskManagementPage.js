@@ -54,7 +54,7 @@ class OutputTaskManagementPage extends Component {
     };
 
     render() {
-        const { lang } = this.props;
+        const { lang, appState } = this.props;
         const { tasks, plants } = this.state;
         console.log(tasks);
         const columns = [
@@ -121,6 +121,11 @@ class OutputTaskManagementPage extends Component {
                 ),
             },
         ];
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "ouputTaskManagment", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div>

@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import moment from "moment";
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 import DateTime from '../utilities/DateTime';
 
 import OperationLogDetailModal from '../components/OperationLogDetailModal';
@@ -85,6 +86,11 @@ class OperationLogPage extends Component {
         }
 
         const dateFormat = "YYYY-MM-DD";
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "operationLog", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div>

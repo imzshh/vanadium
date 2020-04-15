@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import FontAwesome from "FontAwesome";
 import LoadingControl from "LoadingControl";
@@ -29,7 +30,7 @@ class RolesManagementPage extends Component {
     }
 
     render() {
-        const { lang } = this.props;
+        const { lang, appState } = this.props;
         const { roleId } = this.props.params;
         const { isRolesLoading, userModalVisible, isUsersInRoleLoading, roles, usersInRole } = this.state;
 
@@ -55,7 +56,12 @@ class RolesManagementPage extends Component {
                 account: user.account
             });
         });
-        
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "role", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-normal-page-container">
                 <div className="v-project-reportCatalog-nav">

@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import FontAwesome from 'FontAwesome';
 import LoadingControl from 'LoadingControl';
@@ -26,7 +27,7 @@ class PlantUsersManagementPage extends Component{
     }
 
     render(){
-        const { lang, plants } = this.props;
+        const { lang, plants, appState } = this.props;
         const { plantId } = this.props.params;
         const { isUsersLoading, isPlantsLoading, usersModalVisible, userList } = this.state;
 
@@ -52,6 +53,11 @@ class PlantUsersManagementPage extends Component{
                 account: user.account
             });
         });
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "plant", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div className="v-normal-page-container clearfix">
@@ -246,6 +252,7 @@ export default reduxUtility.connectComponent({
     component: PlantUsersManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'plants'
     ],
     actionProps: [

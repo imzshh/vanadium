@@ -4,6 +4,8 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
+
 import moment from 'moment';
 import {Button,message,TimePicker,Input,Select,Row,Col} from 'antd';
 const Option = Select.Option;
@@ -20,7 +22,7 @@ class ShiftForm extends Component {
     }
 
     render() {
-        let {lang, shiftSettings} = this.props;
+        let {lang, shiftSettings } = this.props;
         let items = [
             {
                 id: 'shiftKey',
@@ -191,7 +193,7 @@ class ShiftManagementPage extends Component {
     }
 
     render(){
-        let {lang,systemSettings} = this.props;
+        let {lang,systemSettings, appState} = this.props;
         let shiftKey = this.state.shiftKey;
         let shiftSettings = [];
         if(systemSettings){
@@ -208,6 +210,12 @@ class ShiftManagementPage extends Component {
                 }
             });
         }
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "shift", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-only-form">
                 <ShiftForm lang={lang} shiftSettings={shiftSettings} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
@@ -269,6 +277,7 @@ export default reduxUtility.connectComponent({
     component: ShiftManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'systemSettings'
     ],
     actionProps: [

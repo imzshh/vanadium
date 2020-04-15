@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility'
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import ModalControl from '../components/ModalControl';
 import VForm from '../components/VForm';
@@ -189,13 +190,18 @@ class UserManagementPage extends Component {
     }
 
     render() {
-        const {lang, users, departments} = this.props;
+        const {lang, users, departments, appState} = this.props;
         const {userId} = this.props.params;
         const {setPwdVisible, newPassword, rePassword, isUsersLoading, isDeleting, isSubmitting, roles} = this.state;
 
         let userData = {};
         if (userId && users) {
             userData = users.getById(userId);
+        }
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "user", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
         }
 
         return ( <div className="v-setting-page">
@@ -522,6 +528,7 @@ export default reduxUtility.connectComponent({
     component: UserManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'users',
         'departments',
         'roles'

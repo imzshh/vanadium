@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import ModalControl from '../components/ModalControl';
 import {Button,Form,Input,Table,message,Modal} from 'antd';
@@ -24,7 +25,7 @@ class MonitoringLevelManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang, appState} = this.props;
         let {monitoringLevels,visible,monitoringLevelValue} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
@@ -40,6 +41,12 @@ class MonitoringLevelManagementPage extends Component {
                 level.key = level.id;
             });
         }
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "monitoringLevel", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-setting-page">
                 <div className="v-setting-tools">
@@ -214,7 +221,8 @@ class MonitoringLevelManagementPage extends Component {
 export default reduxUtility.connectComponent({
     component: MonitoringLevelManagementPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
     ],
     actionProps: [
         'setError'

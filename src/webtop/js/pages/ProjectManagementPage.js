@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 
 import AddProjectModal from '../components/AddProjectModal';
 import LoadingControl from 'LoadingControl';
@@ -29,7 +30,7 @@ class ProjectManagementPage extends Component{
     }
 
     render(){
-        const { lang, projects, plants } = this.props;
+        const { lang, projects, plants, appState } = this.props;
         const { isSubmitting, isDeleting, isProjectsLoading, projectModalVisible, projectId, AddProjectModal, modalStatus, selectedPlantId } = this.state;
 
         const projectColumns = [{
@@ -84,6 +85,11 @@ class ProjectManagementPage extends Component{
             labelCol: { span: 8 },
             wrapperCol: { span: 12}
         };
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "project", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
 
         return (
             <div>
@@ -324,6 +330,7 @@ export default reduxUtility.connectComponent({
     component: ProjectManagementPage,
     stateProps: [
         'lang',
+        'appState',
         'plants',
         'projects'
     ],

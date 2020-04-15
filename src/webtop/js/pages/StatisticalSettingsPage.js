@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility'
 import {Button,message,TimePicker,InputNumber} from 'antd';
 import VForm from '../components/VForm';
 import moment from "moment";
@@ -41,7 +42,7 @@ class StatisticalSettingsForm extends Component {
 class StatisticalSettingsPage extends Component {
 
     render(){
-        let {lang,systemSettings} = this.props;
+        let {lang,systemSettings, appState} = this.props;
         let data = {
             begin_time_of_work_day: moment('00:00',"HH:mm"),
             cp_group_capacity:5
@@ -55,6 +56,12 @@ class StatisticalSettingsPage extends Component {
                 }
             });
         }
+
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "statisticalSetting", "manage");
+        if (!hasRight) {
+            return <div>No permission.</div>;
+        }
+
         return (
             <div className="v-only-form">
                 <StatisticalSettingsForm lang={lang} data={data} onSubmitData={this.onSubmitData.bind(this)}></StatisticalSettingsForm>
@@ -88,6 +95,7 @@ export default reduxUtility.connectComponent({
     component: StatisticalSettingsPage,
     stateProps: [
         'lang',
+        'appState',
         'systemSettings'
     ],
     actionProps: [
