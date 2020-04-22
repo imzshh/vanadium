@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 import FeatureTree from '../components/FeatureTree';
 import ThreeLevelNav from '../components/ThreeLevelNav';
@@ -19,7 +19,7 @@ class PointsDetailsPage extends Component {
         this.state = {
             isLoading: false
         };
-        this.navMenu = webtop.getPointsSubNav(props) || [];
+        this.navMenu = webtopUtility.getPointsSubNav(props) || [];
     }
 
 
@@ -28,6 +28,12 @@ class PointsDetailsPage extends Component {
         const { pointId, partId } = this.props.params;
         const { isLoading } = this.state;
         
+        const part = partId && parts.getById(partId);
+        const canViewDimension = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "dimension", "view")
+        if (!canViewDimension) {
+           return <div>No permission</div>
+        }
+
         let url = `/parts/${partId}/points/${pointId}/`;
 
         let selectedKey = '';
@@ -35,7 +41,7 @@ class PointsDetailsPage extends Component {
             selectedKey = routes[3].path;
         }
         
-        const navList = webtop.getPointsSubNav({appState, plants,parts,partId,url,lang}),menuItem = [];
+        const navList = webtopUtility.getPointsSubNav({appState, plants,parts,partId,url,lang}),menuItem = [];
         if(navList && navList.length){
             navList.forEach(item => {
                 menuItem.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
@@ -158,7 +164,7 @@ class PointsDetailsPage extends Component {
         const { appState, routes, plants, parts, lang } = this.props;
         const { partId } = this.props.params;
         let url = `/parts/${partId}/points/${array[1]}/`;
-        const navList = webtop.getPointsSubNav({appState, plants,parts,partId,url,lang});
+        const navList = webtopUtility.getPointsSubNav({appState, plants,parts,partId,url,lang});
         if(routes.length == 3){
             if(navList && navList.length){
                 url = navList[0].url;

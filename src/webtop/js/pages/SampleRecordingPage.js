@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 import SampleRecordingList from '../components/SampleRecordingList';
 import { Button, Col, Form, message, Input, Row, DatePicker, Spin } from 'antd';
@@ -12,7 +13,15 @@ const FormItem = Form.Item;
 class SampleRecordingPage extends Component {
 
     render() {
-        const {lang, parts, params} = this.props;
+        const {lang, appState, parts, params, plants} = this.props;
+
+        const {partId} = this.props.params;
+        const part = partId && parts.getById(partId);
+        const canAddCycle = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "cycle", "add")
+        if (!canAddCycle) {
+           return <div>No permission</div>
+        }
+
         const {getFieldDecorator} = this.props.form;
         const btnStyle = {
             position: 'absolute',
@@ -187,7 +196,9 @@ export default reduxUtility.connectComponent({
     component: SampleRecordingPage,
     stateProps: [
         'lang',
-        'parts'
+        'parts',
+        'appState',
+        'plants',
     ],
     actionProps: [
         'clearError',

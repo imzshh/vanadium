@@ -34,6 +34,10 @@ class PartPage extends Component {
         }
 
        const part = partId && parts.getById(partId);
+       const canViewModel = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "model", "view")
+       if (!canViewModel) {
+           return <div>No permission</div>
+       }
        const canAddPart = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "model", "add")
 
         return(

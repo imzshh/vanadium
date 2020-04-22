@@ -40,6 +40,10 @@ class ReportListPage extends Component {
                 ArchiveStrategySettingModal, importReportModal } = this.state;
 
         const part = partId && parts.getById(partId);
+        const canViewReport = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "view")
+        if (!canViewReport) {
+           return <div>No permission</div>
+        }
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
 
         return (

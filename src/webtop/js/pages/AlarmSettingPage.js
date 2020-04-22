@@ -46,8 +46,15 @@ class AlarmSettingPage extends Component {
     }
 
     render(){
-        const {lang,appState} = this.props;
+        const {lang,appState, plants, parts} = this.props;
         const {partId,alarmId} = this.props.params;
+
+        const part = partId && parts.getById(partId);
+        const canManageAlarmRule = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "alarmRule", "manage")
+        if (!canManageAlarmRule) {
+           return <div>No permission</div>
+        }
+
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
         const {alarmConditionModalVisible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,isLoadingAlarmRule,
@@ -673,6 +680,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'parts',
+        'plants',
         'regions'
     ],
     actionProps: [

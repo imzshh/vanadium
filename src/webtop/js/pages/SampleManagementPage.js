@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 import LoadingControl from 'LoadingControl';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -18,8 +18,8 @@ import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
 class SampleManagementPage extends Component {
     constructor(props){
         super(props);
-        let sampleCache = webtop.getLocalStorageItem('sampleSetting');
-        const { timeFrom, timeTo, codes, limit } = sampleCache && webtop.jsonParse(sampleCache) || {};
+        let sampleCache = webtopUtility.getLocalStorageItem('sampleSetting');
+        const { timeFrom, timeTo, codes, limit } = sampleCache && webtopUtility.jsonParse(sampleCache) || {};
         this.state = {
             sampleFormData: {
                 timeFrom: timeFrom,
@@ -37,7 +37,15 @@ class SampleManagementPage extends Component {
     }
 
     render(){
-        let {lang,params} = this.props;
+        let {lang,params,parts, appState, plants} = this.props;
+
+        const {partId} = this.props.params;
+        const part = partId && parts.getById(partId);
+        const canViewCycle = part && webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "cycle", "view")
+        if (!canViewCycle) {
+           return <div>No permission</div>
+        }
+
         let {sampleList,pageSize,totalCount,sampleFormData,pageNum,isLoading} = this.state;
         const pagination = {
             current: pageNum,
@@ -118,7 +126,7 @@ class SampleManagementPage extends Component {
         this.setState({
             sampleFormData: values
         });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        webtopUtility.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     getQueryData(pageNum){
@@ -214,6 +222,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
+        "parts",
+        "plants",
         'regions'
     ],
     actionProps: [
