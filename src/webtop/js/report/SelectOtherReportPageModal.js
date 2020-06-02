@@ -272,7 +272,6 @@ class SelectOtherReportPageModal extends Component {
                 key: projectId,
                 value: "project_" + projectId,
                 children: partsInProject,
-                disabled: true
             });
             plantObj[plantId] = projectsInPlant;
         });
@@ -287,7 +286,6 @@ class SelectOtherReportPageModal extends Component {
                 key: plantId,
                 value: "plant_" + plantId,
                 children: projectsInPlant,
-                disabled: true
             });
         });
 
