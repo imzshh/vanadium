@@ -1118,6 +1118,7 @@ export default {
     sureDeleteSelectedRelatedDimension:'Are you sure to delete the selected related dimension?',
     sureDeleteSelectedRelatedPart:'Are you sure to delete the selected related part?',
     sureDeleteSelectedTask:'Are you sure to delete the selected task?',
+    surePermanentlyDeletePoint: 'Are you sure to permanently delete selected dimensions?',
     sureLogoutOnlineUser: (userLogin) => {return `Are you sure to logout online user:"${userLogin}"?`},
     targetServerAddress:'The target server address',
     targetKey:"The target Key Or Name",

@@ -7,7 +7,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import ModalControl from './ModalControl';
 import LoadingControl from 'LoadingControl';
-import {message,Table,Modal} from 'antd';
+import {message,Table,Button, Modal} from 'antd';
 
 import * as dimensionsApi from '../apis/dimensionsApi';
 import * as modelApi from '../apis/modelApi';
@@ -29,11 +29,10 @@ class DeletedMonitoringTable extends Component {
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
-            width: 100
+            width: 200
         },{
             title:lang.description,
             dataIndex:'description',
-            width: 150
         },{
             title:lang.deleteTime,
             dataIndex:'deletedAt',
@@ -60,15 +59,23 @@ class DeletedMonitoringTable extends Component {
                 scroll: {x:560,y:bodyStyle.height}
             };
         }
+        const rowSelection = {
+            onChange: this.handleRowSelectionChange.bind(this),
+            getCheckboxProps: record => ({
+            }),
+        }
         return(
-            <ModalControl width={600} maskClosable={false} title={lang.deletedMonitoring} visible={visible}
+            <ModalControl width={800} maskClosable={false} title={lang.deletedMonitoring} visible={visible}
                    footer={null} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
+                <div className="v-toolbar v-btn-list-padding">
+                    <Button onClick={this.handlePermanentlyDeleteSelectedDimensionsClick.bind(this)}>{lang.permanentlyDelete}</Button>
+                </div>
                 {
                     isLoading ? <div style={{height: 340}}>
                         <LoadingControl isLoading={isLoading}/>
                     </div>
                         :
-                    <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
+                    <Table {...tableParams} rowSelection={rowSelection} size='middle' pagination={false} style={{height: 340}}/>
                 }
             </ModalControl>
         )
@@ -97,7 +104,8 @@ class DeletedMonitoringTable extends Component {
         const {lang} = this.props;
         return (
             <div>
-                <a onClick={(e) => this.recoverDimensions(e,data)}>{lang.recovery}</a>&nbsp;
+                <a onClick={(e) => this.recoverDimensions(e,data)}>{lang.recovery}</a>
+                &nbsp;&nbsp;&nbsp;
                 <a onClick={(e) => this.permanentlyDeleteDimensions(e,data)}>{lang.permanentlyDelete}</a>
             </div>
         )
@@ -138,12 +146,41 @@ class DeletedMonitoringTable extends Component {
                 },() => {
                     this.getDeletedMonitoringList();
                 });
-            }).then(() => {
-                partId && getModelDetailRequest({modelId: partId});
             }).catch(err => {
                 this.props.setError(err);
             });
         }
+    }
+
+    handlePermanentlyDeleteSelectedDimensionsClick() {
+        if (!this._selectedDimensionIds || !this._selectedDimensionIds.length) {
+            return;
+        }
+
+        Modal.confirm({
+            title: this.props.lang.surePermanentlyDeletePoint,
+            onOk: () => {
+                this.permanentlyDeleteSelectedDimensions();
+             },
+            onCancel() {},
+        });
+    }
+
+    permanentlyDeleteSelectedDimensions(){
+        const {lang, partId, getModelDetailRequest} = this.props;
+        dimensionsApi.deleteDimensions(this._selectedDimensionIds, true).then(({response,body}) => {
+            message.success(lang.deletedSuccessfully);
+        }).then(() => {
+            this.isMountedFlag && this.setState({
+                isLoading: true
+            },() => {
+                this.getDeletedMonitoringList();
+            });
+        }).then(() => {
+            this._selectedDimensionIds = [];
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 
     handleFormatFeatures(dimensions){
@@ -189,6 +226,11 @@ class DeletedMonitoringTable extends Component {
                 }
             });
         }
+    }
+
+    handleRowSelectionChange(selectedRowKeys, selectedRows) {
+        this._selectedDimensionIds = selectedRowKeys;
+        console.log('selectedRowKeys: ', selectedRowKeys, 'selectedRows: ', selectedRows);
     }
 }
 

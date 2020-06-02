@@ -1119,6 +1119,7 @@ export default {
     sureDeleteSelectedRelatedPart: '您确认要删除当前选中的关联零件吗？',
     sureDeleteSelectedTask: '您确认要删除当前选中的任务吗？',
     sureLogoutOnlineUser: (userLogin) => { return `您确认注销用户“${userLogin}”登录吗？` },
+    surePermanentlyDeletePoint: '您确认要永久删除选中测点吗？',
     targetServerAddress: '目标服务器地址',
     targetKey: "APIKey/用户名",
     task: '任务',
