@@ -109,16 +109,6 @@ class ClonePartModal extends Component {
         this.isMountedFlag = true;
     }
 
-    shouldComponentUpdate(nextProps,nextState){
-        return nextProps.visible != this.props.visible ||
-            nextProps.lang != this.props.lang || 
-            nextState.code != this.state.code || 
-            nextState.name != this.state.name || 
-            nextState.projectId != this.state.projectId ||
-            nextState.plantId != this.state.plantId ||
-            nextState.convention != this.state.convention;
-    }
-
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
@@ -154,15 +144,15 @@ class ClonePartModal extends Component {
         });
     }
 
-    handleCloneDimensionsChange(value){
+    handleCloneDimensionsChange(e){
         this.setState({
-            cloneDimensions: value
+            cloneDimensions: e.target.checked
         });
     }
 
-    handleCloneReportsChange(value){
+    handleCloneReportsChange(e){
         this.setState({
-            cloneReports: value
+            cloneReports: e.target.checked
         });
     }
 
