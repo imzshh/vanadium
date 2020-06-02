@@ -58,8 +58,16 @@ class MonitoringManagementPage extends Component {
             dimensions = part.get('dimensions');
             regions = part.get('regions');
         }
+
+        var serializedDimensionIds = '';
+
+        const { selectedDimensionIds } = this.state;
+        if (selectedDimensionIds)
+        {
+            serializedDimensionIds = selectedDimensionIds.join(',');
+        }
         const exportDimensionsUrl = `/export/dimensions?modelId=${partId}`;
-        const exportFunctionalDimensionsUrl = `/export/functionalDimensions?modelId=${partId}`;
+        const exportFunctionalDimensionsUrl = `/export/functionalDimensions?modelId=${partId}&dimensionIds=${serializedDimensionIds}`;
         const actionUrl = `/import/functionalDimensions?modelId=${partId}&callback=parent.__callback`;
     
         const formItemLayout = {
@@ -152,7 +160,9 @@ class MonitoringManagementPage extends Component {
         const {partId} = this.props.params;
         const isUpdate = nextProps.params.partId != partId && partId;
         if(isUpdate){
-            this._selectedDimensionIds = [];
+            this.setState({
+                selectedDimensionIds: []
+            })
             reduxUtility.getModelDetailsByModelId(partId,this.props);
         }
     }
@@ -197,7 +207,9 @@ class MonitoringManagementPage extends Component {
             $form && $form.reset();
             const {partId} = this.props.params;
             partId && this.props.getModelDetailRequest({modelId: partId});
-            this._selectedDimensionIds = [];
+            this.setState({
+                selectedDimensionIds: []
+            })
         }
 
         const { isImportingFunctionalDimensions, hasFile } = this.state;
@@ -231,7 +243,8 @@ class MonitoringManagementPage extends Component {
     }
 
     handlerDeleteFeature(){
-        if(!this._selectedDimensionIds.length){
+        const { selectedDimensionIds } = this.state;
+        if(!selectedDimensionIds || !selectedDimensionIds.length){
             return;
         }
 
@@ -242,7 +255,8 @@ class MonitoringManagementPage extends Component {
 
     handleDeleteDimensions(permanently) {
         const {lang, setError} = this.props;
-        deleteDimensions(this._selectedDimensionIds, permanently).then(({response, body}) => {
+        const { selectedDimensionIds } = this.state;
+        deleteDimensions(selectedDimensionIds, permanently).then(({response, body}) => {
             if(this.isMountedFlag){
                 message.success(lang.deletedSuccessfully);
             }
@@ -250,7 +264,9 @@ class MonitoringManagementPage extends Component {
             if(this.isMountedFlag){
                 const {partId} = this.props.params;
                 partId && this.props.getModelDetailRequest({modelId: partId});
-                this._selectedDimensionIds = [];
+                this.setState({
+                    selectedDimensionIds: []
+                });
             }
             this.setState({
                 deleteConfirmVisible: false
@@ -355,8 +371,9 @@ class MonitoringManagementPage extends Component {
     }
 
     handleRowSelectionChange(selectedRowKeys, selectedRows) {
-        this._selectedDimensionIds = selectedRowKeys;
-        console.log('selectedRowKeys: ', selectedRowKeys, 'selectedRows: ', selectedRows);
+        this.setState({
+            selectedDimensionIds: selectedRowKeys,
+        })
     }
 }
 
