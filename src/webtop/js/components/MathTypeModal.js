@@ -72,7 +72,7 @@ class MathTypeModal extends Component {
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
         const operaations4 = ["POINTTOLINE", "POINTTOLINEX", "POINTTOLINEY", "POINTTOLINEZ"];
-        const operaations5 = ["POINTTOPLANE", "DEVRANGE", "AXISDISTANCE"];
+        const operaations5 = ["POINTTOPOINT", "POINTTOPLANE", "DEVRANGE", "AXISDISTANCE"];
         let operaationsArray = (data,num) => data.map((item) => {
             let title = item,btnStyle = operationBtn;
             if(num == 3){
@@ -82,6 +82,8 @@ class MathTypeModal extends Component {
             } else if (num == 6) {
                 if (item == "POINTTOLINE" || item == "POINTTOLINEX" || item == "POINTTOLINEY" || item == "POINTTOLINEZ") {
                     title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9})"
+                } else if (item == "POINTTOPOINT") {
+                    title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6})"
                 } else if (item == "POINTTOPLANE") {
                     title = item + "({F1}, {F2}, {F3}, {F4}, {F5}, {F6}, {F7}, {F8}, {F9}, {F10}, {F11}, {F12})"
                 } else if (item == "AXISDISTANCE") {
