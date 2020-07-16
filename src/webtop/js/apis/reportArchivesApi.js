@@ -37,6 +37,13 @@ export function getReportArchiveDetails(reportArchiveId) {
     });
 }
 
+export function listLatestArchivedReportScreenshots(amount, search) {
+    var requestOptions = {
+        endPoint: `/reportArchives/screenshots?archiveAmount=${amount}&search=${search ? encodeURIComponent(search) : ""}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function listReportArchiveScreenshots(reportArchiveId) {
     var requestOptions = {
         endPoint: `/reportArchives/${reportArchiveId}/screenshots`

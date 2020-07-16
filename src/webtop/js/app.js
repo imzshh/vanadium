@@ -124,6 +124,7 @@ import ReportArchivePage from './report/ReportArchivePage';
 import ReportListPage from './report/ReportListPage';
 import ReportPage from './report/ReportPage';
 import SingleArchivedReportDetailsPage from './report/SingleArchivedReportDetailsPage';
+import LatestArchivedReportScreenshotsPage from './report/LatestArchivedReportScreenshotsPage';
 import ViewReportPage from './report/ViewReportPage';
 
 import WebtopApp from './containers/WebtopApp';
@@ -281,6 +282,7 @@ class Root extends Component {
                         <Route path="reports/:reportId/isArchive/:isArchive" component={ReportArchivePage}/>
                         <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
                         <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage}/>
+                        <Route path="latestArchivedReportScreenshots" component={LatestArchivedReportScreenshotsPage}/>
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
