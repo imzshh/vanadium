@@ -15,7 +15,7 @@ System.config({
         'react-router': 'react-router/umd/ReactRouter.js',
         redux: 'redux/dist/redux.js',
         three: 'three/build/three.min.js',
-        vanadium: '/build/webtop/lib/vanadium-0.5.0'
+        vanadium: '/build/webtop/lib/vanadium-0.5.1'
     },
     meta: {
         antd: {
