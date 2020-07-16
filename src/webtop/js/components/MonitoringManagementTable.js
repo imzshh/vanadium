@@ -22,8 +22,8 @@ class MonitoringManagementTable extends Component {
     }
 
     render(){
-        let { lang, parts, queryValue } = this.props;
-        const { partId, regionId } = this.props.params || {};
+        let { lang, parts, queryValue, regionCondition } = this.props;
+        let { partId, regionId } = this.props.params || {};
         let dimensions = null;
         let regions = null;
         const part = parts && partId && parts.getById(partId);
@@ -39,6 +39,10 @@ class MonitoringManagementTable extends Component {
             )
         }
         let dataSource = [];
+        if (regionCondition != "") {
+            regionId = regionCondition;
+        }
+
         if (dimensions && regions && regionId) {
             dataSource = [];
             regions.forEach(region => {

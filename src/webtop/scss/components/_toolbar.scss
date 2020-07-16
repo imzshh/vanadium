@@ -4,6 +4,7 @@
     >.ant-btn + .ant-btn,
     >.ant-btn + .ant-btn-group,
     >.ant-btn + .ant-radio-group,
+    >.ant-select + .ant-input,
     >.ant-btn-group + .ant-btn,
     >.ant-btn-group + .ant-btn-group,
     >.ant-btn-group + .ant-radio-group,
@@ -20,4 +21,8 @@
             color: $primary-color;
         }
     }
+}
+
+.v-toolbar + .v-toolbar {
+    padding-top: 0;
 }
