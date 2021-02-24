@@ -80,7 +80,7 @@ class ParetoChart extends Component {
             let baseLineValue = this.getBaseLineValue(chartSet, statisticType);
             let totalCount = dataPointList.length, index = 0;
             dataPointList.forEach(item => {
-                if(item.value != null){
+                if(item.value !== null){
                     let value = objectUtility.toFixed(item.value,2);
                     notNullValues.push(value);
                 }

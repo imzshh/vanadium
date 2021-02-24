@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import * as objectUtility from '../utilities/objectUtility';
 
 import LoadingControl from 'LoadingControl';
 import ParetoChart from '../components/ParetoChart';
@@ -47,7 +48,7 @@ class ParetoPage extends Component {
         const { lang } = this.props;
         const { regionId, partId } = this.props.params;
         const { sampleFormData, chartType, orderByDesc, displayLine, avgLine, rangeLine, sigmaLine,
-                sixSigmaLine, cpLine, cpkLine, specLine, isLoading, selectedRegionId } = this.state;
+                sixSigmaLine, cpLine, cpkLine, specLine, isLoading, selectedRegionId, paretoItems } = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
@@ -62,22 +63,54 @@ class ParetoPage extends Component {
             }
         }
 
+        let statisticTypeName = '';
         let baseLine = '';
         if(chartType == 'Average'){
+            statisticTypeName = lang.average;
             baseLine = avgLine;
         }else if(chartType == 'Range'){
+            statisticTypeName = lang.range;
             baseLine = rangeLine;
         }else if(chartType == 'Sigma'){
+            statisticTypeName = lang.sigma;
             baseLine = sigmaLine;
         }else if(chartType == 'SixSigma'){
+            statisticTypeName = lang.sixSigma;
             baseLine = sixSigmaLine;
-        }else if(chartType == 'CP' || chartType == 'PP'){
+        }else if(chartType == 'CP'){
+            statisticTypeName = lang.cpValue;
             baseLine = cpLine;
-        }else if(chartType == 'CPK' || chartType == 'PPK'){
+        }else if(chartType == 'PP'){
+            statisticTypeName = lang.ppValue;
+            baseLine = cpLine;
+        }else if(chartType == 'CPK'){
+            statisticTypeName = lang.cpkValue;
+            baseLine = cpkLine;
+        }else if(chartType == 'PPK'){
+            statisticTypeName = lang.ppkValue;
             baseLine = cpkLine;
         }else if(chartType == 'SPEC'){
+            statisticTypeName = lang.percentageOfPass;
             baseLine = specLine;
         }
+
+        let splitValue = null;
+        if (paretoItems) {
+            let notNullValues = [];
+            paretoItems.forEach(item => {
+                if(item.value !== null){
+                    let value = objectUtility.toFixed(item.value,2);
+                    notNullValues.push(value);
+                }
+            });
+            let totalCount = notNullValues.length;
+            let splitIndex = Math.round(totalCount * displayLine / 100);
+
+            if (splitIndex <= totalCount - 1) {
+                splitValue = notNullValues[splitIndex];
+            }
+        }
+
         const layoutFormat = {
             labelCol: { span: 8 },
             wrapperCol: { span: 12 }
@@ -133,7 +166,10 @@ class ParetoPage extends Component {
                     {
                         isLoading ? <LoadingControl isLoading={isLoading}/> :
                          <Card title={<div></div>} extra={<a href={exportUrl}>{lang.export}</a>}>
-                            <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} animation={false}/>
+                            <ParetoChart chartData={paretoItems} chartSet={paretoSetting} animation={false}/>
+                            <div>
+                                { splitValue === null ? "" : `${displayLine}% ${statisticTypeName}: ${splitValue}`}
+                            </div>
                         </Card>
                     }
                 </div>
