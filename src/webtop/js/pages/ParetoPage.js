@@ -167,7 +167,7 @@ class ParetoPage extends Component {
                         isLoading ? <LoadingControl isLoading={isLoading}/> :
                          <Card title={<div></div>} extra={<a href={exportUrl}>{lang.export}</a>}>
                             <ParetoChart chartData={paretoItems} chartSet={paretoSetting} animation={false}/>
-                            <div>
+                            <div style={{paddingLeft: "40px"}}>
                                 { splitValue === null ? "" : `${displayLine}% ${statisticTypeName}: ${splitValue}`}
                             </div>
                         </Card>
