@@ -49,9 +49,9 @@ class StatisticalSettingsPage extends Component {
         };
         if(systemSettings){
             systemSettings.forEach(systemSetting => {
-                if(systemSetting.key == "begin_time_of_work_day"){
+                if(systemSetting.name == "begin_time_of_work_day"){
                     data["begin_time_of_work_day"] = systemSetting.value ? moment(systemSetting.value,"HH:mm") : null;
-                }else if(systemSetting.key == "cp_group_capacity"){
+                }else if(systemSetting.name == "cp_group_capacity"){
                     data["cp_group_capacity"] = systemSetting.value
                 }
             });
