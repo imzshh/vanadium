@@ -4,9 +4,9 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function listDimensionRangeStatistics(options) {
-    var requestOptions = {
-        endPoint: `/dcas/dimensionRangeStatistics`,
-        body: options,
-    };
-    return apiUtility.post(requestOptions);
+	var requestOptions = {
+		endPoint: `/dcas/dimensionRangeStatistics`,
+		body: options,
+	};
+	return apiUtility.post(requestOptions);
 }

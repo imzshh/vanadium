@@ -1,111 +1,112 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-report-header {
-  position: absolute;
-  top: 0;
-  left: 200px;
-  right: 300px;
+	position: absolute;
+	top: 0;
+	left: 200px;
+	right: 300px;
 }
 
 .v-report-header-content {
-  height: 40px;
-  line-height: 40px;
-  min-width: 800px;
-  box-sizing: border-box;
-  border-bottom: 1px solid $border-color;
-  background-color: #FFFFFF;
-  li {
-    float: left;
-  }
-  .v-header-tool-li {
-    font-size: 14px;
-    padding: 0 8px;
-    cursor: pointer;
-    i:hover {
-      color: $primary-color;
-    }
-    .ant-input-number {
-      margin-right: 0;
-      width: 40px;
-      .ant-input-number-handler-wrap {
-        display: none;
-      }
-    }
-    label {
-      font-size: 12px;
-      font-weight: 600;
-    }
-    input {
-      text-align: center;
-    }
-  }
+	height: 40px;
+	line-height: 40px;
+	min-width: 800px;
+	box-sizing: border-box;
+	border-bottom: 1px solid $border-color;
+	background-color: #ffffff;
+	li {
+		float: left;
+	}
+	.v-header-tool-li {
+		font-size: 14px;
+		padding: 0 8px;
+		cursor: pointer;
+		i:hover {
+			color: $primary-color;
+		}
+		.ant-input-number {
+			margin-right: 0;
+			width: 40px;
+			.ant-input-number-handler-wrap {
+				display: none;
+			}
+		}
+		label {
+			font-size: 12px;
+			font-weight: 600;
+		}
+		input {
+			text-align: center;
+		}
+	}
 }
 
 .v-component-level-menu {
-  position: relative;
-  height: 26px;
-  .ant-menu-vertical > .ant-menu-item, .ant-menu-inline > .ant-menu-item,
-  .ant-menu-item-group-list > .ant-menu-item {
-    padding: 0 16px;
-    height: 26px;
-    line-height: 26px;
-  }
-  > .ant-menu {
-    line-height: 39px;
-    height: 39px;
-  }
-  .ant-menu-submenu-title {
-    padding: 0;
-  }
-  .ant-menu-horizontal > .ant-menu-submenu {
-    top: 0;
-    float: none;
-  }
-  .ant-menu-submenu-horizontal > .ant-menu {
-    margin-top: 0;
-    line-height: 10px;
-  }
+	position: relative;
+	height: 26px;
+	.ant-menu-vertical > .ant-menu-item,
+	.ant-menu-inline > .ant-menu-item,
+	.ant-menu-item-group-list > .ant-menu-item {
+		padding: 0 16px;
+		height: 26px;
+		line-height: 26px;
+	}
+	> .ant-menu {
+		line-height: 39px;
+		height: 39px;
+	}
+	.ant-menu-submenu-title {
+		padding: 0;
+	}
+	.ant-menu-horizontal > .ant-menu-submenu {
+		top: 0;
+		float: none;
+	}
+	.ant-menu-submenu-horizontal > .ant-menu {
+		margin-top: 0;
+		line-height: 10px;
+	}
 }
 
 .v-view-report {
-  .v-report-header {
-    left: 0;
-  }
+	.v-report-header {
+		left: 0;
+	}
 }
 
 .v-text-input {
-  resize: none;
-  border-radius: 0;
-  color: #000000;
-  background-color: #FFFFFF;
-  overflow: hidden;
+	resize: none;
+	border-radius: 0;
+	color: #000000;
+	background-color: #ffffff;
+	overflow: hidden;
 }
 
 .v-produce-input-layout {
-  position: absolute;
-  top: 20px;
-  left: 0;
+	position: absolute;
+	top: 20px;
+	left: 0;
 }
 
 .v-text-span {
-  position: relative;
-  display: inline-block;
-  padding: 4px 7px;
-  width: 100%;
-  cursor: text;
-  font-size: 12px;
-  line-height: 1.5;
-  background-color: #FFFFFF;
+	position: relative;
+	display: inline-block;
+	padding: 4px 7px;
+	width: 100%;
+	cursor: text;
+	font-size: 12px;
+	line-height: 1.5;
+	background-color: #ffffff;
 }
 
 .v-text-span-edit {
-  position: relative;
-  display: inline-block;
-  padding: 4px 7px;
-  width: 100%;
-  height: 100%;
-  cursor: move;
-  font-size: 12px;
-  line-height: 1.5;
-  background-color: #FFFFFF;
+	position: relative;
+	display: inline-block;
+	padding: 4px 7px;
+	width: 100%;
+	height: 100%;
+	cursor: move;
+	font-size: 12px;
+	line-height: 1.5;
+	background-color: #ffffff;
 }

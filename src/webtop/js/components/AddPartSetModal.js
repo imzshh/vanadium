@@ -1,223 +1,234 @@
 /**
  * Created by benyue.liu on 2016/12/7.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ModalControl from './ModalControl';
-import {Modal,Button,Form,Select,Input,message} from 'antd';
+import { Modal, Button, Form, Select, Input, message } from 'antd';
 const Option = Select.Option;
 
-import * as modelApi from "../apis/modelApi";
+import * as modelApi from '../apis/modelApi';
 
 class AddPartSetModal extends Component {
+	constructor(props) {
+		super(props);
+		this.state = {
+			code: null,
+			name: null,
+			convention: 'SMPV',
+			plantId: null,
+			projectId: null,
+			isLoading: false,
+		};
+	}
 
-    constructor(props){
-        super(props);
-        this.state = {
-            code: null,
-            name: null,
-            convention: 'SMPV',
-            plantId: null,
-            projectId: null,
-            isLoading: false
-        };
-    }
+	render() {
+		const { lang, visible, projects, plants } = this.props;
+		const { name, code, convention, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
 
-    render(){
-        const { lang, visible, projects, plants } = this.props;
-        const { name, code, convention, plantId, projectId, partGroupModalVisible, isLoading } = this.state;
+		const formItemLayout = {
+			labelCol: { span: 12 },
+			wrapperCol: { span: 12 },
+		};
 
-        const formItemLayout = {
-            labelCol: { span: 12 },
-            wrapperCol: { span: 12 },
-        };
+		const formBtnLayout = {
+			wrapperCol: { span: 12, offset: 12 },
+		};
 
-        const formBtnLayout = {
-            wrapperCol: { span: 12, offset: 12 },
-        };
+		const projectOptions = [];
+		projects &&
+			projects.forEach((project) => {
+				if (project.get('plantId') == plantId) {
+					projectOptions.push({
+						id: project.get('id'),
+						name: project.get('name'),
+					});
+				}
+			});
 
-        const projectOptions = [];
-        projects && projects.forEach(project => {
-            if(project.get('plantId') == plantId){
-                projectOptions.push({
-                    id: project.get('id'),
-                    name: project.get('name')
-                });
-            }
-        });
+		return (
+			<ModalControl maskClosable={false} title={lang.partMessage} visible={visible} footer={null} onCancel={this.handleCancelPartModal.bind(this)}>
+				<Form horizontal style={{ padding: '20px' }}>
+					<Form.Item {...formItemLayout} label={lang.plant} required>
+						<Select value={plantId} style={{ width: '100%' }} onChange={this.handleSelectPlantChange.bind(this)}>
+							{plants &&
+								plants.map((plant) => {
+									const id = plant.get('id');
+									return (
+										<Option key={id} value={id}>
+											{plant.get('name')}
+										</Option>
+									);
+								})}
+						</Select>
+					</Form.Item>
+					<Form.Item {...formItemLayout} label={lang.project} required>
+						<Select value={projectId} style={{ width: '100%' }} onChange={this.handleSelectProjectChange.bind(this)}>
+							{projectOptions &&
+								projectOptions.map((project) => {
+									return (
+										<Option key={project.id} value={project.id}>
+											{project.name}
+										</Option>
+									);
+								})}
+						</Select>
+					</Form.Item>
+					<Form.Item {...formItemLayout} label={lang.NO} required>
+						<Input value={code} onChange={this.handlePartCodeChange.bind(this)} />
+					</Form.Item>
+					<Form.Item {...formItemLayout} label={lang.name} required>
+						<Input value={name} onChange={this.handlePartNameChange.bind(this)} />
+					</Form.Item>
+					<Form.Item {...formItemLayout} label={lang.conventionOfDimensionNames} required>
+						<Select onChange={this.handleSelectConventionChange.bind(this)} value={convention}>
+							<Option key="SMPV" value="SMPV">
+								SMPV
+							</Option>
+							<Option key="SMCV" value="SMCV">
+								SMCV
+							</Option>
+						</Select>
+					</Form.Item>
+					<Form.Item {...formBtnLayout}>
+						<div className="v-toolbar">
+							<Button type="primary" onClick={this.handleSurePartSetting.bind(this)} loading={isLoading} disabled={isLoading}>
+								{lang.ok}
+							</Button>
+							<Button onClick={this.handleCancelPartModal.bind(this)}>{lang.cancel}</Button>
+						</div>
+					</Form.Item>
+				</Form>
+			</ModalControl>
+		);
+	}
 
-        return (
-            <ModalControl maskClosable={false} title={lang.partMessage} visible={visible} footer={null} 
-                                    onCancel={this.handleCancelPartModal.bind(this)}>
-                <Form horizontal style={{padding: '20px'}}>
-                    <Form.Item {...formItemLayout} label={lang.plant} required>
-                        <Select value={plantId} style={{width: '100%'}}
-                                onChange={this.handleSelectPlantChange.bind(this)}>
-                            {
-                                plants && plants.map(plant => {
-                                    const id = plant.get('id');
-                                    return <Option key={id} value={id}>{plant.get('name')}</Option>;
-                                })
-                            }
-                        </Select>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.project} required>
-                        <Select value={projectId} style={{width: '100%'}}
-                                onChange={this.handleSelectProjectChange.bind(this)}>
-                            {
-                                projectOptions && projectOptions.map(project => {
-                                    return <Option key={project.id} value={project.id}>{project.name}</Option>;
-                                })
-                            }
-                        </Select>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.NO} required>
-                        <Input value={code} onChange={this.handlePartCodeChange.bind(this)}/>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.name} required>
-                        <Input value={name} onChange={this.handlePartNameChange.bind(this)}/>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.conventionOfDimensionNames} required>
-                        <Select onChange={this.handleSelectConventionChange.bind(this)} value={convention}>
-                            <Option key="SMPV" value="SMPV">SMPV</Option>
-                            <Option key="SMCV" value="SMCV">SMCV</Option>
-                        </Select>
-                    </Form.Item>
-                   <Form.Item {...formBtnLayout}>
-                        <div className="v-toolbar">
-                            <Button type="primary" onClick={this.handleSurePartSetting.bind(this)} loading={isLoading} disabled={isLoading}>{lang.ok}</Button>
-                            <Button onClick={this.handleCancelPartModal.bind(this)}>{lang.cancel}</Button>
-                        </div>
-                    </Form.Item>
-                </Form>
-            </ModalControl>
-        )
-    }
+	componentDidMount() {
+		this.isMountedFlag = true;
+	}
 
-    componentDidMount(){
-        this.isMountedFlag = true;
-    }
+	shouldComponentUpdate(nextProps, nextState) {
+		return (
+			nextProps.visible != this.props.visible ||
+			nextProps.lang != this.props.lang ||
+			nextState.code != this.state.code ||
+			nextState.name != this.state.name ||
+			nextState.projectId != this.state.projectId ||
+			nextState.plantId != this.state.plantId ||
+			nextState.convention != this.state.convention
+		);
+	}
 
-    shouldComponentUpdate(nextProps,nextState){
-        return nextProps.visible != this.props.visible ||
-            nextProps.lang != this.props.lang || 
-            nextState.code != this.state.code || 
-            nextState.name != this.state.name || 
-            nextState.projectId != this.state.projectId ||
-            nextState.plantId != this.state.plantId ||
-            nextState.convention != this.state.convention;
-    }
+	componentWillUnmount() {
+		this.isMountedFlag = false;
+	}
 
-    componentWillUnmount(){
-        this.isMountedFlag = false;
-    }
+	handleSelectPlantChange(value) {
+		this.setState({
+			plantId: value,
+			projectId: null,
+		});
+	}
 
-    handleSelectPlantChange(value){
-        this.setState({
-            plantId: value,
-            projectId: null
-        });
-    }
+	handleSelectProjectChange(value) {
+		this.setState({
+			projectId: value,
+		});
+	}
 
-    handleSelectProjectChange(value){
-        this.setState({
-            projectId: value
-        });
-    }
+	handlePartCodeChange(e) {
+		this.setState({
+			code: e.target.value,
+		});
+	}
 
-    handlePartCodeChange(e){
-        this.setState({
-            code: e.target.value
-        });
-    }
+	handlePartNameChange(e) {
+		this.setState({
+			name: e.target.value,
+		});
+	}
 
-    handlePartNameChange(e){
-        this.setState({
-            name: e.target.value
-        });
-    }
+	handleSelectConventionChange(value) {
+		this.setState({
+			convention: value,
+		});
+	}
 
-    handleSelectConventionChange(value){
-        this.setState({
-            convention: value
-        });
-    }
+	handleCancelPartModal() {
+		const { onCancel } = this.props;
+		onCancel && onCancel();
+	}
 
-    handleCancelPartModal(){
-        const {onCancel} = this.props;
-        onCancel && onCancel();
-    }
+	handleSurePartSetting() {
+		const { onCancel, setError, lang, listPartsRequest } = this.props;
+		const { name, code, convention, plantId, projectId } = this.state;
+		if (!plantId) {
+			message.error(lang.noSelectedPlant);
+			return;
+		}
+		if (!projectId) {
+			message.error(lang.noSelectedProject);
+			return;
+		}
+		if (!code) {
+			message.error(lang.codeNotNull);
+			return;
+		}
+		if (!name) {
+			message.error(lang.nameNotNull);
+			return;
+		}
+		const options = {
+			model: {
+				category: 'Part',
+				code: code,
+				name: name,
+				convention: convention,
+				plantId: plantId,
+				projectId: projectId,
+			},
+		};
+		this.setState(
+			{
+				isLoading: true,
+			},
+			() => {
+				this.createPartRequest(options);
+			},
+		);
+	}
 
-    handleSurePartSetting(){
-        const { onCancel, setError, lang, listPartsRequest } = this.props;
-        const { name, code, convention, plantId, projectId } = this.state;
-        if(!plantId){
-            message.error(lang.noSelectedPlant);
-            return;
-        }
-        if(!projectId){
-            message.error(lang.noSelectedProject);
-            return;
-        }
-        if(!code){
-            message.error(lang.codeNotNull);
-            return;
-        }
-        if(!name){
-            message.error(lang.nameNotNull);
-            return;
-        }
-        const options = {
-            model: {
-                category: 'Part',
-                code: code,
-                name: name,
-                convention: convention,
-                plantId: plantId,
-                projectId: projectId
-            }
-        };
-        this.setState({
-            isLoading: true
-        },() => {
-            this.createPartRequest(options);
-        });
-    }
+	createPartRequest(options) {
+		const { lang, onCancel, setError, listPartsRequest } = this.props;
+		modelApi
+			.createModel(options)
+			.then(({ response, body }) => {
+				if (this.isMountedFlag) {
+					this.setState({
+						isLoading: false,
+					});
 
-    createPartRequest(options){
-        const { lang, onCancel, setError, listPartsRequest } = this.props;
-        modelApi.createModel(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    isLoading: false
-                });
-
-                onCancel && onCancel();
-                message.success(lang.addSuccessfully);
-            }
-        }).then(() => {
-            listPartsRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({
-                    isLoading: false
-                });
-                setError(err);
-            }
-        });
-    }
+					onCancel && onCancel();
+					message.success(lang.addSuccessfully);
+				}
+			})
+			.then(() => {
+				listPartsRequest();
+			})
+			.catch((err) => {
+				if (this.isMountedFlag) {
+					this.setState({
+						isLoading: false,
+					});
+					setError(err);
+				}
+			});
+	}
 }
 
 export default reduxUtility.connectComponent({
-    component: AddPartSetModal,
-    stateProps: [
-        'lang',
-        'projects',
-        'plants',
-    ],
-    actionProps: [
-        'setError',
-        'listPartsRequest'
-    ]
+	component: AddPartSetModal,
+	stateProps: ['lang', 'projects', 'plants'],
+	actionProps: ['setError', 'listPartsRequest'],
 });

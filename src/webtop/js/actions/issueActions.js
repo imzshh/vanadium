@@ -4,17 +4,20 @@
 import * as issueApi from '../apis/issueApi';
 
 export function listPendingIssuesCountRequest() {
-    return dispatch => {
-        issueApi.listPendingIssuesCount().then(({response, body}) => {
-            dispatch({
-                type: 'listPendingIssuesCountSuccess',
-                pendingIssuesCount: body.count
-            });
-        }).catch(error => {
-            dispatch({
-                type: 'setError',
-                error: error,
-            });
-        });
-    };
+	return (dispatch) => {
+		issueApi
+			.listPendingIssuesCount()
+			.then(({ response, body }) => {
+				dispatch({
+					type: 'listPendingIssuesCountSuccess',
+					pendingIssuesCount: body.count,
+				});
+			})
+			.catch((error) => {
+				dispatch({
+					type: 'setError',
+					error: error,
+				});
+			});
+	};
 }

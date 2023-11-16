@@ -1,66 +1,67 @@
 .v-menu-box {
-  position: relative;
-  height: 100%;
+	position: relative;
+	height: 100%;
 
-  .v-tree-edit-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 40px;
-    box-sizing: border-box;
-    text-align: center;
-    >div {
-      display: inline-block;
-      margin: 6px auto;
-    }
-  }
+	.v-tree-edit-btn {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 40px;
+		box-sizing: border-box;
+		text-align: center;
+		> div {
+			display: inline-block;
+			margin: 6px auto;
+		}
+	}
 
-  .v-item-search-input {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 40px;
-    height: 32px;
-    .ant-input {
-      border-radius: 0;
-    }
-  }
+	.v-item-search-input {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 40px;
+		height: 32px;
+		.ant-input {
+			border-radius: 0;
+		}
+	}
 
-  .v-tree-list {
-    position: absolute;
-    top: 72px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
+	.v-tree-list {
+		position: absolute;
+		top: 72px;
+		left: 0;
+		right: 0;
+		bottom: 0;
+	}
 }
 
-.v-menu-box-title,.v-menu-box {
-   .v-tree-title {
-     position: absolute;
-     left: 0;
-     right: 0;
-     top: 0;
-     height: 30px;
-     font-weight: 600;
-     line-height: 30px;
-     padding-left: 8px;
-   }
+.v-menu-box-title,
+.v-menu-box {
+	.v-tree-title {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 30px;
+		font-weight: 600;
+		line-height: 30px;
+		padding-left: 8px;
+	}
 
-  .v-tree-edit-btn {
-    top: 30px;
-  }
+	.v-tree-edit-btn {
+		top: 30px;
+	}
 
-  .v-item-search-input {
-    top: 70px;
-  }
+	.v-item-search-input {
+		top: 70px;
+	}
 
-  .v-tree-list {
-    top: 102px;
-  }
+	.v-tree-list {
+		top: 102px;
+	}
 }
 
-.ant-tree-child-tree .v-hide-tree{
-  display: none;
+.ant-tree-child-tree .v-hide-tree {
+	display: none;
 }

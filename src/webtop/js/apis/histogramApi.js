@@ -4,9 +4,9 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function getHistogramData(options) {
-    var requestOptions = {
-        endPoint: `/dcas/histogram`,
-        body: options,
-    };
-    return apiUtility.get(requestOptions);
+	var requestOptions = {
+		endPoint: `/dcas/histogram`,
+		body: options,
+	};
+	return apiUtility.get(requestOptions);
 }

@@ -1,296 +1,299 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-report-table {
-  position: relative;
+	position: relative;
 }
 
 .v-report-table-title {
-  display: inline-block;
-  border: 1px solid $report-border-color;
-  box-sizing: border-box;
-  width: 60px;
-  li {
-    height: 18px;
-    width: 100%;
-    text-align: center;
-    line-height: 18px;
-  }
+	display: inline-block;
+	border: 1px solid $report-border-color;
+	box-sizing: border-box;
+	width: 60px;
+	li {
+		height: 18px;
+		width: 100%;
+		text-align: center;
+		line-height: 18px;
+	}
 
-  li:not(:last-child) {
-    border-bottom: 1px solid $report-border-color;
-  }
+	li:not(:last-child) {
+		border-bottom: 1px solid $report-border-color;
+	}
 }
 
 .v-report-table-content {
-  position: absolute;
-  left: 60px;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  .ant-table-tbody > tr > td {
-    padding: 0;
-    border-color: $report-border-color;
-  }
-  .ant-table-small,.ant-table {
-    border-radius: 0;
-    border-color: $report-border-color;
-  }
+	position: absolute;
+	left: 60px;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	.ant-table-tbody > tr > td {
+		padding: 0;
+		border-color: $report-border-color;
+	}
+	.ant-table-small,
+	.ant-table {
+		border-radius: 0;
+		border-color: $report-border-color;
+	}
 }
 
 .v-table-td-content {
-  width: 100%;
-  height: 17px;
-  line-height: 17px;
-  text-align: center;
-  overflow: hidden;
+	width: 100%;
+	height: 17px;
+	line-height: 17px;
+	text-align: center;
+	overflow: hidden;
 }
 
 .v-table-wrapper {
-  position: relative;
-  width: 100%;
-  height: 100%;
+	position: relative;
+	width: 100%;
+	height: 100%;
 }
 
 .v-product-quality-table {
-  display: table;
-  border-collapse:collapse;
-  border: 1px solid $report-border-color;
-  width: 100%;
-  height: 100%;
-  .v-product-quality-table-thead,.v-product-quality-table-tbody,.v-product-quality-table-tfoot {
-    tr {
-      width: 100%;
-      height: 20px;
-      box-sizing: border-box;
-    }
-    tr:not(:last-child) {
-      border-bottom: 1px solid $report-border-color;
-    }
-    tr > td {
-      display: table-cell;
-      box-sizing: border-box;
-      padding: 0;
-      text-align: center;
-      color: $black-color;
-      font-size: 9px;
-    }
-    tr > td:not(:last-child) {
-      border-right: 1px solid $report-border-color;
-    }
-    .v-td-bg-green {
-      background-color: $report-green-color;
-    }
-    .v-td-bg-red {
-      background-color: $report-red-color;
-    }
-    .v-td-bg-yellow {
-      background-color: $report-yellow-color;
-    }
-  }
+	display: table;
+	border-collapse: collapse;
+	border: 1px solid $report-border-color;
+	width: 100%;
+	height: 100%;
+	.v-product-quality-table-thead,
+	.v-product-quality-table-tbody,
+	.v-product-quality-table-tfoot {
+		tr {
+			width: 100%;
+			height: 20px;
+			box-sizing: border-box;
+		}
+		tr:not(:last-child) {
+			border-bottom: 1px solid $report-border-color;
+		}
+		tr > td {
+			display: table-cell;
+			box-sizing: border-box;
+			padding: 0;
+			text-align: center;
+			color: $black-color;
+			font-size: 9px;
+		}
+		tr > td:not(:last-child) {
+			border-right: 1px solid $report-border-color;
+		}
+		.v-td-bg-green {
+			background-color: $report-green-color;
+		}
+		.v-td-bg-red {
+			background-color: $report-red-color;
+		}
+		.v-td-bg-yellow {
+			background-color: $report-yellow-color;
+		}
+	}
 
-  .v-table-border-bottom {
-    border-bottom: 1px solid $report-border-color;
-  }
+	.v-table-border-bottom {
+		border-bottom: 1px solid $report-border-color;
+	}
 
-  // .v-sample-code-rotate-show {
-  //   writing-mode: vertical-lr;
-  //   text-align: center;
-  // }
+	// .v-sample-code-rotate-show {
+	//   writing-mode: vertical-lr;
+	//   text-align: center;
+	// }
 
-  .v-td-border-left {
-    position: relative;
-    left: -1px;
-    border-left: 1px solid #000000;
-  }
+	.v-td-border-left {
+		position: relative;
+		left: -1px;
+		border-left: 1px solid #000000;
+	}
 
-  .v-sample-code-rotate-export {
-    transform: rotate(270deg) translateX(-80px);
-    -webkit-transform: rotate(270deg) translateX(-80px);
-  }
+	.v-sample-code-rotate-export {
+		transform: rotate(270deg) translateX(-80px);
+		-webkit-transform: rotate(270deg) translateX(-80px);
+	}
 
-  .v-sample-code-rotate {
-    transform: rotate(270deg) translateX(-70px);
-    -webkit-transform: rotate(270deg) translateX(-70px);
-  }
+	.v-sample-code-rotate {
+		transform: rotate(270deg) translateX(-70px);
+		-webkit-transform: rotate(270deg) translateX(-70px);
+	}
 
-  .v-table-sample-time {
-    position: absolute;
-    right: 0;
-    bottom: 5px;
-  }
+	.v-table-sample-time {
+		position: absolute;
+		right: 0;
+		bottom: 5px;
+	}
 }
 
 .v-table-textarea {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.1;
-  border-radius: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.1;
+	border-radius: 0;
 
-  &:not(:focus){
-    border: 1px solid #FFFFFF;
-  }
+	&:not(:focus) {
+		border: 1px solid #ffffff;
+	}
 }
 
 .v-table-font-size {
-  font-size: 12px;
-  transform: scale(0.83333)
+	font-size: 12px;
+	transform: scale(0.83333);
 }
 
 .v-font-weight {
-  font-weight: 600;
+	font-weight: 600;
 }
 
 .v-head-td-border-left {
-  box-sizing: border-box;
-  border-left: 1px solid $report-border-color;
+	box-sizing: border-box;
+	border-left: 1px solid $report-border-color;
 }
 
 .v-dimension-attribute-table {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  background-color: #FFFFFF;
-  .v-table-ul-column {
-    float: left;
-    display: block;
-    height: 100%;
-    &:not(:last-child){
-      box-sizing: border-box;
-      border-right: 1px solid $report-border-color;
-    }
-  }
-  .v-table-ul-row {
-    display: block;
-    height: 33.333333333%;
-    padding: 0 2px;
-    font-size: 12px;
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis;
-    background-color: #FFFFFF;
-    
-    &:not(:last-child){
-      box-sizing: border-box;
-      border-bottom: 1px solid $report-border-color;
-    }
-  }
-  .v-column-first {
-    width: 10%;
-  }
-  .v-column-second {
-    width: 15%;
-  }
-  .v-column-third {
-    width: 17%;
-  }
-  .v-column-fourth {
-    width: 18%;
-  }
-  .v-column-fifth {
-    width: 20%;
-  }
-  .v-column-sixth {
-    width: 20%;
-  }
-  .v-dimension-info-list {
-    height: 100%;
-    > li {
-      padding: 0 2px;
-    }
-    &-item {
-      font-size: 12px;
-      line-height: 8px;
-      width: 200%;
-      transform: scale(0.5) translateX(-50%);
-      -webkit-transform: scale(0.5) translateX(-50%);
-    }
-  }
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	background-color: #ffffff;
+	.v-table-ul-column {
+		float: left;
+		display: block;
+		height: 100%;
+		&:not(:last-child) {
+			box-sizing: border-box;
+			border-right: 1px solid $report-border-color;
+		}
+	}
+	.v-table-ul-row {
+		display: block;
+		height: 33.333333333%;
+		padding: 0 2px;
+		font-size: 12px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		background-color: #ffffff;
+
+		&:not(:last-child) {
+			box-sizing: border-box;
+			border-bottom: 1px solid $report-border-color;
+		}
+	}
+	.v-column-first {
+		width: 10%;
+	}
+	.v-column-second {
+		width: 15%;
+	}
+	.v-column-third {
+		width: 17%;
+	}
+	.v-column-fourth {
+		width: 18%;
+	}
+	.v-column-fifth {
+		width: 20%;
+	}
+	.v-column-sixth {
+		width: 20%;
+	}
+	.v-dimension-info-list {
+		height: 100%;
+		> li {
+			padding: 0 2px;
+		}
+		&-item {
+			font-size: 12px;
+			line-height: 8px;
+			width: 200%;
+			transform: scale(0.5) translateX(-50%);
+			-webkit-transform: scale(0.5) translateX(-50%);
+		}
+	}
 }
 
 .v-table-td-center {
-  text-align: center;
+	text-align: center;
 }
 
 $table-border-width: 1px;
 
 .v-sample-info-table {
-  display: table;
-  width: 100%;
-  height: 100%;
-  border-collapse:collapse;
-  background-color: #FFFFFF;
-  border: $table-border-width solid $report-border-color;
+	display: table;
+	width: 100%;
+	height: 100%;
+	border-collapse: collapse;
+	background-color: #ffffff;
+	border: $table-border-width solid $report-border-color;
 
-  .v-sample-info-table-tr {
-    &:not(:last-child) {
-      border-bottom: $table-border-width solid $report-border-color;
-      box-sizing: border-box;
-    }
+	.v-sample-info-table-tr {
+		&:not(:last-child) {
+			border-bottom: $table-border-width solid $report-border-color;
+			box-sizing: border-box;
+		}
 
-    td:not(:last-child) {
-      border-right: $table-border-width solid $report-border-color;
-      box-sizing: border-box;
-      overflow: hidden;
-    }
+		td:not(:last-child) {
+			border-right: $table-border-width solid $report-border-color;
+			box-sizing: border-box;
+			overflow: hidden;
+		}
 
-    td {
-      padding: 0 2px;
-    }
-  }
+		td {
+			padding: 0 2px;
+		}
+	}
 
-  .v-image-td {
-    padding: 0 !important;
-  }
+	.v-image-td {
+		padding: 0 !important;
+	}
 
-  .v-column-first {
-    width: 10%;
-  }
-  .v-column-second {
-    width: 15%;
-  }
-  .v-column-third {
-    width: 17%;
-  }
-  .v-column-fourth {
-    width: 18%;
-  }
-  .v-column-fifth {
-    width: 20%;
-  }
-  .v-column-sixth {
-    width: 20%;
-  }
-  .v-dimension-info-list {
-    height: 100%;
-    > li {
-      padding: 0 2px;
-    }
-    &-item {
-      font-size: 12px;
-      line-height: 8px;
-      width: 200%;
-      transform: scale(0.5) translateX(-50%);
-      -webkit-transform: scale(0.5) translateX(-50%);
-    }
-  }
+	.v-column-first {
+		width: 10%;
+	}
+	.v-column-second {
+		width: 15%;
+	}
+	.v-column-third {
+		width: 17%;
+	}
+	.v-column-fourth {
+		width: 18%;
+	}
+	.v-column-fifth {
+		width: 20%;
+	}
+	.v-column-sixth {
+		width: 20%;
+	}
+	.v-dimension-info-list {
+		height: 100%;
+		> li {
+			padding: 0 2px;
+		}
+		&-item {
+			font-size: 12px;
+			line-height: 8px;
+			width: 200%;
+			transform: scale(0.5) translateX(-50%);
+			-webkit-transform: scale(0.5) translateX(-50%);
+		}
+	}
 }
 
 .v-part-rate-table {
-  float: left;
-  border: 1px solid $report-border-color;
-  border-left: none;
-  box-sizing: border-box;
-  li {
-    display: block;
-    height: 18px;
-    line-height: 18px;
-    overflow: hidden;
-    text-overflow: hidden;
-    white-space: nowrap;
-    text-align: center;
+	float: left;
+	border: 1px solid $report-border-color;
+	border-left: none;
+	box-sizing: border-box;
+	li {
+		display: block;
+		height: 18px;
+		line-height: 18px;
+		overflow: hidden;
+		text-overflow: hidden;
+		white-space: nowrap;
+		text-align: center;
 
-    &:not(:last-child) {
-      border-bottom: 1px solid $report-border-color;
-    }
-  }
+		&:not(:last-child) {
+			border-bottom: 1px solid $report-border-color;
+		}
+	}
 }

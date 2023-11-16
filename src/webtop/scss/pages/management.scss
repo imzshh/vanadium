@@ -1,21 +1,21 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-management-tools {
-    padding: 10px 20px;
-    box-sizing: border-box;
-    border-bottom: 1px solid $border-color;
+	padding: 10px 20px;
+	box-sizing: border-box;
+	border-bottom: 1px solid $border-color;
 
-    .ant-btn {
-        margin-right: 8px;
-    }
+	.ant-btn {
+		margin-right: 8px;
+	}
 }
 
 .v-management-table {
-    padding: 20px;
-    min-height: 300px;
-    min-width: 500px;
+	padding: 20px;
+	min-height: 300px;
+	min-width: 500px;
 
-    &-row-selected {
-        background-color: #ecf6fd;
-    }
+	&-row-selected {
+		background-color: #ecf6fd;
+	}
 }

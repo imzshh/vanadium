@@ -1,37 +1,37 @@
 .v-signin-page {
-    $main-color: #28489e ;
+	$main-color: #28489e;
 
-    padding-top: 50px;
+	padding-top: 50px;
 
-    .v-signin-form-container {
-        position: relative;
-        margin: 0 auto 0;
-        width: 420px;
-        padding: 180px 60px 60px;
-        background: #ffffff url(../images/logo-100x100.png) no-repeat center 40px;
-        border: 2px solid $main-color;
-        border-radius: 10px;
+	.v-signin-form-container {
+		position: relative;
+		margin: 0 auto 0;
+		width: 420px;
+		padding: 180px 60px 60px;
+		background: #ffffff url(../images/logo-100x100.png) no-repeat center 40px;
+		border: 2px solid $main-color;
+		border-radius: 10px;
 
-        h2 {
-            display: none;
-        }
+		h2 {
+			display: none;
+		}
 
-        .ant-btn-primary {
-            display: block;
-            width: 100%;
-            height: 32px;
-            margin-top: 10px;
-            border-color: $main-color;
-            background-color: $main-color;
-        }
+		.ant-btn-primary {
+			display: block;
+			width: 100%;
+			height: 32px;
+			margin-top: 10px;
+			border-color: $main-color;
+			background-color: $main-color;
+		}
 
-        .v-language-switch-btn {
-            position: absolute;
-            top: 0;
-            right: 0;
-            .ant-menu-root {
-                border-radius: 10px;
-            }
-        }
-    }
+		.v-language-switch-btn {
+			position: absolute;
+			top: 0;
+			right: 0;
+			.ant-menu-root {
+				border-radius: 10px;
+			}
+		}
+	}
 }

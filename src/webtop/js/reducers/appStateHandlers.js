@@ -4,13 +4,13 @@
 import * as objectUtility from '../utilities/objectUtility';
 
 const handlers = {
-    changeAppState(state, action) {
-        return objectUtility.assign({}, state, action.state);
-    },
+	changeAppState(state, action) {
+		return objectUtility.assign({}, state, action.state);
+	},
 
-    signoutSuccess() {
-        return {};
-    }
+	signoutSuccess() {
+		return {};
+	},
 };
 
 export default handlers;

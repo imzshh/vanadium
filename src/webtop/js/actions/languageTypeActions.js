@@ -3,11 +3,11 @@
  */
 import * as webtopUtility from '../utilities/webtopUtility';
 export function languageTypeSwitch(type) {
-    return dispatch => {
-        webtopUtility.setLocalStorageItem('languageTypeStorage',type);
-        dispatch({
-            type: 'switchLanguage',
-            langType: type || 'language-chinese'
-        });
-    };
+	return (dispatch) => {
+		webtopUtility.setLocalStorageItem('languageTypeStorage', type);
+		dispatch({
+			type: 'switchLanguage',
+			langType: type || 'language-chinese',
+		});
+	};
 }

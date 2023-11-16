@@ -4,9 +4,9 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function uploadFile(options) {
-    var requestOptions = {
-        endPoint: `/upload/files`,
-        body: options,
-    };
-    return apiUtility.upload(requestOptions);
+	var requestOptions = {
+		endPoint: `/upload/files`,
+		body: options,
+	};
+	return apiUtility.upload(requestOptions);
 }

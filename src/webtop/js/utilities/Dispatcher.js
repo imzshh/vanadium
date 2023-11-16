@@ -1,24 +1,24 @@
 class Dispatcher {
-  constructor() {
-    this._callbacks = {};
-    this._lastId = 1;
-  }
+	constructor() {
+		this._callbacks = {};
+		this._lastId = 1;
+	}
 
-  register(callback) {
-    let id = this._lastId++;
-    this._callbacks[id] = callback;
-    return id;
-  }
+	register(callback) {
+		let id = this._lastId++;
+		this._callbacks[id] = callback;
+		return id;
+	}
 
-  unregister(id) {
-    delete this._callbacks[id];
-  }
+	unregister(id) {
+		delete this._callbacks[id];
+	}
 
-  dispatch(payload) {
-    for (let id in this._callbacks) {
-      this._callbacks[id](payload);
-    }
-  }
+	dispatch(payload) {
+		for (let id in this._callbacks) {
+			this._callbacks[id](payload);
+		}
+	}
 }
 
 export default Dispatcher;

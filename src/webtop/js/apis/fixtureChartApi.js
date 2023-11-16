@@ -4,9 +4,9 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function getFixtureSummaries(options) {
-    var requestOptions = {
-        endPoint: `/dcas/fixtureSummaries`,
-        body: options
-    };
-    return apiUtility.get(requestOptions);
+	var requestOptions = {
+		endPoint: `/dcas/fixtureSummaries`,
+		body: options,
+	};
+	return apiUtility.get(requestOptions);
 }

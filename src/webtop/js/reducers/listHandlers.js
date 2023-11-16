@@ -2,12 +2,12 @@
  * Created by benyue.liu on 2016/10/27.
  */
 const handlers = {
-    listIssueTypesOrReasonsSuccess(state, action){
-        return action.issueTypesOrReasons;
-    },
+	listIssueTypesOrReasonsSuccess(state, action) {
+		return action.issueTypesOrReasons;
+	},
 
-    signoutSuccess() {
-        return null;
-    }
+	signoutSuccess() {
+		return null;
+	},
 };
 export default handlers;

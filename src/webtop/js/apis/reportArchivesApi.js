@@ -6,48 +6,48 @@ import * as jsonUtility from '../utilities/jsonUtility';
 import * as typeUtility from '../utilities/typeUtility';
 
 export function createReportArchive(options) {
-    if (!typeUtility.isString(options.detail)) {
-        options.detail = jsonUtility.stringify(options.detail);
-    }
-    var requestOptions = {
-        endPoint: `/reportArchives`,
-        body: {reportArchive: options},
-    };
-    return apiUtility.post(requestOptions);
+	if (!typeUtility.isString(options.detail)) {
+		options.detail = jsonUtility.stringify(options.detail);
+	}
+	var requestOptions = {
+		endPoint: `/reportArchives`,
+		body: { reportArchive: options },
+	};
+	return apiUtility.post(requestOptions);
 }
 
 export function listReportArchives(options) {
-    var requestOptions = {
-        endPoint: `/reports/${options.reportId}/archives`,
-        body: options,
-    };
-    return apiUtility.get(requestOptions);
+	var requestOptions = {
+		endPoint: `/reports/${options.reportId}/archives`,
+		body: options,
+	};
+	return apiUtility.get(requestOptions);
 }
 
 export function getReportArchiveDetails(reportArchiveId) {
-    var requestOptions = {
-        endPoint: `/reportArchives/${reportArchiveId}`
-    };
-    return apiUtility.get(requestOptions).then(response => {
-        var body = response.body;
-        if (body.reportArchive && typeUtility.isString(body.reportArchive.detail)) {
-            body.reportArchive.detail = jsonUtility.parse(body.reportArchive.detail);
-        }
-        return response;
-    });
+	var requestOptions = {
+		endPoint: `/reportArchives/${reportArchiveId}`,
+	};
+	return apiUtility.get(requestOptions).then((response) => {
+		var body = response.body;
+		if (body.reportArchive && typeUtility.isString(body.reportArchive.detail)) {
+			body.reportArchive.detail = jsonUtility.parse(body.reportArchive.detail);
+		}
+		return response;
+	});
 }
 
 export function listReportArchiveScreenshots(reportArchiveId) {
-    var requestOptions = {
-        endPoint: `/reportArchives/${reportArchiveId}/screenshots`
-    };
-    return apiUtility.get(requestOptions);
+	var requestOptions = {
+		endPoint: `/reportArchives/${reportArchiveId}/screenshots`,
+	};
+	return apiUtility.get(requestOptions);
 }
 
 export function updateReportArchiveState(reportArchiveId, state) {
-    var requestOptions = {
-        endPoint: `/reportArchives/${reportArchiveId}/state`,
-        body: {state},
-    };
-    return apiUtility.post(requestOptions);
+	var requestOptions = {
+		endPoint: `/reportArchives/${reportArchiveId}/state`,
+		body: { state },
+	};
+	return apiUtility.post(requestOptions);
 }

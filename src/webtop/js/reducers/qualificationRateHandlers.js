@@ -2,13 +2,13 @@
  * Created by jianglei on 2016/4/15.
  */
 const handlers = {
-    getQualificationRate(state, action){
-        return action.qualificationRate;
-    },
+	getQualificationRate(state, action) {
+		return action.qualificationRate;
+	},
 
-    signoutSuccess() {
-        return null;
-    }
+	signoutSuccess() {
+		return null;
+	},
 };
 
 export default handlers;

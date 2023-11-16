@@ -1,22 +1,22 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-lite-info-page {
-  width: 600px;
-  margin: 200px auto;
-  overflow: auto;
+	width: 600px;
+	margin: 200px auto;
+	overflow: auto;
 }
 
 .v-first-title {
-  font-size: 18px;
-  text-align: center;
-  color: $dark-color;
-  width: auto;
+	font-size: 18px;
+	text-align: center;
+	color: $dark-color;
+	width: auto;
 }
 
 .v-second-title {
-  margin-top: 20px;
-  font-size: 14px;
-  text-align: center;
-  width: auto;
-  color: $dark-color;
+	margin-top: 20px;
+	font-size: 14px;
+	text-align: center;
+	width: auto;
+	color: $dark-color;
 }

@@ -1,31 +1,23 @@
 if (!window.console) {
-    window.console = {
-        log: function () {
-        },
+	window.console = {
+		log: function () {},
 
-        info: function () {
-        },
+		info: function () {},
 
-        warn: function () {
-        },
+		warn: function () {},
 
-        error: function () {
-        },
+		error: function () {},
 
-        assert: function () {
-        }
-    }
+		assert: function () {},
+	};
 }
 
+if (!console.group) {
+	console.group = function (name) {
+		console.log(name + ' group start.');
+	};
 
-if (!console.group)
-{
-    console.group = function (name) {
-        console.log(name + " group start.");
-    };
-
-    console.groupEnd = function (name) {
-        console.log(name + " group end.")
-    }
+	console.groupEnd = function (name) {
+		console.log(name + ' group end.');
+	};
 }
-

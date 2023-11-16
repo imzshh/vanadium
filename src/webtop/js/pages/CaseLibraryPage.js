@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/10/25.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Steps,Button,Input,Collapse,message} from 'antd';
+import { Steps, Button, Input, Collapse, message } from 'antd';
 const Step = Steps.Step;
 const Panel = Collapse.Panel;
 
@@ -13,22 +13,19 @@ import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
 import * as issueApi from '../apis/issueApi';
 
 class CaseLibraryPage extends Component {
-    render(){
-        return (
-            <div className="v-ps-table-content" style={{padding: '0 10px'}}>
-                <IssueListSection group="archived" />
-            </div>
-        )
-    }
+	render() {
+		return (
+			<div className="v-ps-table-content" style={{ padding: '0 10px' }}>
+				<IssueListSection group="archived" />
+			</div>
+		);
+	}
 }
 
-CaseLibraryPage.contextTypes = {
-};
+CaseLibraryPage.contextTypes = {};
 
 export default reduxUtility.connectComponent({
-    component: CaseLibraryPage,
-    stateProps: [
-    ],
-    actionProps: [
-    ]
+	component: CaseLibraryPage,
+	stateProps: [],
+	actionProps: [],
 });

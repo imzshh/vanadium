@@ -4,19 +4,22 @@
 import * as partsApi from '../apis/partsApi';
 
 export function listPartsRequest(callback) {
-    return dispatch => {
-        partsApi.listParts().then(({response, body}) => {
-            dispatch({
-                type: 'listPartCatalogSuccess',
-                partCatalog: body
-            });
-            callback && callback(null,body);
-        }).catch(error => {
-            dispatch({
-                type: 'setError',
-                error: error,
-            });
-            callback && callback(error);
-        });
-    };
+	return (dispatch) => {
+		partsApi
+			.listParts()
+			.then(({ response, body }) => {
+				dispatch({
+					type: 'listPartCatalogSuccess',
+					partCatalog: body,
+				});
+				callback && callback(null, body);
+			})
+			.catch((error) => {
+				dispatch({
+					type: 'setError',
+					error: error,
+				});
+				callback && callback(error);
+			});
+	};
 }

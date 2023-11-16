@@ -4,11 +4,11 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function listRegionFeatures(type, id) {
-    if (type == 'part') {
-        type = 'model';
-    }
-    var requestOptions = {
-        endPoint: `/dcas/${type}/${id}/features`,
-    };
-    return apiUtility.get(requestOptions);
+	if (type == 'part') {
+		type = 'model';
+	}
+	var requestOptions = {
+		endPoint: `/dcas/${type}/${id}/features`,
+	};
+	return apiUtility.get(requestOptions);
 }

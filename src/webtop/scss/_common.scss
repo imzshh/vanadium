@@ -1,164 +1,173 @@
-@import "./_variables";
+@import './_variables';
 
-html,body,div,ul,li,table,td,input,select {
-    font-family: Arial;
-    color: #000;
+html,
+body,
+div,
+ul,
+li,
+table,
+td,
+input,
+select {
+	font-family: Arial;
+	color: #000;
 }
 
 .v-normal-container {
-    height: 100%;
-    width: 100%;
+	height: 100%;
+	width: 100%;
 }
 
 .v-relative-container {
-    position: relative;
-    height: 100%;
-    width: 100%;
+	position: relative;
+	height: 100%;
+	width: 100%;
 }
 
 .v-scroll-container {
-    position: relative;
-    height: 100%;
-    width: 100%;
-    overflow: auto;
+	position: relative;
+	height: 100%;
+	width: 100%;
+	overflow: auto;
 }
 
 .v-no-margin {
-    margin: 0;
+	margin: 0;
 }
 
 .v-no-padding {
-    padding: 0;
+	padding: 0;
 }
 
 .v-hide-container {
-    display: none;
+	display: none;
 }
 
 .v-not-allowed {
-    cursor: not-allowed !important;
-    background-color: #eeeeee;
+	cursor: not-allowed !important;
+	background-color: #eeeeee;
 }
 
 .v-position-relative {
-    position: relative;
+	position: relative;
 }
 
 .v-text-center {
-    text-align: center;
+	text-align: center;
 }
 
 .v-border-top {
-  border-top: 1px solid $border-color;
+	border-top: 1px solid $border-color;
 }
 
-.clearfix:before,.clearfix:after {
-    display: table;
-    content: " ";
+.clearfix:before,
+.clearfix:after {
+	display: table;
+	content: ' ';
 }
 
 .clearfix:after {
-    clear: both;
+	clear: both;
 }
 
 .clearfix {
-    *zoom: 1;
+	*zoom: 1;
 }
 
 .v-query-btn {
-    padding: 0 18px;
-    margin-top: 10px;
+	padding: 0 18px;
+	margin-top: 10px;
 
-    button {
-        width: 100%;
-        margin: 0 auto;
-    }
+	button {
+		width: 100%;
+		margin: 0 auto;
+	}
 }
 
 .v-export-link {
-    color: $primary-color;
-    font-size: 12px;
-    padding: 10px 20px;
-    text-align: right;
+	color: $primary-color;
+	font-size: 12px;
+	padding: 10px 20px;
+	text-align: right;
 }
 
 .v-report-container {
-    width: 100%;
-    height: 100%;
-    background-color: #eeeeee;
+	width: 100%;
+	height: 100%;
+	background-color: #eeeeee;
 }
 
 .v-upload-file {
-    position: absolute;
-    z-index: 100;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
+	position: absolute;
+	z-index: 100;
+	top: 0;
+	left: 0;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
 }
 
 .v-select-box {
-    position: absolute;
-    z-index: 1000;
-    background-color: rgba(0,0,0,0.2);
+	position: absolute;
+	z-index: 1000;
+	background-color: rgba(0, 0, 0, 0.2);
 }
 
 .v-small-modal {
-    height: 300px;
-    overflow: auto;
+	height: 300px;
+	overflow: auto;
 }
 
 .v-normal-modal {
-    height: 400px;
-    overflow: auto;
+	height: 400px;
+	overflow: auto;
 }
 
 .v-shade-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 10;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 10;
 }
 
 .v-table-img-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
 }
 
 .v-text-overflow-ellipsis {
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .v-no-outline {
-    outline: 0;
+	outline: 0;
 }
 
 .v-modal-move-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 48px;
-    height: 48px;
-    cursor: move;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 48px;
+	height: 48px;
+	cursor: move;
 }
 
 .v-spin-container {
-    position: fixed;
-    z-index: 100;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding-top: 30%;
-    text-align: center;
-    background-color: rgba(0,0,0,0.1);
+	position: fixed;
+	z-index: 100;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding-top: 30%;
+	text-align: center;
+	background-color: rgba(0, 0, 0, 0.1);
 }

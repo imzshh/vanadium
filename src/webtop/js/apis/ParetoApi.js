@@ -4,9 +4,9 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function getParetoReport(options) {
-    var requestOptions = {
-        endPoint: `/dcas/paretoReport`,
-        body: options,
-    };
-    return apiUtility.get(requestOptions);
+	var requestOptions = {
+		endPoint: `/dcas/paretoReport`,
+		body: options,
+	};
+	return apiUtility.get(requestOptions);
 }
