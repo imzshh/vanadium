@@ -4,20 +4,20 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    getStationCatalogSuccess(state, action) {
-        return new DataTable(action.stationCatalog.stations);
-    },
+	getStationCatalogSuccess(state, action) {
+		return new DataTable(action.stationCatalog.stations);
+	},
 
-    listFixturesSuccess(state, action){
-        return DataTable.upsert(state,{
-            id: action.stationId,
-            fixtures: action.fixtures
-        });
-    },
+	listFixturesSuccess(state, action) {
+		return DataTable.upsert(state, {
+			id: action.stationId,
+			fixtures: action.fixtures,
+		});
+	},
 
-    signoutSuccess() {
-        return new DataTable();
-    }
+	signoutSuccess() {
+		return new DataTable();
+	},
 };
 
 export default handlers;

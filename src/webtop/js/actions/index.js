@@ -2,9 +2,9 @@
 //export * from './errorMessageActions';
 
 function exportModule(module) {
-    Object.keys(module).forEach(function (key) {
-        exports[key] = module[key];
-    });
+	Object.keys(module).forEach(function (key) {
+		exports[key] = module[key];
+	});
 }
 
 exportModule(require('./accountActions'));
@@ -34,4 +34,3 @@ exportModule(require('./systemSettingActions'));
 exportModule(require('./metricsSetActions'));
 exportModule(require('./usersActions'));
 exportModule(require('./userSettingActions'));
-

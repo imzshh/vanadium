@@ -1,205 +1,205 @@
-@import "../_variables";
+@import '../_variables';
 
 .v-part-container {
-    margin: 0;
-    padding: 0;
+	margin: 0;
+	padding: 0;
 }
 
 .v-part-tree-container {
-    position: relative;
-    z-index: 100;
-    float: left;
-    width: 220px;
-    height: 100%;
-    padding: 10px 0;
-    box-sizing: border-box;
-    border-right: 1px solid $border-color;
-    background-color: $normal-background-color;
+	position: relative;
+	z-index: 100;
+	float: left;
+	width: 220px;
+	height: 100%;
+	padding: 10px 0;
+	box-sizing: border-box;
+	border-right: 1px solid $border-color;
+	background-color: $normal-background-color;
 
-    .v-part-tree-btn {
-        padding: 0 10px;
-        width: 100%;
-        text-align: right;
-        font-size: 15px;
-        line-height: 1.5;
+	.v-part-tree-btn {
+		padding: 0 10px;
+		width: 100%;
+		text-align: right;
+		font-size: 15px;
+		line-height: 1.5;
 
-        i {
-            cursor: pointer;
-        }
+		i {
+			cursor: pointer;
+		}
 
-        i:not(:last-child) {
-            margin-right: 8px;
-        }
-    }
+		i:not(:last-child) {
+			margin-right: 8px;
+		}
+	}
 
-    .v-part-tree {
-        position: absolute;
-        top: 32px;
-        bottom: 0;
-        width: 100%;
-        padding-left: 10px;
-        overflow: auto;
-    }
+	.v-part-tree {
+		position: absolute;
+		top: 32px;
+		bottom: 0;
+		width: 100%;
+		padding-left: 10px;
+		overflow: auto;
+	}
 }
 
 .v-show-part-tree-page {
-    position: absolute;
-    top: 40px;
-    left: 220px;
-    right: 0;
-    bottom: 0;
+	position: absolute;
+	top: 40px;
+	left: 220px;
+	right: 0;
+	bottom: 0;
 }
 
 .v-project-tree-page {
-    position: absolute;
-    top: 40px;
-    left: 220px;
-    right: 0;
-    bottom: 0;
+	position: absolute;
+	top: 40px;
+	left: 220px;
+	right: 0;
+	bottom: 0;
 }
 
 .v-part-form-container {
-    float: left;
-    width: 300px;
-    height: 100%;
-    overflow: auto;
-    background-color: #EDEDED;
-    border-right: 1px solid $border-color;
+	float: left;
+	width: 300px;
+	height: 100%;
+	overflow: auto;
+	background-color: #ededed;
+	border-right: 1px solid $border-color;
 
-    h3 {
-        font-weight: 500;
-    }
+	h3 {
+		font-weight: 500;
+	}
 
-    .ant-card-bordered {
-        padding: 5px 10px;
-        background-color: #EDEDED;
-        border: none;
-        .ant-card-head {
-        border-bottom: none;
-        }
-    }
+	.ant-card-bordered {
+		padding: 5px 10px;
+		background-color: #ededed;
+		border: none;
+		.ant-card-head {
+			border-bottom: none;
+		}
+	}
 
-    .ant-card + .ant-card {
-        border-top: 1px solid #DEDEDE;
-        border-radius: 0;
-    }
+	.ant-card + .ant-card {
+		border-top: 1px solid #dedede;
+		border-radius: 0;
+	}
 
-    .ant-card-head {
-        height: 35px;
-        line-height: 35px;
-        border-bottom: 1px solid #e9e9e9;
-        padding-left: 8px;
-        vertical-align: middle;
-        background-color: #EDEDED;
-    }
+	.ant-card-head {
+		height: 35px;
+		line-height: 35px;
+		border-bottom: 1px solid #e9e9e9;
+		padding-left: 8px;
+		vertical-align: middle;
+		background-color: #ededed;
+	}
 
-    .ant-card-extra {
-        position: absolute;
-        right: 8px;
-        span {
-            color: $primary-color;
-        }
-    }
+	.ant-card-extra {
+		position: absolute;
+		right: 8px;
+		span {
+			color: $primary-color;
+		}
+	}
 
-    .ant-card-body {
-        padding: 8px;
-    }
+	.ant-card-body {
+		padding: 8px;
+	}
 }
 
 .v-part-chart-container {
-    margin-left: 300px;
-    height: 100%;
-    overflow: auto;
+	margin-left: 300px;
+	height: 100%;
+	overflow: auto;
 
-    .ant-card-head {
-        height: 40px;
-        line-height: 40px;
-        padding-left: 8px;
+	.ant-card-head {
+		height: 40px;
+		line-height: 40px;
+		padding-left: 8px;
 
-        .ant-card-head-title{
-            position: relative;
-            top: -2px;
-        }
-    }
+		.ant-card-head-title {
+			position: relative;
+			top: -2px;
+		}
+	}
 
-    .ant-card-extra{
-        top: 10px;
-    }
+	.ant-card-extra {
+		top: 10px;
+	}
 
-    .ant-card-body {
-        padding: 8px;
-    }
+	.ant-card-body {
+		padding: 8px;
+	}
 
-    h3 {
-        font-weight: 500;
-    }
+	h3 {
+		font-weight: 500;
+	}
 }
 
 .v-part-report-list {
-    margin: 10px auto;
-    width: 800px;
-    overflow: hidden;
+	margin: 10px auto;
+	width: 800px;
+	overflow: hidden;
 }
 
-.v-part-group-info{
-    margin-left: 200px;
-    width: 400px;
-    margin-top: 10px;
+.v-part-group-info {
+	margin-left: 200px;
+	width: 400px;
+	margin-top: 10px;
 }
 
 .v-delete-part {
-    margin-top: 50px;
-    width: 100%;
-    border: 1px dashed $border-color;
-    border-radius: 5px;
-    padding: 10px;
+	margin-top: 50px;
+	width: 100%;
+	border: 1px dashed $border-color;
+	border-radius: 5px;
+	padding: 10px;
 
-    .v-delete-part-title {
-        font-size: 18px;
-        font-weight: 500;
-    }
-    
-    >p {
-        padding: 8px 0;
-        color: red;
-        font-size: 14px;
-        text-indent: 2em;
-    }
+	.v-delete-part-title {
+		font-size: 18px;
+		font-weight: 500;
+	}
+
+	> p {
+		padding: 8px 0;
+		color: red;
+		font-size: 14px;
+		text-indent: 2em;
+	}
 }
 
 .v-abandon-bg {
-    background-color: #dddddd;
+	background-color: #dddddd;
 }
 
 .v-abandon-btn {
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
 }
 
 .v-abandon-span {
-    display: block;
-    height: 35px;
-    line-height: 35px;
-    text-align: center;
-    width: 140px;
-    margin: 0;
-    word-break: break-all;
+	display: block;
+	height: 35px;
+	line-height: 35px;
+	text-align: center;
+	width: 140px;
+	margin: 0;
+	word-break: break-all;
 }
 
 .v-data-grid-thead-td {
-    display: block;
-    width: 100%;
-    padding: 5px 0;
-    text-align: center;
+	display: block;
+	width: 100%;
+	padding: 5px 0;
+	text-align: center;
 }
 
 .v-data-grid-tbody-td {
-    display: block;
-    height: 35px;
-    width: 100%;
-    line-height: 35px;
-    text-align: center;
-    margin: 0;
-    word-break: break-all;
+	display: block;
+	height: 35px;
+	width: 100%;
+	line-height: 35px;
+	text-align: center;
+	margin: 0;
+	word-break: break-all;
 }

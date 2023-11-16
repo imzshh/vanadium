@@ -3,16 +3,16 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listPartCatalogSuccess(state, action){
-        return new DataTable(action.partCatalog.parts);
-    },
+	listPartCatalogSuccess(state, action) {
+		return new DataTable(action.partCatalog.parts);
+	},
 
-    getModelDetailSuccess(state, action) {
-        return DataTable.upsert(state, action.model);
-    },
+	getModelDetailSuccess(state, action) {
+		return DataTable.upsert(state, action.model);
+	},
 
-    signoutSuccess() {
-        return new DataTable();
-    }
+	signoutSuccess() {
+		return new DataTable();
+	},
 };
 export default handlers;

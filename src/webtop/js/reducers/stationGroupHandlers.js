@@ -4,13 +4,13 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    getStationCatalogSuccess(state, action) {
-        return new DataTable(action.stationCatalog.groups);
-    },
+	getStationCatalogSuccess(state, action) {
+		return new DataTable(action.stationCatalog.groups);
+	},
 
-    signoutSuccess() {
-        return new DataTable();
-    }
+	signoutSuccess() {
+		return new DataTable();
+	},
 };
 
 export default handlers;

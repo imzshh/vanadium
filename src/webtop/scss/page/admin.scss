@@ -1,27 +1,27 @@
-@import "../_variables";
+@import '../_variables';
 
 .v-admin-nav-container {
-    position: relative;
-    float: left;
-    width: 220px;
-    height: 100%;
-    background-color: #EDEDED;
-    box-sizing: border-box;
-    border-right: 1px solid $border-color;
-    overflow: auto;
-        
-    .ant-menu {
-        background-color: #EDEDED;
-    }
-    .ant-menu-item {
-        border-right: none;
-        left: 0;
-    }
+	position: relative;
+	float: left;
+	width: 220px;
+	height: 100%;
+	background-color: #ededed;
+	box-sizing: border-box;
+	border-right: 1px solid $border-color;
+	overflow: auto;
+
+	.ant-menu {
+		background-color: #ededed;
+	}
+	.ant-menu-item {
+		border-right: none;
+		left: 0;
+	}
 }
 
 .v-admin-children-page {
-    position: absolute;
-    left: 220px;
-    right: 0;
-    height: 100%;
+	position: absolute;
+	left: 220px;
+	right: 0;
+	height: 100%;
 }

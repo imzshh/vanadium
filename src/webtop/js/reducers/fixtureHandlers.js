@@ -4,13 +4,13 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listFixturesSuccess(state, action) {
-        return new DataTable(action.fixtures);
-    },
+	listFixturesSuccess(state, action) {
+		return new DataTable(action.fixtures);
+	},
 
-    signoutSuccess() {
-        return new DataTable();
-    }
+	signoutSuccess() {
+		return new DataTable();
+	},
 };
 
 export default handlers;

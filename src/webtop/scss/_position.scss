@@ -1,166 +1,166 @@
-@import "./_variables";
+@import './_variables';
 
 .v-primary-nav-page {
-    position: absolute;
-    top: 50px;
-    bottom: 0;
-    width: 100%;
+	position: absolute;
+	top: 50px;
+	bottom: 0;
+	width: 100%;
 }
 
 .v-second-nav-page {
-    position: absolute;
-    top: 40px;
-    bottom: 0;
-    width: 100%;
+	position: absolute;
+	top: 40px;
+	bottom: 0;
+	width: 100%;
 }
 
 .v-three-nav-page {
-    position: absolute;
-    top: 30px;
-    bottom: 0;
-    width: 100%;
+	position: absolute;
+	top: 30px;
+	bottom: 0;
+	width: 100%;
 }
 
 .v-primary-nav {
-    position: relative;
-    z-index: 100;
-    height: 50px;
-    line-height: 50px;
-    background-color: $normal-background-color;
-    border-bottom: 1px solid $border-color;
+	position: relative;
+	z-index: 100;
+	height: 50px;
+	line-height: 50px;
+	background-color: $normal-background-color;
+	border-bottom: 1px solid $border-color;
 
-    .v-logo {
-        float: left;
-        padding: 0 10px;
-        background: url(../images/logo-50x50.png) no-repeat center -1px;
-        width: 70px;
-        height: 50px;
+	.v-logo {
+		float: left;
+		padding: 0 10px;
+		background: url(../images/logo-50x50.png) no-repeat center -1px;
+		width: 70px;
+		height: 50px;
 
-        span {
-            display: none;
-        }
-    }
+		span {
+			display: none;
+		}
+	}
 
-    .v-menu {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        font-size: 16px;
+	.v-menu {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		font-size: 16px;
 
-        .ant-menu-horizontal {
-            border: none; 
-        }
+		.ant-menu-horizontal {
+			border: none;
+		}
 
-        .ant-menu {
-            height: 47px;
-            line-height: 47px;
-        }
-    }
+		.ant-menu {
+			height: 47px;
+			line-height: 47px;
+		}
+	}
 
-    .v-account-nav-list {
-        float: right;
-        list-style: none;
-        font-size: 12px;
-        .ant-menu {
-            line-height: 47px;
-        }
-        .ant-menu-submenu-horizontal {
-            min-width: 123px;
-            .ant-menu{
-                margin-top: 3px;
-            }
-            .ant-menu-submenu-title{
-                text-align: center;
-            }
-        }
-        .v-link-range{
-            >li {
-                padding: 0 8px;
-            }
-        }
-    }
+	.v-account-nav-list {
+		float: right;
+		list-style: none;
+		font-size: 12px;
+		.ant-menu {
+			line-height: 47px;
+		}
+		.ant-menu-submenu-horizontal {
+			min-width: 123px;
+			.ant-menu {
+				margin-top: 3px;
+			}
+			.ant-menu-submenu-title {
+				text-align: center;
+			}
+		}
+		.v-link-range {
+			> li {
+				padding: 0 8px;
+			}
+		}
+	}
 }
 
 .v-second-nav {
-    position: relative;
-    z-index: 90;
-    height: 40px;
-    line-height: 40px;
-    background-color: #FCFCFC;
-    border-bottom: 1px solid $border-color;
+	position: relative;
+	z-index: 90;
+	height: 40px;
+	line-height: 40px;
+	background-color: #fcfcfc;
+	border-bottom: 1px solid $border-color;
 
-    .v-second-logo {
-        position: relative;
-        z-index: 1;
-        float: left;
-        font-size: 16px;
-        padding: 0 20px;
-        line-height: 40px;
-        color: #666666;       
+	.v-second-logo {
+		position: relative;
+		z-index: 1;
+		float: left;
+		font-size: 16px;
+		padding: 0 20px;
+		line-height: 40px;
+		color: #666666;
 
-        &:hover {
-            color: #666666;
-        }
-    }
+		&:hover {
+			color: #666666;
+		}
+	}
 
-    .v-second-switch {
-        position: relative;
-        z-index: 1;
-        float: left;
-        line-height: 40px;
-    }
+	.v-second-switch {
+		position: relative;
+		z-index: 1;
+		float: left;
+		line-height: 40px;
+	}
 
-    .v-second-menu {
-        position: absolute;
-        width: 100%;
-        font-size: 14px;
+	.v-second-menu {
+		position: absolute;
+		width: 100%;
+		font-size: 14px;
 
-        .ant-menu-horizontal {
-            border: none; 
-        }
+		.ant-menu-horizontal {
+			border: none;
+		}
 
-        .ant-menu {
-            height: 37px;
-            line-height: 37px;
-        }
-    }
+		.ant-menu {
+			height: 37px;
+			line-height: 37px;
+		}
+	}
 }
 
 .v-three-nav {
-    position: relative;
-    z-index: 90;
-    height: 30px;
-    background-color: #F2F2F2;
-    border-bottom: 1px solid $border-color;
+	position: relative;
+	z-index: 90;
+	height: 30px;
+	background-color: #f2f2f2;
+	border-bottom: 1px solid $border-color;
 
-    >li {
-      font-size: 12px;
-      border-bottom: none !important;
-      line-height: 30px;
-    }
+	> li {
+		font-size: 12px;
+		border-bottom: none !important;
+		line-height: 30px;
+	}
 }
 
 .ant-menu-horizontal > .ant-menu-item-selected,
 .ant-menu-horizontal > .ant-menu-submenu-selected {
-    box-sizing: border-box;
-    border-bottom: 2px solid $primary-color;
+	box-sizing: border-box;
+	border-bottom: 2px solid $primary-color;
 
-    &:hover {
-       border-bottom: 2px solid $primary-color;
-    }
+	&:hover {
+		border-bottom: 2px solid $primary-color;
+	}
 }
 
 .v-nav-horizontal-center {
-    position: relative;
-    float: left;
-    left: 50%;
+	position: relative;
+	float: left;
+	left: 50%;
 
-    .ant-menu {
-        position: relative;
-        left: -50%;
-        list-style: none;
-        background: none;
-        color: #666;
-    }
+	.ant-menu {
+		position: relative;
+		left: -50%;
+		list-style: none;
+		background: none;
+		color: #666;
+	}
 }

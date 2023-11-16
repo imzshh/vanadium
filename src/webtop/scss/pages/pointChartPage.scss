@@ -1,206 +1,206 @@
-@import "../position";
-@import "../components/variables";
+@import '../position';
+@import '../components/variables';
 
 .v-pointchart-left-nav {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  top: 90px;
-  width: 221px;
-  box-sizing: border-box;
-  border-right: 1px solid $border-color;
+	position: fixed;
+	left: 0;
+	bottom: 0;
+	top: 90px;
+	width: 221px;
+	box-sizing: border-box;
+	border-right: 1px solid $border-color;
 
-  .v-pointChart-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 40px;
-    box-sizing: border-box;
-    text-align: center;
-    >div {
-      display: inline-block;
-      margin: 6px auto;
-    }
-  }
+	.v-pointChart-btn {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 40px;
+		box-sizing: border-box;
+		text-align: center;
+		> div {
+			display: inline-block;
+			margin: 6px auto;
+		}
+	}
 
-  .v-pointChart-search-input {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 40px;
-    height: 32px;
-    border-bottom: 1px solid $border-color;
-    box-sizing: border-box;
-    .ant-input{
-      border-radius: 0;
-    }
-  }
+	.v-pointChart-search-input {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 40px;
+		height: 32px;
+		border-bottom: 1px solid $border-color;
+		box-sizing: border-box;
+		.ant-input {
+			border-radius: 0;
+		}
+	}
 
-  .v-pointChart-point-list {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: 72px;
-    box-sizing: border-box;
-    overflow: auto;
-  }
+	.v-pointChart-point-list {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		top: 72px;
+		box-sizing: border-box;
+		overflow: auto;
+	}
 }
 
 .v-point-chart-only-view {
-  @extend .v-pointchart-left-nav;
-  .v-pointChart-search-input {
-    top: 0;
-  }
-  .v-pointChart-point-list {
-    top: 32px;
-  }
+	@extend .v-pointchart-left-nav;
+	.v-pointChart-search-input {
+		top: 0;
+	}
+	.v-pointChart-point-list {
+		top: 32px;
+	}
 }
 
 .v-pointchart-content-top-tool {
-  position: absolute;
-  padding: 6px 10px;
-  left: 222px;
-  top: 90px;
-  right: 0;
-  height: 40px;
+	position: absolute;
+	padding: 6px 10px;
+	left: 222px;
+	top: 90px;
+	right: 0;
+	height: 40px;
 }
 
 .v-pointchart-content-chart {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  top: 130px;
-  left: 222px;
-  overflow: auto;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	top: 130px;
+	left: 222px;
+	overflow: auto;
 }
 
 .v-parts-page-catalog-panel-expanded {
-  .v-pointchart-left-nav {
-    left: 221px;
-  }
+	.v-pointchart-left-nav {
+		left: 221px;
+	}
 }
 
 .v-pointchart-top-ul {
-  height: 20px;
-  width: 178px;
-  border-bottom: 1px solid $border-color;
-  li:nth-child(1){
-    display: inline-block;
-    text-align: center;
-    height: 20px;
-    line-height: 20px;
-    width: 50px;
-  }
-  li:nth-child(2){
-    display: inline-block;
-    text-align: center;
-    height: 20px;
-    line-height: 20px;
-    width: 76px;
-    border-left: 1px solid $border-color;
-    border-right: 1px solid $border-color;
-  }
-  li:nth-child(3){
-    display: inline-block;
-    text-align: center;
-    height: 20px;
-    line-height: 20px;
-    width: 50px;
-  }
+	height: 20px;
+	width: 178px;
+	border-bottom: 1px solid $border-color;
+	li:nth-child(1) {
+		display: inline-block;
+		text-align: center;
+		height: 20px;
+		line-height: 20px;
+		width: 50px;
+	}
+	li:nth-child(2) {
+		display: inline-block;
+		text-align: center;
+		height: 20px;
+		line-height: 20px;
+		width: 76px;
+		border-left: 1px solid $border-color;
+		border-right: 1px solid $border-color;
+	}
+	li:nth-child(3) {
+		display: inline-block;
+		text-align: center;
+		height: 20px;
+		line-height: 20px;
+		width: 50px;
+	}
 }
 
 .v-pointchart-middle-div {
-  text-align: center;
-  height: 20px;
-  line-height: 20px;
-  width: 178px;
-  border-top: 1px solid $border-color;
+	text-align: center;
+	height: 20px;
+	line-height: 20px;
+	width: 178px;
+	border-top: 1px solid $border-color;
 }
 
 .v-pointchart-bottom-ul {
-  height: 40px;
-  width: 179px;
-  ul{
-    height: 20px;
-    box-sizing: border-box;
-    border-top: 1px solid $border-color;
-    li {
-      display: inline-block;
-      text-align: center;
-      border-right: 1px solid $border-color;
-      &:nth-child(4){
-        border-right: none;
-      }
-      .v-li-children-content {
-        height: 19px;
-        width: 44px;
-      }
-    }
-  }
+	height: 40px;
+	width: 179px;
+	ul {
+		height: 20px;
+		box-sizing: border-box;
+		border-top: 1px solid $border-color;
+		li {
+			display: inline-block;
+			text-align: center;
+			border-right: 1px solid $border-color;
+			&:nth-child(4) {
+				border-right: none;
+			}
+			.v-li-children-content {
+				height: 19px;
+				width: 44px;
+			}
+		}
+	}
 }
 
 .v-edit-btn {
-  li{
-    position: absolute;
-    cursor: hand;
-    text-align: center;
-    border: 1px solid $border-color;
-    border-left: none;
-    border-radius: 0 5px 5px 0;
-    right: -31px;
-    width: 30px;
-    height: 20px;
-    line-height: 20px;
-    background-color: #ffffff;
-    &:hover{
-      border-color: $primary-color;
-    }
-    &:nth-child(1){
-      top: 10px;
-    }
-    &:nth-child(2){
-      top: 35px;
-    }
-    &:nth-child(3){
-      top: 60px;
-    }
-  }
+	li {
+		position: absolute;
+		cursor: hand;
+		text-align: center;
+		border: 1px solid $border-color;
+		border-left: none;
+		border-radius: 0 5px 5px 0;
+		right: -31px;
+		width: 30px;
+		height: 20px;
+		line-height: 20px;
+		background-color: #ffffff;
+		&:hover {
+			border-color: $primary-color;
+		}
+		&:nth-child(1) {
+			top: 10px;
+		}
+		&:nth-child(2) {
+			top: 35px;
+		}
+		&:nth-child(3) {
+			top: 60px;
+		}
+	}
 }
 
 .v-delete-line-btn {
-  cursor: hand;
-  text-align: center;
-  border: 1px solid $border-color;
-  border-radius: 5px;
-  width: 60px;
-  height: 20px;
-  line-height: 20px;
-  &:hover{
-    border-color: $primary-color;
-  }
+	cursor: hand;
+	text-align: center;
+	border: 1px solid $border-color;
+	border-radius: 5px;
+	width: 60px;
+	height: 20px;
+	line-height: 20px;
+	&:hover {
+		border-color: $primary-color;
+	}
 }
 
 .v-report-name-ul {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  height: 40px;
-  line-height: 40px;
-  left: 10px;
-  li{
-    display: inline-block;
-    &:nth-child(2){
-      margin-left: 5px;
-      width: 200px;
-    }
-    &:nth-child(3){
-      margin-left: 8px;
-    }
-  }
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	height: 40px;
+	line-height: 40px;
+	left: 10px;
+	li {
+		display: inline-block;
+		&:nth-child(2) {
+			margin-left: 5px;
+			width: 200px;
+		}
+		&:nth-child(3) {
+			margin-left: 8px;
+		}
+	}
 }
 
-textarea.ant-input{
-  height: 100%;
+textarea.ant-input {
+	height: 100%;
 }

@@ -4,17 +4,20 @@
 import * as repositoriesApi from '../apis/repositoriesApi';
 
 export function listRepositories() {
-    return dispatch => {
-        repositoriesApi.listUploadRepositories().then(({response, body}) => {
-            dispatch({
-                type: 'listRepositoriesSuccess',
-                repositories: body.repositories
-            });
-        }).catch(error => {
-            dispatch({
-                type: 'setError',
-                error: error,
-            });
-        });
-    };
+	return (dispatch) => {
+		repositoriesApi
+			.listUploadRepositories()
+			.then(({ response, body }) => {
+				dispatch({
+					type: 'listRepositoriesSuccess',
+					repositories: body.repositories,
+				});
+			})
+			.catch((error) => {
+				dispatch({
+					type: 'setError',
+					error: error,
+				});
+			});
+	};
 }
