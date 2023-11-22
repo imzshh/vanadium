@@ -5,9 +5,43 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Table} from 'antd';
-
+import { Table,Button } from 'antd';
 class ProductQualityTable extends Component {
+	render() {
+		const { style ,lang} = this.props;
+		let tableData = this.getDimensionData();
+		let columns = [],
+			dataSource = [];
+		if (tableData) {
+			columns = tableData.columns;
+			dataSource = tableData.dataSource;
+		}
+		const xValue = columns.length > 15 ? 1380 + 140 * (columns.length - 15) : 1380,
+			yValue = style && style.height ? style.height : 300;
+		let tableParams = {
+			columns: columns,
+			dataSource: dataSource,
+			scroll: { x: xValue },
+		};
+		if (dataSource && dataSource.length) {
+			tableParams = {
+				columns: columns,
+				dataSource: dataSource,
+				scroll: { x: xValue, y: yValue },
+				bodyStyle: { height: yValue },
+			};
+		}
+		return <div>	
+			<div style={{display: 'flex',justifyContent: 'right',padding: '10px'}}>
+				<Button type="primary" >
+				
+				{/* <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}> */}
+					{lang.export}
+				</Button>
+			</div>
+			<Table {...tableParams} size="middle"  pagination={false} />
+		</div>;
+	}
 
     render(){
         const {style} = this.props;

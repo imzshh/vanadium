@@ -97,61 +97,86 @@ class CIIPage extends Component {
 
         const dateFormat = 'YYYY/MM/DD HH:mm:ss';
 
-        return (
-            <div className="v-normal-container">
-                <div className='v-part-form-container'>
-                    <Card title={lang.reportType}>
-                        <div className='v-text-center'>
-                            <RadioGroup value={period} onChange={this.handleRadioChanged.bind(this)}>
-                                <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
-                                <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
-                                <RadioButton key="c" value={4}>{lang.weekly}</RadioButton>
-                                <RadioButton key="d" value={8}>{lang.monthly}</RadioButton>
-                            </RadioGroup>
-                        </div>
-                    </Card>
-                    <Card title={lang.timeScope}>
-                        <Form horizontal>
-                            <FormItem label={lang.startTime} {...formItemLayout}>
-                                <DatePicker showTime format={dateFormat}
-                                            onChange={this.handleTimeFromChanged.bind(this)}
-                                            value={measuredAtFrom ? moment(measuredAtFrom,dateFormat) : null}/>
-                            </FormItem>
-                            <FormItem label={lang.endTime} {...formItemLayout}>
-                                <DatePicker showTime format={dateFormat}
-                                            onChange={this.handleTimeToChanged.bind(this)}
-                                            value={measuredAtTo ? moment(measuredAtTo,dateFormat) : null}/>
-                            </FormItem>
-                        </Form>
-                    </Card>
-                    <div className="v-query-btn">
-                        <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
-                    </div>
-                </div>
-                {
-                    isLoading ? <div className='v-part-chart-container'>
-                        <LoadingControl isLoading={isLoading}/>
-                    </div> :
-                    <div className='v-part-chart-container'>
-                        {/* <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}> */}
-                        <Card title={ciiCardTitleHtml}>
-                            <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
-                                    chartSet={{targetLineValue: targetLineValue}}
-                                    getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
-                        </Card>
-                        <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                            {
-                                paretoItemsIsLoading ? <div style={chartStyle}>
-                                    <LoadingControl isLoading={paretoItemsIsLoading}/>
-                                </div> :
-                                    <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
-                            }
-                        </Card>
-                    </div>
-                }
-            </div>
-        )
-    }
+		return (
+			<div className="v-normal-container">
+				<div className="v-part-form-container">
+					<Card title={lang.reportType}>
+						<div className="v-text-center">
+							<RadioGroup value={period} onChange={this.handleRadioChanged.bind(this)}>
+								<RadioButton key="a" value={1}>
+									{lang.hourly}
+								</RadioButton>
+								<RadioButton key="b" value={2}>
+									{lang.daily}
+								</RadioButton>
+								<RadioButton key="c" value={4}>
+									{lang.weekly}
+								</RadioButton>
+								<RadioButton key="d" value={8}>
+									{lang.monthly}
+								</RadioButton>
+								<RadioButton key="e" value={9}>
+									{lang.region}
+								</RadioButton>
+							</RadioGroup>
+						</div>
+					</Card>
+					<Card title={lang.timeScope}>
+						<Form horizontal>
+							<FormItem label={lang.startTime} {...formItemLayout}>
+								<DatePicker
+									showTime
+									format={dateFormat}
+									onChange={this.handleTimeFromChanged.bind(this)}
+									value={measuredAtFrom ? moment(measuredAtFrom, dateFormat) : null}
+								/>
+							</FormItem>
+							<FormItem label={lang.endTime} {...formItemLayout}>
+								<DatePicker
+									showTime
+									format={dateFormat}
+									onChange={this.handleTimeToChanged.bind(this)}
+									value={measuredAtTo ? moment(measuredAtTo, dateFormat) : null}
+								/>
+							</FormItem>
+						</Form>
+					</Card>
+					<div className="v-query-btn">
+						<Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>
+							{lang.query}
+						</Button>
+					</div>
+				</div>
+				{isLoading ? (
+					<div className="v-part-chart-container">
+						<LoadingControl isLoading={isLoading} />
+					</div>
+				) : (
+					<div className="v-part-chart-container">
+						{/* <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}> */}
+						<Card title={ciiCardTitleHtml}>
+							<CiiChart
+								chartData={ciiStatistics}
+								animation={false}
+								style={chartStyle}
+								chartSet={{ targetLineValue: targetLineValue }}
+								getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}
+							/>
+						</Card>
+						<Card title={lang.paretoChart} style={{ marginTop: '8px' }}>
+							{paretoItemsIsLoading ? (
+								<div style={chartStyle}>
+									<LoadingControl isLoading={paretoItemsIsLoading} />
+								</div>
+							) : (
+								<ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting} />
+							)}
+						</Card>
+					</div>
+				)}
+			</div>
+		);
+	}
 
     componentDidMount(){
         this.isMountedFlag = true;

@@ -36,6 +36,7 @@ class ReportListPage extends Component {
     render(){
         const { lang, reportTemplates, appState, plants, parts } = this.props;
         const { partId, regionId } = this.props.params;
+		const isAdmin = webtopUtility.isAdminUser(appState);
         const { settingArchiveTypeModal, archivedReportListModal, reportId, currentArchiveStrategy, isReportsLoading, 
                 ArchiveStrategySettingModal, importReportModal } = this.state;
 
@@ -45,112 +46,127 @@ class ReportListPage extends Component {
            return <div>No permission</div>
         }
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState, plants,part);
+		return (
+			<div className="v-scroll-container">
+				<div className="v-part-report-list">
+					{hasTemplateManagementPermission && (
+						<div className="v-toolbar" style={{ marginBottom: 10 }}>
+							<Button type="primary" onClick={this.handleAddReportTemplateClick.bind(this)}>
+								{lang.addReport}
+							</Button>
+							<Button onClick={this.handleImportReportTemplateClick.bind(this)}>{lang.importReport}</Button>
+						</div>
+					)}
+					{isReportsLoading ? (
+						<LoadingControl isLoading={isReportsLoading} style={{ marginTop: 50 }} />
+					) : (
+						<div className="v-report-template-menu">
+							{reportTemplates &&
+								reportTemplates.map((item) => {
+									const editReportUrl = `widgets/reports/${item.get('id')}/edit`;
+									const viewReportUrl = `widgets/reports/${item.get('id')}`;
+									return (
+										<div className="v-report-template-item" key={item.get('id')}>
+											<div className="v-template-btn-menu">
+												{webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'delete') ? (
+													<div className="v-template-btn-menu-item">
+														<Tooltip placement="top" title={lang.deleteReport}>
+															<span onClick={() => {
+																this.handleDeleteCurrentReportTpl(item)
+															}}>
+																<FontAwesome type="trash-o" />
+															</span>
+														</Tooltip>
+													</div>
+												) : null}
+												{(webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'modify') && !item.get('checkoutById')) ||
+												(appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ? (
+													<div className="v-template-btn-menu-item">
+														<Tooltip placement="top" title={lang.editReport}>
+															<Link onClick={() => this.handleEditReportTemplateClick(item,appState)} to={editReportUrl} target="_blank">
+																<FontAwesome type="edit" />
+															</Link>
+														</Tooltip>
+													</div>
+												) : null}
+												{webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'setting') ? (
+													<div className="v-template-btn-menu-item">
+														<Tooltip placement="top" title={lang.setArchivesStrategy}>
+															<span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
+																<FontAwesome type="cog" />
+															</span>
+														</Tooltip>
+													</div>
+												) : null}
+												{webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'reportArchive', 'view') ? (
+													<div className="v-template-btn-menu-item">
+														<Tooltip placement="top" title={lang.archivedReport}>
+															<span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
+																<FontAwesome type="history" />
+															</span>
+														</Tooltip>
+													</div>
+												) : null}
+												<div className="v-template-btn-menu-item">
+													<Tooltip placement="top" title={lang.backupReport}>
+														<a href={`/export/report?reportId=${item.get('id')}`}>
+															<FontAwesome type="share-square-o" />
+														</a>
+													</Tooltip>
+												</div>
+												{item.get('checkoutById') && appState.currentUser && appState.currentUser.id == item.get('checkoutById') ? (
+													<div className="v-template-btn-menu-item">
+														<Tooltip placement="top" title={lang.checkinReport}>
+															<span onClick={() => this.handleCheckinReportTemplateClick(item)}>
+																<FontAwesome type="check-circle-o" />
+															</span>
+														</Tooltip>
+													</div>
+												) : null}
+												{(webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'modify') && item.get('checkoutById')) &&
+												 	(appState.currentUser && appState.currentUser.id !== item.get('checkoutById')) && isAdmin && (
+													<div className="v-template-btn-menu-item"> <span style={{fontSize: '12px',color: '#999',padding: '0 20px'}}>该报告已被 {item.get('checkOutName')} 签出 
+													 </span>
+													 <Tooltip placement="top" title={'强制签入'}>
+															<span onClick={() => this.handleCheckinReportTemplateClickForce(item)}>
+																<FontAwesome type="check-circle-o" />
+															</span>
+														</Tooltip>
+													 </div>
+												) }
+											</div>
+											<Link to={viewReportUrl} target="_blank" className="v-template-menu-link">
+												{item.get('name')}
+											</Link>
+										</div>
+									);
+								})}
+						</div>
+					)}
+					<ArchivedReportListModal
+						visible={archivedReportListModal}
+						reportId={reportId}
+						router={this.context.router}
+						params={this.props.params}
+						onCancel={this.handleCancelArchivedReportListModal.bind(this)}
+					/>
+					<ArchiveStrategySettingModal
+						visible={settingArchiveTypeModal}
+						data={currentArchiveStrategy}
+						onSure={this.handleSureArchiveType.bind(this)}
+						onCancel={this.handleCancelSettingArchiveType.bind(this)}
+					/>
+					<ImportReportTemplateModal
+						visible={importReportModal}
+						partId={partId}
+						onFinished={this.handleFinishedImportReport.bind(this)}
+						onCancel={this.handleCancelImportReportModal.bind(this)}
+					/>
+				</div>
+			</div>
+		);
+	}
 
-        return (
-            <div className="v-scroll-container">
-                <div className="v-part-report-list">
-                    {
-                        hasTemplateManagementPermission &&
-                        <div className="v-toolbar" style={{marginBottom: 10}}>
-                            <Button type="primary" onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
-                            <Button onClick={this.handleImportReportTemplateClick.bind(this)}>{lang.importReport}</Button>
-                        </div>
-                    }
-                    {
-                        isReportsLoading ? <LoadingControl isLoading={isReportsLoading} style={{marginTop: 50}}/>
-                        :
-                        <div className="v-report-template-menu">
-                            {
-                                reportTemplates && reportTemplates.map(item => {
-                                    const editReportUrl = `widgets/reports/${item.get('id')}/edit`;
-                                    const viewReportUrl = `widgets/reports/${item.get('id')}`;
-                                    return (
-                                        <div className="v-report-template-item" key={item.get('id')}>
-                                            <div className="v-template-btn-menu">
-                                                {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "delete") ?
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.deleteReport}>
-                                                            <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                                                                <FontAwesome type="trash-o" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    : null
-                                                }
-                                                {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "modify") &&
-                                                    !item.get('checkoutById') || (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.editReport}>
-                                                            <Link onClick={() => this.handleEditReportTemplateClick(item)} to={editReportUrl} target="_blank">
-                                                                <FontAwesome type="edit" />
-                                                            </Link>
-                                                        </Tooltip>
-                                                    </div>
-                                                    : null
-                                                }
-                                                {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "report", "setting") ?
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.setArchivesStrategy}>
-                                                            <span onClick={() => this.handleSettingCurrentReportTplArchiveType(item)}>
-                                                                <FontAwesome type="cog" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    : null
-                                                }
-                                                {
-                                                    webtopUtility.hasRightToPerformPlantAction(appState, plants, part, "reportArchive", "view") ?
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.archivedReport}>
-                                                            <span onClick={() => this.handleViewCurrentReportTplArchiveType(item)}>
-                                                                <FontAwesome type="history" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    : null
-                                                }
-                                                <div className="v-template-btn-menu-item">
-                                                    <Tooltip placement="top" title={lang.backupReport}>
-                                                        <a href={`/export/report?reportId=${item.get('id')}`}>
-                                                            <FontAwesome type="share-square-o" />
-                                                        </a>
-                                                    </Tooltip>
-                                                </div>
-                                                {
-                                                    item.get('checkoutById') && (appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ?
-                                                    <div className="v-template-btn-menu-item">
-                                                        <Tooltip placement="top" title={lang.checkinReport}>
-                                                            <span onClick={() => this.handleCheckinReportTemplateClick(item)}>
-                                                                <FontAwesome type="check-circle-o" />
-                                                            </span>
-                                                        </Tooltip>
-                                                    </div>
-                                                    : null
-                                                }
-
-                                            </div>
-                                            <Link to={viewReportUrl} target="_blank" className="v-template-menu-link">{item.get('name')}</Link>
-                                        </div>
-                                    );
-                                })
-                            }
-                        </div>
-                    }
-                    <ArchivedReportListModal visible={archivedReportListModal} reportId={reportId} router={this.context.router}
-                                                params={this.props.params}
-                                                onCancel={this.handleCancelArchivedReportListModal.bind(this)}/>
-                    <ArchiveStrategySettingModal visible={settingArchiveTypeModal} data={currentArchiveStrategy} onSure={this.handleSureArchiveType.bind(this)}
-                                                    onCancel={this.handleCancelSettingArchiveType.bind(this)}/>
-                    <ImportReportTemplateModal visible={importReportModal} partId={partId} 
-                                                onFinished={this.handleFinishedImportReport.bind(this)}
-                                                onCancel={this.handleCancelImportReportModal.bind(this)}/>
-                </div>
-            </div>
-        )
-    }
 
     componentWillMount(){
         const {appState} = this.props;
@@ -238,6 +254,30 @@ class ReportListPage extends Component {
     handleSureArchiveType(archiveStrategy){
         this.updateReportArchiveStrategy(archiveStrategy);
     }
+	handleCheckinReportTemplateClickForce(report) {
+		const { setError } = this.props;
+		reportApi.checkinReportById(report.get('id')).then(() => {
+			reportApi.checkOutReportPeople(report.get('id'),{
+				reportId: report.get('id'),
+				checkOutName: null
+			}).then(res => {
+				this.getReportTemplates();
+			})
+		}).catch(e => {
+			setError(e);
+		})
+	}
+
+	handleEditReportTemplateClick(report,appState) {
+		reportApi.checkoutReportById(report.get('id')).then(() => {
+			this.getReportTemplates();
+			reportApi.checkOutReportPeople(report.get('id'),{
+				reportId: report.get('id'),
+				checkOutName: appState.currentUser.name
+			})
+		});
+		
+	}
 
     handleCheckinReportTemplateClick(report) {
         reportApi.checkinReportById(report.get('id'))
