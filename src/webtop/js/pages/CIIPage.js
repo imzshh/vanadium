@@ -115,6 +115,9 @@ class CIIPage extends Component {
 								<RadioButton key="d" value={8}>
 									{lang.monthly}
 								</RadioButton>
+								<RadioButton key="e" value={9}>
+									{lang.region}
+								</RadioButton>
 							</RadioGroup>
 						</div>
 					</Card>

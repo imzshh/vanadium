@@ -1,3 +1,11 @@
+/*
+ * @Author: yanhengfu yanhengfu@jimengio.com
+ * @Date: 2023-11-15 17:49:31
+ * @LastEditors: yanhengfu yanhengfu@jimengio.com
+ * @LastEditTime: 2023-11-21 15:05:33
+ * @FilePath: \vanadium\src\webtop\js\apis\reportApi.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import * as apiUtility from '../utilities/apiUtility';
 import * as jsonUtility from '../utilities/jsonUtility.js';
 import * as typeUtility from '../utilities/typeUtility.js';
@@ -75,6 +83,15 @@ export function checkoutReportById(reportId) {
 export function checkinReportById(reportId) {
 	var requestOptions = {
 		endPoint: `/reports/${reportId}/checkin`,
+	};
+	return apiUtility.post(requestOptions);
+}
+
+//签出迁入 人员记录
+export function checkOutReportPeople(reportId,data) {
+	var requestOptions = {
+		endPoint: `/reports/${reportId}/changeReport`,
+		body: data
 	};
 	return apiUtility.post(requestOptions);
 }

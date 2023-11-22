@@ -57,7 +57,7 @@ class MathTypeModal extends Component {
 			width: 95,
 		};
 		const operationBtn6 = {
-			width: 200,
+			// width: 100,
 		};
 		const rowMarginTop = {
 			marginTop: 5,
@@ -78,7 +78,7 @@ class MathTypeModal extends Component {
 		const operaations1 = ['+', '-', '*', '/', '(', ')'];
 		const operaations2 = ['POWER', 'COS', 'ACOS', 'SIN', 'ASIN', 'TAN', 'ATAN'];
 		const operaations3 = ['ABS', 'MIN', 'MAX', 'SQR', 'SQRT', 'DEGTORAD', 'RADTODEG'];
-		const operaations4 = ['POINTTOLINE', 'POINTTOPLANE', 'DEVRANGE'];
+		const operaations4 = ['POINTTOLINE', 'POINTTOPLANE', 'DEVRANGE', 'STRICTRANGES'];
 		let operaationsArray = (data, num) =>
 			data.map((item) => {
 				let title = item,
