@@ -72,7 +72,7 @@ class MathTypeModal extends Component {
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
         const operaations4 = ["POINTTOLINE", "POINTTOLINEX", "POINTTOLINEY", "POINTTOLINEZ"];
-        const operaations5 = ["POINTTOPOINT", "POINTTOPLANE", "DEVRANGE", "AXISDISTANCE"];
+        const operaations5 = ["POINTTOPOINT", "POINTTOPLANE", "DEVRANGE", "STRICTRANGE","AXISDISTANCE"];
         let operaationsArray = (data,num) => data.map((item) => {
             let title = item,btnStyle = operationBtn;
             if(num == 3){
