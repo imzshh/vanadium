@@ -60,6 +60,7 @@ class CpPpPage extends Component {
         const { parts, setError, getModelDetailRequest } = this.props;
         const model = parts && partId && parts.getById(partId);
         let regions;
+        console.log("props",this.props);
         if(model){
             regions = model.get('regions');
             if(!regions){

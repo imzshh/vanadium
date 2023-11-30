@@ -230,7 +230,7 @@ class ReportHeaderToolControl extends Component {
                 if(pageNum){
                     pages.splice(pageNum,0,...addPages)
                     tpl.pages = pages;
-                }else{
+                }else{     
                     tpl.pages = currentPages;
                 }
             }

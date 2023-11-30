@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as webtop from '../utilities/webtopUtility';
 
+import RegionSelectCard from  '../components/RegionSelectCard';
 import CiiChart from '../components/CiiChart';
 import LoadingControl from 'LoadingControl';
 import ParetoChart from '../components/ParetoChart';
@@ -48,15 +49,29 @@ class CIIPage extends Component {
             displayLine: null,
             targetLineValue: targetLineValue || 3,
             isLoading : false,
-            paretoItemsIsLoading: false
+            paretoItemsIsLoading: false,
+            selectedRegionId: null
         };
     }
 
     render() {
-        const { lang, appState, displayLine } = this.props;
+        const {parts, lang, appState, displayLine,getModelDetailRequest } = this.props;
         const { partId } = this.props.params;
         const userSettings = appState.userSettings;
-        const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading } = this.state;
+        const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading,selectedRegionId } = this.state;
+        const model = parts && partId && parts.getById(partId);
+
+        console.log("model",this.props,model);
+        let regions;
+        if(model){
+            regions = model.get('regions');
+            if(!regions){
+                getModelDetailRequest({modelId: partId});
+            }
+
+
+            console.log("regions",regions);
+        }
 
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
@@ -115,9 +130,6 @@ class CIIPage extends Component {
 								<RadioButton key="d" value={8}>
 									{lang.monthly}
 								</RadioButton>
-								<RadioButton key="e" value={9}>
-									{lang.region}
-								</RadioButton>
 							</RadioGroup>
 						</div>
 					</Card>
@@ -141,6 +153,7 @@ class CIIPage extends Component {
 							</FormItem>
 						</Form>
 					</Card>
+                    <RegionSelectCard regions={regions} selectedRegionId={selectedRegionId} onChange={this.handleSelectedRegionIdChange.bind(this)} />
 					<div className="v-query-btn">
 						<Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>
 							{lang.query}
@@ -178,6 +191,12 @@ class CIIPage extends Component {
 		);
 	}
 
+    handleSelectedRegionIdChange(value) {
+        this.setState({
+            selectedRegionId: value
+        })
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
         this.handleQueryCii();
@@ -196,7 +215,7 @@ class CIIPage extends Component {
 
     getClickedStatisticBeginTime(data) {
         const {partId} = this.props.params;
-        const {period, paretoItemsIsLoading} = this.state;
+        const {period, paretoItemsIsLoading,selectedRegionId} = this.state;
         if(paretoItemsIsLoading){
             return;
         }
@@ -205,6 +224,9 @@ class CIIPage extends Component {
             statisticPeriodType: period,
             beginTime: data.name
         };
+        if(selectedRegionId){
+            options.regionId = selectedRegionId
+        }
         this.setState({
             paretoItemsIsLoading: true
         },() => {
@@ -237,13 +259,16 @@ class CIIPage extends Component {
     }
 
     handleQueryCii() {
-        const {period, measuredAtFrom, measuredAtTo, targetLineValue} = this.state;
+        const {period, measuredAtFrom, measuredAtTo, targetLineValue,selectedRegionId} = this.state;
         let data = {
             period: period,
             measuredAtFrom: measuredAtFrom,
             measuredAtTo: measuredAtTo,
-            targetLineValue: targetLineValue
+            targetLineValue: targetLineValue,
         };
+        if(selectedRegionId){
+            data.regionId = selectedRegionId
+        }
         webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
         this.handleQueryCiiData();
     }
@@ -253,6 +278,7 @@ class CIIPage extends Component {
             return false;
         }
         const options = this._handleQuery();
+        console.log("options",options);
         if(!options){
             return;
         }
@@ -303,17 +329,21 @@ class CIIPage extends Component {
     _handleQuery() {
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {period, measuredAtFrom, measuredAtTo} = this.state;
+        const {period, measuredAtFrom, measuredAtTo,selectedRegionId} = this.state;
         if(!measuredAtFrom || !measuredAtFrom){
             message.error(lang.inputTimeFirst);
             return null;
         }
-        return {
+        let data = {
             statisticPeriodType: period,
             modelId: partId,
             timeFrom: measuredAtFrom,
             timeTo: measuredAtTo
         };
+        if(selectedRegionId){
+            data.regionId = selectedRegionId
+        }
+        return  data
     }
 }
 
@@ -322,6 +352,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
+        "parts"
     ],
     actionProps: [
         'setError'

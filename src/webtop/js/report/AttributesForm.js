@@ -8,7 +8,7 @@ import * as typeUtility from '../utilities/typeUtility';
 import {Icon,Modal,Button,Form} from 'antd';
 const FormItem = Form.Item;
 const confirm = Modal.confirm;
-
+  
 import AddFormItemModal from './AddFormItemModal';
 import AttributesFormItem from './AttributesFormItem';
 import GroupControl from './GroupControl';
