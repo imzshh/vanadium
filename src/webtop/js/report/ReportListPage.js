@@ -74,9 +74,11 @@ class ReportListPage extends Component {
 												{webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'delete') ? (
 													<div className="v-template-btn-menu-item">
 														<Tooltip placement="top" title={lang.deleteReport}>
-															<span onClick={() => {
-																this.handleDeleteCurrentReportTpl(item)
-															}}>
+															<span
+																onClick={() => {
+																	this.handleDeleteCurrentReportTpl(item);
+																}}
+															>
 																<FontAwesome type="trash-o" />
 															</span>
 														</Tooltip>
@@ -86,7 +88,7 @@ class ReportListPage extends Component {
 												(appState.currentUser && appState.currentUser.id == item.get('checkoutById')) ? (
 													<div className="v-template-btn-menu-item">
 														<Tooltip placement="top" title={lang.editReport}>
-															<Link onClick={() => this.handleEditReportTemplateClick(item,appState)} to={editReportUrl} target="_blank">
+															<Link onClick={() => this.handleEditReportTemplateClick(item, appState)} to={editReportUrl} target="_blank">
 																<FontAwesome type="edit" />
 															</Link>
 														</Tooltip>
@@ -126,20 +128,25 @@ class ReportListPage extends Component {
 														</Tooltip>
 													</div>
 												) : null}
-												{(webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'modify') && item.get('checkoutById')) &&
-												 	(appState.currentUser && appState.currentUser.id !== item.get('checkoutById')) && isAdmin && (
-													<div className="v-template-btn-menu-item"> <span style={{fontSize: '12px',color: '#999',padding: '0 20px'}}>该报告已被 {item.get('checkOutName')} 签出 
-													 </span>
-													 <Tooltip placement="top" title={'强制签入'}>
-															<span onClick={() => this.handleCheckinReportTemplateClickForce(item)}>
-																<FontAwesome type="check-circle-o" />
-															</span>
-														</Tooltip>
-													 </div>
-												) }
+												{webtopUtility.hasRightToPerformPlantAction(appState, plants, part, 'report', 'modify') &&
+													item.get('checkoutById') &&
+													appState.currentUser &&
+													appState.currentUser.id !== item.get('checkoutById') &&
+													isAdmin && (
+														<div className="v-template-btn-menu-item">
+															{' '}
+															<span style={{ fontSize: '12px', color: '#999', padding: '0 20px' }}>该报告已被 {item.get('checkOutName')} 签出</span>
+															<Tooltip placement="top" title={'强制签入'}>
+																<span onClick={() => this.handleCheckinReportTemplateClickForce(item)}>
+																	<FontAwesome type="check-circle-o" />
+																</span>
+															</Tooltip>
+														</div>
+													)}
 											</div>
 											<Link to={viewReportUrl} target="_blank" className="v-template-menu-link">
 												{item.get('name')}
+												{item.get('checkoutById') && item.get('checkOutName') ? `（签出人：${item.get('checkOutName')}）` : ''}
 											</Link>
 										</div>
 									);
@@ -268,27 +275,31 @@ class ReportListPage extends Component {
 
 	handleCheckinReportTemplateClickForce(report) {
 		const { setError } = this.props;
-		reportApi.checkinReportById(report.get('id')).then(() => {
-			reportApi.checkOutReportPeople(report.get('id'),{
-				reportId: report.get('id'),
-				checkOutName: null
-			}).then(res => {
-				this.getReportTemplates();
+		reportApi
+			.checkinReportById(report.get('id'))
+			.then(() => {
+				reportApi
+					.checkOutReportPeople(report.get('id'), {
+						reportId: report.get('id'),
+						checkOutName: null,
+					})
+					.then((res) => {
+						this.getReportTemplates();
+					});
 			})
-		}).catch(e => {
-			setError(e);
-		})
+			.catch((e) => {
+				setError(e);
+			});
 	}
 
-	handleEditReportTemplateClick(report,appState) {
+	handleEditReportTemplateClick(report, appState) {
 		reportApi.checkoutReportById(report.get('id')).then(() => {
 			this.getReportTemplates();
-			reportApi.checkOutReportPeople(report.get('id'),{
+			reportApi.checkOutReportPeople(report.get('id'), {
 				reportId: report.get('id'),
-				checkOutName: appState.currentUser.name
-			})
+				checkOutName: appState.currentUser.name,
+			});
 		});
-		
 	}
 
 	handleSettingCurrentReportTplArchiveType(item) {
