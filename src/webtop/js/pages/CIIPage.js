@@ -144,7 +144,13 @@ class CIIPage extends Component {
 					</Card>
 					<Card title={lang.region}>
 						<FormItem label={lang.region} {...formItemLayout}>
-							<Select placeholder="请选择区域" style={{ width: '100%' }} value={regionId || undefined} onChange={this.handleRegionChanged.bind(this)}>
+							<Select
+								allowClear
+								placeholder="请选择区域"
+								style={{ width: '100%' }}
+								value={regionId || undefined}
+								onChange={this.handleRegionChanged.bind(this)}
+							>
 								{regions &&
 									regions.map((region) => (
 										<Select.Option key={region.get('id')} value={region.get('id')}>
@@ -199,15 +205,14 @@ class CIIPage extends Component {
 	componentDidUpdate(nextProps, nextState) {
 		const { partId } = this.props.params;
 		if (nextProps.params.partId != partId) {
-			this.setState({
-				regionId: null,
-			});
-
-			this.handleQueryCiiData();
-		}
-
-		if (nextState.regionId != this.state.regionId) {
-			this.handleQueryCiiData();
+			this.setState(
+				{
+					regionId: null,
+				},
+				() => {
+					this.handleQueryCiiData();
+				},
+			);
 		}
 	}
 
