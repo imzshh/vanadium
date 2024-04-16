@@ -10,7 +10,7 @@ import CiiChart from '../components/CiiChart';
 import LoadingControl from 'LoadingControl';
 import ParetoChart from '../components/ParetoChart';
 import moment from 'moment';
-import { Form, Card, DatePicker, Button, InputNumber, Radio, message } from 'antd';
+import { Form, Card, DatePicker, Button, InputNumber, Radio, message, Select } from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
@@ -42,6 +42,7 @@ class CIIPage extends Component {
 			measuredAtFrom: measuredAtFrom,
 			measuredAtTo: measuredAtTo,
 			period: period || 1,
+			regionId: null,
 			ciiStatistics: null,
 			paretoItems: null,
 			displayLine: null,
@@ -52,10 +53,13 @@ class CIIPage extends Component {
 	}
 
 	render() {
-		const { lang, appState, displayLine } = this.props;
+		const { lang, appState, displayLine, parts } = this.props;
 		const { partId } = this.props.params;
 		const userSettings = appState.userSettings;
-		const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading } = this.state;
+		const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading, regionId } = this.state;
+
+		const part = parts && partId && parts.getById(partId);
+		const regions = part ? part.get('regions') : [];
 
 		let paretoSetting = {
 			sigmaLine: getUserSettingValue(userSettings, 'sigmaLine', 0.2),
@@ -115,9 +119,6 @@ class CIIPage extends Component {
 								<RadioButton key="d" value={8}>
 									{lang.monthly}
 								</RadioButton>
-								<RadioButton key="e" value={9}>
-									{lang.region}
-								</RadioButton>
 							</RadioGroup>
 						</div>
 					</Card>
@@ -140,6 +141,18 @@ class CIIPage extends Component {
 								/>
 							</FormItem>
 						</Form>
+					</Card>
+					<Card title={lang.region}>
+						<FormItem label={lang.region} {...formItemLayout}>
+							<Select placeholder="请选择区域" style={{ width: '100%' }} value={regionId || undefined} onChange={this.handleRegionChanged.bind(this)}>
+								{regions &&
+									regions.map((region) => (
+										<Select.Option key={region.get('id')} value={region.get('id')}>
+											{region.get('name')}
+										</Select.Option>
+									))}
+							</Select>
+						</FormItem>
 					</Card>
 					<div className="v-query-btn">
 						<Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}>
@@ -186,6 +199,14 @@ class CIIPage extends Component {
 	componentDidUpdate(nextProps, nextState) {
 		const { partId } = this.props.params;
 		if (nextProps.params.partId != partId) {
+			this.setState({
+				regionId: null,
+			});
+
+			this.handleQueryCiiData();
+		}
+
+		if (nextState.regionId != this.state.regionId) {
 			this.handleQueryCiiData();
 		}
 	}
@@ -224,6 +245,12 @@ class CIIPage extends Component {
 	handleRadioChanged(e) {
 		this.setState({
 			period: e.target.value,
+		});
+	}
+
+	handleRegionChanged(v) {
+		this.setState({
+			regionId: v,
 		});
 	}
 
@@ -315,14 +342,16 @@ class CIIPage extends Component {
 	_handleQuery() {
 		const { lang } = this.props;
 		const { partId } = this.props.params;
-		const { period, measuredAtFrom, measuredAtTo } = this.state;
+		const { period, regionId, measuredAtFrom, measuredAtTo } = this.state;
 		if (!measuredAtFrom || !measuredAtFrom) {
 			message.error(lang.inputTimeFirst);
 			return null;
 		}
+
 		return {
 			statisticPeriodType: period,
 			modelId: partId,
+			regionId,
 			timeFrom: measuredAtFrom,
 			timeTo: measuredAtTo,
 		};
@@ -331,6 +360,6 @@ class CIIPage extends Component {
 
 export default reduxUtility.connectComponent({
 	component: CIIPage,
-	stateProps: ['appState', 'lang'],
+	stateProps: ['appState', 'lang', 'parts'],
 	actionProps: ['setError'],
 });
