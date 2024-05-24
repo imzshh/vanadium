@@ -14,6 +14,7 @@ import { Select, Input, Button, TreeSelect, message } from 'antd';
 const Option = Select.Option;
 
 import * as reportApi from '../apis/reportApi';
+import { merge } from 'lodash';
 
 class SelectOtherReportPageModal extends Component {
 	constructor(props) {
@@ -22,14 +23,16 @@ class SelectOtherReportPageModal extends Component {
 			allReports: {},
 			selectedReportPages: null,
 			reportValue: undefined,
+			positionValue: undefined,
 			partValue: undefined,
 			masterValue: undefined,
 		};
 	}
 
 	render() {
-		const { lang, visible, pageType } = this.props;
-		const { partValue, allReports = {}, reportValue, selectedReportPages, masterValue } = this.state;
+		const { lang, visible, pageType, mastPagesList, currentPageInfo } = this.props;
+
+		const { partValue, allReports = {}, reportValue, positionValue, selectedReportPages, masterValue, reportInfo } = this.state;
 		const partKeys = (partValue && partValue.split('_')) || [];
 		let reportsInPart = [];
 		if (partKeys[0] == 'part' && partKeys[1]) {
@@ -39,39 +42,43 @@ class SelectOtherReportPageModal extends Component {
 		const partDataSources = this.parseParts();
 
 		let reportPages = [];
-		let mastPages = [];
-		if (reportValue && reportsInPart) {
-			const report = reportsInPart.find((item) => item.id == reportValue);
-			let detail = (report && report.detail) || {};
-			if (report && typeUtility.isString(detail)) {
-				detail = jsonUtility.parse(detail);
-			}
-			mastPages = detail.mastPages || [];
+		if (reportValue && reportsInPart && reportInfo) {
 			if (pageType == 'mastPage') {
-				reportPages = detail.mastPages || [];
+				reportPages = reportInfo.detail.mastPages || [];
 			} else {
-				reportPages = detail.pages || [];
+				reportPages = reportInfo.detail.pages || [];
 			}
 		}
 
 		const footerDOM = (
 			<div>
 				{pageType != 'mastPage' && (
-					<span style={{ float: 'left' }}>
-						<Select placeholder={lang.selectMasterPage} style={{ width: 200 }} value={masterValue} onChange={this.handleSelectMaster.bind(this)}>
-							{mastPages &&
-								mastPages.map((item, index) => {
-									const { id, attributes } = item;
-									const attribute = attributes && attributes.find((attr) => attr.name == 'mastPageName');
-									const title = attribute.value || lang.defineMastPageName(index + 1);
-									return (
-										<Option key={id} value={id}>
-											{title}
-										</Option>
-									);
-								})}
-						</Select>
-					</span>
+					<div>
+						<span style={{ float: 'left', marginRight: 10 }}>
+							<Select placeholder={lang.selectMasterPage} style={{ width: 200 }} value={masterValue} onChange={this.handleSelectMaster.bind(this)}>
+								{mastPagesList &&
+									mastPagesList.map((item, index) => {
+										const { id, attributes } = item;
+										const title = attributes.mastPageName.value || lang.defineMastPageName(index + 1);
+										return (
+											<Option key={id} value={id}>
+												{title}
+											</Option>
+										);
+									})}
+							</Select>
+						</span>
+						<span style={{ float: 'left' }}>
+							<Select value={positionValue} placeholder={lang.selectPosistion} onChange={this.handleSelectPosition.bind(this)} style={{ width: 120 }}>
+								<Option value={'current'} key={'1'}>
+									{lang.afterCurrentReportPage}
+								</Option>
+								<Option value={'all'} key={'2'}>
+									{lang.afterAllReportPages}
+								</Option>
+							</Select>
+						</span>
+					</div>
 				)}
 				<Button onClick={this.handleCancelSelectedPage.bind(this)}>{lang.cancel}</Button>
 				<Button type="primary" onClick={this.handleConfirmSelectedPage.bind(this)}>
@@ -117,11 +124,11 @@ class SelectOtherReportPageModal extends Component {
 							const { attributes, id } = page || {};
 							let title = '';
 							if (pageType == 'mastPage') {
-								const attribute = attributes && attributes.find((attr) => attr.name == 'mastPageName');
-								title = attribute.value || lang.defineMastPageName(index + 1);
+								const mastAttribute = attributes && attributes.length > 0 && attributes.find((attr) => attr.name == 'mastPageName');
+								title = mastAttribute.value || lang.defineMastPageName(index + 1);
 							} else {
-								const mastAttribute = attributes && attributes.find((attr) => attr.name == 'pageName');
-								title = mastAttribute.value || lang.definePageName(index + 1);
+								const attribute = attributes && attributes.find((attr) => attr.name == 'pageName');
+								title = attribute.value || lang.defineMastPageName(index + 1);
 							}
 
 							let fontAwesomeType = 'square-o';
@@ -177,6 +184,13 @@ class SelectOtherReportPageModal extends Component {
 		this.setState({
 			reportValue: value,
 		});
+		this.getReportTemplateData(value);
+	}
+
+	handleSelectPosition(value) {
+		this.setState({
+			positionValue: value,
+		});
 	}
 
 	handleSelectReportPage(page) {
@@ -194,18 +208,53 @@ class SelectOtherReportPageModal extends Component {
 	}
 
 	handleConfirmSelectedPage() {
-		const { onConfirm } = this.props;
-		const { partValue, allReports = {}, reportValue, selectedReportPages } = this.state;
+		const { onConfirm, pagesList, pageIndex, mastPagesList, pageType } = this.props;
+		const { partValue, allReports = {}, reportValue, positionValue, reportInfo, masterValue, selectedReportPages } = this.state;
+
 		const partKeys = (partValue && partValue.split('_')) || [];
+
 		let selectedInfo = {};
+		let position = '';
 		if (partKeys[0] == 'part' && partKeys[1]) {
 			const reportsInPart = allReports[partKeys[1]] || [];
-			if (reportValue && reportsInPart) {
-				const report = reportsInPart.find((item) => item.id == reportValue);
-				report.detail && (selectedInfo = this.adjustReportTemplates(report.detail));
+			if (reportValue && reportsInPart && reportInfo) {
+				const { attributes, dataSources, pages, mastPages } = reportInfo.detail;
+				if (pageType == 'mastPage') {
+					const filterSelectPages = selectedReportPages
+						.map((it) => {
+							return mastPages.find((item) => item.id == it);
+						})
+						.filter((it) => it);
+
+					const report = {
+						attributes: attributes,
+						dataSources: dataSources,
+						mastPages: filterSelectPages,
+					};
+					report && (selectedInfo = this.adjustReportTemplates(report));
+				} else {
+					const masterPage = mastPagesList.find((item) => item.id == masterValue);
+					const attributesValue = this.getAttrbutesMater(pages, masterPage);
+					const report = {
+						attributes: attributes,
+						dataSources: dataSources,
+						pages: attributesValue,
+					};
+					report && (selectedInfo = this.adjustReportTemplates(report));
+				}
 			}
 		}
-		onConfirm && onConfirm(selectedInfo.selectedPages || [], selectedInfo.selectedMastPages || []);
+		switch (positionValue) {
+			case 'current':
+				position = pageIndex;
+				break;
+			case 'all':
+				position = pagesList.length - 1;
+			default:
+				break;
+		}
+
+		onConfirm && onConfirm(selectedInfo.selectedPages || [], selectedInfo.selectedMastPages || [], position);
 	}
 
 	handleCancelSelectedPage() {
@@ -217,6 +266,7 @@ class SelectOtherReportPageModal extends Component {
 		if (detail && typeUtility.isString(detail)) {
 			detail = jsonUtility.parse(detail);
 		}
+
 		const { lang, pageType } = this.props;
 		const { selectedReportPages = [], masterValue } = this.state;
 		const mastPageConfig = getMastPageInitConfig(lang);
@@ -232,7 +282,9 @@ class SelectOtherReportPageModal extends Component {
 		});
 
 		const reportTpl = objectUtility.parseReportTemplateData(detail, mastPageAttributes, pageAttributes);
-		const { mastPages, pages } = reportTpl || {};
+
+		const { pages, mastPages } = reportTpl || {};
+
 		let selectedPages = [];
 		let selectedMastPages = [];
 		if (pageType == 'mastPage') {
@@ -244,26 +296,56 @@ class SelectOtherReportPageModal extends Component {
 				});
 		} else {
 			if (masterValue) {
-				const mastPage = mastPages && mastPages.find((page) => page.id == masterValue);
-				mastPage && selectedMastPages.push(Object.assign({}, mastPage, { id: uuid.v1() }));
+				pages &&
+					pages.forEach((page) => {
+						if (selectedReportPages && selectedReportPages.indexOf(page.id) != -1) {
+							selectedPages.push(Object.assign({}, page, { id: uuid.v1() }));
+						}
+					});
+			} else {
+				pages &&
+					pages.forEach((page) => {
+						if (selectedReportPages && selectedReportPages.indexOf(page.id) != -1) {
+							const { attributes = {} } = page || {};
+							attributes.master && (attributes.master.value = '');
+							selectedPages.push(Object.assign({}, page, { id: uuid.v1() }));
+							// const masterValue = attributes.master && attributes.master.value;
+							// if (masterValue) {
+							// 	const masterPage = mastPages && mastPages.find((item) => item.id == masterValue);
+							// 	const selectedMastPage = selectedMastPages.find((item) => item.id == masterValue);
+							// 	!selectedMastPage && masterPage && selectedMastPages.push(masterPage);
+							// }
+						}
+					});
 			}
-			pages &&
-				pages.forEach((page) => {
-					if (selectedReportPages && selectedReportPages.indexOf(page.id) != -1) {
-						const { attributes = {} } = page || {};
-						attributes.master && (attributes.master.value = '');
-						selectedPages.push(Object.assign({}, page, { id: uuid.v1() }));
-						// const masterValue = attributes.master && attributes.master.value;
-						// if(masterValue){
-						//     const masterPage = mastPages && mastPages.find(item => item.id == masterValue);
-						//     const selectedMastPage = selectedMastPages.find(item => item.id == masterValue);
-						//     !selectedMastPage && masterPage && selectedMastPages.push(masterPage);
-						// }
-					}
-				});
 		}
 
 		return { selectedPages, selectedMastPages };
+	}
+	getAttrbutesMater(pages, masterPage) {
+		const { value } = masterPage.attributes.mastPageName;
+		return pages.map((item) => {
+			const { attributes } = item;
+			const res = attributes.map((i) => {
+				if (i.name === 'master') {
+					i.controlProps.children = [
+						{
+							name: value,
+							value: masterPage.id,
+						},
+					];
+					return merge({}, i, { value: masterPage.id });
+				} else {
+					return i;
+				}
+			});
+
+			return {
+				id: item.id,
+				components: item.components,
+				attributes: res,
+			};
+		});
 	}
 
 	parseParts() {
@@ -338,6 +420,24 @@ class SelectOtherReportPageModal extends Component {
 					currentReports[partId] = body.reports;
 					this.setState({
 						allReports: currentReports,
+					});
+				}
+			})
+			.catch((err) => {
+				if (this.isMountedComponent) {
+					setError && setError(err);
+				}
+			});
+	}
+
+	getReportTemplateData(reportId) {
+		const { setError } = this.props;
+		reportApi
+			.getReportById(reportId)
+			.then(({ response, body }) => {
+				if (this.isMountedComponent) {
+					this.setState({
+						reportInfo: body.report,
 					});
 				}
 			})

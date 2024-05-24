@@ -57,6 +57,9 @@ class ReportListPage extends Component {
 							<Button type="primary" onClick={this.handleAddReportTemplateClick.bind(this)}>
 								{lang.addReport}
 							</Button>
+							<Button type="primary" onClick={this.handleRefreshTable.bind(this)}>
+								{lang.refresh}
+							</Button>
 							<Button onClick={this.handleImportReportTemplateClick.bind(this)}>{lang.importReport}</Button>
 						</div>
 					)}
@@ -234,6 +237,9 @@ class ReportListPage extends Component {
 		this.setState({
 			importReportModal: true,
 		});
+	}
+	handleRefreshTable() {
+		this.getReportTemplates();
 	}
 
 	setUrl(reportId) {
