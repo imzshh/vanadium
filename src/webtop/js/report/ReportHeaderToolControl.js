@@ -24,7 +24,7 @@ class ReportHeaderToolControl extends Component {
 	}
 
 	render() {
-		const { lang, reportTpl, pageIndex, state, parts, plants, appState, pageType, pageComponents } = this.props;
+		const { lang, reportTpl, pageIndex, state, parts, plants, appState, pageType } = this.props;
 		const { partId } = this.props.params;
 		const { reportName, selectReportPageModalVisible } = this.state;
 		const { pages, mastPages } = reportTpl || {};
@@ -173,7 +173,11 @@ class ReportHeaderToolControl extends Component {
 					</Tooltip>
 					<SelectOtherReportPageModal
 						visible={selectReportPageModalVisible}
+						currentPageInfo={currentPageInfo}
+						pagesList={pages}
+						pageIndex={pageIndex}
 						pageType={pageType}
+						mastPagesList={mastPages}
 						onCancel={this.handleCancelSelectReportPageModal.bind(this)}
 						onConfirm={this.handleSelectReportPage.bind(this)}
 					/>
@@ -228,27 +232,30 @@ class ReportHeaderToolControl extends Component {
 		});
 	}
 
-	handleSelectReportPage(addPages, addMastPages) {
+	handleSelectReportPage(addPages, addMastPages, posotion) {
 		this.setState(
 			{
 				selectReportPageModalVisible: false,
 			},
 			() => {
-				const { reportTpl, pageType, lang, pageIndex } = this.props;
+				const { reportTpl, pageIndex } = this.props;
 				const tpl = reportTpl ? objectUtility.deepCloneObject(reportTpl) : {};
 				const { pages, mastPages } = tpl;
 				let id = uuid.v1();
 				let total = 1;
+
 				if (addMastPages && addMastPages.length) {
 					const currentMastPages = [].concat(mastPages, addMastPages);
 					total = currentMastPages && currentMastPages.length;
 					tpl.mastPages = currentMastPages;
 				}
+
 				if (addPages && addPages.length) {
-					const currentPages = [].concat(pages, addPages);
+					const currentPages = pages.slice(0, posotion + 1).concat(addPages, pages.splice(posotion + 1));
 					total = currentPages && currentPages.length;
 					tpl.pages = currentPages;
 				}
+
 				this.handleChangeReport(tpl, pageIndex + 1, { total: total, pageNum: pageIndex + 2 });
 			},
 		);
