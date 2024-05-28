@@ -173,7 +173,6 @@ class ReportHeaderToolControl extends Component {
 					</Tooltip>
 					<SelectOtherReportPageModal
 						visible={selectReportPageModalVisible}
-						currentPageInfo={currentPageInfo}
 						pagesList={pages}
 						pageIndex={pageIndex}
 						pageType={pageType}

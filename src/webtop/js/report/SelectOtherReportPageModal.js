@@ -30,7 +30,7 @@ class SelectOtherReportPageModal extends Component {
 	}
 
 	render() {
-		const { lang, visible, pageType, mastPagesList, currentPageInfo } = this.props;
+		const { lang, visible, pageType, mastPagesList } = this.props;
 
 		const { partValue, allReports = {}, reportValue, positionValue, selectedReportPages, masterValue, reportInfo } = this.state;
 		const partKeys = (partValue && partValue.split('_')) || [];
