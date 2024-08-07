@@ -1,7 +1,7 @@
 var path = require("path");
 var gulp = require("gulp");
 var replace = require('gulp-replace');
-var sass = require("gulp-sass");
+var sass = require('gulp-sass')(require('sass'));
 
 var vanadiumVersion = require('./package.json').version;
 // lib versions
@@ -29,15 +29,10 @@ var destinationRoot = "./build/webtop";
 var vendorsRoot = "./vendors";
 
 
-gulp.task("default", [
-    "sass",
-    "images"
-]);
-
 
 gulp.task("sass", function () {
     return gulp.src(sourceRoot + '/webtop/scss/*.scss')
-        .pipe(sass.sync().on('error', sass.logError))
+        .pipe(sass().on('error', sass.logError))
         .pipe(gulp.dest(destinationRoot + '/lib/vanadium-' + versions.vanadium + '/css'));
 });
 
@@ -48,7 +43,7 @@ gulp.task("images", function () {
 });
 
 
-gulp.task("sass:watch", ["sass"], function () {
+gulp.task("sass-watch", function () {
     return gulp.watch(sourceRoot + '/webtop/scss/**/*.scss', ['sass']);
 });
 
@@ -89,8 +84,7 @@ gulp.task("vendors-font-awesome-fonts", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome + '/fonts'));
 });
 
-gulp.task("vendors-font-awesome", ["vendors-font-awesome-css", "vendors-font-awesome-fonts"], function () {
-});
+gulp.task("vendors-font-awesome", gulp.parallel("vendors-font-awesome-css", "vendors-font-awesome-fonts"));
 
 gulp.task("vendors-history", function () {
     return gulp.src(nodeRoot + '/history/umd/*.*')
@@ -142,7 +136,7 @@ gulp.task("vendors-three", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/three-' + versions.three));
 });
 
-gulp.task("vendors", [
+gulp.task("vendors", gulp.parallel(
     "vendors-antd",
     "vendors-babel-polyfill",
     "vendors-echarts",
@@ -157,15 +151,19 @@ gulp.task("vendors", [
     "vendors-redux",
     "vendors-systemjs",
     "vendors-three",
-], function () {
-});
+));
 
 
-gulp.task("server", ["html", "sass:watch", "images", "vendors"], function () {
+gulp.task("default", gulp.series(
+    "sass",
+    "images"
+));
+
+gulp.task("dev-server", function () {
     require('./dev-server');
 });
 
 
-gulp.task("pack", ["html", "sass", "images", "vendors"], function () {
+gulp.task("server", gulp.series("html", "sass", "images", "vendors", "dev-server"));
 
-});
+gulp.task("pack", gulp.series("html", "sass", "images", "vendors"));
