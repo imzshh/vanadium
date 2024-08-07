@@ -37,6 +37,7 @@ function doApiRequest(options) {
     var method = options.method;
     var requestOptions = {
         url: options.url,
+        params: options.params,
         data: options.data || {}
     };
     const params = getParams();
@@ -87,6 +88,7 @@ function apiOptionToRequestOption(method, options) {
     return {
         method: method,
         url: webtopUtility.apiPath + options.endPoint,
+        params: options.params,
         data: options.body
     };
 }

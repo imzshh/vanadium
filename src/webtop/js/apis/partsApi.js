@@ -3,9 +3,10 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-export function listParts() {
+export function listParts(options) {
     var requestOptions = {
-        endPoint: `/catalogs/part`
+        endPoint: `/catalogs/part`,
+        params: options
     };
     return apiUtility.get(requestOptions);
 }

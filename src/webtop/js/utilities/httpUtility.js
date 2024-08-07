@@ -126,6 +126,15 @@ function doRequest(options, resolve, reject) {
         options.headers['Cache-Control'] = 'no-cache';
     }
 
+    if (options.params) {
+        var queryString = objectUtility.serializeToFormUrlencoded(options.params);
+        if (url.indexOf('?') === -1) {
+            url += '?' + queryString;
+        } else {
+            url += '&' + queryString;
+        }
+    }
+
     if (requestMethod === 'GET' && options.data) {
         var queryString = objectUtility.serializeToFormUrlencoded(options.data);
         if (url.indexOf('?') === -1) {

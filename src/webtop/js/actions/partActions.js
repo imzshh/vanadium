@@ -5,7 +5,9 @@ import * as partsApi from '../apis/partsApi';
 
 export function listPartsRequest(callback) {
     return dispatch => {
-        partsApi.listParts().then(({response, body}) => {
+        partsApi.listParts({
+            excludePartRegions: true,
+        }).then(({response, body}) => {
             dispatch({
                 type: 'listPartCatalogSuccess',
                 partCatalog: body
