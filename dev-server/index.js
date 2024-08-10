@@ -30,7 +30,7 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     // This is useful if you want to get rid of 'http://localhost:8080/' in script[src],
     // and has many other use cases (see https://github.com/webpack/webpack-dev-server/pull/127 ).
     proxy: {
-        "*": 'http://localhost:' + (port + 1)
+        "*": 'http://127.0.0.1:' + (port + 1)
     },
 
     // webpack-dev-middleware options
