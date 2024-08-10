@@ -114,7 +114,7 @@ class ReportListPage extends Component {
 														</a>
 													</Tooltip>
 												</div>
-												{item.get('checkoutById') && appState.currentUser && appState.currentUser.id == item.get('checkoutById') ? (
+												{item.get('checkoutById') && appState.currentUser && appState.currentUser.id !== item.get('checkoutById') ? (
 													<div className="v-template-btn-menu-item">
 														<Tooltip placement="top" title={lang.checkinReport}>
 															<span onClick={() => this.handleCheckinReportTemplateClick(item)}>

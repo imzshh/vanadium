@@ -47,33 +47,6 @@ class ProductQualityTable extends Component {
 		);
 	}
 
-    render(){
-        const {style} = this.props;
-        let tableData = this.getDimensionData();
-        let columns = [],dataSource = [];
-        if(tableData){
-            columns = tableData.columns;
-            dataSource = tableData.dataSource;
-        }
-        const xValue = columns.length > 15 ? 1380 + 140*(columns.length - 15) : 1380,yValue = style && style.height ? style.height : 300;
-        let tableParams = {
-            columns: columns,
-            dataSource: dataSource,
-            scroll: {x:xValue}
-        };
-        if(dataSource && dataSource.length){
-            tableParams = {
-                columns: columns,
-                dataSource: dataSource,
-                scroll: {x:xValue,y:yValue},
-                bodyStyle: {height: yValue}
-            };
-        }
-        return (
-            <Table {...tableParams} size='middle' pagination={false}/>
-        )
-    }
-
     shouldComponentUpdate(nextProps,nextState){
         return this.props.data != nextProps.data;
     }
