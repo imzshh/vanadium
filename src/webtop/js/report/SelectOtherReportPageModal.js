@@ -70,11 +70,16 @@ class SelectOtherReportPageModal extends Component {
                     </Select>
                 </span>
             }
+           
+            
             <Button onClick={this.handleCancelSelectedPage.bind(this)}>
                 {lang.cancel}
             </Button>
-            <Button type="primary" onClick={this.handleConfirmSelectedPage.bind(this)}>
-                {lang.confirm}
+            <Button type="primary" onClick={this.handleConfirmSelectedPage.bind(this,true)}>
+                添加到当前页
+            </Button>
+            <Button type="primary" onClick={this.handleConfirmSelectedPage.bind(this,false)}>
+                添加到尾页
             </Button>
         </div>
      
@@ -173,8 +178,9 @@ class SelectOtherReportPageModal extends Component {
         });
     }
 
-    handleConfirmSelectedPage(){
-        const { onConfirm } = this.props;
+    handleConfirmSelectedPage(isCurrent){
+        console.log("isCurrent",isCurrent);
+        const { onConfirm ,pageNum} = this.props;
         const { partValue, allReports={}, reportValue, selectedReportPages } = this.state;
         const partKeys = partValue && partValue.split('_') || [];
         let selectedInfo = {};
@@ -185,7 +191,7 @@ class SelectOtherReportPageModal extends Component {
                 report.detail && (selectedInfo = this.adjustReportTemplates(report.detail));
             }
         }
-        onConfirm && onConfirm(selectedInfo.selectedPages || [],selectedInfo.selectedMastPages || []);
+        onConfirm && onConfirm(selectedInfo.selectedPages || [],selectedInfo.selectedMastPages || [],isCurrent?pageNum:undefined);
     }
 
     handleCancelSelectedPage(){

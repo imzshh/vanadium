@@ -148,7 +148,7 @@ class ReportHeaderToolControl extends Component {
                     <Tooltip placement="top" title={lang.importReportPage}>
                         <span><FontAwesome type="paste"/></span>
                     </Tooltip>
-                    <SelectOtherReportPageModal visible={selectReportPageModalVisible} pageType={pageType}
+                    <SelectOtherReportPageModal pageNum={pageNum} visible={selectReportPageModalVisible} pageType={pageType}
                                 onCancel={this.handleCancelSelectReportPageModal.bind(this)} 
                                 onConfirm={this.handleSelectReportPage.bind(this)}/>
                 </li>
@@ -209,7 +209,7 @@ class ReportHeaderToolControl extends Component {
         });
     }
 
-    handleSelectReportPage(addPages,addMastPages){
+    handleSelectReportPage(addPages,addMastPages,pageNum){
         this.setState({
             selectReportPageModalVisible: false
         },() => {
@@ -224,9 +224,15 @@ class ReportHeaderToolControl extends Component {
                 tpl.mastPages = currentMastPages;
             }
             if(addPages && addPages.length){
+                console.log("pages",pages,addPages);
                 const currentPages = [].concat(pages,addPages);
                 total = currentPages && currentPages.length;
-                tpl.pages = currentPages;
+                if(pageNum){
+                    pages.splice(pageNum,0,...addPages)
+                    tpl.pages = pages;
+                }else{
+                    tpl.pages = currentPages;
+                }
             }
             this.handleChangeReport(tpl,pageIndex+1,{total:total,pageNum:pageIndex+2});
         });
