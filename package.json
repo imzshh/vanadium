@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "gulp server",
-    "pack": "cross-env BUILD_RELEASE=true NODE_ENV=production webpack && gulp pack"
+    "pack": "cross-env BUILD_RELEASE=true NODE_ENV=production webpack && gulp pack",
+    "fmt:code": "prettier --write ./"
   },
   "author": "",
   "license": "ISC",
@@ -48,6 +49,7 @@
     "http-proxy": "^1.17.0",
     "immutablejs-devtools": "~0.2.0",
     "node-sass": "^8.0.0",
+    "prettier": "^2.8.6",
     "react-hot-loader": "~1.3.0",
     "sass": "^1.62.0",
     "webpack": "~1.13.0",
