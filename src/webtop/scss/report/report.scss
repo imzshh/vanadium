@@ -39,7 +39,6 @@
 
 .v-report-template-item {
   width: 100%;
-  height: 51px;
   box-sizing: border-box;
   border-bottom: 1px solid $border-color;
   .v-template-btn-menu {
@@ -60,10 +59,23 @@
   font-size: 14px;
   cursor: pointer;
   font-weight: 600;
-  color: $dark-color;
+  color: $darker-color;
   &:hover {
       color: $primary-color;
   }
+}
+
+.v-template-menu-item-title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.v-template-menu-item-description {
+  font-weight: normal;
+  color: #00000073;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .v-template-menu-item {

@@ -114,7 +114,7 @@ class ReportListPage extends Component {
 														</a>
 													</Tooltip>
 												</div>
-												{item.get('checkoutById') && appState.currentUser && appState.currentUser.id !== item.get('checkoutById') ? (
+												{item.get('checkoutById') && appState.currentUser && appState.currentUser.id == item.get('checkoutById') ? (
 													<div className="v-template-btn-menu-item">
 														<Tooltip placement="top" title={lang.checkinReport}>
 															<span onClick={() => this.handleCheckinReportTemplateClick(item)}>
@@ -136,7 +136,8 @@ class ReportListPage extends Component {
 												) }
 											</div>
 											<Link to={viewReportUrl} target="_blank" className="v-template-menu-link">
-												{item.get('name')}
+                                                <div className="v-template-menu-item-title">{item.get('name')}</div>
+                                                {item.get('checkoutById') && item.get('checkOutName') ? <div className="v-template-menu-item-description">{`签出人：${item.get('checkOutName')}`}</div> : ''}
 											</Link>
 										</div>
 									);
