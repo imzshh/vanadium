@@ -3,32 +3,32 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-export function listImportFeeds(){
+export function listImportFeeds() {
     var requestOptions = {
-        endPoint: `/importFeeds`
+        endPoint: `/importFeeds`,
     };
     return apiUtility.get(requestOptions);
 }
 
-export function editImportFeeds(options){
+export function editImportFeeds(options) {
     var requestOptions = {
         endPoint: `/importFeeds/${options.importFeedId}`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
-export function addImportFeeds(options){
+export function addImportFeeds(options) {
     var requestOptions = {
         endPoint: `/importFeeds`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
-export function deleteImportFeeds(importFeedId){
+export function deleteImportFeeds(importFeedId) {
     var requestOptions = {
-        endPoint: `/importFeeds/${importFeedId}`
+        endPoint: `/importFeeds/${importFeedId}`,
     };
     return apiUtility.del(requestOptions);
 }

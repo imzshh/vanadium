@@ -13,12 +13,11 @@ export function createReducer(initialState, handlers) {
         }
 
         return handler(state, action);
-    }
+    };
 }
 
 export function createDataTableReducer(initialState, handlers) {
-    if (arguments.length == 1)
-    {
+    if (arguments.length == 1) {
         handlers = initialState;
         initialState = new DataTable();
     }

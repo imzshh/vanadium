@@ -1,10 +1,10 @@
-"use strict";
+'use strict';
 
 var config = require('./config');
 var port = config.port || 8000;
 
-var WebpackDevServer = require("webpack-dev-server");
-var webpack = require("webpack");
+var WebpackDevServer = require('webpack-dev-server');
+var webpack = require('webpack');
 var webpackConfig = require('../webpack.config');
 
 var compiler = webpack(webpackConfig);
@@ -30,7 +30,7 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     // This is useful if you want to get rid of 'http://localhost:8080/' in script[src],
     // and has many other use cases (see https://github.com/webpack/webpack-dev-server/pull/127 ).
     proxy: {
-        "*": 'http://127.0.0.1:' + (port + 1)
+        '*': 'http://127.0.0.1:' + (port + 1),
     },
 
     // webpack-dev-middleware options
@@ -40,16 +40,14 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     filename: webpackConfig.output.filename,
     watchOptions: {
         aggregateTimeout: 300,
-        poll: 1000
+        poll: 1000,
     },
     publicPath: webpackConfig.output.publicPath,
     //headers: { "X-Custom-Header": "yes" },
-    stats: {colors: true}
+    stats: { colors: true },
 });
 
-WebpackDevServer.listen(config.port, '0.0.0.0', function () {
-});
-
+WebpackDevServer.listen(config.port, '0.0.0.0', function () {});
 
 var express = require('express');
 var httpProxy = require('http-proxy');
@@ -61,26 +59,26 @@ app.get('/', function (req, res) {
     res.redirect('/app/');
 });
 
-app.use(express.static(path.join(__dirname, "../")));
+app.use(express.static(path.join(__dirname, '../')));
 
 var proxy = httpProxy.createProxyServer({});
 app.use('/api/v1', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/api/v1', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/api/v1', changeOrigin: true });
 });
 app.use('/download', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/download', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/download', changeOrigin: true });
 });
 app.use('/exportReport', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/Export', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/Export', changeOrigin: true });
 });
 app.use('/upload', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/upload', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/upload', changeOrigin: true });
 });
 app.use('/export', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/export', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/export', changeOrigin: true });
 });
 app.use('/import', function (req, res) {
-    proxy.web(req, res, {target: config.apiEndPoint + '/import', changeOrigin: true});
+    proxy.web(req, res, { target: config.apiEndPoint + '/import', changeOrigin: true });
 });
 
 app.get('/app/index.js', function (req, res) {
@@ -95,17 +93,17 @@ app.get('/app', function (req, res) {
     res.redirect('/app/');
 });
 
-console.log("try to starting server at port " + port);
+console.log('try to starting server at port ' + port);
 var appServer = app.listen(port + 1, '0.0.0.0', function () {
     var address = appServer.address();
     var host = address.address;
     var port = address.port;
-    console.log("Vanadium is listening at http://%s:%s", host, port);
+    console.log('Vanadium is listening at http://%s:%s', host, port);
 });
 
 process.on('uncaughtException', function (err) {
-    console.error("UncaughtException: ", {
+    console.error('UncaughtException: ', {
         message: err.message,
-        stack: err.stack
+        stack: err.stack,
     });
 });

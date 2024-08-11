@@ -6,13 +6,12 @@ import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import { Table, DatePicker, Select, Row, Col } from 'antd';
-import * as outputApi from "../apis/outputApi";
-import * as plantApi from "../apis/plantApi";
+import * as outputApi from '../apis/outputApi';
+import * as plantApi from '../apis/plantApi';
 import moment from 'moment';
 import OutputLogModal from '../components/OutputLogModal';
 
 class OutputTaskManagementPage extends Component {
-
     constructor(props) {
         super(props);
         this.state = {
@@ -20,7 +19,7 @@ class OutputTaskManagementPage extends Component {
             plants: [],
             pagination: {
                 current: 1,
-                pageSize: 10
+                pageSize: 10,
             },
             plantId: -1,
             state: -1,
@@ -34,7 +33,7 @@ class OutputTaskManagementPage extends Component {
     componentWillMount() {
         this.handleListTasks({
             PageNum: this.state.pagination.current,
-            PageSize: this.state.pagination.pageSize
+            PageSize: this.state.pagination.pageSize,
         });
         this.handleListPlants();
     }
@@ -48,10 +47,10 @@ class OutputTaskManagementPage extends Component {
 
         this.handleListTasks({
             PageNum: pager.current,
-            PageSize: pager.pageSize
+            PageSize: pager.pageSize,
         });
         this.handleListPlants();
-    };
+    }
 
     render() {
         const { lang, appState } = this.props;
@@ -79,7 +78,7 @@ class OutputTaskManagementPage extends Component {
                 key: 'scheduleTime',
                 render: (text, record, index) => {
                     return moment(text).format('YYYY-MM-DD HH:mm:ss');
-                }
+                },
             },
             {
                 title: `${lang.timesOfExcute}`,
@@ -106,33 +105,42 @@ class OutputTaskManagementPage extends Component {
                         case 3:
                             return lang.failed;
                     }
-                }
-            }, {
+                },
+            },
+            {
                 title: `${lang.operation}`,
                 key: 'operation',
                 render: (text, record) => (
                     <span>
-                        <a href="javascript:;" onClick={this.handleShowLog.bind([this, record['id']])}>{lang.viewLog}</a>
+                        <a href="javascript:;" onClick={this.handleShowLog.bind([this, record['id']])}>
+                            {lang.viewLog}
+                        </a>
                         &nbsp;&nbsp;
-                        {record['state'] == 3 ?
-                            <a href="javascript:;" onClick={this.handleReExcute.bind([this, record['id']])}>{lang.excuteAgain}</a> : ''}
-
+                        {record['state'] == 3 ? (
+                            <a href="javascript:;" onClick={this.handleReExcute.bind([this, record['id']])}>
+                                {lang.excuteAgain}
+                            </a>
+                        ) : (
+                            ''
+                        )}
                     </span>
                 ),
             },
         ];
 
-        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "ouputTaskManagment", "manage");
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, 'ouputTaskManagment', 'manage');
         if (!hasRight) {
             return <div>No permission.</div>;
         }
 
         return (
             <div>
-                <div style={{ padding: "5px" }}>
-                    <Select defaultValue="-1" style={{ width: 120, float: "left" }} onChange={this.handleTargetSelectChange.bind(this)}>
+                <div style={{ padding: '5px' }}>
+                    <Select defaultValue="-1" style={{ width: 120, float: 'left' }} onChange={this.handleTargetSelectChange.bind(this)}>
                         <Option value="-1">{lang.allPlants}</Option>
-                        {plants.map(d => <Option key={d.id}>{d.name}</Option>)}
+                        {plants.map((d) => (
+                            <Option key={d.id}>{d.name}</Option>
+                        ))}
                     </Select>
                     <Select defaultValue="-1" style={{ width: 120 }} onChange={this.handleStateSelectChange.bind(this)}>
                         <Option value="-1">{lang.allState}</Option>
@@ -152,10 +160,9 @@ class OutputTaskManagementPage extends Component {
                         onChange={this.handleTableChange.bind(this)}
                     />
                 </div>
-                <OutputLogModal visible={this.state.logVisibleModel} taskId={this.state.taskSelectId}
-                    modalRandom={this.state.modalRandom} ></OutputLogModal>
-            </div >
-        )
+                <OutputLogModal visible={this.state.logVisibleModel} taskId={this.state.taskSelectId} modalRandom={this.state.modalRandom}></OutputLogModal>
+            </div>
+        );
     }
 
     handleShowLog() {
@@ -163,8 +170,8 @@ class OutputTaskManagementPage extends Component {
         this[0].setState({
             logVisibleModel: true,
             taskSelectId: this[1],
-            modalRandom: randomValue
-        })
+            modalRandom: randomValue,
+        });
     }
 
     handleReExcute() {
@@ -172,7 +179,7 @@ class OutputTaskManagementPage extends Component {
     }
 
     handleListTasks(options) {
-        outputApi.ListTasks(options).then(data => {
+        outputApi.ListTasks(options).then((data) => {
             let pager = this.state.pagination;
             pager.pageSize = options.PageSize;
             pager.current = options.PageNum;
@@ -186,8 +193,8 @@ class OutputTaskManagementPage extends Component {
     }
 
     handleListPlants() {
-        plantApi.listPlants().then(data => {
-            this.setState({ plants: data.body.plants })
+        plantApi.listPlants().then((data) => {
+            this.setState({ plants: data.body.plants });
         });
     }
 
@@ -202,8 +209,8 @@ class OutputTaskManagementPage extends Component {
         } else if (this.state.lastExecutedAt != '') {
             option.lastExecutedAt = this.state.lastExecutedAt.format('YYYY-MM-DD');
         }
-        console.log(value)
-        console.log(option)
+        console.log(value);
+        console.log(option);
         this.handleListTasks(option);
     }
 
@@ -239,16 +246,11 @@ class OutputTaskManagementPage extends Component {
 }
 
 OutputTaskManagementPage.contextTypes = {
-    router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
     component: OutputTaskManagementPage,
-    stateProps: [
-        'appState',
-        'lang',
-    ],
-    actionProps: [
-        'setError',
-    ]
+    stateProps: ['appState', 'lang'],
+    actionProps: ['setError'],
 });

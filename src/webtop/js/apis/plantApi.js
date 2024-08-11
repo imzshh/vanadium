@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listPlants() {
     var requestOptions = {
-        endPoint: `/plants`
+        endPoint: `/plants`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,7 +13,7 @@ export function listPlants() {
 export function createPlant(options) {
     var requestOptions = {
         endPoint: `/plants`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -21,21 +21,21 @@ export function createPlant(options) {
 export function editPlant(options) {
     var requestOptions = {
         endPoint: `/plants/${options.plantId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deletePlant(plantId) {
     var requestOptions = {
-        endPoint: `/plants/${plantId}`
+        endPoint: `/plants/${plantId}`,
     };
     return apiUtility.del(requestOptions);
 }
 
 export function listPlantUsers(plantId) {
     var requestOptions = {
-        endPoint: `/plants/${plantId}/users`
+        endPoint: `/plants/${plantId}/users`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -43,21 +43,21 @@ export function listPlantUsers(plantId) {
 export function createPlantUser(options) {
     var requestOptions = {
         endPoint: `/plants/${options.plantId}/users`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deletePlantUser(options) {
     var requestOptions = {
-        endPoint: `/plants/${options.plantId}/users/${options.userId}`
+        endPoint: `/plants/${options.plantId}/users/${options.userId}`,
     };
     return apiUtility.del(requestOptions);
 }
 
 export function listPlantQualificationReport() {
     var requestOptions = {
-        endPoint: `/dcas/plantQualificationReport`
+        endPoint: `/dcas/plantQualificationReport`,
     };
     return apiUtility.get(requestOptions);
 }

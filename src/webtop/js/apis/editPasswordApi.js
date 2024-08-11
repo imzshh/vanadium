@@ -3,10 +3,10 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-export function editPwd(options){
+export function editPwd(options) {
     var requestOptions = {
         endPoint: `/changePassword`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }

@@ -1,29 +1,26 @@
 /**
  * Created by jianglei on 2016/4/11.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import QualificationRateReportChart from '../components/QualificationRateReportChart';
-import {
-    Row,
-    Col
-} from 'antd';
+import { Row, Col } from 'antd';
 
 class QualificationRateReportPage extends Component {
     render() {
-        const {currentUser, appState, lang, regionFeatures, qualificationRate} = this.props;
-        const {isTrendSelected,isSpecSelected,isRejectSelected,isOutofRejectSelected,isUndeterminedSelected,showType} = this.state;
+        const { currentUser, appState, lang, regionFeatures, qualificationRate } = this.props;
+        const { isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected, showType } = this.state;
         const chartSet = {
             isTrendSelected,
             isSpecSelected,
             isRejectSelected,
             isOutofRejectSelected,
             isUndeterminedSelected,
-            showType
+            showType,
         };
         let children = [];
         if (regionFeatures) {
-            regionFeatures[1].forEach(code=> {
+            regionFeatures[1].forEach((code) => {
                 children.push(<Option key={code}>{code}</Option>);
             });
         }
@@ -31,11 +28,11 @@ class QualificationRateReportPage extends Component {
             <div>
                 <Row>
                     <Col span="24">
-                        <QualificationRateReportChart chartData={qualificationRate} chartSet={chartSet}/>
+                        <QualificationRateReportChart chartData={qualificationRate} chartSet={chartSet} />
                     </Col>
                 </Row>
             </div>
-        )
+        );
     }
 
     constructor() {
@@ -59,8 +56,8 @@ class QualificationRateReportPage extends Component {
     }
 
     componentWillMount() {
-        const {lang, location} = this.props;
-        const {partId,regionId} = this.props.params;
+        const { lang, location } = this.props;
+        const { partId, regionId } = this.props.params;
         var options = {
             queryType: location.query.queryType,
             limit: location.query.limit,
@@ -85,18 +82,6 @@ class QualificationRateReportPage extends Component {
 
 export default reduxUtility.connectComponent({
     component: QualificationRateReportPage,
-    stateProps: [
-        'appState',
-        'currentUser',
-        'regionFeatures',
-        'error',
-        'lang',
-        'qualificationRate'
-    ],
-    actionProps: [
-        'changeAppState',
-        'clearError',
-        'listRegionFeaturesRequest',
-        'getQualificationRateRequest'
-    ]
+    stateProps: ['appState', 'currentUser', 'regionFeatures', 'error', 'lang', 'qualificationRate'],
+    actionProps: ['changeAppState', 'clearError', 'listRegionFeaturesRequest', 'getQualificationRateRequest'],
 });

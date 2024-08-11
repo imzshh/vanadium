@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listDevices(pointId) {
     var requestOptions = {
-        endPoint: `/points/${pointId}/relatedDevices`
+        endPoint: `/points/${pointId}/relatedDevices`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,14 +13,14 @@ export function listDevices(pointId) {
 export function addDevice(options) {
     var requestOptions = {
         endPoint: `/points/${options.pointId}/relatedDevices`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deleteDevice(options) {
     var requestOptions = {
-        endPoint: `/points/${options.pointId}/relatedDevices/${options.deviceId}`
+        endPoint: `/points/${options.pointId}/relatedDevices/${options.deviceId}`,
     };
     return apiUtility.del(requestOptions);
 }

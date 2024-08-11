@@ -8,7 +8,7 @@ const handlers = {
 
     signoutSuccess() {
         return null;
-    }
+    },
 };
 
 export default handlers;

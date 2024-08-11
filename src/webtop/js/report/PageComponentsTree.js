@@ -1,55 +1,62 @@
 /**
  * Created by benyue.liu on 2017/5/27.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Tree} from 'antd';
+import { Tree } from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class PageComponentsTree extends Component {
-
-    render(){
-        const {selectedKey,options,reportAttributes,lang} = this.props;
+    render() {
+        const { selectedKey, options, reportAttributes, lang } = this.props;
         const reportNodes = [];
         const pageNodes = [];
         const componentNodes = [];
-        const {components,id} = options || {};
-        if(components){
-            components.forEach(component => {
+        const { components, id } = options || {};
+        if (components) {
+            components.forEach((component) => {
                 const componentName = this.getComponentNameByType(component.type);
-                componentNodes.push(<TreeNode key={"_"+component.id} title={componentName} />);
+                componentNodes.push(<TreeNode key={'_' + component.id} title={componentName} />);
             });
         }
-        if(id){
-            pageNodes.push(<TreeNode key="current_page" title={lang.page}>{componentNodes}</TreeNode>);
+        if (id) {
+            pageNodes.push(
+                <TreeNode key="current_page" title={lang.page}>
+                    {componentNodes}
+                </TreeNode>,
+            );
         }
-        if(reportAttributes){
-            reportNodes.push(<TreeNode key="report_one" title={lang.report}>{pageNodes}</TreeNode>);
+        if (reportAttributes) {
+            reportNodes.push(
+                <TreeNode key="report_one" title={lang.report}>
+                    {pageNodes}
+                </TreeNode>,
+            );
         }
         return (
-            <Tree defaultExpandedKeys={['report_one','current_page']} selectedKeys={[selectedKey]}
-                  onSelect={this.handleSelectTreeNode.bind(this)}>
+            <Tree defaultExpandedKeys={['report_one', 'current_page']} selectedKeys={[selectedKey]} onSelect={this.handleSelectTreeNode.bind(this)}>
                 {reportNodes}
             </Tree>
-        )
+        );
     }
 
     handleSelectTreeNode(keys) {
-        const {onSelect,options} = this.props;
-        const {components} = options || {};
+        const { onSelect, options } = this.props;
+        const { components } = options || {};
         let currentComponentIndex = null;
-        components && components.forEach((component,index) => {
-            if(keys[0] == "_"+component.id){
-                currentComponentIndex = index;
-            }
-        });
-        onSelect && onSelect(keys[0],currentComponentIndex);
+        components &&
+            components.forEach((component, index) => {
+                if (keys[0] == '_' + component.id) {
+                    currentComponentIndex = index;
+                }
+            });
+        onSelect && onSelect(keys[0], currentComponentIndex);
     }
 
-    getComponentNameByType(type){
-        const {lang} = this.props;
+    getComponentNameByType(type) {
+        const { lang } = this.props;
         let componentName = '';
-        switch (type){
+        switch (type) {
             case 'boxPlotChart':
                 componentName = lang.boxPlot;
                 break;
@@ -123,10 +130,6 @@ class PageComponentsTree extends Component {
 
 export default reduxUtility.connectComponent({
     component: PageComponentsTree,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-       
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

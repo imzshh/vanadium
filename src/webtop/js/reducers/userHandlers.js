@@ -4,7 +4,7 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listUsersSuccess(state, action){
+    listUsersSuccess(state, action) {
         return new DataTable(action.users);
     },
 
@@ -13,8 +13,8 @@ const handlers = {
     },
 
     getUserSystemPermissionsSuccess(state, action) {
-        console.log('handle getUserSystemPermissionsRequest', action)
-        return DataTable.upsert(state, {id: action.userId, systemPermissions: action.permissions});
+        console.log('handle getUserSystemPermissionsRequest', action);
+        return DataTable.upsert(state, { id: action.userId, systemPermissions: action.permissions });
     },
 };
 export default handlers;

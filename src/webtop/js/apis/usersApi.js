@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listUsers() {
     var requestOptions = {
-        endPoint: `/users`
+        endPoint: `/users`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,7 +13,7 @@ export function listUsers() {
 export function editUser(options) {
     var requestOptions = {
         endPoint: `/users/${options.userId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -21,14 +21,14 @@ export function editUser(options) {
 export function addOneUser(options) {
     var requestOptions = {
         endPoint: `/users`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function delUser(id) {
     var requestOptions = {
-        endPoint: `/users/${id}`
+        endPoint: `/users/${id}`,
     };
     return apiUtility.del(requestOptions);
 }
@@ -36,7 +36,7 @@ export function delUser(id) {
 export function editUserPwd(options) {
     var requestOptions = {
         endPoint: `/users/${options.userId}/resetPassword`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -44,11 +44,9 @@ export function editUserPwd(options) {
 export function setRolesOfUser(options) {
     var requestOptions = {
         endPoint: `/users/${options.userId}/roles`,
-        body: options
+        body: options,
     };
     return apiUtility.put(requestOptions);
 }
 
-export function getUserSystemPermissions(userId) {
-
-}
+export function getUserSystemPermissions(userId) {}

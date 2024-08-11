@@ -10,6 +10,6 @@ const handlers = {
 
     signoutSuccess() {
         return new DataTable();
-    }
+    },
 };
-export  default handlers;
+export default handlers;

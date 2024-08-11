@@ -1,5 +1,5 @@
-@import "../position";
-@import "../components/variables";
+@import '../position';
+@import '../components/variables';
 
 .v-permission-left-nav {
     position: absolute;
@@ -18,7 +18,7 @@
         height: 32px;
         border-bottom: 1px solid $border-color;
         box-sizing: border-box;
-        .ant-input{
+        .ant-input {
             border-radius: 0;
         }
     }

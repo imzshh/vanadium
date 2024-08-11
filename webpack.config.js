@@ -14,10 +14,10 @@ console.log('__DEV__: ', __DEV__);
 
 var definePlugin = new webpack.DefinePlugin({
     'process.env': {
-        NODE_ENV: JSON.stringify(process.env.NODE_ENV)
+        NODE_ENV: JSON.stringify(process.env.NODE_ENV),
     },
     __DEV__: __DEV__,
-    __MOCK_API__: __MOCK_API__
+    __MOCK_API__: __MOCK_API__,
 });
 
 var entry;
@@ -26,13 +26,10 @@ if (__DEV__) {
         //'webpack-dev-server/client?http://localhost:8080',
         //'webpack/hot/only-dev-server',
         'matchmedia-polyfill',
-        'app.js'
+        'app.js',
     ];
 } else {
-    entry = [
-        'matchmedia-polyfill',
-        'app.js'
-    ];
+    entry = ['matchmedia-polyfill', 'app.js'];
 }
 
 var sourceMapFilename = '[file].map';
@@ -54,22 +51,21 @@ var externals = {
     three: 'three',
 };
 
-var plugins = [
-    definePlugin
-];
+var plugins = [definePlugin];
 if (__DEV__) {
     //plugins.push(new webpack.HotModuleReplacementPlugin());
 } else {
-    plugins.push(new webpack.optimize.UglifyJsPlugin({
-        compress: {
-            warnings: false
-        },
-        mangle: {
-            except: []
-        }
-    }));
+    plugins.push(
+        new webpack.optimize.UglifyJsPlugin({
+            compress: {
+                warnings: false,
+            },
+            mangle: {
+                except: [],
+            },
+        }),
+    );
 }
-
 
 var jsxLoaders = [];
 if (__DEV__) {
@@ -79,7 +75,6 @@ if (__DEV__) {
     jsxLoaders = ['babel'];
 }
 
-
 module.exports = {
     entry: entry,
     output: {
@@ -88,7 +83,7 @@ module.exports = {
         path: path.resolve('./build/webtop/lib/vanadium-' + version + '/js'),
         publicPath: '/build/webtop/lib/vanadium-' + version + '/js',
         filename: 'vanadium-webtop.js',
-        sourceMapFilename: sourceMapFilename
+        sourceMapFilename: sourceMapFilename,
     },
     devtool: devtool,
     externals: externals,
@@ -96,12 +91,12 @@ module.exports = {
         root: [libRoot, nodeRoot],
         extensions: ['', '.js', '.jsx'],
         alias: {
-            "LoadingControl": libRoot + '/report/LoadingControl',
-            "FontAwesome": libRoot + '/components/FontAwesome',
-        }
+            LoadingControl: libRoot + '/report/LoadingControl',
+            FontAwesome: libRoot + '/components/FontAwesome',
+        },
     },
     resolveLoader: {
-        root: nodeRoot
+        root: nodeRoot,
     },
     plugins: plugins,
     module: {
@@ -109,13 +104,13 @@ module.exports = {
             {
                 test: /\.js$/,
                 loaders: jsxLoaders,
-                exclude: /node_modules/
+                exclude: /node_modules/,
             },
             {
                 test: /\.jsx$/,
                 loaders: jsxLoaders,
-                exclude: /node_modules/
-            }
-        ]
-    }
+                exclude: /node_modules/,
+            },
+        ],
+    },
 };

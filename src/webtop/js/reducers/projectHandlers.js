@@ -4,16 +4,16 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listPartCatalogSuccess(state, action){
+    listPartCatalogSuccess(state, action) {
         return new DataTable(action.partCatalog.projects);
     },
 
-    listProjectsSuccess(state, action){
+    listProjectsSuccess(state, action) {
         return new DataTable(action.projects);
     },
 
     signoutSuccess() {
         return new DataTable();
-    }
+    },
 };
 export default handlers;

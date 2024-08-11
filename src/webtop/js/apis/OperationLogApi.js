@@ -8,11 +8,11 @@ import * as typeUtility from '../utilities/typeUtility.js';
 export function listOperationLogs(options) {
     var requestOptions = {
         endPoint: `/admin/operationLogs`,
-        body: options
+        body: options,
     };
-    return apiUtility.get(requestOptions).then(response => {
+    return apiUtility.get(requestOptions).then((response) => {
         let body = response.body.operationLogs;
-        body.forEach(operationLog => {
+        body.forEach((operationLog) => {
             let beforeModifyObject = operationLog.detail.beforeModifyObject;
             let afterModifyObject = operationLog.detail.afterModifyObject;
             if (typeUtility.isString(afterModifyObject)) {

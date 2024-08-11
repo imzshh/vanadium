@@ -1,31 +1,30 @@
 /**
  * Created by benyue.liu on 2016/6/1.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Form,InputNumber,Select,message} from 'antd';
+import { Form, InputNumber, Select, message } from 'antd';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
 class ControlChartSetBox extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             subGroupCapacity: 5,
-            controlChartModes: "Average-Range"
-        }
+            controlChartModes: 'Average-Range',
+        };
     }
 
-    render(){
-        let {lang} = this.props;
-        let {subGroupCapacity,controlChartModes} = this.state;
+    render() {
+        let { lang } = this.props;
+        let { subGroupCapacity, controlChartModes } = this.state;
 
         const formItemLayout = {
             labelCol: { span: 8 },
-            wrapperCol: { span: 14}
+            wrapperCol: { span: 14 },
         };
         let disabled = false;
         // if(controlChartModes == "Individual-MovingRange"){
@@ -44,43 +43,43 @@ class ControlChartSetBox extends Component {
                     <InputNumber value={subGroupCapacity} disabled={disabled} min={2} max={10} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
                 </FormItem>
             </Form>
-        )
+        );
     }
 
-    componentDidMount(){
-        if(this.props.onListeningForm){
-            let {subGroupCapacity,controlChartModes} = this.state;
+    componentDidMount() {
+        if (this.props.onListeningForm) {
+            let { subGroupCapacity, controlChartModes } = this.state;
             let option = {
                 subGroupCapacity: subGroupCapacity,
-                controlChartModes: controlChartModes
+                controlChartModes: controlChartModes,
             };
             this.props.onListeningForm(option);
         }
     }
 
-    handleSelectChange(value){
+    handleSelectChange(value) {
         this.setState({
-            controlChartModes: value
+            controlChartModes: value,
         });
-        if(this.props.onListeningForm){
-            let {subGroupCapacity} = this.state;
+        if (this.props.onListeningForm) {
+            let { subGroupCapacity } = this.state;
             let option = {
                 subGroupCapacity: subGroupCapacity,
-                controlChartModes: value
+                controlChartModes: value,
             };
             this.props.onListeningForm(option);
         }
     }
 
-    handleInputNumberChange(value){
+    handleInputNumberChange(value) {
         this.setState({
-            subGroupCapacity: value
+            subGroupCapacity: value,
         });
-        if(this.props.onListeningForm){
-            let {controlChartModes} = this.state;
+        if (this.props.onListeningForm) {
+            let { controlChartModes } = this.state;
             let option = {
                 subGroupCapacity: value,
-                controlChartModes: controlChartModes
+                controlChartModes: controlChartModes,
             };
             this.props.onListeningForm(option);
         }
@@ -91,10 +90,6 @@ ControlChartSetBox = createForm()(ControlChartSetBox);
 
 export default reduxUtility.connectComponent({
     component: ControlChartSetBox,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-       
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

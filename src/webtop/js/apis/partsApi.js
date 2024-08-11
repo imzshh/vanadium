@@ -6,7 +6,7 @@ import * as apiUtility from '../utilities/apiUtility';
 export function listParts(options) {
     var requestOptions = {
         endPoint: `/catalogs/part`,
-        params: options
+        params: options,
     };
     return apiUtility.get(requestOptions);
 }

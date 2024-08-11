@@ -1,12 +1,11 @@
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as typeUtility from '../utilities/typeUtility';
 
 class FontSizeControl extends Component {
-
-    render(){
+    render() {
         const { size, children } = this.props;
 
-        if(!size || !typeUtility.isNumber(size) || !children){
+        if (!size || !typeUtility.isNumber(size) || !children) {
             return null;
         }
 
@@ -20,15 +19,13 @@ class FontSizeControl extends Component {
             fontStyle.width = this.props.width / rate;
 
             if (this.props.keepPosition) {
-                fontStyle.transform += ` translateX(${(this.props.width - fontStyle.width)/2 - 3}px)`
+                fontStyle.transform += ` translateX(${(this.props.width - fontStyle.width) / 2 - 3}px)`;
             }
         }
 
         fontStyle['-webkit-transform'] = fontStyle.transform;
 
-        return (
-            <div style={fontStyle}>{children}</div>
-        )
+        return <div style={fontStyle}>{children}</div>;
     }
 }
 

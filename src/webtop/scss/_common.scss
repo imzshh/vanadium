@@ -1,6 +1,14 @@
-@import "./_variables";
+@import './_variables';
 
-html,body,div,ul,li,table,td,input,select {
+html,
+body,
+div,
+ul,
+li,
+table,
+td,
+input,
+select {
     font-family: Arial;
     color: #000;
 }
@@ -49,12 +57,13 @@ html,body,div,ul,li,table,td,input,select {
 }
 
 .v-border-top {
-  border-top: 1px solid $border-color;
+    border-top: 1px solid $border-color;
 }
 
-.clearfix:before,.clearfix:after {
+.clearfix:before,
+.clearfix:after {
     display: table;
-    content: " ";
+    content: ' ';
 }
 
 .clearfix:after {
@@ -102,7 +111,7 @@ html,body,div,ul,li,table,td,input,select {
 .v-select-box {
     position: absolute;
     z-index: 1000;
-    background-color: rgba(0,0,0,0.2);
+    background-color: rgba(0, 0, 0, 0.2);
 }
 
 .v-small-modal {
@@ -133,8 +142,8 @@ html,body,div,ul,li,table,td,input,select {
 }
 
 .v-text-overflow-ellipsis {
-    white-space: nowrap; 
-    overflow: hidden; 
+    white-space: nowrap;
+    overflow: hidden;
     text-overflow: ellipsis;
 }
 
@@ -160,5 +169,5 @@ html,body,div,ul,li,table,td,input,select {
     bottom: 0;
     padding-top: 30%;
     text-align: center;
-    background-color: rgba(0,0,0,0.1);
+    background-color: rgba(0, 0, 0, 0.1);
 }

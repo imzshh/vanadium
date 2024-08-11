@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/19.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -11,67 +11,68 @@ import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class ControlChart extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
-            isLoading: false
+            isLoading: false,
         };
     }
 
-    render(){
-        const {params,config,componentState,lang,dataSource} = this.props;
+    render() {
+        const { params, config, componentState, lang, dataSource } = this.props;
 
-        if(componentState == 'archived'){
+        if (componentState == 'archived') {
             return null;
         }
-        
-        const {isLoading} = this.state;
-        const {dimensionId,limit,codes,timeFrom,timeTo} = params || {};
+
+        const { isLoading } = this.state;
+        const { dimensionId, limit, codes, timeFrom, timeTo } = params || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-report-control-chart';
 
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit || codes)){
+        if (!((timeFrom && timeTo) || limit || codes)) {
             subTitle = lang.noSelectedSamples;
         }
-        if(!dimensionId){
+        if (!dimensionId) {
             subTitle = lang.noPointSelect;
         }
 
-        const {borderWidth,borderType,borderColor} = config || {};
+        const { borderWidth, borderType, borderColor } = config || {};
         let borderStyle = null;
-        if(borderWidth && borderColor){
+        if (borderWidth && borderColor) {
             borderStyle = {
-                border: `${borderWidth}px ${borderType} ${borderColor}`
-            }
+                border: `${borderWidth}px ${borderType} ${borderColor}`,
+            };
         }
 
-        if(componentState == 'export'){
-            return <div className='v-report-chart v-background-color-white' style={borderStyle}>
-                <div ref="controlChartTop" className='v-report-control-chart'></div>
-                <div ref="controlChartBottom" className='v-report-control-chart'></div>
-            </div>;
+        if (componentState == 'export') {
+            return (
+                <div className="v-report-chart v-background-color-white" style={borderStyle}>
+                    <div ref="controlChartTop" className="v-report-control-chart"></div>
+                    <div ref="controlChartBottom" className="v-report-control-chart"></div>
+                </div>
+            );
         }
         return (
-            <div className='v-report-chart v-background-color-white' style={borderStyle}>
-                <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
+            <div className="v-report-chart v-background-color-white" style={borderStyle}>
+                <LoadingControl isLoading={isLoading} />
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.controlChart} subTitle={subTitle} />
                 <div ref="controlChartTop" className={chartClassName}></div>
                 <div ref="controlChartBottom" className={chartClassName}></div>
             </div>
-        )
+        );
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
-        const {onLoaded,componentState,dataStatus} = this.props;
-        
-        if(dataStatus != null && dataStatus != 100){
-            if(componentState  != "archived"){
+        const { onLoaded, componentState, dataStatus } = this.props;
+
+        if (dataStatus != null && dataStatus != 100) {
+            if (componentState != 'archived') {
                 this.setControlChart();
             }
-            
-            if(componentState  == "archived" || componentState  == "export"){
+
+            if (componentState == 'archived' || componentState == 'export') {
                 onLoaded && onLoaded();
             }
             return;
@@ -79,56 +80,55 @@ class ControlChart extends Component {
         this.getControlChartsData();
     }
 
-    shouldComponentUpdate(nextProps){
-        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+    shouldComponentUpdate(nextProps) {
+        if (nextProps.isMoving && nextProps.isMoving == this.props.isMoving) {
             return false;
         }
         return true;
     }
 
-    componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus,componentState} = nextProps;
-        if(componentState  != "archived" && dataStatus != this.props.dataStatus){
+    componentWillReceiveProps(nextProps, nextState) {
+        const { dataStatus, componentState } = nextProps;
+        if (componentState != 'archived' && dataStatus != this.props.dataStatus) {
             this.setState({
-                isLoading: dataStatus == 100
+                isLoading: dataStatus == 100,
             });
         }
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,config,dataSource,dataStatus,isMoving} = this.props;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        if(isUpdateData){
+    componentDidUpdate(nextProps, nextState) {
+        const { onLoaded, componentState, params, config, dataSource, dataStatus, isMoving } = this.props;
+        const isUpdateData = !objectUtility.isEqualObj(params, nextProps.params);
+        if (isUpdateData) {
             this.getControlChartsData();
         }
 
-        if(componentState  != "archived"){
-            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
-                                !objectUtility.isEqualObj(config,nextProps.config);
-            if(isUpdateChart){
+        if (componentState != 'archived') {
+            const isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving || !objectUtility.isEqualObj(config, nextProps.config);
+            if (isUpdateChart) {
                 this.setControlChart();
             }
         }
 
-        if(componentState  == "archived" || componentState == "export"){
-            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
+        if (componentState == 'archived' || componentState == 'export') {
+            if (dataStatus != nextProps.dataStatus && dataStatus != 100) {
                 onLoaded && onLoaded();
             }
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    setControlChart(){
-        const {lang,params,isMoving,dataSource} = this.props;
-        const {isLoading} = this.state;
-        if(isLoading){
+    setControlChart() {
+        const { lang, params, isMoving, dataSource } = this.props;
+        const { isLoading } = this.state;
+        if (isLoading) {
             return false;
         }
-        const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
-        const {topOption,bottomOption} = chartUtility.setControlChart(dataSource,chartSet);
+        const chartSet = Object.assign({}, params, { lang, isShowTooltip: !isMoving });
+        const { topOption, bottomOption } = chartUtility.setControlChart(dataSource, chartSet);
         this.topChart && rendererUtility.disposeChart(this.topChart);
         this.topChart = rendererUtility.renderChart(this.refs.controlChartTop);
         this.bottomChart && rendererUtility.disposeChart(this.bottomChart);
@@ -137,30 +137,33 @@ class ControlChart extends Component {
         this.bottomChart.setOption(bottomOption);
     }
 
-    getControlChartsData(){
-        const {onDataRequest,setError} = this.props;
+    getControlChartsData() {
+        const { onDataRequest, setError } = this.props;
         const options = this.setRequestAgs();
-        if(!options){
-            onDataRequest && onDataRequest(null,600);
+        if (!options) {
+            onDataRequest && onDataRequest(null, 600);
             return null;
         }
-        onDataRequest && onDataRequest(null,100);
-        controlChartApi.getControlChartsData(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                onDataRequest && onDataRequest(body.controlCharts,200);
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                onDataRequest && onDataRequest(null,400);
-                setError(err);
-            }
-        });
+        onDataRequest && onDataRequest(null, 100);
+        controlChartApi
+            .getControlChartsData(options)
+            .then(({ response, body }) => {
+                if (this.isMountedFlag) {
+                    onDataRequest && onDataRequest(body.controlCharts, 200);
+                }
+            })
+            .catch((err) => {
+                if (this.isMountedFlag) {
+                    onDataRequest && onDataRequest(null, 400);
+                    setError(err);
+                }
+            });
     }
 
-    setRequestAgs(){
-        const {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity} = this.props.params || {};
+    setRequestAgs() {
+        const { dimensionId, limit, timeFrom, timeTo, codes, controlChartModes, subGroupCapacity } = this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
+        if (dimensionId && ((timeFrom && timeTo) || limit || codes)) {
             options = {
                 limit: limit,
                 measuredAtFrom: timeFrom,
@@ -168,7 +171,7 @@ class ControlChart extends Component {
                 codes: codes,
                 controlChartModes: controlChartModes,
                 subGroupCapacity: subGroupCapacity,
-                dimensionId: dimensionId
+                dimensionId: dimensionId,
             };
         }
         return options;
@@ -177,10 +180,6 @@ class ControlChart extends Component {
 
 export default reduxUtility.connectComponent({
     component: ControlChart,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        'setError'
-    ]
+    stateProps: ['lang'],
+    actionProps: ['setError'],
 });

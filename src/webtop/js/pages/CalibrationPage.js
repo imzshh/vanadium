@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-25.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -16,8 +16,7 @@ const create = Form.create;
 import * as calibrationApi from '../apis/calibrationApi';
 
 class CalibrationPage extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             dataSource: null,
@@ -25,211 +24,241 @@ class CalibrationPage extends Component {
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
-            CalibrationFormModal: create()(CalibrationFormModal)
+            CalibrationFormModal: create()(CalibrationFormModal),
         };
     }
 
-    render(){
-        const {lang,appState} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal,isLoading} = this.state;
+    render() {
+        const { lang, appState } = this.props;
+        const { dataSource, modalVisible, formModalType, modalData, CalibrationFormModal, isLoading } = this.state;
         const tableStyle = {
             minHeight: 300,
-            height: 'calc(100vh - 250px)'
+            height: 'calc(100vh - 250px)',
         };
-        if(isLoading){
-            return <div className="v-relative-container">
-                <LoadingControl isLoading={isLoading}/>
-            </div>;
+        if (isLoading) {
+            return (
+                <div className="v-relative-container">
+                    <LoadingControl isLoading={isLoading} />
+                </div>
+            );
         }
-        let columns = [{
-            title: lang.calibrationTime,
-            dataIndex: 'time',
-            width: 200
-        },{
-            title: 'X',
-            dataIndex: 'calibratedX',
-            width: 100
-        },{
-            title: 'Y',
-            dataIndex: 'calibratedY',
-            width: 100
-        },{
-            title: 'Z',
-            dataIndex: 'calibratedZ',
-            width: 100
-        }];
+        let columns = [
+            {
+                title: lang.calibrationTime,
+                dataIndex: 'time',
+                width: 200,
+            },
+            {
+                title: 'X',
+                dataIndex: 'calibratedX',
+                width: 100,
+            },
+            {
+                title: 'Y',
+                dataIndex: 'calibratedY',
+                width: 100,
+            },
+            {
+                title: 'Z',
+                dataIndex: 'calibratedZ',
+                width: 100,
+            },
+        ];
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const sysPermission = webtopUtility.getSystemPermissions(appState);
-        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
+        if (isAdmin || sysPermission['DeviceMonitoring'] != 1) {
             btnDisabled = false;
         }
         let tableParams = {
             columns: columns,
             dataSource: [],
-            scroll: {x:500}
+            scroll: { x: 500 },
         };
-        if(dataSource && dataSource.length){
+        if (dataSource && dataSource.length) {
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
                 bodyStyle: tableStyle,
-                scroll: {x:500,y:tableStyle.height}
+                scroll: { x: 500, y: tableStyle.height },
             };
         }
         return (
-            <div className='v-relative-container'>
-                <div className='v-fixture-tools'>
-                    <div className='v-toolbar'>
-                        <Button onClick={this.handleShowAddCalibrationModal.bind(this)} disabled={btnDisabled}>{lang.addCalibration}</Button>
-                        <Button onClick={this.handleShowEditCalibrationModal.bind(this)} disabled={btnDisabled}>{lang.menuItemEdit}</Button>
-                        <Button onClick={this.handleDeleteSelectedCalibration.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
+            <div className="v-relative-container">
+                <div className="v-fixture-tools">
+                    <div className="v-toolbar">
+                        <Button onClick={this.handleShowAddCalibrationModal.bind(this)} disabled={btnDisabled}>
+                            {lang.addCalibration}
+                        </Button>
+                        <Button onClick={this.handleShowEditCalibrationModal.bind(this)} disabled={btnDisabled}>
+                            {lang.menuItemEdit}
+                        </Button>
+                        <Button onClick={this.handleDeleteSelectedCalibration.bind(this)} disabled={btnDisabled}>
+                            {lang.delete}
+                        </Button>
                     </div>
                 </div>
-                <div className='v-fixture-content' ref="tableContent">
-                    <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
-                           size='middle' rowClassName={this.settingRowStyle.bind(this)}/>
-                    <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData}
-                                          onCancel={this.handleCancelCalibrationFormModal.bind(this)}
-                                          onSave={this.handleSaveCalibrationFormData.bind(this)}/>
+                <div className="v-fixture-content" ref="tableContent">
+                    <Table
+                        {...tableParams}
+                        pagination={false}
+                        onRowClick={this.handleTableRowClick.bind(this)}
+                        size="middle"
+                        rowClassName={this.settingRowStyle.bind(this)}
+                    />
+                    <CalibrationFormModal
+                        visible={modalVisible}
+                        formType={formModalType}
+                        data={modalData}
+                        onCancel={this.handleCancelCalibrationFormModal.bind(this)}
+                        onSave={this.handleSaveCalibrationFormData.bind(this)}
+                    />
                 </div>
             </div>
-        )
+        );
     }
 
-    componentWillMount(){
-        const {appState} = this.props;
+    componentWillMount() {
+        const { appState } = this.props;
         const isLite = webtopUtility.isLiteApp(appState);
-        if(isLite){
+        if (isLite) {
             this.context.router.push('/liteInfo');
         }
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
         this.getCalibrationDetailsOfFixture();
     }
 
-    componentDidUpdate(nextProps){
-        const {fixtureId} = nextProps.params;
-        if(fixtureId != this.props.params.fixtureId){
+    componentDidUpdate(nextProps) {
+        const { fixtureId } = nextProps.params;
+        if (fixtureId != this.props.params.fixtureId) {
             this.getCalibrationDetailsOfFixture();
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    handleShowAddCalibrationModal(){
+    handleShowAddCalibrationModal() {
         this.setState({
             modalVisible: true,
             formModalType: 'add',
-            CalibrationFormModal: create()(CalibrationFormModal)
+            CalibrationFormModal: create()(CalibrationFormModal),
         });
     }
 
-    handleShowEditCalibrationModal(){
-        const {lang} = this.props;
-        const {modalData} = this.state;
-        if(modalData){
+    handleShowEditCalibrationModal() {
+        const { lang } = this.props;
+        const { modalData } = this.state;
+        if (modalData) {
             this.setState({
                 modalVisible: true,
                 formModalType: 'edit',
-                CalibrationFormModal: create()(CalibrationFormModal)
+                CalibrationFormModal: create()(CalibrationFormModal),
             });
-        }else{
+        } else {
             message.error(lang.noSelectedCalibrationRecord);
         }
     }
 
-    handleCancelCalibrationFormModal(){
+    handleCancelCalibrationFormModal() {
         this.setState({
-            modalVisible: false
+            modalVisible: false,
         });
     }
 
-    handleDeleteSelectedCalibration(){
-        const {modalData} = this.state;
-        if(modalData){
-            const {lang} = this.props;
+    handleDeleteSelectedCalibration() {
+        const { modalData } = this.state;
+        if (modalData) {
+            const { lang } = this.props;
             confirm({
                 title: lang.sureDeleteSelectedCalibration,
                 onOk: () => {
                     this.deleteNowSelectedCalibration(modalData);
                 },
-                onCancel: () => {}
+                onCancel: () => {},
             });
         }
     }
 
-    deleteNowSelectedCalibration(modalData){
-        calibrationApi.deleteCalibration(modalData.key).then(({request,body}) => {
-            if(this.isMountedFlag){
-                const {lang} = this.props;
-                message.success(lang.deletedSuccessfully);
-                this.setState({
-                    modalData: null
-                });
-            }
-        }).then(() => {
-            this.isMountedFlag && this.getCalibrationDetailsOfFixture();
-        }).catch(err => {
-            this.props.setError(err)
-        });
+    deleteNowSelectedCalibration(modalData) {
+        calibrationApi
+            .deleteCalibration(modalData.key)
+            .then(({ request, body }) => {
+                if (this.isMountedFlag) {
+                    const { lang } = this.props;
+                    message.success(lang.deletedSuccessfully);
+                    this.setState({
+                        modalData: null,
+                    });
+                }
+            })
+            .then(() => {
+                this.isMountedFlag && this.getCalibrationDetailsOfFixture();
+            })
+            .catch((err) => {
+                this.props.setError(err);
+            });
     }
 
-    handleTableRowClick(data){
-        const {modalData} = this.state;
+    handleTableRowClick(data) {
+        const { modalData } = this.state;
         const rowData = !modalData || modalData.key != data.key ? data : null;
         this.setState({
-            modalData: rowData
+            modalData: rowData,
         });
     }
 
-    handleSaveCalibrationFormData(values){
-        const {formModalType} = this.state;
-        if(formModalType == 'add'){
+    handleSaveCalibrationFormData(values) {
+        const { formModalType } = this.state;
+        if (formModalType == 'add') {
             this.handleAddCalibration(values);
-        }else if(formModalType == 'edit'){
+        } else if (formModalType == 'edit') {
             this.handleEditCalibration(values);
         }
     }
 
-    handleAddCalibration(data){
-        const {lang} = this.props;
-        const {fixtureId} = this.props.params;
-        if(fixtureId){
+    handleAddCalibration(data) {
+        const { lang } = this.props;
+        const { fixtureId } = this.props.params;
+        if (fixtureId) {
             let options = {
                 fixtureId: fixtureId,
                 operatorName: data.operatorName,
                 calibratedX: data.calibratedX,
                 calibratedY: data.calibratedY,
                 calibratedZ: data.calibratedZ,
-                operatedAt: data.operatedAt
+                operatedAt: data.operatedAt,
             };
-            calibrationApi.addCalibration({calibration: options}).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        modalVisible: false
-                    });
-                    message.success(lang.addSuccessfully);
-                }
-            }).then(() => {
-                this.isMountedFlag && this.getCalibrationDetailsOfFixture();
-            }).catch(err => {
-                this.props.setError(err);
-            });
-        }else{
+            calibrationApi
+                .addCalibration({ calibration: options })
+                .then(({ request, body }) => {
+                    if (this.isMountedFlag) {
+                        this.setState({
+                            modalVisible: false,
+                        });
+                        message.success(lang.addSuccessfully);
+                    }
+                })
+                .then(() => {
+                    this.isMountedFlag && this.getCalibrationDetailsOfFixture();
+                })
+                .catch((err) => {
+                    this.props.setError(err);
+                });
+        } else {
             message.error(lang.noSelectedFixture);
         }
     }
 
-    handleEditCalibration(data){
-        const {lang} = this.props;
-        const {fixtureId} = this.props.params;
-        if(fixtureId){
-            const {modalData} = this.state;
+    handleEditCalibration(data) {
+        const { lang } = this.props;
+        const { fixtureId } = this.props.params;
+        if (fixtureId) {
+            const { modalData } = this.state;
             let options = {
                 fixtureCalibrationId: modalData.id,
                 calibration: {
@@ -239,66 +268,76 @@ class CalibrationPage extends Component {
                     calibratedX: data.calibratedX,
                     calibratedY: data.calibratedY,
                     calibratedZ: data.calibratedZ,
-                    operatedAt: data.operatedAt
-                }
+                    operatedAt: data.operatedAt,
+                },
             };
-            calibrationApi.editCalibration(options).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        modalVisible: false
-                    });
-                    message.success(lang.editSuccessfully);
-                }
-            }).then(() => {
-                this.isMountedFlag && this.getCalibrationDetailsOfFixture();
-            }).catch(err => {
-                this.props.setError(err);
-            });
-        }else{
+            calibrationApi
+                .editCalibration(options)
+                .then(({ request, body }) => {
+                    if (this.isMountedFlag) {
+                        this.setState({
+                            modalVisible: false,
+                        });
+                        message.success(lang.editSuccessfully);
+                    }
+                })
+                .then(() => {
+                    this.isMountedFlag && this.getCalibrationDetailsOfFixture();
+                })
+                .catch((err) => {
+                    this.props.setError(err);
+                });
+        } else {
             message.error(lang.noSelectedFixture);
         }
     }
 
-    settingRowStyle(value){
-        const {modalData} = this.state;
-        if(modalData){
+    settingRowStyle(value) {
+        const { modalData } = this.state;
+        if (modalData) {
             let className = '';
-            if(modalData.key == value.key){
+            if (modalData.key == value.key) {
                 className = 'v-table-tr';
             }
             return className;
         }
     }
 
-    getCalibrationDetailsOfFixture(){
-        const {fixtureId} = this.props.params;
-        this.setState({
-            isLoading: true
-        },() => {
-            calibrationApi.getCalibrationDetails(fixtureId).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    const data = this.perfectCalibration(body.calibrations);
-                    this.setState({
-                        dataSource: data,
-                        isLoading: false
+    getCalibrationDetailsOfFixture() {
+        const { fixtureId } = this.props.params;
+        this.setState(
+            {
+                isLoading: true,
+            },
+            () => {
+                calibrationApi
+                    .getCalibrationDetails(fixtureId)
+                    .then(({ request, body }) => {
+                        if (this.isMountedFlag) {
+                            const data = this.perfectCalibration(body.calibrations);
+                            this.setState({
+                                dataSource: data,
+                                isLoading: false,
+                            });
+                        }
+                    })
+                    .catch((err) => {
+                        if (this.isMountedFlag) {
+                            this.setState({
+                                isLoading: false,
+                            });
+                            this.props.setError(err);
+                        }
                     });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        isLoading: false
-                    });
-                    this.props.setError(err);
-                }
-            });
-        });
+            },
+        );
     }
 
-    perfectCalibration(data){
+    perfectCalibration(data) {
         let calibrationList = [];
-        if(data){
+        if (data) {
             calibrationList = data;
-            calibrationList.forEach(item => {
+            calibrationList.forEach((item) => {
                 let date = item.operatedAt ? DateTime.parse(item.operatedAt).toString() : '';
                 item.key = item.id;
                 item.time = date;
@@ -309,16 +348,11 @@ class CalibrationPage extends Component {
 }
 
 CalibrationPage.contextTypes = {
-    router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
     component: CalibrationPage,
-    stateProps: [
-        'lang',
-        'appState'
-    ],
-    actionProps: [
-        'setError'
-    ]
+    stateProps: ['lang', 'appState'],
+    actionProps: ['setError'],
 });

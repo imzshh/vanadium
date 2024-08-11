@@ -1,4 +1,4 @@
-@import "../components/_variables.scss";
+@import '../components/_variables.scss';
 
 .v-project-reportCatalog-nav {
     position: absolute;
@@ -7,7 +7,7 @@
     width: 200px;
     height: 100%;
     box-sizing: border-box;
-    border-right: 1px solid $border-color; 
+    border-right: 1px solid $border-color;
     overflow: auto;
 }
 

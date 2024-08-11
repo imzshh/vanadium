@@ -1,18 +1,15 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import ParetoChart from '../components/ParetoChart';
 import * as paretoApi from '../apis/paretoApi';
 
-import {
-    Row,
-    Col
-} from 'antd';
+import { Row, Col } from 'antd';
 
 class ParetoPage extends Component {
     render() {
-        const {lang, location} = this.props;
+        const { lang, location } = this.props;
         const radioStyle = {
             display: 'block',
             height: '30px',
@@ -27,16 +24,18 @@ class ParetoPage extends Component {
             displayline: location.query.displayline,
             specLine: location.query.specLine,
             orderByDesc: this.state.orderByDesc,
-            statisticType: this.state.chartType
+            statisticType: this.state.chartType,
         };
 
-        return <div>
-            <Row>
-                <Col span="24">
-                    <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting}/>
-                </Col>
-            </Row>
-        </div>
+        return (
+            <div>
+                <Row>
+                    <Col span="24">
+                        <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} />
+                    </Col>
+                </Row>
+            </div>
+        );
     }
 
     constructor() {
@@ -54,12 +53,12 @@ class ParetoPage extends Component {
     }
 
     componentWillMount() {
-        const { regions, appState} = this.props;
-        const {lang, location} = this.props;
+        const { regions, appState } = this.props;
+        const { lang, location } = this.props;
         let options = {
             limit: location.query.limit,
             orderByDesc: location.query.orderByDesc,
-            calcModel: location.query.calcModel
+            calcModel: location.query.calcModel,
         };
         if (location.query.measuredAtFrom) {
             options.measuredAtFrom = location.query.measuredAtFrom.toDateString();
@@ -82,8 +81,8 @@ class ParetoPage extends Component {
         options.cpLine = location.query.cpLine;
         options.cpkLine = location.query.cpkLine;
         options.displayline = location.query.displayline;
-        paretoApi.getParetoReport(options).then(({response, body}) => {
-            this.setState({paretoItems: body.paretoItems});
+        paretoApi.getParetoReport(options).then(({ response, body }) => {
+            this.setState({ paretoItems: body.paretoItems });
         });
     }
 }

@@ -1,5 +1,5 @@
 const handlers = {
-    listPendingIssuesCountSuccess(state, action){
+    listPendingIssuesCountSuccess(state, action) {
         return action.pendingIssuesCount;
     },
 };

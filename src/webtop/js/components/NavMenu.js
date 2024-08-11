@@ -1,28 +1,32 @@
 /**
  * Created by idas on 2016/8/5.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Badge,Modal,Tooltip} from 'antd';
+import { Menu, Badge, Modal, Tooltip } from 'antd';
 
 class NavMenu extends Component {
-
-    render(){
-        let { data, current, pendingIssuesCount, lang, showBorder=true } = this.props;
+    render() {
+        let { data, current, pendingIssuesCount, lang, showBorder = true } = this.props;
         let menus = [];
-        if(data && data.length){
-            data.forEach(item => {
+        if (data && data.length) {
+            data.forEach((item) => {
                 let title = item.name;
-                if(item.id == 'issues'){
-                    title = <div>
-                            {item.name}<Badge count={pendingIssuesCount} overflowCount={10} style={{marginTop: '-3px'}}/>
-                        </div>;
+                if (item.id == 'issues') {
+                    title = (
+                        <div>
+                            {item.name}
+                            <Badge count={pendingIssuesCount} overflowCount={10} style={{ marginTop: '-3px' }} />
+                        </div>
+                    );
                 }
-                if(!item.url){
-                    title = <Tooltip placement="topLeft" title={lang.enterpriseEditionFeatures}>
-                                <span className="v-no-company-show">{title}</span>
-                        </Tooltip>;
+                if (!item.url) {
+                    title = (
+                        <Tooltip placement="topLeft" title={lang.enterpriseEditionFeatures}>
+                            <span className="v-no-company-show">{title}</span>
+                        </Tooltip>
+                    );
                 }
                 menus.push(<Menu.Item key={item.id}>{title}</Menu.Item>);
             });
@@ -33,28 +37,29 @@ class NavMenu extends Component {
                     {menus}
                 </Menu>
             </div>
-        )
+        );
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.pushPageUrl();
     }
 
-    pushPageUrl(){
+    pushPageUrl() {
         const { data, routes, context, routeLevel } = this.props;
-        if(data && data.length){
-            if(routes && (routes.length == 1 || routes.length == 2)){
-                let path = data[0].url,defaultPath = data[0].url;
-                data.forEach(item => {
+        if (data && data.length) {
+            if (routes && (routes.length == 1 || routes.length == 2)) {
+                let path = data[0].url,
+                    defaultPath = data[0].url;
+                data.forEach((item) => {
                     defaultPath = defaultPath || item.url;
-                    if(routeLevel || routeLevel === 0){
-                        if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.id) != -1)){
+                    if (routeLevel || routeLevel === 0) {
+                        if (routes && routes[routeLevel] && routes[routeLevel].path.indexOf(item.id) != -1) {
                             path = item.url;
                         }
                     }
                 });
                 let openUrl = path || defaultPath;
-                if(routes[1] && routes[1].path === 'notifications'){
+                if (routes[1] && routes[1].path === 'notifications') {
                     openUrl = '/notifications';
                 }
                 const search = apiUtility.getSearch();
@@ -63,12 +68,12 @@ class NavMenu extends Component {
         }
     }
 
-    handleMenuClick(e){
+    handleMenuClick(e) {
         const { data, context, current } = this.props;
-        if(data){
+        if (data) {
             let url = data[0].url;
-            data.forEach(item => {
-                if(e.key == item.id){
+            data.forEach((item) => {
+                if (e.key == item.id) {
                     url = item.url;
                 }
             });
@@ -80,11 +85,6 @@ class NavMenu extends Component {
 
 export default reduxUtility.connectComponent({
     component: NavMenu,
-    stateProps: [
-        'lang',
-        'pendingIssuesCount'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang', 'pendingIssuesCount'],
+    actionProps: [],
 });

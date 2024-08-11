@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function getAdjustmentDetails(fixtureId) {
     var requestOptions = {
-        endPoint: `/dcas/fixtures/${fixtureId}/adjustments`
+        endPoint: `/dcas/fixtures/${fixtureId}/adjustments`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,7 +13,7 @@ export function getAdjustmentDetails(fixtureId) {
 export function addAdjustment(options) {
     var requestOptions = {
         endPoint: `/dcas/fixtureAdjustments`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -21,14 +21,14 @@ export function addAdjustment(options) {
 export function editAdjustment(options) {
     var requestOptions = {
         endPoint: `/dcas/fixtureAdjustments/${options.fixtureAdjustmentId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deleteAdjustment(fixtureAdjustmentId) {
     var requestOptions = {
-        endPoint: `/dcas/fixtureAdjustments/${fixtureAdjustmentId}`
+        endPoint: `/dcas/fixtureAdjustments/${fixtureAdjustmentId}`,
     };
     return apiUtility.del(requestOptions);
 }

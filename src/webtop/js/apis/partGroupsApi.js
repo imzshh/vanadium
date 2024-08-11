@@ -6,7 +6,7 @@ import * as apiUtility from '../utilities/apiUtility';
 export function createPartGroup(options) {
     var requestOptions = {
         endPoint: `/dcas/partGroups`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -14,28 +14,28 @@ export function createPartGroup(options) {
 export function editPartGroup(options) {
     var requestOptions = {
         endPoint: `/dcas/partGroups/${options.groupId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deletePartGroup(groupId) {
     var requestOptions = {
-        endPoint: `/dcas/partGroups/${groupId}`
+        endPoint: `/dcas/partGroups/${groupId}`,
     };
     return apiUtility.del(requestOptions);
 }
 
 export function addPartInPartGroup(options) {
     var requestOptions = {
-        endPoint: `/dcas/partGroups/${options.groupId}/parts/${options.partId}`
+        endPoint: `/dcas/partGroups/${options.groupId}/parts/${options.partId}`,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deletePartInPartGroup(options) {
     var requestOptions = {
-        endPoint: `/dcas/partGroups/${options.groupId}/parts/${options.partId}`
+        endPoint: `/dcas/partGroups/${options.groupId}/parts/${options.partId}`,
     };
     return apiUtility.del(requestOptions);
 }

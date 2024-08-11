@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
@@ -11,71 +11,72 @@ import DateTime from '../utilities/DateTime';
 
 class CIIChart extends Component {
     render() {
-        const {style} = this.props;
+        const { style } = this.props;
         let divStyle = {
             height: 'calc(100vh - 310px)',
-            minHeight: 200
+            minHeight: 200,
         };
-        if(style){
+        if (style) {
             divStyle = style;
         }
-        return <div ref="container" style={divStyle} onClick={this.handleViewCIIChartClick.bind(this)}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCIIChartClick.bind(this)}></div>;
     }
 
-    handleViewCIIChartClick(e){
-        const {onClick} = this.props;
-        if(onClick){
+    handleViewCIIChartClick(e) {
+        const { onClick } = this.props;
+        if (onClick) {
             onClick(e);
         }
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
-            if(myChart){
+            if (myChart) {
                 myChart.resize();
             }
         };
-        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
+        webtop.addEventHandler('resize', this.handleWindowResizeListenEvent);
     }
 
-    componentWillUnmount(){
-        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
-            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+    componentWillUnmount() {
+        if (this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function') {
+            webtop.removeEventHandler('resize', this.handleWindowResizeListenEvent);
         }
     }
 
     componentDidUpdate(nextProps) {
-        const {chartData,chartSet} = this.props;
-        const {targetLineValue} = chartSet || {};
+        const { chartData, chartSet } = this.props;
+        const { targetLineValue } = chartSet || {};
         const nextChartSet = nextProps.chartSet || {};
-        const isUpdateChart = nextProps.chartData != chartData ||
-            nextChartSet.targetLineValue != targetLineValue;
-        if(isUpdateChart){
+        const isUpdateChart = nextProps.chartData != chartData || nextChartSet.targetLineValue != targetLineValue;
+        if (isUpdateChart) {
             this.setChart();
         }
         this.myChart && this.myChart.resize();
     }
 
-    setChart(){
-        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
-        const {chartData,lang,getClickedStatisticBeginTime,animation,chartSet} =this.props;
-        const {targetLineValue,tooltip} = chartSet || {};
-        let xAxis = [], yAxis = [], targetLineYAxis = [];
+    setChart() {
+        const myChart = (this.myChart = rendererUtility.renderChart(this.refs.container, 'canvas'));
+        const { chartData, lang, getClickedStatisticBeginTime, animation, chartSet } = this.props;
+        const { targetLineValue, tooltip } = chartSet || {};
+        let xAxis = [],
+            yAxis = [],
+            targetLineYAxis = [];
         let hasCIIData = false;
         if (chartData) {
-            chartData.forEach(ciiStatistic=> {
+            chartData.forEach((ciiStatistic) => {
                 let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
                 xAxis.push(date);
-                let ciiValue =  ciiStatistic.value ? objectUtility.toFixed(ciiStatistic.value,2) : "";
+                let ciiValue = ciiStatistic.value ? objectUtility.toFixed(ciiStatistic.value, 2) : '';
 
                 let colorVal = webtop.getGreenColor();
-                if(ciiValue>targetLineValue){
+                if (ciiValue > targetLineValue) {
                     colorVal = webtop.getRedColor();
                 }
                 hasCIIData = true;
-                yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
+                yAxis.push({ value: ciiValue, itemStyle: { normal: { color: colorVal } } });
                 targetLineYAxis.push(targetLineValue);
             });
         }
@@ -84,7 +85,7 @@ class CIIChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: tooltip !== undefined ? tooltip : true
+                show: tooltip !== undefined ? tooltip : true,
             },
             legend: {
                 data: [],
@@ -97,14 +98,14 @@ class CIIChart extends Component {
                 left: 5,
                 right: 5,
                 bottom: 10,
-                containLabel: true
+                containLabel: true,
             },
             xAxis: [
                 {
                     type: 'category',
                     data: xAxis,
                     boundaryGap: ['5%', '5%'],
-                }
+                },
             ],
             yAxis: [
                 {
@@ -112,34 +113,34 @@ class CIIChart extends Component {
                     boundaryGap: ['5%', '5%'],
                     min: hasCIIData ? null : -1,
                     max: hasCIIData ? null : 1,
-                }
+                },
             ],
             series: [
                 {
-                    name: "CII",
+                    name: 'CII',
                     type: 'line',
                     stack: 'chart',
                     symbol: 'circle',
                     symbolSize: 6,
-                    showAllSymbol:true,
-                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}},
+                    showAllSymbol: true,
+                    itemStyle: { normal: { color: webtop.getGrayColor(), lineStyle: { width: 1 } } },
                     data: yAxis,
                 },
                 {
                     name: lang.targetLine,
                     type: 'line',
                     symbol: 'none',
-                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                    itemStyle: { normal: { color: webtop.getRedColor(), lineStyle: { width: 1 } } },
                     stack: 'targeLine',
                     data: targetLineYAxis,
                 },
-            ]
+            ],
         };
 
         myChart.setOption(option);
-        if(getClickedStatisticBeginTime){
+        if (getClickedStatisticBeginTime) {
             myChart.on('click', function (params) {
-                getClickedStatisticBeginTime(params)
+                getClickedStatisticBeginTime(params);
             });
         }
     }
@@ -147,10 +148,6 @@ class CIIChart extends Component {
 
 export default reduxUtility.connectComponent({
     component: CIIChart,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

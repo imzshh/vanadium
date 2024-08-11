@@ -3,7 +3,7 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listPartCatalogSuccess(state, action){
+    listPartCatalogSuccess(state, action) {
         return new DataTable(action.partCatalog.parts);
     },
 
@@ -13,6 +13,6 @@ const handlers = {
 
     signoutSuccess() {
         return new DataTable();
-    }
+    },
 };
 export default handlers;

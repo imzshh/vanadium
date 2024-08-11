@@ -1,61 +1,72 @@
 /**
  * Created by benyue.liu on 2016/9/5.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import VColor from '../utilities/VColor';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ModalControl from './ModalControl';
-import {Form,Select,InputNumber,Modal} from 'antd';
+import { Form, Select, InputNumber, Modal } from 'antd';
 const Option = Select.Option;
 
 class LineStyleModal extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             width: 2,
             type: 'solid',
-            colorValue: [0,0,0]
+            colorValue: [0, 0, 0],
         };
     }
 
-    render(){
-        const {lang,visible} = this.props;
-        const {width,type,colorValue} = this.state;
+    render() {
+        const { lang, visible } = this.props;
+        const { width, type, colorValue } = this.state;
         let color = `rgb(${colorValue[0]},${colorValue[1]},${colorValue[2]})`;
         const lineColor = VColor.parseColorHex(color);
         const formItemLayout = {
             labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            wrapperCol: { span: 12, offset: 1 },
         };
         const svgStyle = {
             position: 'relative',
             display: 'inline-block',
             color: lineColor,
             top: 0,
-            left: 0
+            left: 0,
         };
         const lineStyle = {
             position: 'absolute',
-            stroke:lineColor,
-            strokeWidth: width || 1
+            stroke: lineColor,
+            strokeWidth: width || 1,
         };
-        if(type == 'dashed'){
-            lineStyle.strokeDasharray = "5,5";
+        if (type == 'dashed') {
+            lineStyle.strokeDasharray = '5,5';
         }
         return (
-            <ModalControl maskClosable={false} title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <ModalControl
+                maskClosable={false}
+                title={lang.settingLine}
+                visible={visible}
+                onOk={this.handleSettingLineOk.bind(this)}
+                onCancel={this.handleSettingCancel.bind(this)}
+            >
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.color}>
-                            <input className="ant-input" type="color" value={lineColor} style={{width: '78px'}} onChange={this.handleLineColorChange.bind(this)} />
+                            <input
+                                className="ant-input"
+                                type="color"
+                                value={lineColor}
+                                style={{ width: '78px' }}
+                                onChange={this.handleLineColorChange.bind(this)}
+                            />
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.lineWidth}>
                             <InputNumber value={width} onChange={this.handleLineWidthChange.bind(this)} />
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.lineType}>
-                            <Select value={type} onChange={this.handleLineTypeChange.bind(this)} style={{width: '78px'}}>
+                            <Select value={type} onChange={this.handleLineTypeChange.bind(this)} style={{ width: '78px' }}>
                                 <Option value="solid">{lang.solidLine}</Option>
                                 <Option value="dashed">{lang.dashedLine}</Option>
                             </Select>
@@ -68,69 +79,69 @@ class LineStyleModal extends Component {
                     </Form>
                 </div>
             </ModalControl>
-        )
+        );
     }
 
-    componentWillMount(){
+    componentWillMount() {
         this.initLineStyle(this.props);
     }
 
-    initLineStyle(nowProps){
-        const {data} = nowProps;
-        if(data){
+    initLineStyle(nowProps) {
+        const { data } = nowProps;
+        if (data) {
             const r = data.r || 0;
             const g = data.g || 0;
             const b = data.b || 0;
             this.setState({
                 width: data.width || 2,
                 type: data.type || 'solid',
-                colorValue: [r,g,b]
+                colorValue: [r, g, b],
             });
         }
     }
 
-    handleLineColorChange(e){
+    handleLineColorChange(e) {
         const value = e.target.value;
-        if(value){
+        if (value) {
             this.setState({
-                colorValue: VColor.parseColorRgb(value)
+                colorValue: VColor.parseColorRgb(value),
             });
         }
     }
 
-    handleLineWidthChange(value){
+    handleLineWidthChange(value) {
         this.setState({
-            width: value
+            width: value,
         });
     }
 
-    handleLineTypeChange(value){
+    handleLineTypeChange(value) {
         this.setState({
-            type: value
+            type: value,
         });
     }
 
-    handleSettingLineOk(){
-        const {onShowModal,onChange} = this.props;
-        if(onChange){
-            const {width,type,colorValue} = this.state;
+    handleSettingLineOk() {
+        const { onShowModal, onChange } = this.props;
+        if (onChange) {
+            const { width, type, colorValue } = this.state;
             const lineObj = {
                 width: width,
                 type: type,
                 r: colorValue[0],
                 g: colorValue[1],
-                b: colorValue[2]
+                b: colorValue[2],
             };
             onChange(lineObj);
         }
-        if(onShowModal){
+        if (onShowModal) {
             onShowModal(false);
         }
     }
 
-    handleSettingCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
+    handleSettingCancel() {
+        const { onShowModal } = this.props;
+        if (onShowModal) {
             onShowModal(false);
         }
     }
@@ -138,10 +149,6 @@ class LineStyleModal extends Component {
 
 export default reduxUtility.connectComponent({
     component: LineStyleModal,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

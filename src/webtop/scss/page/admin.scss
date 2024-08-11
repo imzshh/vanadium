@@ -1,17 +1,17 @@
-@import "../_variables";
+@import '../_variables';
 
 .v-admin-nav-container {
     position: relative;
     float: left;
     width: 220px;
     height: 100%;
-    background-color: #EDEDED;
+    background-color: #ededed;
     box-sizing: border-box;
     border-right: 1px solid $border-color;
     overflow: auto;
-        
+
     .ant-menu {
-        background-color: #EDEDED;
+        background-color: #ededed;
     }
     .ant-menu-item {
         border-right: none;

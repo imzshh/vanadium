@@ -1,116 +1,108 @@
-import React, {Component} from 'react';
-import {
-        Form,
-        Input,
-    } from 'antd';
+import React, { Component } from 'react';
+import { Form, Input } from 'antd';
 
-import * as objectUtility from '../utilities/objectUtility'
+import * as objectUtility from '../utilities/objectUtility';
 
 const FormItem = Form.Item;
 
 class BindableForm extends Component {
     render() {
-        const {data, form, items, layout} = this.props;
+        const { data, form, items, layout } = this.props;
         return (
             <Form horizontal onSubmit={this.handleFormSubmit.bind(this)}>
-                {
-                    items.map(item => {
-                        let {id, fieldName, itemLayout, fieldOptionsMapper, controlPropsMapper, controlValueMapper} = item;
-                        if (!itemLayout) {
-                            itemLayout = layout;
-                        }
+                {items.map((item) => {
+                    let { id, fieldName, itemLayout, fieldOptionsMapper, controlPropsMapper, controlValueMapper } = item;
+                    if (!itemLayout) {
+                        itemLayout = layout;
+                    }
 
-                        let ControlType = item.controlType || Input;
+                    let ControlType = item.controlType || Input;
 
-                        let fieldValue;
-                        if (controlValueMapper) {
-                            fieldValue = controlValueMapper(data);
-                        } else {
-                            fieldValue = objectUtility.getValue(data, id || fieldName);
-                        }
+                    let fieldValue;
+                    if (controlValueMapper) {
+                        fieldValue = controlValueMapper(data);
+                    } else {
+                        fieldValue = objectUtility.getValue(data, id || fieldName);
+                    }
 
-                        let fieldOptions = {
-                            initialValue: fieldValue,
-                        };
+                    let fieldOptions = {
+                        initialValue: fieldValue,
+                    };
 
-                        if(item.valuePropName){
-                            fieldOptions.valuePropName = item.valuePropName;
-                        }
+                    if (item.valuePropName) {
+                        fieldOptions.valuePropName = item.valuePropName;
+                    }
 
-                        if(item.trigger){
-                            fieldOptions.trigger = item.trigger;
-                        }
+                    if (item.trigger) {
+                        fieldOptions.trigger = item.trigger;
+                    }
 
-                        if(item.rules){
-                            fieldOptions.rules = item.rules;
-                        }
+                    if (item.rules) {
+                        fieldOptions.rules = item.rules;
+                    }
 
-                        if (fieldOptionsMapper) {
-                            fieldOptions = fieldOptionsMapper(fieldOptions, data);
-                        }
+                    if (fieldOptionsMapper) {
+                        fieldOptions = fieldOptionsMapper(fieldOptions, data);
+                    }
 
-                        var controlProps = {};
-                        if (controlPropsMapper) {
-                            controlProps = controlPropsMapper(controlProps, data);
-                        }
+                    var controlProps = {};
+                    if (controlPropsMapper) {
+                        controlProps = controlPropsMapper(controlProps, data);
+                    }
 
-                        if (item.controlChildren) {
-                            controlProps.children = item.controlChildren;
-                        }
+                    if (item.controlChildren) {
+                        controlProps.children = item.controlChildren;
+                    }
 
-                        return (
-                            <FormItem key={item.id} required={item.required} label={item.label} labelCol={{span: itemLayout.labelSpan}} wrapperCol={{span: itemLayout.wrapperSpan, offset: 1}}>
-                                {item.itemBefore ? <span className="v-form-item-before">{item.itemBefore}</span> : ''}
-                                {form.getFieldDecorator(item.id, fieldOptions)(
-                                    <ControlType {...controlProps}/>
-                                )}
-                                {item.itemAfter ? <span className="v-form-item-after">{item.itemAfter}</span> : ''}
-                            </FormItem>
-                        )
-                    })
-                }
-                {
-                    this.renderFormActions()
-                }
+                    return (
+                        <FormItem
+                            key={item.id}
+                            required={item.required}
+                            label={item.label}
+                            labelCol={{ span: itemLayout.labelSpan }}
+                            wrapperCol={{ span: itemLayout.wrapperSpan, offset: 1 }}
+                        >
+                            {item.itemBefore ? <span className="v-form-item-before">{item.itemBefore}</span> : ''}
+                            {form.getFieldDecorator(item.id, fieldOptions)(<ControlType {...controlProps} />)}
+                            {item.itemAfter ? <span className="v-form-item-after">{item.itemAfter}</span> : ''}
+                        </FormItem>
+                    );
+                })}
+                {this.renderFormActions()}
             </Form>
-        )
+        );
     }
 
     renderFormActions() {
-        const {actions, layout} = this.props;
+        const { actions, layout } = this.props;
         if (!actions || !actions.length) {
             return null;
         }
 
-        return (
-            <FormItem wrapperCol={{span: layout.wrapperSpan, offset: layout.labelSpan + 1}}>
-                {actions}
-            </FormItem>
-        )
+        return <FormItem wrapperCol={{ span: layout.wrapperSpan, offset: layout.labelSpan + 1 }}>{actions}</FormItem>;
     }
 
     handleFormSubmit(e) {
         e.preventDefault();
-        const {form,onSubmitData,data} = this.props;
+        const { form, onSubmitData, data } = this.props;
         form.validateFields((errors, values) => {
             onSubmitData && onSubmitData(values, data);
         });
     }
 }
 
-
 class VForm extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            bindedForm : Form.create({
-                onFieldsChange: this.__hFormFieldsChange.bind(this)
-            })(BindableForm)
+            bindedForm: Form.create({
+                onFieldsChange: this.__hFormFieldsChange.bind(this),
+            })(BindableForm),
         };
     }
 
     render() {
-        let {data, items, actions, layout} = this.props;
+        let { data, items, actions, layout } = this.props;
 
         if (!data) {
             data = {};
@@ -129,18 +121,15 @@ class VForm extends Component {
 
         let BindedForm = this.state.bindedForm;
 
-        return (
-            <BindedForm data={data} items={items} actions={actions} layout={layout} onSubmitData={this.props.onSubmitData}>
-            </BindedForm>
-        );
+        return <BindedForm data={data} items={items} actions={actions} layout={layout} onSubmitData={this.props.onSubmitData}></BindedForm>;
     }
 
     componentWillReceiveProps(nextProps) {
         if (this.props.data != nextProps.data) {
             this.setState({
                 bindedForm: Form.create({
-                    onFieldsChange: this.__hFormFieldsChange.bind(this)
-                })(BindableForm)
+                    onFieldsChange: this.__hFormFieldsChange.bind(this),
+                })(BindableForm),
             });
         }
     }
@@ -153,7 +142,7 @@ class VForm extends Component {
                 changedData[key] = changedField.value;
             }
         }
-        const {onChangeData,data} = this.props;
+        const { onChangeData, data } = this.props;
         onChangeData && onChangeData(changedData, data);
     }
 }

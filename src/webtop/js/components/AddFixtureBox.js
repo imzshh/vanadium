@@ -1,40 +1,39 @@
 /**
  * Created by benyue.liu on 2016/9/1.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Icon} from 'antd';
+import { Icon } from 'antd';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
 
 class AddFixtureBox extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             fixtureStyle: {
                 top: 0,
                 left: 0,
                 width: 240,
-                height: 105
+                height: 105,
             },
             initStyle: {
                 x: 0,
-                y: 0
+                y: 0,
             },
             stationCode: null,
             fixtureCode: null,
             zIndex: null,
             settingModalVisible: false,
-            editFlag: false
+            editFlag: false,
         };
     }
 
-    render(){
-        const {lang,stationId} = this.props;
-        const {fixtureStyle,stationCode,fixtureCode,editFlag,settingModalVisible,zIndex} = this.state;
+    render() {
+        const { lang, stationId } = this.props;
+        const { fixtureStyle, stationCode, fixtureCode, editFlag, settingModalVisible, zIndex } = this.state;
         const newStyle = this.trimDragDivStyle(fixtureStyle);
         let editLiStyle = 'v-hide-div';
-        if(editFlag){
+        if (editFlag) {
             editLiStyle = 'v-edit-btn';
         }
         const subDivStyle = {
@@ -43,18 +42,30 @@ class AddFixtureBox extends Component {
             top: 0,
             left: 0,
             bottom: 0,
-            right: 0
+            right: 0,
         };
-        if(zIndex){
+        if (zIndex) {
             newStyle.zIndex = zIndex;
         }
         return (
-            <div draggable={true} className="v-fixture-summary-component" style={newStyle} tabIndex="1" onBlur={this.handleCancelEditFixture.bind(this)}
-                 onDragStart={this.handleFixtureBoxDragStart.bind(this)} onMouseMove={this.handleFixtureBoxDragEnd.bind(this)} onMouseUp={this.handleMouseUp.bind(this)}>
+            <div
+                draggable={true}
+                className="v-fixture-summary-component"
+                style={newStyle}
+                tabIndex="1"
+                onBlur={this.handleCancelEditFixture.bind(this)}
+                onDragStart={this.handleFixtureBoxDragStart.bind(this)}
+                onMouseMove={this.handleFixtureBoxDragEnd.bind(this)}
+                onMouseUp={this.handleMouseUp.bind(this)}
+            >
                 <div style={subDivStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}>
                     <div className="v-top">
-                        <span className="v-text-overflow">{lang.station}:{stationCode}</span>
-                        <span className="v-text-overflow">{lang.benchmarkCode}:{fixtureCode}</span>
+                        <span className="v-text-overflow">
+                            {lang.station}:{stationCode}
+                        </span>
+                        <span className="v-text-overflow">
+                            {lang.benchmarkCode}:{fixtureCode}
+                        </span>
                     </div>
                     <ul className="v-ul">
                         <li>{lang.arguments}</li>
@@ -71,135 +82,139 @@ class AddFixtureBox extends Component {
                         <Icon type="setting"></Icon>
                     </li>
                 </ul>
-                <SettingFixtureNameModal stationId={stationId} visible={settingModalVisible} onShowModal={this.handleShowOrHideModal.bind(this)}
-                            onChange={this.handleGetFixtureSettingValue.bind(this)}/>
+                <SettingFixtureNameModal
+                    stationId={stationId}
+                    visible={settingModalVisible}
+                    onShowModal={this.handleShowOrHideModal.bind(this)}
+                    onChange={this.handleGetFixtureSettingValue.bind(this)}
+                />
             </div>
-        )
+        );
     }
 
-    componentWillMount(){
+    componentWillMount() {
         this.initFixtureComponent(this.props);
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.data != this.props.data){
+    componentWillReceiveProps(nextProps) {
+        if (nextProps.data != this.props.data) {
             this.initFixtureComponent(nextProps);
         }
     }
 
-    initFixtureComponent(nowProps){
-        const {data} = nowProps;
-        if(data){
+    initFixtureComponent(nowProps) {
+        const { data } = nowProps;
+        if (data) {
             this.setState({
                 fixtureStyle: {
                     top: data.top,
                     left: data.left,
                     width: data.width,
-                    height: data.height
+                    height: data.height,
                 },
                 fixtureCode: data.fixtureCode,
-                stationCode: data.stationCode
+                stationCode: data.stationCode,
             });
         }
     }
 
-    handleCancelEditFixture(){
-        const {settingModalVisible,editFlag} = this.state;
-        if(!settingModalVisible && editFlag){
+    handleCancelEditFixture() {
+        const { settingModalVisible, editFlag } = this.state;
+        if (!settingModalVisible && editFlag) {
             this.setState({
-                editFlag: false
+                editFlag: false,
             });
         }
     }
 
-    handleDeleteFixtureComponentClick(e){
+    handleDeleteFixtureComponentClick(e) {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {data,onDelete} = this.props;
-        if(onDelete){
+        const { data, onDelete } = this.props;
+        if (onDelete) {
             onDelete(data.id);
         }
     }
 
-    handleGetFixtureSettingValue(obj){
+    handleGetFixtureSettingValue(obj) {
         this.setState({
             fixtureCode: obj.fixtureCode,
-            stationCode: obj.stationCode
+            stationCode: obj.stationCode,
         });
     }
 
-    handleSettingFixtureComponentClick(e){
+    handleSettingFixtureComponentClick(e) {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
         this.setState({
-            settingModalVisible: true
+            settingModalVisible: true,
         });
     }
 
-    handleShowOrHideModal(visible){
+    handleShowOrHideModal(visible) {
         this.setState({
-            settingModalVisible: visible
+            settingModalVisible: visible,
         });
     }
 
-    handleFixtureBoxDragStart(e){
+    handleFixtureBoxDragStart(e) {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
         this.isDragFixtureBoxFlag = true;
-        const {fixtureStyle} = this.state;
+        const { fixtureStyle } = this.state;
         let oldPageX = fixtureStyle.left || 0;
         let oldPageY = fixtureStyle.top || 0;
         this.setState({
             initStyle: {
                 y: e.pageY - oldPageY,
-                x: e.pageX - oldPageX
+                x: e.pageX - oldPageX,
             },
-            zIndex: 10
+            zIndex: 10,
         });
         return false;
     }
 
-    handleFixtureBoxDragEnd(e){
+    handleFixtureBoxDragEnd(e) {
         e = e || window.event;
-        if(!this.isDragFixtureBoxFlag){
+        if (!this.isDragFixtureBoxFlag) {
             return;
         }
-        const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
+        const { initStyle, fixtureStyle, stationCode, fixtureCode } = this.state;
         const moveToY = e.pageY - initStyle.y > 0 ? e.pageY - initStyle.y : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
-        const {onChange,data} = this.props;
-        if(onChange){
+        const { onChange, data } = this.props;
+        if (onChange) {
             let layoutObj = {
                 top: moveToY,
                 left: moveToX,
                 width: fixtureStyle.width,
                 height: fixtureStyle.height,
                 stationCode: stationCode,
-                fixtureCode: fixtureCode
+                fixtureCode: fixtureCode,
             };
-            const editedData = Object.assign({},data,layoutObj);
-            onChange(editedData,data.id);
+            const editedData = Object.assign({}, data, layoutObj);
+            onChange(editedData, data.id);
         }
     }
 
-    handleMouseUp(){
+    handleMouseUp() {
         this.isDragFixtureBoxFlag = false;
         this.setState({
-            zIndex: null
+            zIndex: null,
         });
     }
 
-    handleEditFixtureBoxClick(){
-        const {editFlag} = this.state;
+    handleEditFixtureBoxClick() {
+        const { editFlag } = this.state;
         this.setState({
-            editFlag: !editFlag
+            editFlag: !editFlag,
         });
     }
 
-    trimDragDivStyle(style){
+    trimDragDivStyle(style) {
         const topValue = style.top;
         const leftValue = style.left;
         const widthValue = style.width;
@@ -211,17 +226,13 @@ class AddFixtureBox extends Component {
             top: topValue + 'px',
             left: leftValue + 'px',
             width: widthValue + 'px',
-            height: heightValue + 'px'
+            height: heightValue + 'px',
         };
     }
 }
 
 export default reduxUtility.connectComponent({
     component: AddFixtureBox,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

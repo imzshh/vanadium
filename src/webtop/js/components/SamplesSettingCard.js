@@ -1,45 +1,50 @@
 /**
  * Created by Administrator on 2016-6-29.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Card,message} from 'antd';
+import { Button, Card, message } from 'antd';
 
 import SamplesSettingModal from '../components/SamplesSettingModal';
 
 class SamplesSettingCard extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
-            modalVisible: false
-        }
+            modalVisible: false,
+        };
     }
 
-    render(){
-        const {lang,data} = this.props;
+    render() {
+        const { lang, data } = this.props;
         return (
             <Card title={lang.sampleSet} extra={<a onClick={this.handleShowModalClick.bind(this)}>{lang.changeSamplesSetting}</a>}>
-                <SamplesSettingModal title={lang.changeSamplesSetting} data={data} visible={this.state.modalVisible} showContent={true}
-                                     onQuery={this.getFormData.bind(this)} onShowModal={this.handleHideModal.bind(this)}></SamplesSettingModal>
+                <SamplesSettingModal
+                    title={lang.changeSamplesSetting}
+                    data={data}
+                    visible={this.state.modalVisible}
+                    showContent={true}
+                    onQuery={this.getFormData.bind(this)}
+                    onShowModal={this.handleHideModal.bind(this)}
+                ></SamplesSettingModal>
             </Card>
-        )
+        );
     }
 
-    handleHideModal(visible){
+    handleHideModal(visible) {
         this.setState({
-            modalVisible: visible
+            modalVisible: visible,
         });
     }
 
-    handleShowModalClick(){
+    handleShowModalClick() {
         this.setState({
-            modalVisible: true
+            modalVisible: true,
         });
     }
 
-    getFormData(values){
-        if(this.props.onChange){
+    getFormData(values) {
+        if (this.props.onChange) {
             this.props.onChange(values);
         }
     }
@@ -47,8 +52,6 @@ class SamplesSettingCard extends Component {
 
 export default reduxUtility.connectComponent({
     component: SamplesSettingCard,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: []
+    stateProps: ['lang'],
+    actionProps: [],
 });

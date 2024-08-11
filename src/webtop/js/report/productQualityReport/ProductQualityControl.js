@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/18.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
@@ -11,112 +11,124 @@ import LoadingControl from '../LoadingControl';
 import ProductQualityTable from './ProductQualityTable';
 
 class ProductQualityControl extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
-            isLoading: false
+            isLoading: false,
         };
     }
 
-    render(){
-        const {params,config,componentState,lang,dataSource,title} = this.props;
+    render() {
+        const { params, config, componentState, lang, dataSource, title } = this.props;
 
-        if(componentState == 'archived'){
+        if (componentState == 'archived') {
             return null;
         }
 
-        const {isLoading} = this.state;
-        const {regionId,DataSourceName,regionName} = params || {};
-        const {dimensions} = dataSource || {};
+        const { isLoading } = this.state;
+        const { regionId, DataSourceName, regionName } = params || {};
+        const { dimensions } = dataSource || {};
         const chartClassName = isLoading || !dataSource ? 'v-hide-div' : '';
         let dimensionIdsInRegion = null;
-        if(dimensions && dimensions.length){
-            if(regionId || regionName){
+        if (dimensions && dimensions.length) {
+            if (regionId || regionName) {
                 const { parts } = this.props;
                 const partId = dimensions[0].modelId;
                 const part = parts && parts.getById(partId);
                 const regions = part && part.get('regions');
-                const region = regions && regions.find(item => item.get("name") == regionName || item.get('id') == regionId);
+                const region = regions && regions.find((item) => item.get('name') == regionName || item.get('id') == regionId);
                 dimensionIdsInRegion = region && region.get('dimensionIds');
             }
         }
 
         let subTitle = '';
-         if(!DataSourceName){
+        if (!DataSourceName) {
             subTitle = lang.unBindDataSource;
         }
 
-        const {borderWidth,borderColor,borderType} = config || {};
+        const { borderWidth, borderColor, borderType } = config || {};
         let borderStyle = null;
-        if(borderWidth && borderColor){
+        if (borderWidth && borderColor) {
             borderStyle = {
-                border: `${borderWidth}px ${borderType} ${borderColor}`
-            }
+                border: `${borderWidth}px ${borderType} ${borderColor}`,
+            };
         }
 
-        if(componentState == 'export'){
-            return <div className="v-report-chart" style={borderStyle}>
-                <ProductQualityTable data={dataSource} title={title} componentState={componentState}
-                                        regionName={regionName} dimensionIdsInRegion={dimensionIdsInRegion}/>
-            </div>
+        if (componentState == 'export') {
+            return (
+                <div className="v-report-chart" style={borderStyle}>
+                    <ProductQualityTable
+                        data={dataSource}
+                        title={title}
+                        componentState={componentState}
+                        regionName={regionName}
+                        dimensionIdsInRegion={dimensionIdsInRegion}
+                    />
+                </div>
+            );
         }
 
         return (
             <div className="v-report-chart" style={borderStyle}>
-                <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
+                <LoadingControl isLoading={isLoading} />
+                <DefaultContentPromptControl isShow={!dataSource && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle} />
                 <div className={chartClassName}>
-                    <ProductQualityTable data={dataSource} title={title} componentState={componentState}
-                                    regionName={regionName} dimensionIdsInRegion={dimensionIdsInRegion}
-                                    onChange={this.handleTableTitleChange.bind(this)}
-                                    onFocus={this.handleComponentFocus.bind(this)} onBlur={this.handleComponentBlur.bind(this)}/>
+                    <ProductQualityTable
+                        data={dataSource}
+                        title={title}
+                        componentState={componentState}
+                        regionName={regionName}
+                        dimensionIdsInRegion={dimensionIdsInRegion}
+                        onChange={this.handleTableTitleChange.bind(this)}
+                        onFocus={this.handleComponentFocus.bind(this)}
+                        onBlur={this.handleComponentBlur.bind(this)}
+                    />
                 </div>
             </div>
-        )
+        );
     }
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {onLoaded,componentState,dataStatus,params} = this.props;
-        const {DataSourceName} = params || {};
+        const { onLoaded, componentState, dataStatus, params } = this.props;
+        const { DataSourceName } = params || {};
         this.setLoadDataTimeout();
-        if(DataSourceName){
-            if(dataStatus != 100){
-                if(componentState == "archived" || componentState  == "export"){
+        if (DataSourceName) {
+            if (dataStatus != 100) {
+                if (componentState == 'archived' || componentState == 'export') {
                     this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
-        }else{
-            if(componentState == "archived" || componentState  == "export"){
+        } else {
+            if (componentState == 'archived' || componentState == 'export') {
                 this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
     }
 
-    shouldComponentUpdate(nextProps){
-        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
+    shouldComponentUpdate(nextProps) {
+        if (nextProps.isMoving && nextProps.isMoving == this.props.isMoving) {
             return false;
         }
         return true;
     }
 
-    componentWillReceiveProps(nextProps,nextState){
-        const {dataStatus,componentState} = nextProps;
-        if(componentState != 'archived' && dataStatus != this.props.dataStatus){
+    componentWillReceiveProps(nextProps, nextState) {
+        const { dataStatus, componentState } = nextProps;
+        if (componentState != 'archived' && dataStatus != this.props.dataStatus) {
             this.setState({
-                isLoading: dataStatus == 100
+                isLoading: dataStatus == 100,
             });
         }
     }
 
-    componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,dataStatus} = this.props;
-        if(componentState == "export" || componentState == 'archived'){
-            if(dataStatus != nextProps.dataStatus && dataStatus != 100){
-                if(this.isRenderedComponent){
+    componentDidUpdate(nextProps, nextState) {
+        const { onLoaded, componentState, dataStatus } = this.props;
+        if (componentState == 'export' || componentState == 'archived') {
+            if (dataStatus != nextProps.dataStatus && dataStatus != 100) {
+                if (this.isRenderedComponent) {
                     return;
                 }
                 this.removeLoadDataTimeout();
@@ -125,38 +137,38 @@ class ProductQualityControl extends Component {
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    setLoadDataTimeout(){
+    setLoadDataTimeout() {
         const { onLoaded, componentState } = this.props;
-        if(componentState == "export" || componentState == "archived"){
+        if (componentState == 'export' || componentState == 'archived') {
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
             this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-            },timeout);
+            }, timeout);
         }
     }
 
-    removeLoadDataTimeout(){
+    removeLoadDataTimeout() {
         this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
-    handleComponentFocus(e){
+    handleComponentFocus(e) {
         const { onFocus } = this.props;
         onFocus && onFocus(e);
     }
 
-    handleComponentBlur(e){
+    handleComponentBlur(e) {
         const { onBlur } = this.props;
         onBlur && onBlur(e);
     }
 
-    handleTableTitleChange(value){
+    handleTableTitleChange(value) {
         const { onChange } = this.props;
         onChange && onChange(value);
     }
@@ -164,11 +176,6 @@ class ProductQualityControl extends Component {
 
 export default reduxUtility.connectComponent({
     component: ProductQualityControl,
-    stateProps: [
-        'lang',
-        'parts'
-    ],
-    actionProps: [
-        'setError'
-    ]
+    stateProps: ['lang', 'parts'],
+    actionProps: ['setError'],
 });

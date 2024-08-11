@@ -1,119 +1,119 @@
-@import "../position";
-@import "../components/variables";
+@import '../position';
+@import '../components/variables';
 
 .v-setting-page {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 10px;
-  overflow: hidden;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px;
+    overflow: hidden;
 }
 
 .v-setting-tools {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 10px;
-  height: 50px;
-  border-bottom: 1px solid $border-color;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    height: 50px;
+    border-bottom: 1px solid $border-color;
 
-  .ant-btn + .ant-btn,
-  .ant-btn + .ant-btn-group,
-  .ant-btn-group + .ant-btn,
-  .ant-btn-group + .ant-btn-group {
-    margin-left: 8px;
-  }
+    .ant-btn + .ant-btn,
+    .ant-btn + .ant-btn-group,
+    .ant-btn-group + .ant-btn,
+    .ant-btn-group + .ant-btn-group {
+        margin-left: 8px;
+    }
 }
 
 .v-setting-left-nav {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  padding-top: 5px;
-  top: 50px;
-  width: 200px;
-  border-right: 1px solid $border-color;
-  overflow: auto;
-  .ant-menu-item {
-    border-right: none;
+    position: absolute;
     left: 0;
-  }
+    bottom: 0;
+    padding-top: 5px;
+    top: 50px;
+    width: 200px;
+    border-right: 1px solid $border-color;
+    overflow: auto;
+    .ant-menu-item {
+        border-right: none;
+        left: 0;
+    }
 }
 
 .v-setting-right-form {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  padding-top: 5px;
-  top: 50px;
-  left: 200px;
-  overflow: auto;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding-top: 5px;
+    top: 50px;
+    left: 200px;
+    overflow: auto;
 }
 
 .v-table {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 50px;
-  padding: 10px;
-  overflow: auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 50px;
+    padding: 10px;
+    overflow: auto;
 }
 
 .v-table-width {
-  max-width: 400px;
+    max-width: 400px;
 }
 
 .v-only-form {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-width: 400px;
-  padding: 10px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: 400px;
+    padding: 10px;
 }
-.v-main-form{
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 600px;
-  margin-right: 0;
-  padding: 30px;
+.v-main-form {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 600px;
+    margin-right: 0;
+    padding: 30px;
 }
 
 .v-setting-content-position {
-  position: relative;
-  margin: 0 auto;
-  min-width: 820px;
-  height: 100%;
+    position: relative;
+    margin: 0 auto;
+    min-width: 820px;
+    height: 100%;
 }
 
 .v-plant-nav-container {
-  float: left;
-  width: 200px;
-  height: 100%;
-  box-sizing: border-box;
-  border-right: 1px solid $border-color;
-  overflow: auto;
-  .ant-menu-item {
-    border-right: none;
-    left: 0;
-  }
+    float: left;
+    width: 200px;
+    height: 100%;
+    box-sizing: border-box;
+    border-right: 1px solid $border-color;
+    overflow: auto;
+    .ant-menu-item {
+        border-right: none;
+        left: 0;
+    }
 }
 
 .v-plant-content-container {
-  margin-left: 200px;
-  height: 100%;
-  padding: 20px 50px;
+    margin-left: 200px;
+    height: 100%;
+    padding: 20px 50px;
 }
 
 .v-plant-users {
-  margin-top: 20px;
-  overflow: auto;
+    margin-top: 20px;
+    overflow: auto;
 }

@@ -1,86 +1,86 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-make-report-tool-title {
-  height: 40px;
-  width: 100%;
-  background-color: $border-color;
-  line-height: 40px;
-  padding-left: 10px;
-  font-size: 15px;
+    height: 40px;
+    width: 100%;
+    background-color: $border-color;
+    line-height: 40px;
+    padding-left: 10px;
+    font-size: 15px;
 }
 
 .v-report-tool-wrapper {
-  .ant-tabs-nav-wrap {
-    text-align: center;
-    .ant-tabs-nav {
-      float: none;
+    .ant-tabs-nav-wrap {
+        text-align: center;
+        .ant-tabs-nav {
+            float: none;
+        }
     }
-  }
-  .ant-tabs-bar {
-    margin-bottom: 0;
-  }
-  .ant-tabs-tab {
-    margin-right: 0;
-    height: 41px;
-  }
+    .ant-tabs-bar {
+        margin-bottom: 0;
+    }
+    .ant-tabs-tab {
+        margin-right: 0;
+        height: 41px;
+    }
 }
 
 .v-tool-list {
-  li {
-    display: block;
-    padding: 5px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    &:hover {
-      background-color: #dfeff9;
+    li {
+        display: block;
+        padding: 5px 8px;
+        font-size: 12px;
+        cursor: pointer;
+        &:hover {
+            background-color: #dfeff9;
+        }
+        span {
+            margin-left: 8px;
+            font-size: 12px;
+        }
     }
-    span {
-      margin-left: 8px;
-      font-size: 12px;
-    }
-  }
 
-  &-item-selected {
-    background-color: #dfeff9;
-  }
+    &-item-selected {
+        background-color: #dfeff9;
+    }
 }
 
 .v-tool-item-hover-normal {
-  &:hover {
-    background-color: #FFFFFF !important;
-  }
+    &:hover {
+        background-color: #ffffff !important;
+    }
 }
 
 .v-tool-margin {
-  margin: -8px;
+    margin: -8px;
 }
 
 .v-title-font {
-  font-size: 20px;
-  font-weight: 600;
+    font-size: 20px;
+    font-weight: 600;
 }
 
 .v-title-font-sub {
-  font-size: 18px;
+    font-size: 18px;
 }
 
 .v-tool-hr {
-  height: 40px;
-  .v-tool-hr-content {
-    margin-top: 6px;
-    height: 28px;
-    width: 1px;
-    background-color: $border-color;
-  }
+    height: 40px;
+    .v-tool-hr-content {
+        margin-top: 6px;
+        height: 28px;
+        width: 1px;
+        background-color: $border-color;
+    }
 }
 
 .v-add-multiple-btn {
-  float: right;
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-  text-align: center;
-  &:hover {
-    color: $primary-color;
-  }
+    float: right;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    text-align: center;
+    &:hover {
+        color: $primary-color;
+    }
 }

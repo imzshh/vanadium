@@ -29,28 +29,28 @@ export function isNullOrUndefined(obj) {
 export function isObject(obj) {
     const getType = Object.prototype.toString;
     const type = getType.call(obj);
-    return type == "[object Object]";
+    return type == '[object Object]';
 }
 
-export function isNormalObject(obj){
+export function isNormalObject(obj) {
     return typeof obj === 'object';
 }
 
-export function isEqualObject(obj1,obj2) {
+export function isEqualObject(obj1, obj2) {
     let isEqual = true;
-    if(isObject(obj1) && isObject(obj2)){
+    if (isObject(obj1) && isObject(obj2)) {
         const objKeys1 = Object.keys(obj1);
         const objKeys2 = Object.keys(obj2);
-        if(objKeys1.length == objKeys2.length){
-            objKeys1.forEach(key1 => {
-                if(obj1[key1] != obj2[key1]){
+        if (objKeys1.length == objKeys2.length) {
+            objKeys1.forEach((key1) => {
+                if (obj1[key1] != obj2[key1]) {
                     isEqual = false;
                 }
             });
-        }else{
+        } else {
             isEqual = false;
         }
-    }else{
+    } else {
         isEqual = obj1 == obj2;
     }
     return isEqual;

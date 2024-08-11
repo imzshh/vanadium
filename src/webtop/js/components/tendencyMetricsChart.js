@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/3/31.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as chartUtility from '../utilities/chartUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
@@ -9,63 +9,64 @@ import * as webtop from '../utilities/webtopUtility';
 
 class TendencyMetricChart extends Component {
     render() {
-        const {style} = this.props;
+        const { style } = this.props;
         let containerStyle = {
             height: 'calc(100vh - 337px)',
-            minHeight: 300
+            minHeight: 300,
         };
-        if(style){
-            containerStyle = Object.assign({},containerStyle,style);
+        if (style) {
+            containerStyle = Object.assign({}, containerStyle, style);
         }
-        return <div ref="container" style={containerStyle} onClick={this.handleViewTendencyMetricChartClick.bind(this)}></div>
+        return <div ref="container" style={containerStyle} onClick={this.handleViewTendencyMetricChartClick.bind(this)}></div>;
     }
 
-    handleViewTendencyMetricChartClick(e){
-        const {onClick} = this.props;
-        if(onClick){
+    handleViewTendencyMetricChartClick(e) {
+        const { onClick } = this.props;
+        if (onClick) {
             onClick(e);
         }
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
-            if(myChart){
+            if (myChart) {
                 myChart.resize();
             }
         };
-        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
+        webtop.addEventHandler('resize', this.handleWindowResizeListenEvent);
     }
 
-    componentWillUnmount(){
-        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
-            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+    componentWillUnmount() {
+        if (this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function') {
+            webtop.removeEventHandler('resize', this.handleWindowResizeListenEvent);
         }
     }
 
     componentDidUpdate(nextProps) {
-        const {chartData,chartSet} = this.props;
-        const {chartType,valueType,isShowNullValue} = chartSet || {};
+        const { chartData, chartSet } = this.props;
+        const { chartType, valueType, isShowNullValue } = chartSet || {};
         const nextChartSet = nextProps.chartSet || {};
-        const isUpdateChart = nextProps.chartData != chartData
-            || nextChartSet.chartType != chartType
-            || nextChartSet.valueType != valueType
-            || nextChartSet.isShowNullValue != isShowNullValue;
-        if(isUpdateChart){
+        const isUpdateChart =
+            nextProps.chartData != chartData ||
+            nextChartSet.chartType != chartType ||
+            nextChartSet.valueType != valueType ||
+            nextChartSet.isShowNullValue != isShowNullValue;
+        if (isUpdateChart) {
             this.setChart();
         }
-         this.myChart && this.myChart.resize();
+        this.myChart && this.myChart.resize();
     }
 
-    setChart(){
-        const {chartData,lang,chartSet,activities} = this.props;
-        let chartParams = {lang,isShowActivities: true};
-        if(chartSet){
-            chartParams = Object.assign({},chartSet,{lang,isShowActivities: true});
+    setChart() {
+        const { chartData, lang, chartSet, activities } = this.props;
+        let chartParams = { lang, isShowActivities: true };
+        if (chartSet) {
+            chartParams = Object.assign({}, chartSet, { lang, isShowActivities: true });
         }
-        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
-        const option = chartUtility.setMetricChart(chartData,chartParams,activities);
+        const myChart = (this.myChart = rendererUtility.renderChart(this.refs.container, 'canvas'));
+        const option = chartUtility.setMetricChart(chartData, chartParams, activities);
         option.grid.left = 50;
         myChart.setOption(option);
     }
@@ -73,10 +74,6 @@ class TendencyMetricChart extends Component {
 
 export default reduxUtility.connectComponent({
     component: TendencyMetricChart,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

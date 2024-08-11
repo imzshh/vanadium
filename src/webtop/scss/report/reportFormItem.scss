@@ -1,165 +1,164 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-form-item {
-  padding: 5px 0;
+    padding: 5px 0;
 }
 
 .v-attribute-icon {
-  padding: 0 3px;
-  font-size: 13px;
-  width: 20px;
-  height: 26px;
-  line-height: 26px;
+    padding: 0 3px;
+    font-size: 13px;
+    width: 20px;
+    height: 26px;
+    line-height: 26px;
 }
 
 .v-attribute-label {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 20px;
-  width: 70px;
-  height: 26px;
-  line-height: 26px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 70px;
+    height: 26px;
+    line-height: 26px;
 }
 
 .v-attribute-label-wrapper {
-  width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .v-icon-display {
-  display: none;
+    display: none;
 }
 
 .v-cursor-pointer {
-  cursor: pointer;
+    cursor: pointer;
 }
 
 .v-attributes-item {
-  position: relative;
-  margin: 5px 5px;
-  &:hover {
-    .v-icon-display {
-      display: block;
+    position: relative;
+    margin: 5px 5px;
+    &:hover {
+        .v-icon-display {
+            display: block;
+        }
     }
-  }
 }
 
 .v-view-attributes-item {
-  position: relative;
-  min-height: 26px;
-  margin: 8px 5px;
-  .v-attribute-label {
-    left: 0;
-  }
-  .v-attribute-form {
-    left: 70px;
-  }
+    position: relative;
+    min-height: 26px;
+    margin: 8px 5px;
+    .v-attribute-label {
+        left: 0;
+    }
+    .v-attribute-form {
+        left: 70px;
+    }
 }
 
 .v-attribute-form {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 90px;
-  right: 0;
-  .ant-slider {
-    margin: 7px 0;
-  }
-  .ant-radio-button-wrapper {
-    padding: 0 8px;
-  }
-  .ant-input-number {
-    margin-right: 0;
-  }
-  .ant-checkbox-wrapper {
-    margin-top: 4px;
-  }
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 90px;
+    right: 0;
+    .ant-slider {
+        margin: 7px 0;
+    }
+    .ant-radio-button-wrapper {
+        padding: 0 8px;
+    }
+    .ant-input-number {
+        margin-right: 0;
+    }
+    .ant-checkbox-wrapper {
+        margin-top: 4px;
+    }
 }
 
 .v-bind-Attributes-item {
-  position: relative;
-  border-top: 1px solid $border-color;
-  border-bottom: 1px solid $border-color;
-  padding: 5px 5px;
-  min-height: 28px;
+    position: relative;
+    border-top: 1px solid $border-color;
+    border-bottom: 1px solid $border-color;
+    padding: 5px 5px;
+    min-height: 28px;
 }
 
 .v-bind-Attribute-checkbox {
-  width: 20px;
-  height: 28px;
-  line-height: 28px;
+    width: 20px;
+    height: 28px;
+    line-height: 28px;
 }
 
 .v-bind-Attribute-title {
-  position: absolute;
-  top: 5px;
-  left: 23px;
-  width: 50px;
-  height: 28px;
-  line-height: 28px;
+    position: absolute;
+    top: 5px;
+    left: 23px;
+    width: 50px;
+    height: 28px;
+    line-height: 28px;
 }
 
 .v-bind-Attribute-source-form {
-  position: absolute;
-  top: 0;
-  left: 70px;
-  width: 100px;
-  line-height: 28px;
+    position: absolute;
+    top: 0;
+    left: 70px;
+    width: 100px;
+    line-height: 28px;
 }
 
 .v-bind-Attribute-field-form {
-  position: absolute;
-  top: 5px;
-  left: 173px;
-  line-height: 28px;
-  right: 5px;
+    position: absolute;
+    top: 5px;
+    left: 173px;
+    line-height: 28px;
+    right: 5px;
 }
 
 .v-tools-padding {
-  padding: 8px;
+    padding: 8px;
 }
 
 .v-primary-color {
-  color: $primary-color
+    color: $primary-color;
 }
 
 .v-attribute-icon-wrapper {
-  margin-left: 20px;
+    margin-left: 20px;
 }
 
 .v-import-report-page-modal {
-    
-  .v-modal-tools {
-     height: 40px;
-     line-height: 40px;
-     padding: 0 8px;
-     border: 1px solid $border-color;
-  }
+    .v-modal-tools {
+        height: 40px;
+        line-height: 40px;
+        padding: 0 8px;
+        border: 1px solid $border-color;
+    }
 
-  .v-report-page-list {
-     height: 200px;
-     overflow: auto;
+    .v-report-page-list {
+        height: 200px;
+        overflow: auto;
 
-     &-item {
-       font-size: 12px;
-       line-height: 1.5;
-       padding: 5px 8px;
-       cursor: pointer;
+        &-item {
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 5px 8px;
+            cursor: pointer;
 
-       &-icon {
-          margin: 0 10px;
-          font-size: 14px;
-          &-selected {
-            color: $primary-color;
-          }
-       }
+            &-icon {
+                margin: 0 10px;
+                font-size: 14px;
+                &-selected {
+                    color: $primary-color;
+                }
+            }
 
-       &:hover {
-         background-color: $selected-background-color;
-       }
-     }
-  }
+            &:hover {
+                background-color: $selected-background-color;
+            }
+        }
+    }
 }

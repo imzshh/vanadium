@@ -1,20 +1,27 @@
 /**
  * Created by idas on 2016/8/3.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 class FixtureSummariesTable extends Component {
-    
-    render(){
-        const {style,fixtureSummary,lang} = this.props;
-        let title = '',calibratedX = '',calibratedY = '',calibratedZ = '',shimAdjustedX = '',shimAdjustedY = '',shimAdjustedZ = '',
-            shimTotalX = '',shimTotalY = '',shimTotalZ = '';
-        if(fixtureSummary){
+    render() {
+        const { style, fixtureSummary, lang } = this.props;
+        let title = '',
+            calibratedX = '',
+            calibratedY = '',
+            calibratedZ = '',
+            shimAdjustedX = '',
+            shimAdjustedY = '',
+            shimAdjustedZ = '',
+            shimTotalX = '',
+            shimTotalY = '',
+            shimTotalZ = '';
+        if (fixtureSummary) {
             title = fixtureSummary.code;
             let lastAdjustment = fixtureSummary.lastAdjustment;
             let lastCalibration = fixtureSummary.lastCalibration;
-            if(lastAdjustment){
+            if (lastAdjustment) {
                 shimAdjustedX = lastAdjustment.shimAdjustedX;
                 shimAdjustedY = lastAdjustment.shimAdjustedY;
                 shimAdjustedZ = lastAdjustment.shimAdjustedZ;
@@ -22,7 +29,7 @@ class FixtureSummariesTable extends Component {
                 shimTotalY = lastAdjustment.shimTotalY;
                 shimTotalZ = lastAdjustment.shimTotalZ;
             }
-            if(lastCalibration){
+            if (lastCalibration) {
                 calibratedX = lastCalibration.calibratedX;
                 calibratedY = lastCalibration.calibratedY;
                 calibratedZ = lastCalibration.calibratedZ;
@@ -30,7 +37,11 @@ class FixtureSummariesTable extends Component {
         }
         return (
             <div style={style} className="v-fixture-summary-table">
-                <div className="v-title"><a onClick={this.handleClickA.bind(this)}>{lang.benchmarkCode}:{title}</a></div>
+                <div className="v-title">
+                    <a onClick={this.handleClickA.bind(this)}>
+                        {lang.benchmarkCode}:{title}
+                    </a>
+                </div>
                 <ul>
                     <li>{lang.arguments}</li>
                     <li>X</li>
@@ -56,12 +67,12 @@ class FixtureSummariesTable extends Component {
                     <li>{shimTotalZ}</li>
                 </ul>
             </div>
-        )
+        );
     }
 
-    handleClickA(){
-        const {onClick,fixtureSummary} = this.props;
-        if(onClick){
+    handleClickA() {
+        const { onClick, fixtureSummary } = this.props;
+        if (onClick) {
             onClick(fixtureSummary.id);
         }
     }
@@ -69,10 +80,6 @@ class FixtureSummariesTable extends Component {
 
 export default reduxUtility.connectComponent({
     component: FixtureSummariesTable,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-       
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

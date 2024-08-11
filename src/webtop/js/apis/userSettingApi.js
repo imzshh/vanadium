@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listUserSettings() {
     var requestOptions = {
-        endPoint: `/userSettings`
+        endPoint: `/userSettings`,
     };
     return apiUtility.get(requestOptions);
 }

@@ -10,7 +10,7 @@ const handlers = {
 
     signoutSuccess() {
         return {};
-    }
+    },
 };
 
 export default handlers;

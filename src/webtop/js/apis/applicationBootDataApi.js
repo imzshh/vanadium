@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility.js';
 
 export function getApplicationBootData() {
     var requestOptions = {
-        endPoint: "/applicationBootData"
+        endPoint: '/applicationBootData',
     };
     return apiUtility.get(requestOptions);
 }

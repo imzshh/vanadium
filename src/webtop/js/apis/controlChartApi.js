@@ -6,7 +6,7 @@ import * as apiUtility from '../utilities/apiUtility';
 export function getControlChartsData(options) {
     var requestOptions = {
         endPoint: `/dcas/controlCharts`,
-        body: options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }

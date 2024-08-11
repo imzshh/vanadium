@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listSystemSetting() {
     var requestOptions = {
-        endPoint: `/settings/system`
+        endPoint: `/settings/system`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,23 +13,23 @@ export function listSystemSetting() {
 export function saveSystemSettings(options) {
     var requestOptions = {
         endPoint: `/settings/system`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
-export function testSmsSetting(options){
+export function testSmsSetting(options) {
     var requestOptions = {
         endPoint: `/smsTest`,
-        body: options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }
 
-export function testEmailSetting(options){
+export function testEmailSetting(options) {
     var requestOptions = {
         endPoint: `/emailTest`,
-        body: options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }

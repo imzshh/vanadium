@@ -13,7 +13,7 @@ export function getCycleDetail(cycleId) {
 export function listCycles(options) {
     var requestOptions = {
         endPoint: `/dcas/cycles`,
-        body:options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }
@@ -21,7 +21,7 @@ export function listCycles(options) {
 export function listPagedCycles(options) {
     var requestOptions = {
         endPoint: `/dcas/pagedCycles`,
-        body:options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }
@@ -29,22 +29,22 @@ export function listPagedCycles(options) {
 export function importCycles(options) {
     var requestOptions = {
         endPoint: `/dcas/cycles`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deleteCycle(sampleId) {
     var requestOptions = {
-        endPoint: `/dcas/cycles/${sampleId}`
+        endPoint: `/dcas/cycles/${sampleId}`,
     };
     return apiUtility.del(requestOptions);
 }
 
-export function cycleRecoding (options) {
+export function cycleRecoding(options) {
     var requestOptions = {
         endPoint: `/dcas/cycles`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }

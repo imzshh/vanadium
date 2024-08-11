@@ -1,52 +1,62 @@
 /**
  * Created by Administrator on 2016-6-29.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import { Card,Checkbox,message} from 'antd';
+import { Card, Checkbox, message } from 'antd';
 
 class ProductionTrendCard extends Component {
-
-    render(){
-        const {lang,data} = this.props;
-        let isTrendSelected = false,isSpecSelected = false,isRejectSelected = false,isOutofRejectSelected = false,isUndeterminedSelected = false;
-        if(data){
-            if(data.isTrendSelected){
+    render() {
+        const { lang, data } = this.props;
+        let isTrendSelected = false,
+            isSpecSelected = false,
+            isRejectSelected = false,
+            isOutofRejectSelected = false,
+            isUndeterminedSelected = false;
+        if (data) {
+            if (data.isTrendSelected) {
                 isTrendSelected = data.isTrendSelected;
             }
-            if(data.isSpecSelected){
+            if (data.isSpecSelected) {
                 isSpecSelected = data.isSpecSelected;
             }
-            if(data.isRejectSelected){
+            if (data.isRejectSelected) {
                 isRejectSelected = data.isRejectSelected;
             }
-            if(data.isOutofRejectSelected){
+            if (data.isOutofRejectSelected) {
                 isOutofRejectSelected = data.isOutofRejectSelected;
             }
-            if(data.isUndeterminedSelected){
+            if (data.isUndeterminedSelected) {
                 isUndeterminedSelected = data.isUndeterminedSelected;
             }
         }
         return (
             <Card title={lang.selectProductionTrend}>
-                <Checkbox checked={isTrendSelected}
-                          onChange={this.handleTrendChanged.bind(this)}>Trend</Checkbox><br/>
-                <Checkbox checked={isSpecSelected}
-                          onChange={this.handleSpecChanged.bind(this)} disabled>Spec</Checkbox><br/>
-                <Checkbox checked={isRejectSelected}
-                          onChange={this.handleRejectChanged.bind(this)}>Reject</Checkbox><br/>
-                <Checkbox checked={isUndeterminedSelected}
-                          onChange={this.handleUndeterminedChanged.bind(this)}>Undetermined</Checkbox>
+                <Checkbox checked={isTrendSelected} onChange={this.handleTrendChanged.bind(this)}>
+                    Trend
+                </Checkbox>
+                <br />
+                <Checkbox checked={isSpecSelected} onChange={this.handleSpecChanged.bind(this)} disabled>
+                    Spec
+                </Checkbox>
+                <br />
+                <Checkbox checked={isRejectSelected} onChange={this.handleRejectChanged.bind(this)}>
+                    Reject
+                </Checkbox>
+                <br />
+                <Checkbox checked={isUndeterminedSelected} onChange={this.handleUndeterminedChanged.bind(this)}>
+                    Undetermined
+                </Checkbox>
             </Card>
-        )
+        );
     }
 
     handleTrendChanged(e) {
         let value = {
             key: 'isTrendSelected',
-            value: e.target.checked
+            value: e.target.checked,
         };
-        if(this.props.onChange){
+        if (this.props.onChange) {
             this.props.onChange(value);
         }
     }
@@ -54,9 +64,9 @@ class ProductionTrendCard extends Component {
     handleSpecChanged(e) {
         let value = {
             key: 'isSpecSelected',
-            value: e.target.checked
+            value: e.target.checked,
         };
-        if(this.props.onChange){
+        if (this.props.onChange) {
             this.props.onChange(value);
         }
     }
@@ -64,9 +74,9 @@ class ProductionTrendCard extends Component {
     handleRejectChanged(e) {
         let value = {
             key: 'isRejectSelected',
-            value: e.target.checked
+            value: e.target.checked,
         };
-        if(this.props.onChange){
+        if (this.props.onChange) {
             this.props.onChange(value);
         }
     }
@@ -74,9 +84,9 @@ class ProductionTrendCard extends Component {
     handleUndeterminedChanged(e) {
         let value = {
             key: 'isUndeterminedSelected',
-            value: e.target.checked
+            value: e.target.checked,
         };
-        if(this.props.onChange){
+        if (this.props.onChange) {
             this.props.onChange(value);
         }
     }
@@ -84,8 +94,6 @@ class ProductionTrendCard extends Component {
 
 export default reduxUtility.connectComponent({
     component: ProductionTrendCard,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: []
+    stateProps: ['lang'],
+    actionProps: [],
 });

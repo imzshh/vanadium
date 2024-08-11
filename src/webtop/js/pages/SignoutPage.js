@@ -1,74 +1,65 @@
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Link} from 'react-router';
+import { Link } from 'react-router';
 
 class SignoutPage extends Component {
-  render() {
-    return (
-      <div className="imp-mini-page">
-        {this.renderSignoutStatus()}
-        {this.renderSigninActions()}
-      </div>
-    )
-  }
-
-  renderSignoutStatus() {
-    const {lang} = this.props;
-    const {currentUser} = this.props.appState;
-
-    if (!currentUser) {
-      return;
+    render() {
+        return (
+            <div className="imp-mini-page">
+                {this.renderSignoutStatus()}
+                {this.renderSigninActions()}
+            </div>
+        );
     }
 
-    return (
-      <div>{lang.signOuting}</div>
-    )
-  }
+    renderSignoutStatus() {
+        const { lang } = this.props;
+        const { currentUser } = this.props.appState;
 
-  renderSigninActions() {
-    const {lang} = this.props;
-    const {currentUser} = this.props.appState;
+        if (!currentUser) {
+            return;
+        }
 
-    if (currentUser) {
-      return;
+        return <div>{lang.signOuting}</div>;
     }
 
-    return (
-      <Link to="/signin">{lang.login}</Link>
-    )
-  }
+    renderSigninActions() {
+        const { lang } = this.props;
+        const { currentUser } = this.props.appState;
 
-  componentDidMount() {
-    const {currentUser} = this.props.appState;
-    if (!currentUser) {
-      this.context.router.push('/signin');
-      return;
+        if (currentUser) {
+            return;
+        }
+
+        return <Link to="/signin">{lang.login}</Link>;
     }
 
-    this.props.signoutRequest(() => {
-      this.context.router.push('/signin');
-    });
-  }
+    componentDidMount() {
+        const { currentUser } = this.props.appState;
+        if (!currentUser) {
+            this.context.router.push('/signin');
+            return;
+        }
 
-  componentWillReceiveProps(nextProps) {
-    const {currentUser} = nextProps.appState;
-    if (!currentUser) {
+        this.props.signoutRequest(() => {
+            this.context.router.push('/signin');
+        });
     }
-  }
+
+    componentWillReceiveProps(nextProps) {
+        const { currentUser } = nextProps.appState;
+        if (!currentUser) {
+        }
+    }
 }
 
 SignoutPage.contextTypes = {
-  router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
-  component: SignoutPage,
-  stateProps: [
-    'appState',
-    'lang'
-  ],
-  actionProps: [
-    'signoutRequest'
-  ]
+    component: SignoutPage,
+    stateProps: ['appState', 'lang'],
+    actionProps: ['signoutRequest'],
 });

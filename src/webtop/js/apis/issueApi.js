@@ -7,14 +7,14 @@ import * as jsonUtility from '../utilities/jsonUtility.js';
 
 export function createIssue(options) {
     if (!typeUtility.isString(options.issue.detail)) {
-        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
-            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        if (options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify(options.issue.detail.parts);
         }
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
         endPoint: `/qs/issues`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions).then((response) => {
         var body = response.body;
@@ -30,9 +30,9 @@ export function createIssue(options) {
 
 export function viewIssue(issueId) {
     var requestOptions = {
-        endPoint: `/qs/issues/${issueId}`
+        endPoint: `/qs/issues/${issueId}`,
     };
-    return apiUtility.get(requestOptions).then(response => {
+    return apiUtility.get(requestOptions).then((response) => {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
@@ -46,16 +46,16 @@ export function viewIssue(issueId) {
 
 export function editIssue(options) {
     if (!typeUtility.isString(options.issue.detail)) {
-        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
-            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        if (options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify(options.issue.detail.parts);
         }
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
         endPoint: `/qs/issues/${options.issueId}`,
-        body: options
+        body: options,
     };
-    return apiUtility.post(requestOptions).then(response => {
+    return apiUtility.post(requestOptions).then((response) => {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
@@ -69,14 +69,14 @@ export function editIssue(options) {
 
 export function deleteIssue(issueId) {
     var requestOptions = {
-        endPoint: `/qs/issues/${issueId}`
+        endPoint: `/qs/issues/${issueId}`,
     };
     return apiUtility.del(requestOptions);
 }
 
 export function listPendingIssuesCount() {
     var requestOptions = {
-        endPoint: `/qs/myPendingIssuesCount`
+        endPoint: `/qs/myPendingIssuesCount`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -84,7 +84,7 @@ export function listPendingIssuesCount() {
 export function listIssues(option) {
     var requestOptions = {
         endPoint: `/qs/issues`,
-        body: option
+        body: option,
     };
     return apiUtility.get(requestOptions);
 }
@@ -92,7 +92,7 @@ export function listIssues(option) {
 export function listIssueByFuzzyQuery(options) {
     var requestOptions = {
         endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`,
-        body: options
+        body: options,
     };
     return apiUtility.get(requestOptions);
 }
@@ -100,7 +100,7 @@ export function listIssueByFuzzyQuery(options) {
 export function listIssueByAdvancedSearch(options) {
     var requestOptions = {
         endPoint: `/qs/issues/${options.queryType}/advancedSearch`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }

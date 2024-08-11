@@ -2,18 +2,17 @@ import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import moment from 'moment';
 import { Row, Col, Select, Input, Modal, TimePicker } from 'antd';
-import * as plantApi from "../apis/plantApi";
-import * as outputApi from "../apis/outputApi";
+import * as plantApi from '../apis/plantApi';
+import * as outputApi from '../apis/outputApi';
 
 class NewOutputTargetModal extends React.Component {
-
     constructor(props) {
         super(props);
         this.state = {
             visible: false,
             plants: [],
-            apiStyle: { display: "block", marginTop: 5 },
-            dbStyle: { display: "none", marginTop: 5 },
+            apiStyle: { display: 'block', marginTop: 5 },
+            dbStyle: { display: 'none', marginTop: 5 },
             targetId: -1,
             targetType: 'api',
             plantId: undefined,
@@ -22,12 +21,12 @@ class NewOutputTargetModal extends React.Component {
             apiKey: '',
             apiSecret: '',
             dbAddress: '',
-            dbPort:'',
-            dbName:'',
+            dbPort: '',
+            dbName: '',
             userName: '',
             password: '',
             scheduleTime: moment('00:00:00', 'HH:mm:ss'),
-            handleListTargets: {}
+            handleListTargets: {},
         };
     }
 
@@ -35,14 +34,14 @@ class NewOutputTargetModal extends React.Component {
         let target = {};
         let targetConfig = {};
         switch (this.state.targetType) {
-            case "api":
+            case 'api':
                 targetConfig.ApiEndpoint = this.state.targetServerAddress;
                 targetConfig.ApiKey = this.state.apiKey;
                 targetConfig.ApiSecret = this.state.apiSecret;
                 targetConfig.Prefix = 'Cycle';
                 target.targetType = 'api';
                 break;
-            case "oracle":
+            case 'oracle':
                 targetConfig.DbAddress = this.state.dbAddress;
                 targetConfig.DbName = this.state.dbName;
                 targetConfig.DbPort = this.state.dbPort;
@@ -51,7 +50,7 @@ class NewOutputTargetModal extends React.Component {
                 targetConfig.Prefix = 'Cycle';
                 target.targetType = 'oracle';
                 break;
-            case "sqlserver":
+            case 'sqlserver':
                 targetConfig.DbAddress = this.state.dbAddress;
                 targetConfig.DbName = this.state.dbName;
                 targetConfig.DbPort = this.state.dbPort;
@@ -65,32 +64,30 @@ class NewOutputTargetModal extends React.Component {
         target.scheduleTime = this.state.scheduleTime.format('YYYY-MM-DD HH:mm:ss');
         target.enabled = true;
         target.targetConfig = JSON.stringify(targetConfig);
-        outputApi.CreateTarget(target).then(x => {
+        outputApi.CreateTarget(target).then((x) => {
             this.setState({
                 visible: false,
             });
             this.state.handleListTargets();
         });
-
-
-    };
+    }
 
     handleCancel() {
         this.setState({
             visible: false,
         });
-    };
+    }
 
     componentWillReceiveProps(newProps) {
         this.setState({
             visible: newProps.visible,
-            handleListTargets: newProps.handleListTargets
+            handleListTargets: newProps.handleListTargets,
         });
     }
 
     componentWillMount() {
-        plantApi.listPlants().then(data => {
-            this.setState({ plants: data.body.plants })
+        plantApi.listPlants().then((data) => {
+            this.setState({ plants: data.body.plants });
         });
     }
 
@@ -100,19 +97,16 @@ class NewOutputTargetModal extends React.Component {
         const format = 'HH:mm';
         return (
             <div>
-                <Modal
-                    title={lang.newOutputTarget}
-                    visible={this.state.visible}
-                    onOk={this.handleOk.bind(this)}
-                    onCancel={this.handleCancel.bind(this)}
-                >
+                <Modal title={lang.newOutputTarget} visible={this.state.visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <div style={{ margin: 10 }}>
                         <Row style={{ marginTop: 5 }}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.factory}</Col>
                             <Col span={10}>
-                                <Select style={{ width: 120, float: "left" }} onChange={this.handleSelectTargetChanged.bind(this)} value={this.state.plantId}>
-                                    {plants.map(d => <Option key={d.id}>{d.name}</Option>)}
+                                <Select style={{ width: 120, float: 'left' }} onChange={this.handleSelectTargetChanged.bind(this)} value={this.state.plantId}>
+                                    {plants.map((d) => (
+                                        <Option key={d.id}>{d.name}</Option>
+                                    ))}
                                 </Select>
                             </Col>
                             <Col span={4}></Col>
@@ -121,87 +115,116 @@ class NewOutputTargetModal extends React.Component {
                             <Col span={4}></Col>
                             <Col span={6}>{lang.outputWay}</Col>
                             <Col span={10}>
-                                <Select style={{ width: 120 }} onChange={this.handleSelectAddressChanged.bind(this)} defaultValue="api" value={this.state.targetType}>
-                                    <Option value='api'>{lang.qawApi}</Option>
+                                <Select
+                                    style={{ width: 120 }}
+                                    onChange={this.handleSelectAddressChanged.bind(this)}
+                                    defaultValue="api"
+                                    value={this.state.targetType}
+                                >
+                                    <Option value="api">{lang.qawApi}</Option>
                                     <Option value="oracle">Oracle</Option>
                                     <Option value="sqlserver">SqlServer</Option>
                                 </Select>
                             </Col>
                             <Col span={4}></Col>
                         </Row>
-                        <Row style={this.state.apiStyle} >
+                        <Row style={this.state.apiStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.targetServerAddress}</Col>
-                            <Col span={10}><Input placeholder={lang.targetServerAddress}
-                                onChange={this.handleTargetServerAddressChanged.bind(this)} value={this.state.targetServerAddress} /></Col>
+                            <Col span={10}>
+                                <Input
+                                    placeholder={lang.targetServerAddress}
+                                    onChange={this.handleTargetServerAddressChanged.bind(this)}
+                                    value={this.state.targetServerAddress}
+                                />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
-                        <Row style={this.state.apiStyle} >
+                        <Row style={this.state.apiStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.apiKey}*</Col>
-                            <Col span={10}><Input placeholder={lang.apiKey} onChange={this.handleApiKeyChanged.bind(this)} value={this.state.apiKey} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.apiKey} onChange={this.handleApiKeyChanged.bind(this)} value={this.state.apiKey} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                         <Row style={this.state.apiStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.apiSecret}*</Col>
-                            <Col span={10}><Input placeholder={lang.apiSecret} onChange={this.handleApiSecretChanged.bind(this)} value={this.state.apiSecret} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.apiSecret} onChange={this.handleApiSecretChanged.bind(this)} value={this.state.apiSecret} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.dbAddress}</Col>
-                            <Col span={10}><Input placeholder={lang.dbAddress} onChange={this.handleDbAddressChanged.bind(this)} value={this.state.dbAddress} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.dbAddress} onChange={this.handleDbAddressChanged.bind(this)} value={this.state.dbAddress} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.dbPort}</Col>
-                            <Col span={10}><Input placeholder={lang.dbPort} onChange={this.handleDbPortChanged.bind(this)} value={this.state.dbPort} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.dbPort} onChange={this.handleDbPortChanged.bind(this)} value={this.state.dbPort} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.dbName}</Col>
-                            <Col span={10}><Input placeholder={lang.dbName} onChange={this.handleDbNameChanged.bind(this)} value={this.state.dbName} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.dbName} onChange={this.handleDbNameChanged.bind(this)} value={this.state.dbName} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                         <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.userName}</Col>
-                            <Col span={10}><Input placeholder={lang.userName} onChange={this.handleUserNameChanged.bind(this)} value={this.state.userName} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.userName} onChange={this.handleUserNameChanged.bind(this)} value={this.state.userName} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
-                        <Row style={this.state.dbStyle} >
+                        <Row style={this.state.dbStyle}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.password}</Col>
-                            <Col span={10}><Input placeholder={lang.password} onChange={this.handlePwdChanged.bind(this)} value={this.state.password} /></Col>
+                            <Col span={10}>
+                                <Input placeholder={lang.password} onChange={this.handlePwdChanged.bind(this)} value={this.state.password} />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
-                        <Row style={{ marginTop: 5 }} >
+                        <Row style={{ marginTop: 5 }}>
                             <Col span={4}></Col>
                             <Col span={6}>{lang.scheduleTime}</Col>
-                            <Col span={10}><TimePicker
-                                onChange={this.handleTimePickerChanged.bind(this)} defaultValue={moment('00:00', format)} format={format}
-                                value={this.state.scheduleTime} /></Col>
+                            <Col span={10}>
+                                <TimePicker
+                                    onChange={this.handleTimePickerChanged.bind(this)}
+                                    defaultValue={moment('00:00', format)}
+                                    format={format}
+                                    value={this.state.scheduleTime}
+                                />
+                            </Col>
                             <Col span={4}></Col>
                         </Row>
                     </div>
                 </Modal>
-            </div >
+            </div>
         );
     }
 
     handleSelectAddressChanged(value) {
         switch (value) {
             case 'api':
-                this.setState({ apiStyle: { display: "block", marginTop: 5 }, dbStyle: { display: "none", marginTop: 5 }, targetType: 'api' });
+                this.setState({ apiStyle: { display: 'block', marginTop: 5 }, dbStyle: { display: 'none', marginTop: 5 }, targetType: 'api' });
                 break;
             case 'oracle':
-                this.setState({ apiStyle: { display: "none", marginTop: 5 }, dbStyle: { display: "block", marginTop: 5 }, targetType: 'oracle' });
+                this.setState({ apiStyle: { display: 'none', marginTop: 5 }, dbStyle: { display: 'block', marginTop: 5 }, targetType: 'oracle' });
                 break;
             case 'sqlserver':
-                this.setState({ apiStyle: { display: "none", marginTop: 5 }, dbStyle: { display: "block", marginTop: 5 }, targetType: 'sqlserver' });
+                this.setState({ apiStyle: { display: 'none', marginTop: 5 }, dbStyle: { display: 'block', marginTop: 5 }, targetType: 'sqlserver' });
                 break;
         }
     }
@@ -249,9 +272,6 @@ class NewOutputTargetModal extends React.Component {
 
 export default reduxUtility.connectComponent({
     component: NewOutputTargetModal,
-    stateProps: [
-        'lang',
-        'appState'
-    ],
-    actionProps: []
+    stateProps: ['lang', 'appState'],
+    actionProps: [],
 });

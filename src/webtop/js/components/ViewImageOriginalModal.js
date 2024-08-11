@@ -1,33 +1,32 @@
 /**
  * Created by benyue.liu on 2016/11/1.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Input,message} from 'antd';
+import { Modal, Button, Form, Input, message } from 'antd';
 
 class ViewImageOriginalModal extends Component {
-
-    render(){
-        const {lang,visible,image} = this.props;
-        if(!image){
+    render() {
+        const { lang, visible, image } = this.props;
+        if (!image) {
             return null;
         }
         let display = 'none';
-        if(visible){
+        if (visible) {
             display = 'block';
         }
         return (
-            <div className="v-modal-mask" onClick={this.handleCancel.bind(this)} style={{display:display}}>
+            <div className="v-modal-mask" onClick={this.handleCancel.bind(this)} style={{ display: display }}>
                 <div className="v-modal-content">
-                    <img src={image}/>
+                    <img src={image} />
                 </div>
             </div>
-        )
+        );
     }
 
-    handleCancel(){
-        const {onShowModal} = this.props;
-        if(onShowModal){
+    handleCancel() {
+        const { onShowModal } = this.props;
+        if (onShowModal) {
             onShowModal(false);
         }
     }
@@ -35,10 +34,6 @@ class ViewImageOriginalModal extends Component {
 
 export default reduxUtility.connectComponent({
     component: ViewImageOriginalModal,
-    stateProps: [
-        'lang',
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

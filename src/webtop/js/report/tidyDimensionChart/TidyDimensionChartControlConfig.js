@@ -1,138 +1,150 @@
 /**
  * Created by benyue.liu on 2017/4/20.
  */
-import {borderBlackColor} from '../_reportVariables';
+import { borderBlackColor } from '../_reportVariables';
 
 export function getTidyDimensionChartConfig(lang) {
-    return [{
-        groupName: lang.size,
-        groupId: 1,
-        label: lang.top,
-        name: 'top',
-        controlType: 'number',
-        valueSource: 'specified',
-        value: 0
-    },{
-        groupName: lang.size,
-        groupId: 1,
-        label: lang.left,
-        name: 'left',
-        controlType: 'number',
-        valueSource: 'specified',
-        value: 0
-    },{
-        name: 'width',
-        value: 120
-    },{
-        name: 'height',
-        value: 80
-    }
-    // ,{
-    //     groupName: lang.border,
-    //     groupId: 5,
-    //     label: lang.borderWidth,
-    //     name: 'borderWidth',
-    //     controlType: 'number',
-    //     controlProps: {
-    //         min: 0,
-    //         step: 1,
-    //     },
-    //     valueSource: 'specified',
-    //     value: 1,
-    // }
-    ,{
-        name: 'borderWidth',
-        value: 1,
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderColor,
-        name: 'borderColor',
-        controlType: 'color',
-        valueSource: 'specified',
-        value: borderBlackColor,
-    },{
-        groupName: lang.border,
-        groupId: 5,
-        label: lang.borderType,
-        name: 'borderType',
-        controlType: 'select',
-        controlProps: {
-            children: [{
-                value: 'solid',
-                name: lang.solidLine
-            },{
-                value: 'dashed',
-                name: lang.dashedLine
-            }]
+    return [
+        {
+            groupName: lang.size,
+            groupId: 1,
+            label: lang.top,
+            name: 'top',
+            controlType: 'number',
+            valueSource: 'specified',
+            value: 0,
         },
-        valueSource: 'specified',
-        value: 'solid'
-    },{
-        groupName: lang.binding,
-        groupId: 6,
-        label: lang.dataSource,
-        name: 'DataSourceName',
-        valueSource: 'specified',
-        controlType: 'select',
-        controlProps: {
-            allowClear: true,
-            type: 'dimensionChart'
+        {
+            groupName: lang.size,
+            groupId: 1,
+            label: lang.left,
+            name: 'left',
+            controlType: 'number',
+            valueSource: 'specified',
+            value: 0,
         },
-        value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.dimension,
-        name: 'dimensionName',
-        controlType: 'dimension',
-        controlProps: {
-            valuePropName: 'code'
+        {
+            name: 'width',
+            value: 120,
         },
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.functionalDimension,
-        name: 'isFunction',
-        controlType: 'checkbox',
-        valueSource: 'specified',
-        value: false
-    }
-    // ,{
-    //     groupName: lang.basic,
-    //     groupId: 3,
-    //     label: lang.chartType,
-    //     name: 'chartType',
-    //     controlType: 'radioGroup',
-    //     controlProps: {
-    //         children: [{
-    //             value: 'bar',
-    //             name: lang.bar
-    //         },{
-    //             value: 'line',
-    //             name: lang.line
-    //         }]
-    //     },
-    //     valueSource: 'specified',
-    //     value: 'bar',
-    // },{
-    //     groupName: lang.basic,
-    //     groupId: 3,
-    //     label: lang.showXAxisLabel,
-    //     name: 'isShowXLabel',
-    //     controlType: 'checkbox',
-    //     valueSource: 'specified',
-    //     value: true
-    // },{
-    //     groupName: lang.basic,
-    //     groupId: 3,
-    //     label: lang.showNullValues,
-    //     name: 'isShowNullValue',
-    //     controlType: 'checkbox',
-    //     valueSource: 'specified',
-    //     value: false
-    // }
-];
+        {
+            name: 'height',
+            value: 80,
+        },
+        // ,{
+        //     groupName: lang.border,
+        //     groupId: 5,
+        //     label: lang.borderWidth,
+        //     name: 'borderWidth',
+        //     controlType: 'number',
+        //     controlProps: {
+        //         min: 0,
+        //         step: 1,
+        //     },
+        //     valueSource: 'specified',
+        //     value: 1,
+        // }
+        {
+            name: 'borderWidth',
+            value: 1,
+        },
+        {
+            groupName: lang.border,
+            groupId: 5,
+            label: lang.borderColor,
+            name: 'borderColor',
+            controlType: 'color',
+            valueSource: 'specified',
+            value: borderBlackColor,
+        },
+        {
+            groupName: lang.border,
+            groupId: 5,
+            label: lang.borderType,
+            name: 'borderType',
+            controlType: 'select',
+            controlProps: {
+                children: [
+                    {
+                        value: 'solid',
+                        name: lang.solidLine,
+                    },
+                    {
+                        value: 'dashed',
+                        name: lang.dashedLine,
+                    },
+                ],
+            },
+            valueSource: 'specified',
+            value: 'solid',
+        },
+        {
+            groupName: lang.binding,
+            groupId: 6,
+            label: lang.dataSource,
+            name: 'DataSourceName',
+            valueSource: 'specified',
+            controlType: 'select',
+            controlProps: {
+                allowClear: true,
+                type: 'dimensionChart',
+            },
+            value: '',
+        },
+        {
+            groupName: lang.basic,
+            groupId: 3,
+            label: lang.dimension,
+            name: 'dimensionName',
+            controlType: 'dimension',
+            controlProps: {
+                valuePropName: 'code',
+            },
+            valueSource: 'specified',
+            value: '',
+        },
+        {
+            groupName: lang.basic,
+            groupId: 3,
+            label: lang.functionalDimension,
+            name: 'isFunction',
+            controlType: 'checkbox',
+            valueSource: 'specified',
+            value: false,
+        },
+        // ,{
+        //     groupName: lang.basic,
+        //     groupId: 3,
+        //     label: lang.chartType,
+        //     name: 'chartType',
+        //     controlType: 'radioGroup',
+        //     controlProps: {
+        //         children: [{
+        //             value: 'bar',
+        //             name: lang.bar
+        //         },{
+        //             value: 'line',
+        //             name: lang.line
+        //         }]
+        //     },
+        //     valueSource: 'specified',
+        //     value: 'bar',
+        // },{
+        //     groupName: lang.basic,
+        //     groupId: 3,
+        //     label: lang.showXAxisLabel,
+        //     name: 'isShowXLabel',
+        //     controlType: 'checkbox',
+        //     valueSource: 'specified',
+        //     value: true
+        // },{
+        //     groupName: lang.basic,
+        //     groupId: 3,
+        //     label: lang.showNullValues,
+        //     name: 'isShowNullValue',
+        //     controlType: 'checkbox',
+        //     valueSource: 'specified',
+        //     value: false
+        // }
+    ];
 }

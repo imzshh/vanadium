@@ -1,5 +1,5 @@
 import Cookies from 'cookies-js';
-import _ from "lodash";
+import _ from 'lodash';
 import { debug } from 'util';
 
 const COOKIES_KEY_ACCESS_TOKEN = 'v_access_token';
@@ -11,7 +11,7 @@ export function getAccessToken() {
 export function setAccessToken(accessToken, expiresInDays) {
     Cookies.set(COOKIES_KEY_ACCESS_TOKEN, accessToken, {
         expires: (expiresInDays || 0) * 24 * 3600,
-        path: '/'
+        path: '/',
     });
 }
 
@@ -61,7 +61,7 @@ export function getBrownColor() {
 
 export function isAdminUser(appState) {
     let isAdmin = false;
-    if(appState && appState.currentUser){
+    if (appState && appState.currentUser) {
         const account = appState.currentUser.account;
         const login = appState.currentUser.login;
         if (account === 'admin' || login === 'admin') {
@@ -73,7 +73,7 @@ export function isAdminUser(appState) {
 
 export function isLiteApp(appState) {
     let isLite = false;
-    if(appState && appState.license){
+    if (appState && appState.license) {
         isLite = appState.license.isLite;
     }
     return isLite;
@@ -81,28 +81,28 @@ export function isLiteApp(appState) {
 
 export function getSystemPermissions(appState) {
     let permissionObj = {};
-    if(appState && appState.currentUser){
+    if (appState && appState.currentUser) {
         const systemPermissions = appState.currentUser.systemPermissions;
-        if(systemPermissions && systemPermissions.length){
-            systemPermissions.forEach(item => {
+        if (systemPermissions && systemPermissions.length) {
+            systemPermissions.forEach((item) => {
                 permissionObj[item.functionCode] = item.permission;
-            })
+            });
         }
     }
     return permissionObj;
 }
 
-export function getFirstNav(data){
-    if(!data){
+export function getFirstNav(data) {
+    if (!data) {
         return [];
     }
-    const {appState,parts,lang} = data;
+    const { appState, parts, lang } = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const partsNav = getPartPermissions(parts);
     const sysPermission = getSystemPermissions(appState);
     const firstNav = [];
-    if(isAdmin || sysPermission['PartSummaryReport']){
+    if (isAdmin || sysPermission['PartSummaryReport']) {
         // firstNav.push({
         //     id: 'summary',
         //     url: isLite ? "" : `/summary`,
@@ -112,25 +112,25 @@ export function getFirstNav(data){
     firstNav.push({
         id: 'parts',
         url: `/parts`,
-        name: lang.partNav
+        name: lang.partNav,
     });
-    if(isAdmin || sysPermission['DeviceMonitoring']){
+    if (isAdmin || sysPermission['DeviceMonitoring']) {
         firstNav.push({
             id: 'stations',
-            url: isLite ? "" : `/stations`,
-            name: lang.frock
+            url: isLite ? '' : `/stations`,
+            name: lang.frock,
         });
     }
-    if(isAdmin || sysPermission['IssueFeedback']){
+    if (isAdmin || sysPermission['IssueFeedback']) {
         firstNav.push({
             id: 'PSProcess',
-            url: isLite ? "" : `/PSProcess/issues`,
-            name: lang.psProcess
+            url: isLite ? '' : `/PSProcess/issues`,
+            name: lang.psProcess,
         });
     }
-    if(isAdmin || sysPermission['DeviceMonitoring']){
+    if (isAdmin || sysPermission['DeviceMonitoring']) {
         firstNav.push({
-            id: 'projects'
+            id: 'projects',
         });
     }
     // if(isAdmin || sysPermission['TemplateManagement']){
@@ -144,54 +144,54 @@ export function getFirstNav(data){
 }
 
 export function getOrganizationManagementNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,lang} = data;
+    const { appState, lang } = data;
     const isAdmin = isAdminUser(appState);
     const permission = getSystemPermissions(appState);
     const organizationManagementNavList = [];
-    if(isAdmin || permission){
-        if(hasRightToPerformSystemAction(appState, 'user', "manage")){
+    if (isAdmin || permission) {
+        if (hasRightToPerformSystemAction(appState, 'user', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/users',
                 name: lang.userManagement,
-                id: 'users'
+                id: 'users',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'department', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'department', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/departments',
                 name: lang.departmentManagement,
-                id: 'departments'
+                id: 'departments',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'role', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'role', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/roles',
                 name: lang.roleManagement,
-                id: 'roles'
+                id: 'roles',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'plant', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'plant', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/plants',
                 name: lang.plantManagement,
-                id: 'plants'
+                id: 'plants',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'plant', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'plant', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/plantUsers',
                 name: lang.plantUsers,
-                id: 'plantUsers'
+                id: 'plantUsers',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'project', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'project', 'manage')) {
             organizationManagementNavList.push({
                 url: '/admin/projects',
                 name: lang.projectManagement,
-                id: 'projects'
+                id: 'projects',
             });
         }
     }
@@ -199,85 +199,85 @@ export function getOrganizationManagementNav(data) {
 }
 
 export function getSystemManagementNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,lang} = data;
+    const { appState, lang } = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const permission = getSystemPermissions(appState);
     const systemManagementNavList = [];
-    if(isAdmin || permission){
-        if(hasRightToPerformSystemAction(appState, 'monitoringLevel', "manage")){
+    if (isAdmin || permission) {
+        if (hasRightToPerformSystemAction(appState, 'monitoringLevel', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/monitoringLevels',
                 name: lang.menuItemMonitoringLevelManagement,
-                id: 'monitoringLevels'
+                id: 'monitoringLevels',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'ouputTargetManagment', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'ouputTargetManagment', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/ouputTargetManagment',
                 name: lang.ouputTargetManagment,
-                id: 'ouputTargetManagment'
+                id: 'ouputTargetManagment',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'ouputTaskManagment', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'ouputTaskManagment', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/ouputTaskManagment',
                 name: lang.ouputTaskManagment,
-                id: 'ouputTaskManagment'
+                id: 'ouputTaskManagment',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'issueType', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'issueType', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/issueTypes',
                 name: lang.issueTypeManagement,
-                id: 'issueTypes'
+                id: 'issueTypes',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'issueReason', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'issueReason', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/issueReasons',
                 name: lang.issueReasonManagement,
-                id: 'issueReasons'
+                id: 'issueReasons',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'shift', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'shift', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/shiftSettings',
                 name: lang.shiftManagement,
-                id: 'shiftSettings'
+                id: 'shiftSettings',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'statisticalSetting', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'statisticalSetting', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/statisticalSettings',
                 name: lang.menuItemStatisticalSettings,
-                id: 'statisticalSettings'
+                id: 'statisticalSettings',
             });
         }
-        if(hasRightToPerformSystemAction(appState, 'onlineUser', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'onlineUser', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/onlineUsers',
                 name: lang.onlineUsersManagement,
-                id: 'onlineUsers'
+                id: 'onlineUsers',
             });
         }
 
-        if(hasRightToPerformSystemAction(appState, 'operationLog', "view")){
+        if (hasRightToPerformSystemAction(appState, 'operationLog', 'view')) {
             systemManagementNavList.push({
                 url: '/admin/operationLogs',
                 name: lang.operationLog,
-                id: 'operationLogs'
+                id: 'operationLogs',
             });
         }
 
-        if(hasRightToPerformSystemAction(appState, 'systemSetting', "manage")){
+        if (hasRightToPerformSystemAction(appState, 'systemSetting', 'manage')) {
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
                 name: lang.systemSet,
-                id: 'systemSettings'
+                id: 'systemSettings',
             });
         }
     }
@@ -285,177 +285,197 @@ export function getSystemManagementNav(data) {
 }
 
 export function getDetailsSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState, plants,parts,partId,url,lang} = data;
+    const { appState, plants, parts, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let detailsNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
-        detailsNavList = [{
-            url: url + 'qualificationRate',
-            name: lang.percentageOfPassReport,
-            id: 'qualificationRate'
-        },{
-            url: url + 'sixSigmaChart',
-            name: lang.sixSigmaPercentageOfPass,
-            id: 'sixSigmaChart'
-        },{
-            url: url + 'cpPp',
-            name: lang.cpCpkReport,
-            id: 'cpPp'
-        },{
-            url: url + 'cii',
-            name: lang.ciiReport,
-            id: 'cii'
-        },{
-            url: url + 'productQuality',
-            name: lang.productQualityReport,
-            id: 'productQuality'
-        },{
-            url: url + 'pareto',
-            name: lang.paretoChart,
-            id: 'pareto'
-        },{
-            url: url + 'activityManagement',
-            name: lang.activityNav,
-            id: 'activityManagement'
-        },{
-            url: url + 'alarmEvents',
-            name: lang.alarmMessages,
-            id: 'alarmEvents'
-        },{
-            url: url + 'dataGrid',
-            name: lang.dataGrid,
-            id: 'dataGrid'
-        }];
+    if (hasRightToPerformPlantAction(appState, plants, part, 'model', 'view')) {
+        detailsNavList = [
+            {
+                url: url + 'qualificationRate',
+                name: lang.percentageOfPassReport,
+                id: 'qualificationRate',
+            },
+            {
+                url: url + 'sixSigmaChart',
+                name: lang.sixSigmaPercentageOfPass,
+                id: 'sixSigmaChart',
+            },
+            {
+                url: url + 'cpPp',
+                name: lang.cpCpkReport,
+                id: 'cpPp',
+            },
+            {
+                url: url + 'cii',
+                name: lang.ciiReport,
+                id: 'cii',
+            },
+            {
+                url: url + 'productQuality',
+                name: lang.productQualityReport,
+                id: 'productQuality',
+            },
+            {
+                url: url + 'pareto',
+                name: lang.paretoChart,
+                id: 'pareto',
+            },
+            {
+                url: url + 'activityManagement',
+                name: lang.activityNav,
+                id: 'activityManagement',
+            },
+            {
+                url: url + 'alarmEvents',
+                name: lang.alarmMessages,
+                id: 'alarmEvents',
+            },
+            {
+                url: url + 'dataGrid',
+                name: lang.dataGrid,
+                id: 'dataGrid',
+            },
+        ];
     }
     return detailsNavList;
 }
 
 export function getPointsSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,parts, plants,partId,url,lang} = data;
+    const { appState, parts, plants, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let pointsNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
-        pointsNavList = [{
-            url: url + 'tendency',
-            name: lang.tendencyChart,
-            id: 'tendency'
-        },{
-            url: url + 'controlChart',
-            name: lang.controlChart,
-            id: 'controlChart'
-        },{
-            url: url + 'histogram',
-            name: lang.histogramChart,
-            id: 'histogram'
-        }];
+    if (hasRightToPerformPlantAction(appState, plants, part, 'model', 'view')) {
+        pointsNavList = [
+            {
+                url: url + 'tendency',
+                name: lang.tendencyChart,
+                id: 'tendency',
+            },
+            {
+                url: url + 'controlChart',
+                name: lang.controlChart,
+                id: 'controlChart',
+            },
+            {
+                url: url + 'histogram',
+                name: lang.histogramChart,
+                id: 'histogram',
+            },
+        ];
     }
     return pointsNavList;
 }
 
-export function getSamplesSubNav(data){
-    if(!data){
+export function getSamplesSubNav(data) {
+    if (!data) {
         return [];
     }
-    const {appState,parts, plants,partId,url,lang} = data;
+    const { appState, parts, plants, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let samplesNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "view")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'cycle', 'view')) {
         samplesNavList.push({
             url: url + 'sampleManagement',
             name: lang.sampleManagement,
-            id: 'sampleManagement'
+            id: 'sampleManagement',
         });
-        if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "add")){
+        if (hasRightToPerformPlantAction(appState, plants, part, 'cycle', 'add')) {
             samplesNavList.push({
                 url: url + 'recordSamples',
                 name: lang.recordSamples,
-                id: 'recordSamples'
+                id: 'recordSamples',
             });
         }
-        if(hasRightToPerformPlantAction(appState, plants, part, 'cycle', "add")){
+        if (hasRightToPerformPlantAction(appState, plants, part, 'cycle', 'add')) {
             samplesNavList.push({
                 url: url + 'import',
                 name: lang.importSamples,
-                id: 'import'
+                id: 'import',
             });
         }
     }
     return samplesNavList;
 }
 
-export function getCorrelationSubNav(data){
-    if(!data){
+export function getCorrelationSubNav(data) {
+    if (!data) {
         return [];
     }
-    const {appState,parts, plants,partId,url,lang} = data;
+    const { appState, parts, plants, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
     let correlationNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
-        correlationNavList = [{
-            url: url + 'correlationTrendChart',
-            name: lang.correlationTrendChart,
-            id: 'correlationTrendChart'
-        },{
-            url: url + 'correlationOrder',
-            name: lang.correlationOrder,
-            id: 'correlationOrder'
-        },{
-            url: isLite ? "" : url + 'correlationScatter',
-            name: lang.correlationScatter,
-            id: 'correlationScatter'
-        },{
-            url: isLite ? "" : url + 'correlationMatrix',
-            name: lang.correlationMatrix,
-            id: 'correlationMatrix'
-        },{
-            url: isLite ? "" : url + 'crossCorrelationParts',
-            name: lang.crossCorrelationParts,
-            id: 'crossCorrelationParts'
-        }];
+    if (hasRightToPerformPlantAction(appState, plants, part, 'model', 'view')) {
+        correlationNavList = [
+            {
+                url: url + 'correlationTrendChart',
+                name: lang.correlationTrendChart,
+                id: 'correlationTrendChart',
+            },
+            {
+                url: url + 'correlationOrder',
+                name: lang.correlationOrder,
+                id: 'correlationOrder',
+            },
+            {
+                url: isLite ? '' : url + 'correlationScatter',
+                name: lang.correlationScatter,
+                id: 'correlationScatter',
+            },
+            {
+                url: isLite ? '' : url + 'correlationMatrix',
+                name: lang.correlationMatrix,
+                id: 'correlationMatrix',
+            },
+            {
+                url: isLite ? '' : url + 'crossCorrelationParts',
+                name: lang.crossCorrelationParts,
+                id: 'crossCorrelationParts',
+            },
+        ];
     }
     return correlationNavList;
 }
 
-export function getPartSettingSubNav(data){
-    if(!data){
+export function getPartSettingSubNav(data) {
+    if (!data) {
         return [];
     }
-    const {appState,parts, plants,partId,url,lang} = data;
+    const { appState, parts, plants, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
     let partSettingNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "modify")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'model', 'modify')) {
         partSettingNavList.push({
             url: url + 'partGroupInfo',
             name: lang.basicInfo,
-            id: 'partGroupInfo'
+            id: 'partGroupInfo',
         });
     }
 
-    if(hasRightToPerformPlantAction(appState, plants, part, 'alarmRule', "manage")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'alarmRule', 'manage')) {
         partSettingNavList.push({
             url: url + 'alarmSetting',
             name: lang.alarmSetting,
-            id: 'alarmSetting'
+            id: 'alarmSetting',
         });
     }
 
-    if(hasRightToPerformPlantAction(appState, plants, part, 'dimension', "manage")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'dimension', 'manage')) {
         partSettingNavList.push({
             url: url + 'monitoringManagement',
             name: lang.monitoringManagement,
-            id: 'monitoringManagement'
+            id: 'monitoringManagement',
         });
     }
 
@@ -470,98 +490,100 @@ export function getPartSettingSubNav(data){
 }
 
 export function getPartsSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,parts, plants,partId,url,lang} = data;
+    const { appState, parts, plants, partId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
     let partsNavList = [];
-    if(hasRightToPerformPlantAction(appState, plants, part, 'report', "view")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'report', 'view')) {
         partsNavList.push({
             id: 'reports',
-            url: isLite ? "" : url + 'reports',
-            name: lang.reportNav
+            url: isLite ? '' : url + 'reports',
+            name: lang.reportNav,
         });
     }
-    if(hasRightToPerformPlantAction(appState, plants, part, 'model', "view")){
+    if (hasRightToPerformPlantAction(appState, plants, part, 'model', 'view')) {
         partsNavList.push({
             id: 'details',
             url: url + 'details',
-            name: lang.details
+            name: lang.details,
         });
         partsNavList.push({
             id: 'points',
-            url:  url + 'points',
-            name: lang.monitoringNav
+            url: url + 'points',
+            name: lang.monitoringNav,
         });
         partsNavList.push({
             id: 'samples',
-            url:  url + 'samples',
-            name: lang.sampleNav
+            url: url + 'samples',
+            name: lang.sampleNav,
         });
         partsNavList.push({
             id: 'correlation',
-            url:  url + 'correlation',
-            name: lang.correlationNav
+            url: url + 'correlation',
+            name: lang.correlationNav,
         });
         partsNavList.push({
             id: 'partSetting',
-            url:  url + 'partSetting',
-            name: lang.setting
+            url: url + 'partSetting',
+            name: lang.setting,
         });
     }
     return partsNavList;
 }
 
 export function getProjectsSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState, plants, projects,projectId,url,lang} = data;
+    const { appState, plants, projects, projectId, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const project = projectId && projects && projects.getById(projectId);
     let projectsNavList = [];
-    if(isAdmin || hasRightToPerformPlantAction(appState, plants, project, 'reportGroup', "view")){
-        projectsNavList = [{
-            id: 'reports',
-            url: isLite ? "" : url + 'reports',
-            name: lang.reportNav
-        }];
+    if (isAdmin || hasRightToPerformPlantAction(appState, plants, project, 'reportGroup', 'view')) {
+        projectsNavList = [
+            {
+                id: 'reports',
+                url: isLite ? '' : url + 'reports',
+                name: lang.reportNav,
+            },
+        ];
     }
     return projectsNavList;
 }
 
 export function getPSProcessSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,url,lang} = data;
+    const { appState, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const permission = getSystemPermissions(appState);
     const psProcessNavList = [];
-    if(isAdmin || permission){
-        if(isAdmin || permission['IssueFeedback']){
+    if (isAdmin || permission) {
+        if (isAdmin || permission['IssueFeedback']) {
             psProcessNavList.push({
                 id: 'issues',
-                url:  url + 'issues',
-                name: lang.issueList
+                url: url + 'issues',
+                name: lang.issueList,
             });
         }
-        if(isAdmin || permission['IssueQuery']){
+        if (isAdmin || permission['IssueQuery']) {
             psProcessNavList.push({
                 id: 'caseLibrary',
-                url:  url + 'caseLibrary',
-                name: lang.caseLibrary
+                url: url + 'caseLibrary',
+                name: lang.caseLibrary,
             });
         }
-        if(isAdmin || permission['IssueFeedback']){
+        if (isAdmin || permission['IssueFeedback']) {
             psProcessNavList.push({
                 id: 'initiatingProcess',
                 url: url + 'initiatingProcess',
-                name: lang.newIssue
+                name: lang.newIssue,
             });
         }
     }
@@ -569,47 +591,47 @@ export function getPSProcessSubNav(data) {
 }
 
 export function getIssueListSubNav(data) {
-    if(!data){
+    if (!data) {
         return [];
     }
-    const {appState,url,lang} = data;
+    const { appState, url, lang } = data;
     const isAdmin = isAdminUser(appState);
     const permission = getSystemPermissions(appState);
     const issueListNav = [];
-    if(isAdmin || permission){
+    if (isAdmin || permission) {
         if (isAdmin || permission['IssueFeedback']) {
             issueListNav.push({
                 id: 'my-pending',
                 url: url + 'my-pending',
-                name: lang.issueGroupMyPending
+                name: lang.issueGroupMyPending,
             });
         }
-        if(isAdmin || permission['IssueFeedback']){
+        if (isAdmin || permission['IssueFeedback']) {
             issueListNav.push({
                 id: 'my-participated',
                 url: url + 'my-participated',
-                name: lang.issueGroupMyParticipated
+                name: lang.issueGroupMyParticipated,
             });
         }
-        if(isAdmin || permission['IssueQuery']){
+        if (isAdmin || permission['IssueQuery']) {
             issueListNav.push({
                 id: 'open',
-                url:  url + 'open',
-                name: lang.issueGroupAllOpen
+                url: url + 'open',
+                name: lang.issueGroupAllOpen,
             });
         }
-        if (isAdmin || permission['IssueFeedback']){
+        if (isAdmin || permission['IssueFeedback']) {
             issueListNav.push({
                 id: 'draft',
-                url:  url + 'draft',
-                name: lang.issueGroupDraft
+                url: url + 'draft',
+                name: lang.issueGroupDraft,
             });
         }
-        if(isAdmin || permission['IssueQuery']){
+        if (isAdmin || permission['IssueQuery']) {
             issueListNav.push({
                 id: 'canceled',
-                url:  url + 'canceled',
-                name: lang.issueGroupCanceled
+                url: url + 'canceled',
+                name: lang.issueGroupCanceled,
             });
         }
     }
@@ -625,7 +647,7 @@ export function hasRightToAccessMotorFactory(appState) {
         return false;
     }
     var accessRights = appState.currentUser.accessRights;
-    var plantCategory = "motorFactory";
+    var plantCategory = 'motorFactory';
     var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
     if (!accessRight) {
         return false;
@@ -643,7 +665,7 @@ export function hasRightToAccessSupplierFactory(appState) {
         return false;
     }
     var accessRights = appState.currentUser.accessRights;
-    var plantCategory = "supplier";
+    var plantCategory = 'supplier';
     var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
     if (!accessRight) {
         return false;
@@ -667,8 +689,7 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
 
     var plantIdOfPart = part.get('plantId');
     // 用户只能编辑自己所在工厂的报告
-    if ((resourceType == "report" && (action == "modify" || action == "delete")) ||
-        (resourceType == "cycle" && (action == "modify" || action == "delete"))) {
+    if ((resourceType == 'report' && (action == 'modify' || action == 'delete')) || (resourceType == 'cycle' && (action == 'modify' || action == 'delete'))) {
         var plantOfUser = _.find(appState.currentUser.plants, (item) => item.id == plantIdOfPart);
         if (!plantOfUser) {
             return false;
@@ -680,9 +701,9 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
     if (!plantOfPart) {
         return false;
     }
-    var plantCategory = plantOfPart.get("category");
+    var plantCategory = plantOfPart.get('category');
     if (!plantCategory) {
-        plantCategory = "motorFactory";
+        plantCategory = 'motorFactory';
     }
 
     var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === plantCategory.toLowerCase());
@@ -698,7 +719,6 @@ export function hasRightToPerformPlantAction(appState, plants, part, resourceTyp
     return _.indexOf(subResourcePermission.actions, action) !== -1;
 }
 
-
 export function hasRightToPerformSystemAction(appState, resourceType, action) {
     if (isAdminUser(appState)) {
         return true;
@@ -710,7 +730,7 @@ export function hasRightToPerformSystemAction(appState, resourceType, action) {
 
     var accessRights = appState.currentUser.accessRights;
 
-    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === "system");
+    var accessRight = _.find(accessRights, (item) => item.type.toLowerCase() === 'system');
     if (!accessRight) {
         return false;
     }
@@ -723,13 +743,13 @@ export function hasRightToPerformSystemAction(appState, resourceType, action) {
     return _.indexOf(subResourcePermission.actions, action) !== -1;
 }
 
-export function getPartPermissions(parts){
+export function getPartPermissions(parts) {
     let permissionList = null;
-    if(!parts){
+    if (!parts) {
         return false;
     }
     function loopGroups(parts) {
-        parts.map(part => {
+        parts.map((part) => {
             const permissions = part.get('permissions');
             if (permissions && permissions.count()) {
                 permissionList = permissions;
@@ -740,13 +760,13 @@ export function getPartPermissions(parts){
     return permissionList;
 }
 
-export function getPartPermissionsByPart(part){
+export function getPartPermissionsByPart(part) {
     let permissionsObj = null;
-    if(part){
+    if (part) {
         const permissions = part.get('permissions');
-        if(permissions && permissions.count()){
+        if (permissions && permissions.count()) {
             permissionsObj = {};
-            permissions.forEach(permission => {
+            permissions.forEach((permission) => {
                 permissionsObj[permission.get('functionCode')] = permission.get('permission');
             });
         }
@@ -755,26 +775,26 @@ export function getPartPermissionsByPart(part){
 }
 
 export function canAccessPart(part) {
-    if(!part){
+    if (!part) {
         return false;
     }
-    return part.get('permissions') && (part.get('permissions')).count();
+    return part.get('permissions') && part.get('permissions').count();
 }
 
 export function hasPartPermission(appState, part) {
-    if(!appState){
+    if (!appState) {
         return false;
     }
     const isAdmin = isAdminUser(appState);
     const isPartPermission = canAccessPart(part);
-    if(!isAdmin){
+    if (!isAdmin) {
         return part && isPartPermission;
     }
     return isAdmin;
 }
 
 export function hasRelatedPermission(appState) {
-    if(!appState){
+    if (!appState) {
         return false;
     }
     const isAdmin = isAdminUser(appState);
@@ -783,55 +803,55 @@ export function hasRelatedPermission(appState) {
 }
 
 export function hasPermissionOfEventManagement(appState, plants, part) {
-    return hasRightToPerformPlantAction(appState, plants, part, "event", "view");
+    return hasRightToPerformPlantAction(appState, plants, part, 'event', 'view');
 }
 
 export function hasPermissionOfDimensionManagement(appState, plants, part) {
-    return hasRightToPerformPlantAction(appState, plants, part, "dimension", "manage");
+    return hasRightToPerformPlantAction(appState, plants, part, 'dimension', 'manage');
 }
 
 export function hasPermissionOfTemplateManagement(appState, plants, part) {
-    return hasRightToPerformPlantAction(appState, plants, part, "report", "add");
+    return hasRightToPerformPlantAction(appState, plants, part, 'report', 'add');
 }
 
 export function hasPermission(appState, part, type) {
-    if(!appState && !type){
+    if (!appState && !type) {
         return false;
     }
     const isAdmin = isAdminUser(appState);
-    if(!isAdmin){
+    if (!isAdmin) {
         return permission && permission[type];
     }
     return isAdmin;
 }
 
-export function setLocalStorageItem(key,value){
-    localStorage.setItem(key,value);
+export function setLocalStorageItem(key, value) {
+    localStorage.setItem(key, value);
 }
 
-export function getLocalStorageItem(key,value){
-    if(value){
-        return localStorage.getItem(key,value);
-    }else{
+export function getLocalStorageItem(key, value) {
+    if (value) {
+        return localStorage.getItem(key, value);
+    } else {
         return localStorage.getItem(key);
     }
 }
 
-export function removeLocalStorageItem(key){
+export function removeLocalStorageItem(key) {
     localStorage.removeItem(key);
 }
 
-export function clearLocalStorage(){
+export function clearLocalStorage() {
     localStorage.clear();
 }
 
-export function jsonParse(value){
-    try{
+export function jsonParse(value) {
+    try {
         value = JSON.parse(value);
-    }catch(err){
+    } catch (err) {
         console.error(err);
         value = null;
-    }finally{
+    } finally {
         return value;
     }
 }
@@ -844,31 +864,31 @@ export function parseJSV(value) {
     return unsafeEvalJSON(value);
 }
 
-export function addEventHandler(type,func,$dom){
-    if(!type || !func || typeof func !== 'function'){
-        throw new Error;
+export function addEventHandler(type, func, $dom) {
+    if (!type || !func || typeof func !== 'function') {
+        throw new Error();
     }
     $dom = $dom || window;
-    if($dom.addEventListener){
+    if ($dom.addEventListener) {
         $dom.addEventListener(type, func, false);
-    }else if($dom.attachEvent){
-        $dom.attachEvent("on" + type, func);
-    }else{
-        $dom["on" + type] = func;
+    } else if ($dom.attachEvent) {
+        $dom.attachEvent('on' + type, func);
+    } else {
+        $dom['on' + type] = func;
     }
 }
 
 export function removeEventHandler(type, func, $dom) {
-    if(!type || !func || typeof func !== 'function'){
-        throw new Error;
+    if (!type || !func || typeof func !== 'function') {
+        throw new Error();
     }
     $dom = $dom || window;
-    if ($dom.removeEventListener){
+    if ($dom.removeEventListener) {
         $dom.removeEventListener(type, func, false);
-    } else if ($dom.detachEvent){
-        $dom.detachEvent("on" + type, func);
-    }else {
-        delete $dom["on" + type];
+    } else if ($dom.detachEvent) {
+        $dom.detachEvent('on' + type, func);
+    } else {
+        delete $dom['on' + type];
     }
 }
 
@@ -876,4 +896,4 @@ export function openDownloadURL(url) {
     location.href = url;
 }
 
-export const apiPath = "/api/v1";
+export const apiPath = '/api/v1';

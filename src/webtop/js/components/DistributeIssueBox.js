@@ -1,56 +1,60 @@
 /**
  * Created by benyue.liu on 2016/11/17.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {DatePicker,Modal,Input,Button,Form,Select,Icon,message} from 'antd';
+import { DatePicker, Modal, Input, Button, Form, Select, Icon, message } from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
-import moment from "moment";
+import moment from 'moment';
 
 class DistributeIssueBox extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             analyzePersonId: undefined,
             priority: 2,
-            dueTime: undefined
+            dueTime: undefined,
         };
     }
 
-    render(){
-        const {lang,users,isEdit,style} = this.props;
-        const {analyzePersonId,dueTime,priority} = this.state;
+    render() {
+        const { lang, users, isEdit, style } = this.props;
+        const { analyzePersonId, dueTime, priority } = this.state;
         const formItemLayout = {
             labelCol: { span: 3 },
-            wrapperCol: { span: 21}
+            wrapperCol: { span: 21 },
         };
         const formItemLayoutNot = {
-            wrapperCol: { span: 21,offset: 3}
+            wrapperCol: { span: 21, offset: 3 },
         };
-        let analyzePersonName = null,analyzePersons = [];
-        if(users && users.count()){
-            users.map(user => {
-                if(!isEdit && analyzePersonId == user.get('id')){
-                    analyzePersonName =  user.get('account');
+        let analyzePersonName = null,
+            analyzePersons = [];
+        if (users && users.count()) {
+            users.map((user) => {
+                if (!isEdit && analyzePersonId == user.get('id')) {
+                    analyzePersonName = user.get('account');
                 }
                 const item = {
                     id: user.get('id'),
-                    name: user.get('account')
+                    name: user.get('account'),
                 };
                 analyzePersons.push(item);
             });
         }
-        const loopSelect = data => {
+        const loopSelect = (data) => {
             const optionHtml = [];
-            if(!data){
+            if (!data) {
                 return optionHtml;
             }
-            data.forEach(item => {
-                optionHtml.push(<Option key={item.id} value={item.id + ''}>{item.name}</Option>);
+            data.forEach((item) => {
+                optionHtml.push(
+                    <Option key={item.id} value={item.id + ''}>
+                        {item.name}
+                    </Option>,
+                );
             });
             return optionHtml;
         };
@@ -66,70 +70,90 @@ class DistributeIssueBox extends Component {
                 priorityTitle = lang.high;
                 break;
         }
-        return(
+        return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.completedAt}>
-                        {
-                            isEdit ?
-                                <DatePicker showTime value={dueTime ? moment(dueTime,"YYYY-MM-DD HH:mm:ss") : null} format='YYYY-MM-DD HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/> : dueTime
-                        }
-
+                        {isEdit ? (
+                            <DatePicker
+                                showTime
+                                value={dueTime ? moment(dueTime, 'YYYY-MM-DD HH:mm:ss') : null}
+                                format="YYYY-MM-DD HH:mm:ss"
+                                onChange={this.handleSetCompleteTimeChange.bind(this)}
+                            />
+                        ) : (
+                            dueTime
+                        )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.priority}>
-                        {
-                            isEdit ?
-                                <Select value={priority + ''} onChange={this.handleSelectSetPriorityChange.bind(this)}>
-                                    <Option key="low" value="1">{lang.low}</Option>
-                                    <Option key="normal" value="2">{lang.normal}</Option>
-                                    <Option key="high" value="4">{lang.high}</Option>
-                                </Select> : priorityTitle
-                        }
+                        {isEdit ? (
+                            <Select value={priority + ''} onChange={this.handleSelectSetPriorityChange.bind(this)}>
+                                <Option key="low" value="1">
+                                    {lang.low}
+                                </Option>
+                                <Option key="normal" value="2">
+                                    {lang.normal}
+                                </Option>
+                                <Option key="high" value="4">
+                                    {lang.high}
+                                </Option>
+                            </Select>
+                        ) : (
+                            priorityTitle
+                        )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson} required>
-                        {
-                            isEdit ?
-                                <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId ? analyzePersonId + '' : analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
-                                    {loopSelect(analyzePersons)}
-                                </Select> : analyzePersonName
-                        }
+                        {isEdit ? (
+                            <Select
+                                placeholder={lang.pleaseSelectAnalyzePerson}
+                                value={analyzePersonId ? analyzePersonId + '' : analyzePersonId}
+                                onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}
+                            >
+                                {loopSelect(analyzePersons)}
+                            </Select>
+                        ) : (
+                            analyzePersonName
+                        )}
                     </FormItem>
-                    {
-                        isEdit ?
-                            <FormItem {...formItemLayoutNot}>
-                                <div className="v-toolbar">
-                                    <Button type="primary" onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>{lang.submit}</Button>
-                                    <Button onClick={this.handleSaveDistributeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
-                                    <Button onClick={this.handleReturnDistributeIssueFormData.bind(this)}>{lang.return}</Button>
-                                </div>
-                            </FormItem> : ''
-                    }
+                    {isEdit ? (
+                        <FormItem {...formItemLayoutNot}>
+                            <div className="v-toolbar">
+                                <Button type="primary" onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>
+                                    {lang.submit}
+                                </Button>
+                                <Button onClick={this.handleSaveDistributeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
+                                <Button onClick={this.handleReturnDistributeIssueFormData.bind(this)}>{lang.return}</Button>
+                            </div>
+                        </FormItem>
+                    ) : (
+                        ''
+                    )}
                 </Form>
             </div>
-        )
+        );
     }
 
-    componentWillMount(){
+    componentWillMount() {
         this.initPageSettingState(this.props);
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.formData != this.props.formData){
+    componentWillReceiveProps(nextProps) {
+        if (nextProps.formData != this.props.formData) {
             this.initPageSettingState(nextProps);
         }
     }
 
-    initPageSettingState(nowProps){
-        const {formData} = nowProps;
-        if(formData){
+    initPageSettingState(nowProps) {
+        const { formData } = nowProps;
+        if (formData) {
             let dueTime = formData.dueTime || undefined;
             this.setState({
                 analyzePersonId: formData.analyzePersonId || undefined,
@@ -141,59 +165,59 @@ class DistributeIssueBox extends Component {
 
     handleSetCompleteTimeChange(date, string) {
         this.setState({
-            dueTime: string || undefined
+            dueTime: string || undefined,
         });
     }
 
-    handleSelectSetPriorityChange(key){
+    handleSelectSetPriorityChange(key) {
         this.setState({
-            priority: key ? parseInt(key,10) : key
+            priority: key ? parseInt(key, 10) : key,
         });
     }
 
-    handleSelectAnalyzePersonIdChange(selectedKey){
+    handleSelectAnalyzePersonIdChange(selectedKey) {
         this.setState({
-            analyzePersonId: selectedKey ? parseInt(selectedKey,10) : selectedKey
+            analyzePersonId: selectedKey ? parseInt(selectedKey, 10) : selectedKey,
         });
     }
 
-    handleReturnDistributeIssueFormData(){
-        const {onReturn} = this.props;
-        if(onReturn){
+    handleReturnDistributeIssueFormData() {
+        const { onReturn } = this.props;
+        if (onReturn) {
             onReturn();
         }
     }
 
-    handleSubmitDistributeIssueFormData(){
-        const {onChange,lang} = this.props;
-        const {analyzePersonId} = this.state;
-        if(!analyzePersonId){
+    handleSubmitDistributeIssueFormData() {
+        const { onChange, lang } = this.props;
+        const { analyzePersonId } = this.state;
+        if (!analyzePersonId) {
             Modal.error({
-                title: lang.analyzePersonNotNull
+                title: lang.analyzePersonNotNull,
             });
             return;
         }
-        if(onChange){
+        if (onChange) {
             const issue = this.trimRaiseIssue();
-            const raiseIssue = Object.assign({},issue,{raiseRejectReason: null});
+            const raiseIssue = Object.assign({}, issue, { raiseRejectReason: null });
             onChange(raiseIssue);
         }
     }
 
-    handleSaveDistributeIssueFormDataDraft(){
-        const {onSave} = this.props;
-        if(onSave){
+    handleSaveDistributeIssueFormDataDraft() {
+        const { onSave } = this.props;
+        if (onSave) {
             const issue = this.trimRaiseIssue();
             onSave(issue);
         }
     }
 
-    trimRaiseIssue(){
-        const {formData} = this.props;
-        const {priority,dueTime,analyzePersonId} = this.state;
-        let newData = {priority,dueTime,analyzePersonId};
-        if(formData){
-            newData = Object.assign({},formData,newData);
+    trimRaiseIssue() {
+        const { formData } = this.props;
+        const { priority, dueTime, analyzePersonId } = this.state;
+        let newData = { priority, dueTime, analyzePersonId };
+        if (formData) {
+            newData = Object.assign({}, formData, newData);
         }
         return newData;
     }
@@ -201,11 +225,6 @@ class DistributeIssueBox extends Component {
 
 export default reduxUtility.connectComponent({
     component: DistributeIssueBox,
-    stateProps: [
-        'lang',
-        'users',
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang', 'users'],
+    actionProps: [],
 });

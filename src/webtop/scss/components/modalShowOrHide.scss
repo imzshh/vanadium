@@ -1,125 +1,122 @@
-
 @mixin inputZIndex {
-  .ant-calendar-picker-container {
-    z-index: 1200;
-  }
-  .ant-select {
-    z-index: 1200;
-  }
-  .ant-time-picker-panel {
-    z-index: 1200;
-  }
+    .ant-calendar-picker-container {
+        z-index: 1200;
+    }
+    .ant-select {
+        z-index: 1200;
+    }
+    .ant-time-picker-panel {
+        z-index: 1200;
+    }
 }
 
-@mixin modalInputZIndex($n:4){
-  div.ant-modal-mask {
-    z-index: 1010 + ($n - 4)*20;
-  }
-  div.ant-modal-wrap {
-    @include inputZIndex;
-    z-index: 1020 + ($n - 4)*20;
-  }
-  div.ant-calendar-picker-container{
-    z-index: 1025 + ($n - 4)*20;
-  }
-  div.ant-select-dropdown{
-    z-index: 1025 + ($n - 4)*20;
-  }
-  div.ant-time-picker-panel{
-    z-index: 1025 + ($n - 4)*20;
-  }
+@mixin modalInputZIndex($n: 4) {
+    div.ant-modal-mask {
+        z-index: 1010 + ($n - 4) * 20;
+    }
+    div.ant-modal-wrap {
+        @include inputZIndex;
+        z-index: 1020 + ($n - 4) * 20;
+    }
+    div.ant-calendar-picker-container {
+        z-index: 1025 + ($n - 4) * 20;
+    }
+    div.ant-select-dropdown {
+        z-index: 1025 + ($n - 4) * 20;
+    }
+    div.ant-time-picker-panel {
+        z-index: 1025 + ($n - 4) * 20;
+    }
 }
 
 body > div:nth-child(4) > div {
-  @include modalInputZIndex(4);
+    @include modalInputZIndex(4);
 }
 
 body > div:nth-child(5) > div {
-  @include modalInputZIndex(5);
+    @include modalInputZIndex(5);
 }
 
 body > div:nth-child(6) > div {
-  @include modalInputZIndex(6);
+    @include modalInputZIndex(6);
 }
 
 body > div:nth-child(7) > div {
-  @include modalInputZIndex(7);
+    @include modalInputZIndex(7);
 }
 
 body > div:nth-child(8) > div {
-  @include modalInputZIndex(8);
+    @include modalInputZIndex(8);
 }
 
 body > div:nth-child(9) > div {
-  @include modalInputZIndex(9);
+    @include modalInputZIndex(9);
 }
 
 body > div:nth-child(10) > div {
-  @include modalInputZIndex(10);
+    @include modalInputZIndex(10);
 }
 
 body > div:nth-child(11) > div {
-  @include modalInputZIndex(11);
+    @include modalInputZIndex(11);
 }
 
 body > div:nth-child(12) > div {
-  @include modalInputZIndex(12);
+    @include modalInputZIndex(12);
 }
 
 body > div:nth-child(13) > div {
-  @include modalInputZIndex(13);
+    @include modalInputZIndex(13);
 }
 
 body > div:nth-child(14) > div {
-  @include modalInputZIndex(14);
+    @include modalInputZIndex(14);
 }
 
 body > div:nth-child(15) > div {
-  @include modalInputZIndex(15);
+    @include modalInputZIndex(15);
 }
 
 body > div:nth-child(16) > div {
-  @include modalInputZIndex(16);
+    @include modalInputZIndex(16);
 }
 
 body > div:nth-child(17) > div {
-  @include modalInputZIndex(17);
+    @include modalInputZIndex(17);
 }
 
 body > div:nth-child(18) > div {
-  @include modalInputZIndex(18);
+    @include modalInputZIndex(18);
 }
 
 body > div:nth-child(19) > div {
-  @include modalInputZIndex(19);
+    @include modalInputZIndex(19);
 }
 
 body > div:nth-child(20) > div {
-  @include modalInputZIndex(20);
+    @include modalInputZIndex(20);
 }
 
 body > div:nth-child(21) > div {
-  @include modalInputZIndex(21);
+    @include modalInputZIndex(21);
 }
 
 body > div:nth-child(22) > div {
-  @include modalInputZIndex(22);
+    @include modalInputZIndex(22);
 }
 
 body > div:nth-child(23) > div {
-  @include modalInputZIndex(23);
+    @include modalInputZIndex(23);
 }
 
 body > div:nth-child(24) > div {
-  @include modalInputZIndex(24);
+    @include modalInputZIndex(24);
 }
 
 body > div:nth-child(25) > div {
-  @include modalInputZIndex(25);
+    @include modalInputZIndex(25);
 }
 
 .ant-message {
-  z-index: 2000;
+    z-index: 2000;
 }
-
-

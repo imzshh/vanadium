@@ -11,7 +11,7 @@ export function createReportArchive(options) {
     }
     var requestOptions = {
         endPoint: `/reportArchives`,
-        body: {reportArchive: options},
+        body: { reportArchive: options },
     };
     return apiUtility.post(requestOptions);
 }
@@ -26,9 +26,9 @@ export function listReportArchives(options) {
 
 export function getReportArchiveDetails(reportArchiveId) {
     var requestOptions = {
-        endPoint: `/reportArchives/${reportArchiveId}`
+        endPoint: `/reportArchives/${reportArchiveId}`,
     };
-    return apiUtility.get(requestOptions).then(response => {
+    return apiUtility.get(requestOptions).then((response) => {
         var body = response.body;
         if (body.reportArchive && typeUtility.isString(body.reportArchive.detail)) {
             body.reportArchive.detail = jsonUtility.parse(body.reportArchive.detail);
@@ -39,14 +39,14 @@ export function getReportArchiveDetails(reportArchiveId) {
 
 export function listLatestArchivedReportScreenshots(amount, search) {
     var requestOptions = {
-        endPoint: `/reportArchives/screenshots?archiveAmount=${amount}&search=${search ? encodeURIComponent(search) : ""}`
+        endPoint: `/reportArchives/screenshots?archiveAmount=${amount}&search=${search ? encodeURIComponent(search) : ''}`,
     };
     return apiUtility.get(requestOptions);
 }
 
 export function listReportArchiveScreenshots(reportArchiveId) {
     var requestOptions = {
-        endPoint: `/reportArchives/${reportArchiveId}/screenshots`
+        endPoint: `/reportArchives/${reportArchiveId}/screenshots`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -54,7 +54,7 @@ export function listReportArchiveScreenshots(reportArchiveId) {
 export function updateReportArchiveState(reportArchiveId, state) {
     var requestOptions = {
         endPoint: `/reportArchives/${reportArchiveId}/state`,
-        body: {state},
+        body: { state },
     };
     return apiUtility.post(requestOptions);
 }

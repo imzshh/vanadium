@@ -1,4 +1,4 @@
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -6,54 +6,47 @@ import * as webtopUtility from '../utilities/webtopUtility';
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
 class IssueListContainer extends Component {
-
     constructor(props) {
         super(props);
         this.state = {
             showType: null,
-            issues: null
+            issues: null,
         };
     }
 
-    render(){
-        const {routes,lang,appState} = this.props;
+    render() {
+        const { routes, lang, appState } = this.props;
         let url = `/PSProcess/issues/`;
-        const data = webtopUtility.getIssueListSubNav({appState,url,lang});
+        const data = webtopUtility.getIssueListSubNav({ appState, url, lang });
         const divStyle = {
-            padding: '0 10px'
+            padding: '0 10px',
         };
 
-        return(
+        return (
             <div className="v-relative-container">
-                <ThreeLevelNav data={data} routes={routes} context={this.context}/>
+                <ThreeLevelNav data={data} routes={routes} context={this.context} />
                 <div style={divStyle} className="v-three-nav-page">
                     {this.props.children}
                 </div>
             </div>
-        )
+        );
     }
 
-    componentWillMount(){
-        const {appState} = this.props;
+    componentWillMount() {
+        const { appState } = this.props;
         const isLite = webtopUtility.isLiteApp(appState);
-        if(isLite){
+        if (isLite) {
             this.context.router.push('/liteInfo');
         }
     }
-
 }
 
 IssueListContainer.contextTypes = {
-    router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
     component: IssueListContainer,
-    stateProps: [
-        'lang',
-        'appState'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang', 'appState'],
+    actionProps: [],
 });

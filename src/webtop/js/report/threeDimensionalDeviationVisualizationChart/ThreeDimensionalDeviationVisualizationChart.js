@@ -1,21 +1,20 @@
 /**
  * Created by benyue.liu on 2017/7/20.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import ReactDom from 'react-dom';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as rendererUtility from '../../utilities/rendererUtility';
 import * as THREE from 'three';
 
 class ThreeDimensionalDeviationVisualizationChart extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
-        const {theta, phi, cameraDistance} = props.chartConfig || {};
+        const { theta, phi, cameraDistance } = props.chartConfig || {};
 
         this.mouseDownPosition = {
             x: 0,
-            y: 0
+            y: 0,
         };
 
         this.colorGreen = 0x00ff00;
@@ -36,100 +35,99 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.renderer = null;
     }
 
-    render(){
-
-        if(this.props.componentState == 'archived'){
+    render() {
+        if (this.props.componentState == 'archived') {
             return null;
         }
 
-        const {width=400,height=300} = this.props.chartConfig || {};
-        return (
-            <canvas ref="cv" width={width} height={height}>
-
-            </canvas>
-        )
+        const { width = 400, height = 300 } = this.props.chartConfig || {};
+        return <canvas ref="cv" width={width} height={height}></canvas>;
     }
 
-    componentDidMount(){
-        const {dataStatus,componentState,onLoaded,dataSource} = this.props;
-        const {DataSourceName} = this.props.params || {};
+    componentDidMount() {
+        const { dataStatus, componentState, onLoaded, dataSource } = this.props;
+        const { DataSourceName } = this.props.params || {};
         this.setLoadDataTimeout();
-        if(DataSourceName){
-            if(dataStatus != 100){
-                if(componentState != "export" && componentState != 'archived'){
+        if (DataSourceName) {
+            if (dataStatus != 100) {
+                if (componentState != 'export' && componentState != 'archived') {
                     dataSource && this.initCanvas();
-                }else{
+                } else {
                     this.removeLoadDataTimeout();
                     onLoaded && onLoaded();
                 }
             }
-        }else{
-            if(componentState == "export" || componentState == 'archived'){
+        } else {
+            if (componentState == 'export' || componentState == 'archived') {
                 this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
         }
     }
 
-    shouldComponentUpdate(nextProps){
-        if(nextProps.isMoving && nextProps.isMoving == this.props.isMoving){
-            return false
+    shouldComponentUpdate(nextProps) {
+        if (nextProps.isMoving && nextProps.isMoving == this.props.isMoving) {
+            return false;
         }
-        const {dataStatus,isListenEvent,chartConfig = {}} = this.props;
+        const { dataStatus, isListenEvent, chartConfig = {} } = this.props;
         const nextConfig = nextProps.chartConfig || {};
-        return dataStatus != nextProps.dataStatus || isListenEvent != nextProps.isListenEvent ||
-            chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height ||
-            chartConfig.regionId != nextConfig.regionId;
+        return (
+            dataStatus != nextProps.dataStatus ||
+            isListenEvent != nextProps.isListenEvent ||
+            chartConfig.width != nextConfig.width ||
+            chartConfig.height != nextConfig.height ||
+            chartConfig.regionId != nextConfig.regionId
+        );
     }
 
-    componentDidUpdate(nextProps){
-        const {dataSource,dataStatus,componentState,onLoaded,chartConfig,params} = this.props;
+    componentDidUpdate(nextProps) {
+        const { dataSource, dataStatus, componentState, onLoaded, chartConfig, params } = this.props;
         const nextConfig = nextProps.chartConfig || {};
         const isRerender = chartConfig.width != nextConfig.width || chartConfig.height != nextConfig.height;
         const isUpdateData = chartConfig.regionId != nextConfig.regionId || params.DataSourceName != nextProps.params.DataSourceName;
-        if(nextProps.dataStatus != dataStatus && dataStatus != 100){
-            if(componentState != "export" && componentState != 'archived'){
+        if (nextProps.dataStatus != dataStatus && dataStatus != 100) {
+            if (componentState != 'export' && componentState != 'archived') {
                 dataSource && this.initCanvas();
-            }else{
-                if(this.isRenderedComponent){
+            } else {
+                if (this.isRenderedComponent) {
                     return;
                 }
                 this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
-        }else{
-            if(componentState != "export" && componentState != 'archived'){
-                if(isUpdateData){
+        } else {
+            if (componentState != 'export' && componentState != 'archived') {
+                if (isUpdateData) {
                     dataSource && this.initCanvas();
-                }else{
+                } else {
                     isRerender && this.reRenderCanvas();
                 }
             }
         }
     }
 
-    setLoadDataTimeout(){
+    setLoadDataTimeout() {
         const { onLoaded, componentState } = this.props;
-        if(componentState == "export" || componentState == "archived"){
+        if (componentState == 'export' || componentState == 'archived') {
             const timeout = rendererUtility.getRenderComponentTimeout();
             this.removeLoadDataTimeout();
             this.isRenderedComponent = false;
             this.loadDataTimeout = setTimeout(() => {
                 this.isRenderedComponent = true;
                 onLoaded && onLoaded();
-            },timeout);
+            }, timeout);
         }
     }
 
-    removeLoadDataTimeout(){
+    removeLoadDataTimeout() {
         this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
     }
 
-    reRenderCanvas(){
+    reRenderCanvas() {
         let cameraRate = 4 / 3;
-        const {width, height} = this.props.chartConfig || {};
+        const { width, height } = this.props.chartConfig || {};
 
-        if(width != null && height){
+        if (width != null && height) {
             cameraRate = width / height;
         }
 
@@ -137,7 +135,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
         this.scene.add(this.camera);
 
-        this.renderer && this.renderer.setSize(width,height,true);
+        this.renderer && this.renderer.setSize(width, height, true);
 
         this.renderCanvas();
     }
@@ -149,8 +147,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     onDocumentMouseDown(event) {
-        const {isListenEvent} = this.props;
-        if(!isListenEvent){
+        const { isListenEvent } = this.props;
+        if (!isListenEvent) {
             return;
         }
         const mouseDownPosition = this.mouseDownPosition;
@@ -161,50 +159,50 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     onDocumentMouseUp(event) {
-        const {isListenEvent} = this.props;
-        if(!isListenEvent){
+        const { isListenEvent } = this.props;
+        if (!isListenEvent) {
             return;
         }
         this.isMouseDown = false;
         this.theta -= (event.clientX - this.mouseDownPosition.x) * this.mouseMoveSpeed;
         this.phi += (event.clientY - this.mouseDownPosition.y) * this.mouseMoveSpeed;
         this.phi = Math.max(-180, Math.min(this.phi, 180));
-        const {onCameraPosition} = this.props;
-        onCameraPosition && onCameraPosition(this.theta,this.phi,this.cameraDistance);
+        const { onCameraPosition } = this.props;
+        onCameraPosition && onCameraPosition(this.theta, this.phi, this.cameraDistance);
     }
 
     // 处理摄像机移动
-     onDocumentMouseMove(event) {
-         const {isListenEvent} = this.props;
-         if(!isListenEvent){
-             return;
-         }
-         event.preventDefault();
-         event.stopPropagation();
+    onDocumentMouseMove(event) {
+        const { isListenEvent } = this.props;
+        if (!isListenEvent) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
 
-         if (!this.isMouseDown) {
-             return;
-         }
+        if (!this.isMouseDown) {
+            return;
+        }
 
-         let clientTheta = this.theta -((event.clientX - this.mouseDownPosition.x) * this.mouseMoveSpeed);
-         let clientPhi = (event.clientY - this.mouseDownPosition.y) * this.mouseMoveSpeed + this.phi;
-            clientPhi = Math.max(-180, Math.min(clientPhi, 180));
-         let radious = this.cameraDistance;
+        let clientTheta = this.theta - (event.clientX - this.mouseDownPosition.x) * this.mouseMoveSpeed;
+        let clientPhi = (event.clientY - this.mouseDownPosition.y) * this.mouseMoveSpeed + this.phi;
+        clientPhi = Math.max(-180, Math.min(clientPhi, 180));
+        let radious = this.cameraDistance;
 
-         const camera = this.camera;
-         camera.position.x = radious * Math.sin(clientTheta * Math.PI / 360) * Math.cos(clientPhi * Math.PI / 360);
-         camera.position.y = radious * Math.sin(clientPhi * Math.PI / 360);
-         camera.position.z = radious * Math.cos(clientTheta * Math.PI / 360) * Math.cos(clientPhi * Math.PI / 360);
-         camera.lookAt(new THREE.Vector3(0, 0, 0));
-         this.camera = camera;
+        const camera = this.camera;
+        camera.position.x = radious * Math.sin((clientTheta * Math.PI) / 360) * Math.cos((clientPhi * Math.PI) / 360);
+        camera.position.y = radious * Math.sin((clientPhi * Math.PI) / 360);
+        camera.position.z = radious * Math.cos((clientTheta * Math.PI) / 360) * Math.cos((clientPhi * Math.PI) / 360);
+        camera.lookAt(new THREE.Vector3(0, 0, 0));
+        this.camera = camera;
 
-         this.renderCanvas();
+        this.renderCanvas();
     }
 
     // 处理放大缩小
     onDocumentMouseWheel(event) {
-        const {isListenEvent} = this.props;
-        if(!isListenEvent){
+        const { isListenEvent } = this.props;
+        if (!isListenEvent) {
             return;
         }
         event.preventDefault();
@@ -220,16 +218,16 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         let radious = this.cameraDistance;
 
         const camera = this.camera;
-        camera.position.x = radious * Math.sin(theta * Math.PI / 360) * Math.cos(phi * Math.PI / 360);
-        camera.position.y = radious * Math.sin(phi * Math.PI / 360);
-        camera.position.z = radious * Math.cos(theta * Math.PI / 360) * Math.cos(phi * Math.PI / 360);
+        camera.position.x = radious * Math.sin((theta * Math.PI) / 360) * Math.cos((phi * Math.PI) / 360);
+        camera.position.y = radious * Math.sin((phi * Math.PI) / 360);
+        camera.position.z = radious * Math.cos((theta * Math.PI) / 360) * Math.cos((phi * Math.PI) / 360);
         camera.lookAt(new THREE.Vector3(0, 0, 0));
         this.camera = camera;
 
         this.renderCanvas();
 
-        const {onCameraPosition} = this.props;
-        onCameraPosition && onCameraPosition(this.theta,this.phi,this.cameraDistance);
+        const { onCameraPosition } = this.props;
+        onCameraPosition && onCameraPosition(this.theta, this.phi, this.cameraDistance);
     }
 
     addPoint(scene, position, size, color) {
@@ -239,7 +237,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         const ratio = this.ratio;
         const geometry = new THREE.OctahedronGeometry(size, 3);
         const material = new THREE.MeshPhongMaterial({ color: color });
-        const cube = new THREE.Mesh(geometry,material);
+        const cube = new THREE.Mesh(geometry, material);
         cube.position.set(position.x * ratio, position.y * ratio, position.z * ratio);
         scene.add(cube);
     }
@@ -247,26 +245,26 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     //获取有效的偏差值
     getValidDeviation(featureX, featureY, featureZ) {
         const deviations = [];
-        if(featureX && featureX.deviation) {
-            const deviationX = this.setDeviationLevel(featureX.deviation,featureX.upperTol,featureX.lowerTol);
+        if (featureX && featureX.deviation) {
+            const deviationX = this.setDeviationLevel(featureX.deviation, featureX.upperTol, featureX.lowerTol);
             deviations.push(Math.abs(deviationX));
         }
-        if(featureY && featureY.deviation){
-            const deviationY = this.setDeviationLevel(featureY.deviation,featureY.upperTol,featureY.lowerTol);
+        if (featureY && featureY.deviation) {
+            const deviationY = this.setDeviationLevel(featureY.deviation, featureY.upperTol, featureY.lowerTol);
             deviations.push(Math.abs(deviationY));
         }
-        if(featureZ && featureZ.deviation){
-            const deviationZ = this.setDeviationLevel(featureZ.deviation,featureZ.upperTol,featureZ.lowerTol);
+        if (featureZ && featureZ.deviation) {
+            const deviationZ = this.setDeviationLevel(featureZ.deviation, featureZ.upperTol, featureZ.lowerTol);
             deviations.push(Math.abs(deviationZ));
         }
         let validDeviation;
-        if(deviations.length){
-            validDeviation = Math.max.apply(this,deviations);
+        if (deviations.length) {
+            validDeviation = Math.max.apply(this, deviations);
         }
         return validDeviation;
     }
 
-    addCubes(){
+    addCubes() {
         this.scene.remove();
         const pointsDistribution = {
             levelOne: 0,
@@ -274,7 +272,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             levelThree: 0,
             levelFour: 0,
             levelFive: 0,
-            levelSix: 0
+            levelSix: 0,
         };
         let features = this.getFeaturesToRender();
 
@@ -308,7 +306,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         var centerPos = {
             x: (maxPos.x + minPos.x) / 2,
             y: (maxPos.y + minPos.y) / 2,
-            z: (maxPos.z + minPos.z) / 2
+            z: (maxPos.z + minPos.z) / 2,
         };
 
         for (let featureCode in features) {
@@ -317,7 +315,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                 let color = this.colorGreen;
 
                 let maxDeviation = this.getValidDeviation(feature.X, feature.Y, feature.Z);
-                if(maxDeviation != null){
+                if (maxDeviation != null) {
                     if (
                         feature.X.deviation < feature.X.lowerTol ||
                         feature.X.deviation > feature.X.upperTol ||
@@ -327,7 +325,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                         feature.Z.deviation > feature.Z.upperTol
                     ) {
                         color = this.colorRed;
-                        switch(maxDeviation){
+                        switch (maxDeviation) {
                             case 0.03:
                                 ++pointsDistribution.levelTwo;
                                 break;
@@ -341,11 +339,11 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                                 ++pointsDistribution.levelFive;
                                 break;
                         }
-                    }else {
+                    } else {
                         maxDeviation = this.pointSize * 2;
                         ++pointsDistribution.levelOne;
                     }
-                }else {
+                } else {
                     color = this.colorGray;
                     maxDeviation = this.pointSize * 2;
                     ++pointsDistribution.levelSix;
@@ -354,13 +352,14 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                 const pointY = feature.Y.nominal - centerPos.y;
                 const pointZ = feature.Z.nominal - centerPos.z;
                 this.addPoint(
-                    this.scene, {
+                    this.scene,
+                    {
                         x: pointX,
                         y: pointY,
-                        z: pointZ
+                        z: pointZ,
                     },
                     maxDeviation,
-                    color
+                    color,
                 );
             }
         }
@@ -368,46 +367,47 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
     }
 
     extractDimensionCode(dimensionCode) {
-        const pos = dimensionCode.indexOf("[");
+        const pos = dimensionCode.indexOf('[');
         const featureCode = dimensionCode.substr(0, pos);
         const dimensionCategory = dimensionCode.substr(pos + 1, 1);
         return {
             featureCode: featureCode,
-            dimensionCategory: dimensionCategory
+            dimensionCategory: dimensionCategory,
         };
     }
 
     getFeaturesToRender() {
-        const {dataSource} = this.props;
+        const { dataSource } = this.props;
         let features = {};
-        dataSource && dataSource.forEach(metric => {
-            if (!metric.dimension || !metric.dimension.code) {
-                return;
-            }
-            var dimension = this.extractDimensionCode(metric.dimension.code);
-            dimension.nominal = metric.dimension.nominal;
-            dimension.upperTol = metric.dimension.upperTol;
-            dimension.lowerTol = metric.dimension.lowerTol;
-            dimension.actual = metric.actual;
-            dimension.deviation = metric.deviation;
+        dataSource &&
+            dataSource.forEach((metric) => {
+                if (!metric.dimension || !metric.dimension.code) {
+                    return;
+                }
+                var dimension = this.extractDimensionCode(metric.dimension.code);
+                dimension.nominal = metric.dimension.nominal;
+                dimension.upperTol = metric.dimension.upperTol;
+                dimension.lowerTol = metric.dimension.lowerTol;
+                dimension.actual = metric.actual;
+                dimension.deviation = metric.deviation;
 
-            let feature = features[dimension.featureCode];
-            if (!feature) {
-                feature = features[dimension.featureCode] = {};
-            }
-            feature[dimension.dimensionCategory] = dimension;
-        });
+                let feature = features[dimension.featureCode];
+                if (!feature) {
+                    feature = features[dimension.featureCode] = {};
+                }
+                feature[dimension.dimensionCategory] = dimension;
+            });
         return features;
     }
 
-    setCameraPosition(){
+    setCameraPosition() {
         const radious = this.cameraDistance;
         const theta = this.theta;
         const phi = this.phi;
-        const cameraPositionX = radious * Math.sin(theta * Math.PI / 360) * Math.cos(phi * Math.PI / 360);
-        const cameraPositionY = radious * Math.sin(phi * Math.PI / 360);
-        const cameraPositionZ = radious * Math.cos(theta * Math.PI / 360) * Math.cos(phi * Math.PI / 360);
-        return {x: cameraPositionX, y: cameraPositionY, z: cameraPositionZ};
+        const cameraPositionX = radious * Math.sin((theta * Math.PI) / 360) * Math.cos((phi * Math.PI) / 360);
+        const cameraPositionY = radious * Math.sin((phi * Math.PI) / 360);
+        const cameraPositionZ = radious * Math.cos((theta * Math.PI) / 360) * Math.cos((phi * Math.PI) / 360);
+        return { x: cameraPositionX, y: cameraPositionY, z: cameraPositionZ };
     }
 
     addDirectionalLight(x, y, z, color, intensity) {
@@ -418,11 +418,8 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
     hasWebGLRenderingContext(canvas) {
         try {
-            return !!( window.WebGLRenderingContext && (
-                canvas.getContext( 'webgl' ) ||
-                canvas.getContext( 'experimental-webgl' ) )
-            );
-        } catch ( e ) {
+            return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+        } catch (e) {
             return false;
         }
     }
@@ -441,12 +438,12 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         this.addDirectionalLight(0, 10, 0, 0xffffff, 1);
 
         let cameraRate = 4 / 3;
-        const {width, height} = this.props.chartConfig || {};
-        if(width != null && height){
+        const { width, height } = this.props.chartConfig || {};
+        if (width != null && height) {
             cameraRate = width / height;
         }
         const camera = new THREE.PerspectiveCamera(45, cameraRate, 0.1, 1000);
-        const {x = 0, y = -10, z = 0} = this.setCameraPosition() || {};
+        const { x = 0, y = -10, z = 0 } = this.setCameraPosition() || {};
         camera.position.set(x, y, z);
         camera.lookAt(new THREE.Vector3(0, 0, 0));
         this.camera = camera;
@@ -464,20 +461,20 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         // var axisHelper = new THREE.AxisHelper();
         // scene.add(axisHelper);
 
-        if ( this.hasWebGLRenderingContext(canvas) ) {
+        if (this.hasWebGLRenderingContext(canvas)) {
             this.renderer = new THREE.WebGLRenderer({
-                canvas: canvas
+                canvas: canvas,
             });
         } else {
             scene.background = new THREE.Color(0xffffff);
             this.renderer = new THREE.CanvasRenderer({
-                canvas: canvas
+                canvas: canvas,
             });
         }
         this.renderer.setClearColor(0xffffff); // white
         this.renderer.render(scene, camera);
-        
-        const { onLegend } =this.props;
+
+        const { onLegend } = this.props;
         onLegend && onLegend(pointsDistribution);
 
         // 缩放一个对象
@@ -487,10 +484,10 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
         // 裁剪一个对象
         function trim(geometry) {
-            console.log("trim geometry: ", geometry);
+            console.log('trim geometry: ', geometry);
 
             if (geometry instanceof THREE.Group) {
-                geometry.children.forEach(function(item) {
+                geometry.children.forEach(function (item) {
                     trim(item);
                 });
                 return;
@@ -505,7 +502,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
             var maxX = -Infinity;
             var maxY = -Infinity;
             var maxZ = -Infinity;
-            geometry.vertices.forEach(function(vector) {
+            geometry.vertices.forEach(function (vector) {
                 if (vector.x < minX) {
                     minX = vector.x;
                 }
@@ -538,7 +535,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
                 Math.abs(maxZ - centerZ),
                 Math.abs(minX - centerX),
                 Math.abs(minY - centerY),
-                Math.abs(minZ - centerZ)
+                Math.abs(minZ - centerZ),
             );
             console.log(boundary);
 
@@ -548,7 +545,7 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
             scaleVector(geometry.boundingSphere.center, 1 / boundary);
 
-            geometry.vertices.forEach(function(vector) {
+            geometry.vertices.forEach(function (vector) {
                 moveVector(vector, centerX, centerY, centerZ);
                 scaleVector(vector, 1 / boundary);
             });
@@ -567,38 +564,38 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
         }
 
         function onProgress() {
-            console.log("onProgress", arguments);
+            console.log('onProgress', arguments);
         }
 
         function onError() {
-            console.log("onError", arguments);
+            console.log('onError', arguments);
         }
     }
 
-    setDeviationLevel(deviation,specUpper,specLower){
+    setDeviationLevel(deviation, specUpper, specLower) {
         let deviationLevelValue = null;
         const pointSize = this.pointSize;
-        if(specUpper != null && specUpper < deviation){
+        if (specUpper != null && specUpper < deviation) {
             const diffValue = deviation - specUpper;
-            if(0 < diffValue && diffValue <= 0.5){
+            if (0 < diffValue && diffValue <= 0.5) {
                 deviationLevelValue = 3 * pointSize;
-            }else if(0.5 < diffValue && diffValue <= 1){
-               deviationLevelValue = 3.5 * pointSize;
-            }else if(1 < diffValue && diffValue <= 1.5){
+            } else if (0.5 < diffValue && diffValue <= 1) {
+                deviationLevelValue = 3.5 * pointSize;
+            } else if (1 < diffValue && diffValue <= 1.5) {
                 deviationLevelValue = 4 * pointSize;
-            }else if(1.5 < diffValue){
+            } else if (1.5 < diffValue) {
                 deviationLevelValue = 4.5 * pointSize;
             }
-        }else{
-            if(specLower != null && specLower > deviation){
+        } else {
+            if (specLower != null && specLower > deviation) {
                 const diffValue = specLower - deviation;
-                if(0 < diffValue && diffValue <= 0.5){
+                if (0 < diffValue && diffValue <= 0.5) {
                     deviationLevelValue = 3 * pointSize;
-                }else if(0.5 < diffValue && diffValue <= 1){
+                } else if (0.5 < diffValue && diffValue <= 1) {
                     deviationLevelValue = 3.5 * pointSize;
-                }else if(1 < diffValue && diffValue <= 1.5){
+                } else if (1 < diffValue && diffValue <= 1.5) {
                     deviationLevelValue = 4 * pointSize;
-                }else if(1.5 < diffValue){
+                } else if (1.5 < diffValue) {
                     deviationLevelValue = 4.5 * pointSize;
                 }
             }
@@ -609,10 +606,6 @@ class ThreeDimensionalDeviationVisualizationChart extends Component {
 
 export default reduxUtility.connectComponent({
     component: ThreeDimensionalDeviationVisualizationChart,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

@@ -6,48 +6,42 @@ var objectUtility = require('./objectUtility');
 
 var requestSeed = 0;
 
-
 var getXHR;
 if (window.XMLHttpRequest) {
     getXHR = function () {
         return new XMLHttpRequest();
     };
 } else {
-
     getXHR = function () {
         return new ActiveXObject('MSXML2.XmlHttp');
     };
 }
 
-
 var definedContentTypes = {
     text: 'text/plain',
     json: 'application/json',
-    form: 'application/x-www-form-urlencoded'
+    form: 'application/x-www-form-urlencoded',
 };
-
 
 function serializeToBody(data, dataType) {
     if (dataType === 'json') {
         return JSON.stringify(data);
     } else if (dataType === 'form') {
-        return objectUtility.serializeToFormUrlencoded(data)
+        return objectUtility.serializeToFormUrlencoded(data);
     }
 
     return data.toString();
 }
 
-
 function parseResponse(xhr) {
     var response = {
         statusCode: xhr.status,
         headers: parseResponseHeaders(xhr),
-        body: parseBody(xhr)
+        body: parseBody(xhr),
     };
 
     return response;
 }
-
 
 function parseResponseHeaders(xhr) {
     var headers = {};
@@ -73,7 +67,6 @@ function parseResponseHeaders(xhr) {
     return headers;
 }
 
-
 function parseBody(xhr) {
     var contentType = xhr.getResponseHeader('Content-Type') || '';
 
@@ -98,12 +91,11 @@ function doRequest(options, resolve, reject) {
 
     var requestMethod = options.method;
 
-    if (options.methodOverride &&
-        (options.method === 'PUT' || options.method === 'DELETE')) {
+    if (options.methodOverride && (options.method === 'PUT' || options.method === 'DELETE')) {
         requestMethod = 'POST';
         options.headers['X-HTTP-Method-Override'] = options.method;
     }
-    if(options.method === 'UPLOAD'){
+    if (options.method === 'UPLOAD') {
         requestMethod = 'POST';
     }
 
@@ -121,7 +113,7 @@ function doRequest(options, resolve, reject) {
         } else {
             url += '&';
         }
-        url += '_reqid=' + (new Date().getTime()) + (requestSeed++);
+        url += '_reqid=' + new Date().getTime() + requestSeed++;
     } else if (requestMethod === 'POST') {
         options.headers['Cache-Control'] = 'no-cache';
     }
@@ -144,14 +136,10 @@ function doRequest(options, resolve, reject) {
         }
     }
 
-    xhr.open(requestMethod,
-        url,
-        async,
-        options.username,
-        options.password);
+    xhr.open(requestMethod, url, async, options.username, options.password);
 
     var dataType = options.dataType || 'json';
-    if(options.method !== 'UPLOAD'){
+    if (options.method !== 'UPLOAD') {
         xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
     }
 
@@ -176,13 +164,13 @@ function doRequest(options, resolve, reject) {
 
     if (options.method === 'GET' || !options.data) {
         xhr.send('');
-    }else if(options.method === 'UPLOAD' && options.data){
+    } else if (options.method === 'UPLOAD' && options.data) {
         let formData = new FormData();
         for (var key in options.data) {
             formData.append(key, options.data[key]);
         }
         xhr.send(formData);
-    }else {
+    } else {
         var body = serializeToBody(options.data, dataType);
         xhr.send(body);
     }
@@ -193,14 +181,13 @@ function doRequest(options, resolve, reject) {
     }
 }
 
-
 function generateRequestFunction(method) {
     return function (options) {
         options.method = method;
         return new Promise(function (resolve, reject) {
             doRequest(options, resolve, reject);
         });
-    }
+    };
 }
 
 export const get = generateRequestFunction('GET');

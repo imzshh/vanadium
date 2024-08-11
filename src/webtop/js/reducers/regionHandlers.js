@@ -3,13 +3,13 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listGroupsSuccess(state, action){
+    listGroupsSuccess(state, action) {
         let regions = [];
         function enumGroups(groups) {
-            groups.forEach(group => {
+            groups.forEach((group) => {
                 if (group.models) {
-                    group.models.forEach(model => {
-                        model.regions.forEach(region => {
+                    group.models.forEach((model) => {
+                        model.regions.forEach((region) => {
                             region.modelId = model.id;
                         });
                         regions = regions.concat(model.regions);
@@ -28,6 +28,6 @@ const handlers = {
 
     signoutSuccess() {
         return new DataTable();
-    }
-}
-export  default handlers;
+    },
+};
+export default handlers;

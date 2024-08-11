@@ -6,7 +6,7 @@ import * as apiUtility from '../utilities/apiUtility';
 export function listRegions(partId) {
     var requestOptions = {
         endPoint: `/dcas/regions`,
-        body:partId
+        body: partId,
     };
     return apiUtility.get(requestOptions);
 }
@@ -14,7 +14,7 @@ export function listRegions(partId) {
 export function editRegion(options) {
     var requestOptions = {
         endPoint: `/dcas/regions/${options.regionId}`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -22,14 +22,14 @@ export function editRegion(options) {
 export function addRegion(options) {
     var requestOptions = {
         endPoint: `/dcas/regions`,
-        body:options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deleteRegion(regionId) {
     var requestOptions = {
-        endPoint: `/dcas/regions/${regionId}`
+        endPoint: `/dcas/regions/${regionId}`,
     };
     return apiUtility.del(requestOptions);
 }

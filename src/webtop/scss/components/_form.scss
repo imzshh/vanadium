@@ -2,7 +2,7 @@
     max-width: 600px;
     &:before,
     &:after {
-        content: " "; // 1
+        content: ' '; // 1
         display: table; // 2
     }
     &:after {
@@ -45,7 +45,6 @@
 .ant-form-item + .v-form-group {
     margin-top: 32px;
 }
-
 
 .v-form-actions {
     margin-top: 15px;

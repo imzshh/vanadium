@@ -1,71 +1,71 @@
 /**
  * Created by Administrator on 2016-7-11.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as rendererUtility from '../utilities/rendererUtility';
 import DateTime from '../utilities/DateTime';
 
 class CorrelationTrendChart extends Component {
-
     render() {
-        const {style} = this.props;
+        const { style } = this.props;
         let divStyle = {
             height: 'calc(100vh - 310px)',
-            minHeight: 300
+            minHeight: 300,
         };
-        if(style){
-            divStyle = Object.assign({},divStyle,style);
+        if (style) {
+            divStyle = Object.assign({}, divStyle, style);
         }
-        return <div ref="container" style={divStyle} onClick={this.handleViewCorrelationTrendChartClick.bind(this)}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCorrelationTrendChartClick.bind(this)}></div>;
     }
 
-    handleViewCorrelationTrendChartClick(e){
-        const {onClick} = this.props;
-        if(onClick){
+    handleViewCorrelationTrendChartClick(e) {
+        const { onClick } = this.props;
+        if (onClick) {
             onClick(e);
         }
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
-            if(myChart){
+            if (myChart) {
                 myChart.resize();
             }
         };
-        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
+        webtop.addEventHandler('resize', this.handleWindowResizeListenEvent);
     }
 
-    componentWillUnmount(){
-        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
-            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+    componentWillUnmount() {
+        if (this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function') {
+            webtop.removeEventHandler('resize', this.handleWindowResizeListenEvent);
         }
     }
 
     componentDidUpdate(nextProps) {
-        const {chartData,chartSet} = this.props;
-        const {isShowEmpty} = chartSet || {};
+        const { chartData, chartSet } = this.props;
+        const { isShowEmpty } = chartSet || {};
         const nextChartSet = nextProps.chartSet || {};
-        let isUpdateChart = chartData != nextProps.chartData ||
-            isShowEmpty != nextChartSet.isShowEmpty;
+        let isUpdateChart = chartData != nextProps.chartData || isShowEmpty != nextChartSet.isShowEmpty;
         if (isUpdateChart) {
             this.setChart();
         }
         this.myChart && this.myChart.resize();
     }
 
-    setChart(){
-        const {chartData,animation,chartSet} = this.props;
-        const {isShowEmpty,tooltip} = chartSet || {};
-        const myChart = this.myChart = rendererUtility.renderChart(this.refs.container,"canvas");
-        let series = [],xAxis = [],legendData =[];
+    setChart() {
+        const { chartData, animation, chartSet } = this.props;
+        const { isShowEmpty, tooltip } = chartSet || {};
+        const myChart = (this.myChart = rendererUtility.renderChart(this.refs.container, 'canvas'));
+        let series = [],
+            xAxis = [],
+            legendData = [];
         let hasChartData = false;
         if (chartData) {
-            const {dimensions,cycles,metrics} = chartData;
-            if(!cycles.length || !metrics.length){
+            const { dimensions, cycles, metrics } = chartData;
+            if (!cycles.length || !metrics.length) {
                 return;
             }
             const cycleObj = this.getCycleData(cycles);
@@ -73,30 +73,30 @@ class CorrelationTrendChart extends Component {
             const dimensionObj = dimensionData.dimensionObj;
             legendData = dimensionData.legendData;
 
-            cycles.forEach(cycle => {
+            cycles.forEach((cycle) => {
                 xAxis.push(cycle.code + ' / ' + cycle.startedAt);
             });
 
-            metrics.forEach(metric => {
-                const currentCycle = cycleObj['cycle_'+ metric.cycleId];
+            metrics.forEach((metric) => {
+                const currentCycle = cycleObj['cycle_' + metric.cycleId];
                 let deviation = metric.deviation;
                 if (currentCycle) {
-                    if((metric.flag == 0 || metric.flag == 2) && !isShowEmpty){
+                    if ((metric.flag == 0 || metric.flag == 2) && !isShowEmpty) {
                         return;
                     }
-                    if (dimensionObj['dimension_'+metric.dimensionId]) {
-                        if(metric.flag == 0 || metric.flag == 2){
+                    if (dimensionObj['dimension_' + metric.dimensionId]) {
+                        if (metric.flag == 0 || metric.flag == 2) {
                             deviation = '';
                         }
                         hasChartData = true;
-                        dimensionObj['dimension_'+metric.dimensionId].data.push(deviation);
+                        dimensionObj['dimension_' + metric.dimensionId].data.push(deviation);
                     }
                 }
             });
 
-            dimensions.forEach(item => {
-                if(dimensionObj['dimension_'+item.id]){
-                    series.push(dimensionObj['dimension_'+item.id]);
+            dimensions.forEach((item) => {
+                if (dimensionObj['dimension_' + item.id]) {
+                    series.push(dimensionObj['dimension_' + item.id]);
                 }
             });
         }
@@ -105,76 +105,74 @@ class CorrelationTrendChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: tooltip !== undefined ? tooltip : true
+                show: tooltip !== undefined ? tooltip : true,
             },
             legend: {
                 data: legendData,
                 orient: 'horizontal',
                 selectedMode: false,
-                left: 'center'
+                left: 'center',
             },
             grid: {
                 left: 5,
                 right: 5,
                 bottom: 5,
-                containLabel: true
+                containLabel: true,
             },
             xAxis: [
                 {
                     type: 'category',
-                    show:false,
-                    data:xAxis
-                }
+                    show: false,
+                    data: xAxis,
+                },
             ],
             yAxis: [
                 {
                     type: 'value',
                     min: hasChartData ? null : 0,
-                    max: hasChartData ? null : 1
-                }
+                    max: hasChartData ? null : 1,
+                },
             ],
-            series: series
+            series: series,
         };
 
         myChart.setOption(option);
     }
 
-    getCycleData(cycles){
+    getCycleData(cycles) {
         const cycleObj = {};
-        cycles && cycles.forEach(item => {
-            let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
-            cycleObj['cycle_'+item.id] = {
-                startedAt: date,
-                code: item.code
-            }
-        });
+        cycles &&
+            cycles.forEach((item) => {
+                let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
+                cycleObj['cycle_' + item.id] = {
+                    startedAt: date,
+                    code: item.code,
+                };
+            });
         return cycleObj;
     }
 
-    getDimensionData(dimensions){
+    getDimensionData(dimensions) {
         const dimensionObj = {};
         const legendData = [];
-        dimensions && dimensions.forEach(dimension => {
-            legendData.push(dimension.name);
-            dimensionObj['dimension_'+dimension.id] = {
-                name: dimension.name,
-                type: 'line',
-                symbol: 'circle',
-                symbolSize: 6,
-                showAllSymbol:true,
-                data: []
-            };
-        });
-        return {dimensionObj,legendData};
+        dimensions &&
+            dimensions.forEach((dimension) => {
+                legendData.push(dimension.name);
+                dimensionObj['dimension_' + dimension.id] = {
+                    name: dimension.name,
+                    type: 'line',
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    showAllSymbol: true,
+                    data: [],
+                };
+            });
+        return { dimensionObj, legendData };
     }
 }
 
 export default reduxUtility.connectComponent({
     component: CorrelationTrendChart,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

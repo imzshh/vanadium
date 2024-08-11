@@ -40,7 +40,7 @@ export function updateReport(options) {
         endPoint: `/reports/${reportId}`,
         body: options,
     };
-    return apiUtility.post(requestOptions).then(response => {
+    return apiUtility.post(requestOptions).then((response) => {
         return response;
     });
 }
@@ -57,7 +57,7 @@ export function getReportById(reportId) {
     var requestOptions = {
         endPoint: `/reports/${reportId}`,
     };
-    return apiUtility.get(requestOptions).then(response => {
+    return apiUtility.get(requestOptions).then((response) => {
         var body = response.body;
         if (body.report && typeUtility.isString(body.report.detail)) {
             body.report.detail = jsonUtility.parse(body.report.detail);
@@ -88,10 +88,10 @@ export function checkinReportById(reportId) {
 }
 
 //签出迁入 人员记录
-export function checkOutReportPeople(reportId,data) {
-	var requestOptions = {
-		endPoint: `/reports/${reportId}/changeReport`,
-		body: data
-	};
-	return apiUtility.post(requestOptions);
+export function checkOutReportPeople(reportId, data) {
+    var requestOptions = {
+        endPoint: `/reports/${reportId}/changeReport`,
+        body: data,
+    };
+    return apiUtility.post(requestOptions);
 }

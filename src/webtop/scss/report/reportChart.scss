@@ -1,84 +1,84 @@
-@import "../_variables.scss";
+@import '../_variables.scss';
 
 .v-PartSizeQualificationRate-header {
-  position: absolute;
-  top: 0;
-  height: 100px;
-  width: 100%;
-  color: #000000;
-
-  .ant-input {
-    border-radius: 0;
-    line-height: 1.1;
-  }
-
-  &-line {
-    float: right;
-    font-size: 12px;
-
-    .v-line-item {
-      float: left;
-      margin: 7px 10px 7px 0;
-      width: 20px;
-      height: 4px;
-      border-radius: 2px;
-    }
-
-    .v-alarm-line {
-      background-color: $report-red-color;
-    }
-
-    .v-mean-pass-rate-line {
-      background-color: $report-blue-color;
-    }
-  }
-
-  &-title {
-    position: relative;
-    padding-right: 160px;
-    .v-textarea {
-      font-size: 18px;
-      
-      &:not(:focus) {
-        border: 1px solid #ffffff;
-      }
-    }
-  }
-
-  &-time {
     position: absolute;
-    bottom: 15px;
-    font-size: 14px;
-    padding-left: 10px;
-  }
+    top: 0;
+    height: 100px;
+    width: 100%;
+    color: #000000;
 
-  &-sample {
-    position: absolute;
-    right: 0;
-    bottom: 10px;
-    font-size: 16px;
-  }
+    .ant-input {
+        border-radius: 0;
+        line-height: 1.1;
+    }
+
+    &-line {
+        float: right;
+        font-size: 12px;
+
+        .v-line-item {
+            float: left;
+            margin: 7px 10px 7px 0;
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .v-alarm-line {
+            background-color: $report-red-color;
+        }
+
+        .v-mean-pass-rate-line {
+            background-color: $report-blue-color;
+        }
+    }
+
+    &-title {
+        position: relative;
+        padding-right: 160px;
+        .v-textarea {
+            font-size: 18px;
+
+            &:not(:focus) {
+                border: 1px solid #ffffff;
+            }
+        }
+    }
+
+    &-time {
+        position: absolute;
+        bottom: 15px;
+        font-size: 14px;
+        padding-left: 10px;
+    }
+
+    &-sample {
+        position: absolute;
+        right: 0;
+        bottom: 10px;
+        font-size: 16px;
+    }
 }
 
 .v-PartSizeQualificationRate-chart {
-  position: absolute;
-  top: 100px;
-  bottom: 120px;
-  width: 100%;
-
-  &-label {
     position: absolute;
-    right: -50px;
-    font-size: 12px;
-    color: $black-color;
-  }
+    top: 100px;
+    bottom: 120px;
+    width: 100%;
+
+    &-label {
+        position: absolute;
+        right: -50px;
+        font-size: 12px;
+        color: $black-color;
+    }
 }
 
 .v-PartSizeQualificationRate-table {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 110px;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 110px;
 }
 
 .v-PartSizeQualificationRate-bar-label {
@@ -88,38 +88,38 @@
     padding-left: 60px;
 
     li {
-      float: left;
-      font-size: 14px;
-      font-weight: bold;
-      color: $black-color;
-      text-align: center;
+        float: left;
+        font-size: 14px;
+        font-weight: bold;
+        color: $black-color;
+        text-align: center;
     }
 }
 
 .v-distribution-header {
-  position: relative;
-  height: 80px;
+    position: relative;
+    height: 80px;
 
-  .v-sample-info {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    font-size: 16px;
-    font-weight: 600;
-  }
+    .v-sample-info {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        font-size: 16px;
+        font-weight: 600;
+    }
 }
 
 .v-distribution-body {
-  position: absolute;
-  top: 80px;
-  bottom: 0;
-  width: 100%;
+    position: absolute;
+    top: 80px;
+    bottom: 0;
+    width: 100%;
 }
 
 .v-distribution-chart {
-  height: 45%;
+    height: 45%;
 }
 
 .v-distribution-chart-box {
-  height: 55%;
+    height: 55%;
 }

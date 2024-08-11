@@ -1,8 +1,8 @@
 /**
  * Created by benyue.liu on 2016/5/4.
  */
-import React, {Component} from 'react';
-import ReactDOM from "react-dom";
+import React, { Component } from 'react';
+import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -14,25 +14,24 @@ import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
 import DeviceModal from '../components/DeviceModal';
 import ModalControl from '../components/ModalControl';
-import {Button, message, Form, Input, Modal, Select} from 'antd';
+import { Button, message, Form, Input, Modal, Select } from 'antd';
 const FormItem = Form.Item;
 const confirm = Modal.confirm;
 const Option = Select.Option;
 
-import {deleteDimensions,listFixtures} from '../apis/dimensionsApi';
+import { deleteDimensions, listFixtures } from '../apis/dimensionsApi';
 
 class MonitoringManagementPage extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             queryValue: '',
-            functionSizeVisible:false,
+            functionSizeVisible: false,
             isUpdateDimension: false,
             leadDimensionsModalVisible: false,
-            regionVisible:false,
-            deviceVisible:false,
-            DeletedMonitoringVisible:false,
+            regionVisible: false,
+            deviceVisible: false,
+            DeletedMonitoringVisible: false,
             feature: {},
             fixtures: [],
             IsCreateDimension: false,
@@ -40,23 +39,33 @@ class MonitoringManagementPage extends Component {
             importFunctionalDimensionsModalVisible: false,
             isImportingFunctionalDimensions: false,
             hasFile: false,
-            regionCondition: "",
+            regionCondition: '',
         };
     }
-    render(){
-        const {lang, params, appState, parts, plants} = this.props;
-        const {feature, regionVisible, deviceVisible, DeletedMonitoringVisible, fixtures, functionSizeVisible,
-            queryValue, leadDimensionsModalVisible, isCreateDimension, isUpdateDimension,
+    render() {
+        const { lang, params, appState, parts, plants } = this.props;
+        const {
+            feature,
+            regionVisible,
+            deviceVisible,
+            DeletedMonitoringVisible,
+            fixtures,
+            functionSizeVisible,
+            queryValue,
+            leadDimensionsModalVisible,
+            isCreateDimension,
+            isUpdateDimension,
             importFunctionalDimensionsModalVisible,
             isImportingFunctionalDimensions,
-            hasFile} = this.state;
-        const {partId='', regionId=''} = this.props.params;
+            hasFile,
+        } = this.state;
+        const { partId = '', regionId = '' } = this.props.params;
 
         const part = parts && partId && parts.getById(partId);
         const hasDimensionManagementPermission = part && webtopUtility.hasPermissionOfDimensionManagement(appState, plants, part);
         let dimensions = [];
         let regions = [];
-        if(part){
+        if (part) {
             dimensions = part.get('dimensions');
             regions = part.get('regions');
         }
@@ -64,29 +73,28 @@ class MonitoringManagementPage extends Component {
         var serializedDimensionIds = '';
 
         const { selectedDimensionIds, regionCondition } = this.state;
-        if (selectedDimensionIds)
-        {
+        if (selectedDimensionIds) {
             serializedDimensionIds = selectedDimensionIds.join(',');
         }
         const exportDimensionsUrl = `/export/dimensions?modelId=${partId}&regionId=${regionCondition}`;
         const exportFunctionalDimensionsUrl = `/export/functionalDimensions?modelId=${partId}&dimensionIds=${serializedDimensionIds}`;
         const actionUrl = `/import/functionalDimensions?modelId=${partId}&callback=parent.__callback`;
-    
+
         const formItemLayout = {
-            labelCol: {span: 8},
-            wrapperCol: {span: 12},
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12 },
         };
 
         const formBtnLayout = {
-            wrapperCol: {span: 12, offset: 8},
+            wrapperCol: { span: 12, offset: 8 },
         };
 
         if (!hasDimensionManagementPermission) {
-            return "no permission";
+            return 'no permission';
         }
 
         return (
-            <div ref='container'>
+            <div ref="container">
                 <div className="v-toolbar v-btn-list-padding">
                     <Button onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                     <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
@@ -94,101 +102,156 @@ class MonitoringManagementPage extends Component {
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
                     <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.deletedMonitoring}</Button>
-                    <Button><a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a></Button>
+                    <Button>
+                        <a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a>
+                    </Button>
                     <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
-                    <Button><a href={exportFunctionalDimensionsUrl}>{lang.exportFunctionalDimensions}</a></Button>
-                    <Button onClick={() => this.setState({importFunctionalDimensionsModalVisible: true})}>{lang.importFunctionalDimensions}</Button>
+                    <Button>
+                        <a href={exportFunctionalDimensionsUrl}>{lang.exportFunctionalDimensions}</a>
+                    </Button>
+                    <Button onClick={() => this.setState({ importFunctionalDimensionsModalVisible: true })}>{lang.importFunctionalDimensions}</Button>
                     <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
-                    <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible}
-                                                onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
-                    <FunctionSizeModal partId={partId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} 
-                                        feature={isUpdateDimension ? feature : {}}
-                                        onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
-                    <RegionManagementModal partId={partId} regionVisible={regionVisible} dimensions={dimensions} regions={regions}
-                                            onShowModal={this.handleDisplayRegionModal.bind(this)}/>
-                    <DeletedMonitoringTable partId={partId} visible={DeletedMonitoringVisible}
-                                            onCancel={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
-                    <DeviceModal deviceVisible={deviceVisible} fixtures={fixtures} feature={feature}
-                                    onShowModal={this.handleDisplayDeviceModal.bind(this)}
-                                    onListDevices={this.getDevicesList.bind(this)}/>
+                    <LeadDimensionsMessageModal
+                        partId={partId}
+                        visible={leadDimensionsModalVisible}
+                        onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}
+                    />
+                    <FunctionSizeModal
+                        partId={partId}
+                        isCreateDimension={isCreateDimension}
+                        functionSizeVisible={functionSizeVisible}
+                        feature={isUpdateDimension ? feature : {}}
+                        onShowModal={this.handleDisplayFeatureModal.bind(this)}
+                    />
+                    <RegionManagementModal
+                        partId={partId}
+                        regionVisible={regionVisible}
+                        dimensions={dimensions}
+                        regions={regions}
+                        onShowModal={this.handleDisplayRegionModal.bind(this)}
+                    />
+                    <DeletedMonitoringTable partId={partId} visible={DeletedMonitoringVisible} onCancel={this.handleDisplayDeletedMonitoringModal.bind(this)} />
+                    <DeviceModal
+                        deviceVisible={deviceVisible}
+                        fixtures={fixtures}
+                        feature={feature}
+                        onShowModal={this.handleDisplayDeviceModal.bind(this)}
+                        onListDevices={this.getDevicesList.bind(this)}
+                    />
                     <ModalControl
                         maskClosable={true}
                         title={lang.sureDeletePoint}
                         visible={this.state.deleteConfirmVisible}
                         footer={null}
-                        onCancel={() => this.setState({deleteConfirmVisible: false})}>
-                        <div className="v-toolbar v-btn-list-padding" style={{textAlign: "right"}}>
-                            <Button
-                                onClick={() => this.setState({deleteConfirmVisible: false})}
-                            >{lang.cancel}</Button>
-                            <Button type="danger" onClick={() => this.handleDeleteDimensions(true)}>{lang.permanentlyDelete}</Button>
-                            <Button type="primary" onClick={() => this.handleDeleteDimensions(false)}>{lang.moveToDimensionRecycleBin}</Button>
+                        onCancel={() => this.setState({ deleteConfirmVisible: false })}
+                    >
+                        <div className="v-toolbar v-btn-list-padding" style={{ textAlign: 'right' }}>
+                            <Button onClick={() => this.setState({ deleteConfirmVisible: false })}>{lang.cancel}</Button>
+                            <Button type="danger" onClick={() => this.handleDeleteDimensions(true)}>
+                                {lang.permanentlyDelete}
+                            </Button>
+                            <Button type="primary" onClick={() => this.handleDeleteDimensions(false)}>
+                                {lang.moveToDimensionRecycleBin}
+                            </Button>
                         </div>
                     </ModalControl>
-                    <ModalControl visible={importFunctionalDimensionsModalVisible} title={lang.importFunctionalDimensions} footer={false}
-                        onCancel={() => this.setState({importFunctionalDimensionsModalVisible: false})}>
+                    <ModalControl
+                        visible={importFunctionalDimensionsModalVisible}
+                        title={lang.importFunctionalDimensions}
+                        footer={false}
+                        onCancel={() => this.setState({ importFunctionalDimensionsModalVisible: false })}
+                    >
                         <div className="v-import-report-container">
                             <FormItem {...formItemLayout} label={lang.selectFile}>
-                                <form method="post" ref="importFunctionDimensionsForm" encType="multipart/form-data" target="importFunctionDimensionsTarget" action={actionUrl}>
+                                <form
+                                    method="post"
+                                    ref="importFunctionDimensionsForm"
+                                    encType="multipart/form-data"
+                                    target="importFunctionDimensionsTarget"
+                                    action={actionUrl}
+                                >
                                     <Button type="primary" disabled={isImportingFunctionalDimensions} className="v-position-relative">
                                         {lang.selectFile}
-                                        <input type="file" name='file' className="v-upload-file" onChange={this.handleExportedDimensionsFileChange.bind(this)}/>
+                                        <input
+                                            type="file"
+                                            name="file"
+                                            className="v-upload-file"
+                                            onChange={this.handleExportedDimensionsFileChange.bind(this)}
+                                        />
                                     </Button>
                                 </form>
-                                <iframe name="importFunctionDimensionsTarget" style={{display: 'none'}}></iframe>
+                                <iframe name="importFunctionDimensionsTarget" style={{ display: 'none' }}></iframe>
                             </FormItem>
                             <FormItem {...formBtnLayout}>
-                                <Button type="primary" loading={isImportingFunctionalDimensions} disabled={isImportingFunctionalDimensions || !hasFile} onClick={this.handleImportFunctionalDimensions.bind(this)}>{lang.lead}</Button>
+                                <Button
+                                    type="primary"
+                                    loading={isImportingFunctionalDimensions}
+                                    disabled={isImportingFunctionalDimensions || !hasFile}
+                                    onClick={this.handleImportFunctionalDimensions.bind(this)}
+                                >
+                                    {lang.lead}
+                                </Button>
                             </FormItem>
                         </div>
                     </ModalControl>
                 </div>
                 <div className="v-toolbar v-btn-list-padding">
-                    <Select style={{width: 150}} onChange={this.handleRegionCondition.bind(this)} value={regionCondition}>
-                        <Option key="" value="">{lang.allPoints}</Option>
-                        {
-                            regions && regions.map(region => {
-                                return <Option key={region.get("id")} value={region.get("id")}>{region.get("name")}</Option>
-                            })
-                        }
+                    <Select style={{ width: 150 }} onChange={this.handleRegionCondition.bind(this)} value={regionCondition}>
+                        <Option key="" value="">
+                            {lang.allPoints}
+                        </Option>
+                        {regions &&
+                            regions.map((region) => {
+                                return (
+                                    <Option key={region.get('id')} value={region.get('id')}>
+                                        {region.get('name')}
+                                    </Option>
+                                );
+                            })}
                     </Select>
-                    <Input type="text" style={{width: 250}} placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
+                    <Input type="text" style={{ width: 250 }} placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)} />
                 </div>
-                <div className='v-padding-left-right-ten'>
-                    <MonitoringManagementTable queryValue={queryValue} regionCondition={regionCondition} onRowSelectionChange={this.handleRowSelectionChange.bind(this)} onClickRow={this.handleGetFeature.bind(this)} params={params}/>
+                <div className="v-padding-left-right-ten">
+                    <MonitoringManagementTable
+                        queryValue={queryValue}
+                        regionCondition={regionCondition}
+                        onRowSelectionChange={this.handleRowSelectionChange.bind(this)}
+                        onClickRow={this.handleGetFeature.bind(this)}
+                        params={params}
+                    />
                 </div>
             </div>
-        )
+        );
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
-        const {partId} = this.props.params;
-        partId && reduxUtility.getModelDetailsByModelId(partId,this.props);
+        const { partId } = this.props.params;
+        partId && reduxUtility.getModelDetailsByModelId(partId, this.props);
     }
 
-    componentDidUpdate(nextProps){
-        const {partId} = this.props.params;
+    componentDidUpdate(nextProps) {
+        const { partId } = this.props.params;
         const isUpdate = nextProps.params.partId != partId && partId;
-        if(isUpdate){
+        if (isUpdate) {
             this.setState({
-                selectedDimensionIds: []
-            })
-            reduxUtility.getModelDetailsByModelId(partId,this.props);
+                selectedDimensionIds: [],
+            });
+            reduxUtility.getModelDetailsByModelId(partId, this.props);
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    handleExportedDimensionsFileChange(e){
-        if(e && e.target && e.target.files[0]){
+    handleExportedDimensionsFileChange(e) {
+        if (e && e.target && e.target.files[0]) {
             let fileName = e.target.files[0].name;
-            if(fileName){
+            if (fileName) {
                 let lastIndex = fileName.lastIndexOf('.');
-                if(lastIndex){
-                    fileName = fileName.slice(0,lastIndex);
+                if (lastIndex) {
+                    fileName = fileName.slice(0, lastIndex);
                 }
             }
             this.setState({
@@ -197,18 +260,16 @@ class MonitoringManagementPage extends Component {
         }
     }
 
-    handleImportFunctionalDimensions(){
+    handleImportFunctionalDimensions() {
         const { lang } = this.props;
         window.__callback = (data) => {
             this.setState({
                 isImportingFunctionalDimensions: false,
             });
-            if(data && data.error){
+            if (data && data.error) {
                 message.error(data.error);
                 return;
-            }
-            else
-            {
+            } else {
                 this.setState({
                     importFunctionalDimensionsModalVisible: false,
                 });
@@ -216,84 +277,90 @@ class MonitoringManagementPage extends Component {
             }
             const $form = ReactDOM.findDOMNode(this.refs.importFunctionDimensionsForm);
             $form && $form.reset();
-            const {partId} = this.props.params;
-            partId && this.props.getModelDetailRequest({modelId: partId});
+            const { partId } = this.props.params;
+            partId && this.props.getModelDetailRequest({ modelId: partId });
             this.setState({
-                selectedDimensionIds: []
-            })
-        }
+                selectedDimensionIds: [],
+            });
+        };
 
         const { isImportingFunctionalDimensions, hasFile } = this.state;
-        if(isImportingFunctionalDimensions || !hasFile){
+        if (isImportingFunctionalDimensions || !hasFile) {
             return;
         }
+        this.setState(
+            {
+                isImportingFunctionalDimensions: true,
+            },
+            () => {
+                const $form = ReactDOM.findDOMNode(this.refs.importFunctionDimensionsForm);
+                $form && $form.submit();
+            },
+        );
+    }
+
+    handleShowOrHideLeadDimensionsModal(visible) {
         this.setState({
-            isImportingFunctionalDimensions: true
-        },() => {
-            const $form = ReactDOM.findDOMNode(this.refs.importFunctionDimensionsForm);
-            $form && $form.submit();
+            leadDimensionsModalVisible: visible,
         });
     }
 
-    handleShowOrHideLeadDimensionsModal(visible){
+    handleQueryInputValueChange(e) {
         this.setState({
-            leadDimensionsModalVisible: visible
+            queryValue: e.target.value,
         });
     }
 
-    handleQueryInputValueChange(e){
+    handleGetFeature(feature) {
         this.setState({
-            queryValue: e.target.value
+            feature: feature,
         });
     }
 
-    handleGetFeature(feature){
-        this.setState({
-            feature: feature
-        });
-    }
-
-    handlerDeleteFeature(){
+    handlerDeleteFeature() {
         const { selectedDimensionIds } = this.state;
-        if(!selectedDimensionIds || !selectedDimensionIds.length){
+        if (!selectedDimensionIds || !selectedDimensionIds.length) {
             return;
         }
 
         this.setState({
-            deleteConfirmVisible: true
+            deleteConfirmVisible: true,
         });
     }
 
     handleDeleteDimensions(permanently) {
-        const {lang, setError} = this.props;
+        const { lang, setError } = this.props;
         const { selectedDimensionIds } = this.state;
-        deleteDimensions(selectedDimensionIds, permanently).then(({response, body}) => {
-            if(this.isMountedFlag){
-                message.success(lang.deletedSuccessfully);
-            }
-        }).then(() => {
-            if(this.isMountedFlag){
-                const {partId} = this.props.params;
-                partId && this.props.getModelDetailRequest({modelId: partId});
+        deleteDimensions(selectedDimensionIds, permanently)
+            .then(({ response, body }) => {
+                if (this.isMountedFlag) {
+                    message.success(lang.deletedSuccessfully);
+                }
+            })
+            .then(() => {
+                if (this.isMountedFlag) {
+                    const { partId } = this.props.params;
+                    partId && this.props.getModelDetailRequest({ modelId: partId });
+                    this.setState({
+                        selectedDimensionIds: [],
+                    });
+                }
                 this.setState({
-                    selectedDimensionIds: []
+                    deleteConfirmVisible: false,
                 });
-            }
-            this.setState({
-                deleteConfirmVisible: false
+            })
+            .catch((err) => {
+                this.isMountedFlag && setError(err);
             });
-        }).catch(err => {
-            this.isMountedFlag && setError(err);
-        });
     }
 
-    handleLeadMonitoringMessageClick(){
+    handleLeadMonitoringMessageClick() {
         this.setState({
-            leadDimensionsModalVisible: true
+            leadDimensionsModalVisible: true,
         });
     }
 
-    handlerNewFunctionSizeClick(){
+    handlerNewFunctionSizeClick() {
         this.setState({
             functionSizeVisible: true,
             isUpdateDimension: false,
@@ -301,7 +368,7 @@ class MonitoringManagementPage extends Component {
         });
     }
 
-    handlerNewDimensionClick(){
+    handlerNewDimensionClick() {
         this.setState({
             functionSizeVisible: true,
             isUpdateDimension: false,
@@ -309,105 +376,99 @@ class MonitoringManagementPage extends Component {
         });
     }
 
-    handlerEditFeatureClick(){
-        const {feature} = this.state;
-        if(feature.key){
+    handlerEditFeatureClick() {
+        const { feature } = this.state;
+        if (feature.key) {
             this.setState({
                 functionSizeVisible: true,
                 isUpdateDimension: true,
-                isCreateDimension: !feature.isFunctional
+                isCreateDimension: !feature.isFunctional,
             });
         }
     }
 
-    handleDisplayFeatureModal(visible){
+    handleDisplayFeatureModal(visible) {
         this.setState({
-            functionSizeVisible: visible
+            functionSizeVisible: visible,
         });
     }
 
-    handlerRegionManagementClick(){
+    handlerRegionManagementClick() {
         this.setState({
-            regionVisible: true
+            regionVisible: true,
         });
     }
 
-    handleDisplayRegionModal(visible){
+    handleDisplayRegionModal(visible) {
         this.setState({
-            regionVisible: visible
+            regionVisible: visible,
         });
     }
 
-    handleDeletedMonitoringClick(){
+    handleDeletedMonitoringClick() {
         this.setState({
-            DeletedMonitoringVisible: true
+            DeletedMonitoringVisible: true,
         });
     }
 
-    handleDisplayDeletedMonitoringModal(visible){
+    handleDisplayDeletedMonitoringModal(visible) {
         this.setState({
-            DeletedMonitoringVisible: visible
+            DeletedMonitoringVisible: visible,
         });
     }
 
-    handlerRelevantDeviceClick(){
-        const {feature} = this.state;
-        if(feature.key){
+    handlerRelevantDeviceClick() {
+        const { feature } = this.state;
+        if (feature.key) {
             this.getDevicesList();
             this.setState({
-                deviceVisible: true
+                deviceVisible: true,
             });
         }
     }
 
-    getDevicesList(){
-        const {feature} = this.state;
-        if(feature && feature.key){
-            listFixtures(feature.key).then(({response,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        fixtures: body.fixtures
-                    });
-                }
-            }).catch(err => {
-                this.isMountedFlag && this.props.setError(err);
-            });
+    getDevicesList() {
+        const { feature } = this.state;
+        if (feature && feature.key) {
+            listFixtures(feature.key)
+                .then(({ response, body }) => {
+                    if (this.isMountedFlag) {
+                        this.setState({
+                            fixtures: body.fixtures,
+                        });
+                    }
+                })
+                .catch((err) => {
+                    this.isMountedFlag && this.props.setError(err);
+                });
         }
     }
 
-    handleDisplayDeviceModal(visible){
+    handleDisplayDeviceModal(visible) {
         this.setState({
-            deviceVisible: visible
+            deviceVisible: visible,
         });
     }
 
     handleRowSelectionChange(selectedRowKeys, selectedRows) {
         this.setState({
             selectedDimensionIds: selectedRowKeys,
-        })
+        });
     }
 
     handleRegionCondition(value) {
         this.setState({
-            regionCondition: value
+            regionCondition: value,
         });
     }
 }
 
 MonitoringManagementPage.contextTypes = {
-    router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
     component: MonitoringManagementPage,
-    stateProps: [
-        'appState',
-        'lang',
-        'parts',
-        'plants'
-    ],
-    actionProps: [
-        'setError',
-        'getModelDetailRequest',
-    ]
+    stateProps: ['appState', 'lang', 'parts', 'plants'],
+    actionProps: ['setError', 'getModelDetailRequest'],
 });

@@ -1,108 +1,111 @@
 /**
  * Created by benyue.liu on 2016/11/10.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message} from 'antd';
+import { Button, message } from 'antd';
 import CiiChartFormModal from './CiiChartFormModal';
-import * as ciiApi from  '../apis/ciiApi';
+import * as ciiApi from '../apis/ciiApi';
 
 class CiiChartDataRequestSetBox extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             ciiFormModalVisible: false,
-            ciiChartSet: null
-        }
+            ciiChartSet: null,
+        };
     }
 
-    render(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        const {ciiFormModalVisible,ciiChartSet} = this.state;
+    render() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        const { ciiFormModalVisible, ciiChartSet } = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetCiiChartModalClick.bind(this)}>{lang.ciiChartSet}</Button>
-                    <CiiChartFormModal visible={ciiFormModalVisible} formData={ciiChartSet} onChange={this.handleSureCiiFormSetData.bind(this)}
-                                      onShowModal={this.handleHideSetCiiChartModal.bind(this)} />
+                    <CiiChartFormModal
+                        visible={ciiFormModalVisible}
+                        formData={ciiChartSet}
+                        onChange={this.handleSureCiiFormSetData.bind(this)}
+                        onShowModal={this.handleHideSetCiiChartModal.bind(this)}
+                    />
                 </li>
             </ul>
-        )
+        );
     }
 
-    componentWillMount(){
-        const {chartSet} = this.props;
+    componentWillMount() {
+        const { chartSet } = this.props;
         this.initStateSet(chartSet);
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {ciiChartSet} = this.state;
-        if(ciiChartSet != nextState.ciiChartSet){
+    componentDidUpdate(nextProps, nextState) {
+        const { ciiChartSet } = this.state;
+        if (ciiChartSet != nextState.ciiChartSet) {
             this.getCiiDataRequest();
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    initStateSet(chartSet){
-        if(chartSet){
-            const {timeFrom,timeTo,statisticPeriodType,targetLineValue} = chartSet;
+    initStateSet(chartSet) {
+        if (chartSet) {
+            const { timeFrom, timeTo, statisticPeriodType, targetLineValue } = chartSet;
             this.setState({
                 ciiChartSet: {
                     timeFrom,
                     timeTo,
                     statisticPeriodType,
-                    targetLineValue
-                }
+                    targetLineValue,
+                },
             });
         }
     }
 
-    handleShowSetCiiChartModalClick(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        if(!modelId){
+    handleShowSetCiiChartModalClick() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        if (!modelId) {
             message.error(lang.noSelectedPart);
             return;
         }
         this.setState({
-            ciiFormModalVisible: true
+            ciiFormModalVisible: true,
         });
     }
 
-    handleSureCiiFormSetData(formData){
+    handleSureCiiFormSetData(formData) {
         this.setState({
-            ciiChartSet: formData
+            ciiChartSet: formData,
         });
     }
 
-    handleHideSetCiiChartModal(visible){
+    handleHideSetCiiChartModal(visible) {
         this.setState({
-            ciiFormModalVisible: visible
+            ciiFormModalVisible: visible,
         });
     }
 
-    setRequestArguments(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        const {ciiChartSet} = this.state;
-        if(!ciiChartSet){
+    setRequestArguments() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        const { ciiChartSet } = this.state;
+        if (!ciiChartSet) {
             message.error(lang.inputTimeFirst);
             return;
         }
-        if(!modelId){
+        if (!modelId) {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom,timeTo,statisticPeriodType} = ciiChartSet;
+        const { timeFrom, timeTo, statisticPeriodType } = ciiChartSet;
         if (!timeFrom || !timeTo) {
             message.error(lang.inputTimeFirst);
             return;
@@ -111,48 +114,47 @@ class CiiChartDataRequestSetBox extends Component {
             statisticPeriodType: statisticPeriodType,
             timeFrom: timeFrom,
             timeTo: timeTo,
-            modelId: modelId
+            modelId: modelId,
         };
         return options;
     }
 
-    getCiiDataRequest(){
+    getCiiDataRequest() {
         const options = this.setRequestArguments();
-        if(!options){
+        if (!options) {
             return;
         }
-        if(!options.timeFrom || !options.timeTo){
+        if (!options.timeFrom || !options.timeTo) {
             return;
         }
-        ciiApi.getCiiReport(options).then(({response, body}) => {
-            if(this.isMountedFlag){
-                const {onSubmit,chartSet} = this.props;
-                const {ciiChartSet} = this.state;
-                let newChartSet = Object.assign({},ciiChartSet);
-                if(chartSet){
-                    newChartSet = Object.assign({},chartSet,ciiChartSet);
+        ciiApi
+            .getCiiReport(options)
+            .then(({ response, body }) => {
+                if (this.isMountedFlag) {
+                    const { onSubmit, chartSet } = this.props;
+                    const { ciiChartSet } = this.state;
+                    let newChartSet = Object.assign({}, ciiChartSet);
+                    if (chartSet) {
+                        newChartSet = Object.assign({}, chartSet, ciiChartSet);
+                    }
+                    if (onSubmit) {
+                        onSubmit({
+                            chartSet: newChartSet,
+                            ciiStatistics: body.statistics,
+                        });
+                    }
                 }
-                if(onSubmit){
-                    onSubmit({
-                        chartSet: newChartSet,
-                        ciiStatistics: body.statistics
-                    });
+            })
+            .catch((err) => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
                 }
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
+            });
     }
 }
 
 export default reduxUtility.connectComponent({
     component: CiiChartDataRequestSetBox,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        'setError'
-    ]
+    stateProps: ['lang'],
+    actionProps: ['setError'],
 });

@@ -7,7 +7,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import { Table, Button, Switch } from 'antd';
 //import * as outputActiion from "../actions/outputActions";
-import * as outputApi from "../apis/outputApi";
+import * as outputApi from '../apis/outputApi';
 import NewOutputTargetModal from '../components/NewOutputTargetModal';
 import ModifyOutputTargetModal from '../components/ModifyOutputTargetModal';
 import RemoveOutputTargetModal from '../components/RemoveOutputTargetModal';
@@ -21,7 +21,7 @@ class OutputTargetManagementPage extends Component {
             newModalVisible: false,
             removeModalVisible: false,
             modifyModalVisible: false,
-            targetId: -1
+            targetId: -1,
         };
     }
 
@@ -54,16 +54,15 @@ class OutputTargetManagementPage extends Component {
                 render: (text, record, index) => {
                     if (record['targetType'] == 'api') {
                         var config = JSON.parse(text);
-                        return config.ApiEndpoint
+                        return config.ApiEndpoint;
                     } else if (record['targetType'] == 'oracle') {
                         var config = JSON.parse(text);
-                        return config.DbAddress
-                    }
-                    else if (record['targetType'] == 'sqlserver') {
+                        return config.DbAddress;
+                    } else if (record['targetType'] == 'sqlserver') {
                         var config = JSON.parse(text);
-                        return config.UserName
+                        return config.UserName;
                     }
-                }
+                },
             },
             {
                 title: `${lang.targetKey}`,
@@ -72,16 +71,15 @@ class OutputTargetManagementPage extends Component {
                 render: (text, record, index) => {
                     if (record['targetType'] == 'api') {
                         var config = JSON.parse(text);
-                        return config.ApiKey
+                        return config.ApiKey;
                     } else if (record['targetType'] == 'oracle') {
                         var config = JSON.parse(text);
-                        return config.DbAddress
-                    }
-                    else if (record['targetType'] == 'sqlserver') {
+                        return config.DbAddress;
+                    } else if (record['targetType'] == 'sqlserver') {
                         var config = JSON.parse(text);
-                        return config.UserName
+                        return config.UserName;
                     }
-                }
+                },
             },
             {
                 title: `${lang.enOrdisabled}`,
@@ -89,34 +87,40 @@ class OutputTargetManagementPage extends Component {
                 key: 'enabled',
                 render: (text, record, index) => {
                     if (text) {
-                        return <Switch defaultChecked onChange={this.handleOnChange.bind(record['id'])} />;//`${lang.enabled}`
+                        return <Switch defaultChecked onChange={this.handleOnChange.bind(record['id'])} />; //`${lang.enabled}`
+                    } else {
+                        return <Switch onChange={this.handleOnChange.bind(record['id'])} />; //`${lang.disabled}`
                     }
-                    else {
-                        return <Switch onChange={this.handleOnChange.bind(record['id'])} />;//`${lang.disabled}`
-                    }
-                }
-            }, {
+                },
+            },
+            {
                 title: `${lang.operation}`,
                 key: 'operation',
                 render: (text, record) => (
                     <span>
-                        <a href="javascript:;" onClick={this.handleModifyOutputTargetModal.bind([this, record])}>{lang.lblModify}</a>
+                        <a href="javascript:;" onClick={this.handleModifyOutputTargetModal.bind([this, record])}>
+                            {lang.lblModify}
+                        </a>
                         &nbsp;&nbsp;
-                        <a href="javascript:;" onClick={this.handleOutputTargetDelete.bind([this, record])}>{lang.delete}</a>
+                        <a href="javascript:;" onClick={this.handleOutputTargetDelete.bind([this, record])}>
+                            {lang.delete}
+                        </a>
                     </span>
                 ),
             },
         ];
 
-        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, "monitoringLevel", "manage");
+        const hasRight = webtopUtility.hasRightToPerformSystemAction(appState, 'monitoringLevel', 'manage');
         if (!hasRight) {
             return <div>No permission.</div>;
         }
 
         return (
             <div>
-                <div style={{ padding: "5px" }}>
-                    <Button type="primary" onClick={this.handleOutputTargetModal.bind(this)} >{lang.newOutputTarget}</Button>
+                <div style={{ padding: '5px' }}>
+                    <Button type="primary" onClick={this.handleOutputTargetModal.bind(this)}>
+                        {lang.newOutputTarget}
+                    </Button>
                 </div>
                 <div>
                     <Table dataSource={this.state.data} columns={columns} />
@@ -124,19 +128,22 @@ class OutputTargetManagementPage extends Component {
                 <NewOutputTargetModal
                     visible={this.state.newModalVisible}
                     modalRandom={this.state.modalRandom}
-                    handleListTargets={this.handleListTargets.bind(this)}></NewOutputTargetModal>
+                    handleListTargets={this.handleListTargets.bind(this)}
+                ></NewOutputTargetModal>
                 <ModifyOutputTargetModal
                     visible={this.state.modifyModalVisible}
                     modalRandom={this.state.modalRandom}
                     targetId={this.state.targetId}
-                    handleListTargets={this.handleListTargets.bind(this)}></ModifyOutputTargetModal>
+                    handleListTargets={this.handleListTargets.bind(this)}
+                ></ModifyOutputTargetModal>
                 <RemoveOutputTargetModal
                     visible={this.state.removeModalVisible}
                     modalRandom={this.state.modalRandom}
                     targetId={this.state.targetId}
-                    handleListTargets={this.handleListTargets.bind(this)}></RemoveOutputTargetModal>
+                    handleListTargets={this.handleListTargets.bind(this)}
+                ></RemoveOutputTargetModal>
             </div>
-        )
+        );
     }
 
     handleOutputTargetDelete() {
@@ -146,7 +153,7 @@ class OutputTargetManagementPage extends Component {
             removeModalVisible: true,
             modifyModalVisible: false,
             modalRandom: randomValue,
-            targetId: this[1]['id']
+            targetId: this[1]['id'],
         });
     }
 
@@ -158,18 +165,18 @@ class OutputTargetManagementPage extends Component {
             modifyModalVisible: true,
             newModalVisible: false,
             modalRandom: randomValue,
-            targetId: this[1]['id']
+            targetId: this[1]['id'],
         });
     }
 
     handleListTargets() {
-        outputApi.ListTargets().then(data => {
+        outputApi.ListTargets().then((data) => {
             this.setState({
                 data: data.body.targetModels,
                 newModalVisible: false,
                 removeModalVisible: false,
                 modifyModalVisible: false,
-            })
+            });
         });
     }
 
@@ -179,7 +186,7 @@ class OutputTargetManagementPage extends Component {
             newModalVisible: true,
             removeModalVisible: false,
             modifyModalVisible: false,
-            modalRandom: randomValue
+            modalRandom: randomValue,
         });
     }
 
@@ -189,18 +196,11 @@ class OutputTargetManagementPage extends Component {
 }
 
 OutputTargetManagementPage.contextTypes = {
-    router: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired,
 };
 
 export default reduxUtility.connectComponent({
     component: OutputTargetManagementPage,
-    stateProps: [
-        'appState',
-        'lang',
-        'parts',
-        'plants'
-    ],
-    actionProps: [
-        'setError',
-    ]
+    stateProps: ['appState', 'lang', 'parts', 'plants'],
+    actionProps: ['setError'],
 });

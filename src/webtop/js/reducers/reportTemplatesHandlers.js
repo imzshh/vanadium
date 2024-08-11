@@ -3,12 +3,12 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listReportTemplatesRequestSuccess(state, action){
+    listReportTemplatesRequestSuccess(state, action) {
         return new DataTable(action.reportTemplates);
     },
 
     signoutSuccess() {
         return new DataTable();
-    }
+    },
 };
 export default handlers;

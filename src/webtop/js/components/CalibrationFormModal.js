@@ -1,21 +1,25 @@
 /**
  * Created by Administrator on 2016-7-26.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ModalControl from './ModalControl';
-import {Form, Modal, InputNumber, Input, DatePicker, message} from 'antd';
-import moment from "moment";
+import { Form, Modal, InputNumber, Input, DatePicker, message } from 'antd';
+import moment from 'moment';
 
 class CalibrationFormModal extends Component {
-
-    render(){
-        const {lang,visible,formType,data} = this.props;
-        let calibratedX = null,calibratedY = null,calibratedZ = null,operatedAt = undefined,operatorName = '',modalTitle = lang.addCalibrationRecordOfFixture;
-        if(formType == 'edit'){
+    render() {
+        const { lang, visible, formType, data } = this.props;
+        let calibratedX = null,
+            calibratedY = null,
+            calibratedZ = null,
+            operatedAt = undefined,
+            operatorName = '',
+            modalTitle = lang.addCalibrationRecordOfFixture;
+        if (formType == 'edit') {
             modalTitle = lang.editCalibrationRecordOfFixture;
-            if(data){
+            if (data) {
                 calibratedX = data.calibratedX;
                 calibratedY = data.calibratedY;
                 calibratedZ = data.calibratedZ;
@@ -23,73 +27,67 @@ class CalibrationFormModal extends Component {
                 operatorName = data.operatorName || '';
             }
         }
-        const {getFieldDecorator} = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         const formItemLayout = {
             labelCol: { span: 8 },
-            wrapperCol: { span: 12}
+            wrapperCol: { span: 12 },
         };
         return (
-            <ModalControl maskClosable={false} title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <ModalControl
+                maskClosable={false}
+                title={modalTitle}
+                visible={visible}
+                onOk={this.handleSubmitFormData.bind(this)}
+                onCancel={this.handleCancelModal.bind(this)}
+            >
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.operator}>
-                            {getFieldDecorator('operatorName', { initialValue: operatorName })(
-                                <Input />
-                            )}
+                            {getFieldDecorator('operatorName', { initialValue: operatorName })(<Input />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedX}>
-                            {getFieldDecorator('calibratedX', { initialValue: calibratedX })(
-                                <InputNumber step={0.01}/>
-                            )}
+                            {getFieldDecorator('calibratedX', { initialValue: calibratedX })(<InputNumber step={0.01} />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedY}>
-                            {getFieldDecorator('calibratedY', { initialValue: calibratedY })(
-                                <InputNumber step={0.01}/>
-                            )}
+                            {getFieldDecorator('calibratedY', { initialValue: calibratedY })(<InputNumber step={0.01} />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedZ}>
-                            {getFieldDecorator('calibratedZ', { initialValue: calibratedZ })(
-                                <InputNumber step={0.01}/>
-                            )}
+                            {getFieldDecorator('calibratedZ', { initialValue: calibratedZ })(<InputNumber step={0.01} />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibrationTime}>
-                            {getFieldDecorator('operatedAt', { initialValue: operatedAt ? moment(operatedAt,"YYYY-MM-DD HH:mm:ss") : null})(
-                                <DatePicker showTime format="YYYY-MM-DD HH:mm:ss"/>
+                            {getFieldDecorator('operatedAt', { initialValue: operatedAt ? moment(operatedAt, 'YYYY-MM-DD HH:mm:ss') : null })(
+                                <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" />,
                             )}
                         </Form.Item>
                     </Form>
                 </div>
             </ModalControl>
-        )
+        );
     }
 
-    handleSubmitFormData(){
-        const {onSave} = this.props;
+    handleSubmitFormData() {
+        const { onSave } = this.props;
         this.props.form.validateFields((errors, values) => {
-            if(values.operatedAt){
-                if(onSave) {
-                    values.operatedAt = values.operatedAt.format("YYYY-MM-DD HH:mm:ss");
+            if (values.operatedAt) {
+                if (onSave) {
+                    values.operatedAt = values.operatedAt.format('YYYY-MM-DD HH:mm:ss');
                     onSave(values);
                 }
-            }else{
-                const {lang} = this.props;
+            } else {
+                const { lang } = this.props;
                 message.error(lang.addCalibrationTime);
             }
         });
     }
 
-    handleCancelModal(){
-        const {onCancel} = this.props;
+    handleCancelModal() {
+        const { onCancel } = this.props;
         onCancel && onCancel();
     }
 }
 
 export default reduxUtility.connectComponent({
     component: CalibrationFormModal,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-       
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

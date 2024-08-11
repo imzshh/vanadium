@@ -1,13 +1,13 @@
-.v-operationLog-formItem{
+.v-operationLog-formItem {
     display: inline-block;
     margin-top: 20px;
     margin-left: 20px;
 
-    .ant-form-item{
+    .ant-form-item {
         float: left;
     }
 
-    .ant-btn{
+    .ant-btn {
         width: 100px;
         height: 30px;
     }
@@ -15,12 +15,12 @@
     .ant-select-lg {
         width: 120px;
     }
-    .v-operationLog-btn{
+    .v-operationLog-btn {
         display: inline-block;
         float: left;
     }
 }
-.v-operationLog-Timeline{
+.v-operationLog-Timeline {
     height: 500px;
     overflow: auto;
     margin-top: 30px;

@@ -13,7 +13,7 @@ export function getModelDetail(option) {
 
 export function listDeletedFeatures(modelId) {
     var requestOptions = {
-        endPoint: `/dcas/models/${modelId}/dimensions/deleted`
+        endPoint: `/dcas/models/${modelId}/dimensions/deleted`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -21,7 +21,7 @@ export function listDeletedFeatures(modelId) {
 export function createModel(options) {
     var requestOptions = {
         endPoint: `/dcas/models`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -29,7 +29,7 @@ export function createModel(options) {
 export function cloneModel(options) {
     var requestOptions = {
         endPoint: `/dcas/models/clone`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -37,14 +37,14 @@ export function cloneModel(options) {
 export function editModel(options) {
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function deleteModel(modelId) {
     var requestOptions = {
-        endPoint: `/dcas/models/${modelId}`
+        endPoint: `/dcas/models/${modelId}`,
     };
     return apiUtility.del(requestOptions);
 }

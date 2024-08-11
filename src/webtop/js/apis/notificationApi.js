@@ -13,7 +13,7 @@ export function listNotifications(options) {
 
 export function detailAlarmNotification(options) {
     var requestOptions = {
-        endPoint: `/dcas/cycles/${options.cycleId}/alarmDetectionReports/${options.alarmRuleId}`
+        endPoint: `/dcas/cycles/${options.cycleId}/alarmDetectionReports/${options.alarmRuleId}`,
     };
     return apiUtility.get(requestOptions);
 }

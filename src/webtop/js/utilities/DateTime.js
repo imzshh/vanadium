@@ -5,7 +5,7 @@ const _MINUTE = 60000;
 const _HOUR = 3600000;
 const _DAY = 86400000;
 
-const _monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _regParse1 = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
 const _regParse2 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
 const _regParseUTC = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
@@ -71,7 +71,7 @@ class DateTime {
             this._value.getHours(),
             this._value.getMinutes(),
             this._value.getSeconds(),
-            this._value.getMilliseconds()
+            this._value.getMilliseconds(),
         );
     }
 
@@ -79,7 +79,15 @@ class DateTime {
         const totalMonths = this._value.getFullYear() * 12 + this._value.getMonth() + 1 + months;
         const year = Math.floor(totalMonths / 12);
         const month = totalMonths % 12;
-        return new DateTime(year, month, this._value.getDate(), this._value.getHours(), this._value.getMinutes(), this._value.getSeconds(), this._value.getMilliseconds());
+        return new DateTime(
+            year,
+            month,
+            this._value.getDate(),
+            this._value.getHours(),
+            this._value.getMinutes(),
+            this._value.getSeconds(),
+            this._value.getMilliseconds(),
+        );
     }
 
     addDays(days) {
@@ -149,11 +157,11 @@ class DateTime {
     }
 }
 
-DateTime.UTC = function(year, month, date, hours, minutes, seconds, ms) {
+DateTime.UTC = function (year, month, date, hours, minutes, seconds, ms) {
     let time;
     const argLen = arguments.length;
     if (argLen === 0) {
-        time = (new Date).getTime();
+        time = new Date().getTime();
     } else if (argLen === 1) {
         time = year;
     } else {
@@ -225,19 +233,51 @@ DateTime.parse = function (str) {
     }
     result = _regParseUTC.exec(str);
     if (result) {
-        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
+        return DateTime.UTC(
+            parseInt(result[1], 10),
+            parseInt(result[2], 10),
+            parseInt(result[3], 10),
+            parseInt(result[4], 10),
+            parseInt(result[5], 10),
+            parseInt(result[6], 10),
+            result[7] && parseInt(result[7].substr(0, 3), 10),
+        );
     }
     result = _regParseUTC2.exec(str);
     if (result) {
-        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
+        return DateTime.UTC(
+            parseInt(result[1], 10),
+            parseInt(result[2], 10),
+            parseInt(result[3], 10),
+            parseInt(result[4], 10),
+            parseInt(result[5], 10),
+            parseInt(result[6], 10),
+            result[7] && parseInt(result[7].substr(0, 3), 10),
+        );
     }
     result = _regParse1.exec(str);
     if (result) {
-        return new DateTime(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
+        return new DateTime(
+            parseInt(result[1], 10),
+            parseInt(result[2], 10),
+            parseInt(result[3], 10),
+            parseInt(result[4], 10),
+            parseInt(result[5], 10),
+            parseInt(result[6], 10),
+            result[7] && parseInt(result[7].substr(0, 3), 10),
+        );
     }
     result = _regParse2.exec(str);
     if (result) {
-        return new DateTime(parseInt(result[3], 10), parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
+        return new DateTime(
+            parseInt(result[3], 10),
+            parseInt(result[1], 10),
+            parseInt(result[2], 10),
+            parseInt(result[4], 10),
+            parseInt(result[5], 10),
+            parseInt(result[6], 10),
+            result[7] && parseInt(result[7].substr(0, 3), 10),
+        );
     }
     var dateValue = Date.parse(str);
     if (dateValue) {
@@ -251,35 +291,35 @@ DateTime.now = function () {
 };
 
 DateTime.today = function () {
-    return (new DateTime()).justDate();
+    return new DateTime().justDate();
 };
 
-DateTime.equals = function(dateTime1, dateTime2) {
+DateTime.equals = function (dateTime1, dateTime2) {
     if (dateTime1) {
         return dateTime1.equals(dateTime2);
     }
     return !dateTime2;
 };
 
-DateTime.lt = function(dateTime1, dateTime2) {
+DateTime.lt = function (dateTime1, dateTime2) {
     var t1, t2;
     t1 = dateTime1 ? dateTime1.getTime() : 0;
     t2 = dateTime2 ? dateTime2.getTime() : 0;
     return t1 < t2;
 };
 
-DateTime.lte = function(dateTime1, dateTime2) {
+DateTime.lte = function (dateTime1, dateTime2) {
     return DateTime.lt(dateTime1, dateTime2) || DateTime.equals(dateTime1, dateTime2);
 };
 
-DateTime.gt = function(dateTime1, dateTime2) {
+DateTime.gt = function (dateTime1, dateTime2) {
     var t1, t2;
     t1 = dateTime1 ? dateTime1.getTime() : 0;
     t2 = dateTime2 ? dateTime2.getTime() : 0;
     return t1 > t2;
 };
 
-DateTime.gte = function(dateTime1, dateTime2) {
+DateTime.gte = function (dateTime1, dateTime2) {
     return DateTime.gt(dateTime1, dateTime2) || DateTime.equals(dateTime1, dateTime2);
 };
 

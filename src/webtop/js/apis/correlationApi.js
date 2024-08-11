@@ -6,7 +6,7 @@ import * as apiUtility from '../utilities/apiUtility';
 export function getCorrelationData(options) {
     var requestOptions = {
         endPoint: `/dcas/correlationArrangements`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -14,7 +14,7 @@ export function getCorrelationData(options) {
 export function getCorrelationMatrixData(options) {
     var requestOptions = {
         endPoint: `/dcas/correlationMatrix`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -22,7 +22,7 @@ export function getCorrelationMatrixData(options) {
 export function postDualModelsDimensionCorrelationsData(options) {
     var requestOptions = {
         endPoint: `/dcas/dualModelsDimensionCorrelations`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }

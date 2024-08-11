@@ -3,12 +3,12 @@
  */
 
 //边框样式
-export const borderColor = "#000000";
-export const borderBlackColor = "#000000";
+export const borderColor = '#000000';
+export const borderBlackColor = '#000000';
 
 //文本样式
-export const textFontColor = "#000000";
-export const textBackGroundColor = "#ffffff";
+export const textFontColor = '#000000';
+export const textBackGroundColor = '#ffffff';
 
 //线段样式
 export const lineColor = '#000000';

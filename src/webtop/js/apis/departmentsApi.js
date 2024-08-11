@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listDepartments() {
     var requestOptions = {
-        endPoint: `/departments`
+        endPoint: `/departments`,
     };
     return apiUtility.get(requestOptions);
 }
@@ -13,7 +13,7 @@ export function listDepartments() {
 export function addDepartment(options) {
     var requestOptions = {
         endPoint: `/departments`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
@@ -21,14 +21,14 @@ export function addDepartment(options) {
 export function editDepartment(options) {
     var requestOptions = {
         endPoint: `/departments/${options.departmentId}`,
-        body: options
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
 
 export function delDepartment(id) {
     var requestOptions = {
-        endPoint: `/departments/${id}`
+        endPoint: `/departments/${id}`,
     };
     return apiUtility.del(requestOptions);
 }

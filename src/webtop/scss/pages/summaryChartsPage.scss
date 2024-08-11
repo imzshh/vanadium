@@ -1,4 +1,4 @@
-@import "../position";
+@import '../position';
 
 $chart-item-width: 160px;
 $chart-item-height: 160px;
@@ -82,7 +82,7 @@ $chart-item-gap: 10px;
 .v-upload-btn {
     position: relative;
     display: inline-block;
-    input[type="file"] {
+    input[type='file'] {
         position: absolute;
         top: 0;
         left: 0;
@@ -99,5 +99,5 @@ $chart-item-gap: 10px;
     overflow: hidden;
     width: 100%;
     height: 100%;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }

@@ -1,131 +1,131 @@
-@import "../components/variables";
+@import '../components/variables';
 
 .v-report-archives-list {
-  width: 100%;
-  height: 380px;
-  overflow: hidden;
+    width: 100%;
+    height: 380px;
+    overflow: hidden;
 
-  .ant-table-pagination {
-    margin: 8px 0;
-  }
+    .ant-table-pagination {
+        margin: 8px 0;
+    }
 
-  .v-report-archives-link {
-      cursor: pointer;
-      color: $primary-color;
-  }
+    .v-report-archives-link {
+        cursor: pointer;
+        color: $primary-color;
+    }
 }
 
 .v-archives-strategy-setting {
-  margin: 0 auto;
-  min-height: 200px;
-  padding: 8px;
+    margin: 0 auto;
+    min-height: 200px;
+    padding: 8px;
 }
 
 .v-report-archives-header {
-  height: 50px;
-  width: 100%;
-  margin: 0 auto;
-  background-color: #FFFFFF;
-  border-bottom: 1px solid $border-color;
+    height: 50px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-bottom: 1px solid $border-color;
 }
 
 .v-archive-page-menu {
-  position: absolute;
-  top: 50px;
-  bottom: 0;
-  width: 200px;
-  z-index: 100;
-  background-color: #FFFFFF;
-  border: 1px solid $border-color;
-  overflow: auto;
+    position: absolute;
+    top: 50px;
+    bottom: 0;
+    width: 200px;
+    z-index: 100;
+    background-color: #ffffff;
+    border: 1px solid $border-color;
+    overflow: auto;
 
-  .v-archive-page-menu-item {
-    cursor: pointer;
-    width: 100%;
-    padding: 5px 16px;
-    font-size: 14px;
-    &:hover {
-      color: $primary-color;
-      background-color: $selected-background-color;
+    .v-archive-page-menu-item {
+        cursor: pointer;
+        width: 100%;
+        padding: 5px 16px;
+        font-size: 14px;
+        &:hover {
+            color: $primary-color;
+            background-color: $selected-background-color;
+        }
     }
-  }
 
-  .v-archive-page-menu-item-selected {
-    color: $primary-color !important;
-    background-color: $selected-background-color !important;
-  }
+    .v-archive-page-menu-item-selected {
+        color: $primary-color !important;
+        background-color: $selected-background-color !important;
+    }
 }
 
 .v-archive-page-title {
-  width: 100%;
-  height: 50px;
-  line-height: 50px;
-  text-align: center;
-  font-size: 16px;
-  font-weight: 600;
+    width: 100%;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 .v-archive-page-button {
-  float: left;
-  cursor: pointer;
-  padding: 0 8px;
-  height: 50px;
-  line-height: 50px;
+    float: left;
+    cursor: pointer;
+    padding: 0 8px;
+    height: 50px;
+    line-height: 50px;
 }
 
 .v-archive-setting-container {
-  float: right;
+    float: right;
 
-  .v-archive-setting-item {
-    float: left;
-    cursor: pointer;
-    height: 50px;
-    line-height: 50px;
-    padding: 0 5px;
-  }
+    .v-archive-setting-item {
+        float: left;
+        cursor: pointer;
+        height: 50px;
+        line-height: 50px;
+        padding: 0 5px;
+    }
 }
 
 .v-archive-setting-icon {
-  font-weight: 600;
-  font-size: 18px;
-  &:hover {
-    color: $primary-color;
-  }
+    font-weight: 600;
+    font-size: 18px;
+    &:hover {
+        color: $primary-color;
+    }
 }
 
 .v-archive-setting-font {
-  font-weight: 600;
-  font-size: 14px;
-  &:hover {
-    color: $primary-color;
-  }
+    font-weight: 600;
+    font-size: 14px;
+    &:hover {
+        color: $primary-color;
+    }
 }
 
 .v-separate-line-vertical {
-  height: 100%;
-  width: 1px;
-  background-color: $border-color;
+    height: 100%;
+    width: 1px;
+    background-color: $border-color;
 }
 
 .v-item-text-selected {
-  color: $primary-color;
+    color: $primary-color;
 }
 
 .v-archive-page-content {
-  position: absolute;
-  top: 60px;
-  bottom: 0;
-  width: 100%;
-  overflow: auto;
+    position: absolute;
+    top: 60px;
+    bottom: 0;
+    width: 100%;
+    overflow: auto;
 }
 
 .v-single-archive-page {
-  position: relative;
-  width: 862px;
-  height: 610px;
-  margin: 0 auto;
+    position: relative;
+    width: 862px;
+    height: 610px;
+    margin: 0 auto;
 }
 
 .v-float-right {
-  float: right;
+    float: right;
 }

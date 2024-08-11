@@ -3,12 +3,12 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listPartCatalogSuccess(state, action){
+    listPartCatalogSuccess(state, action) {
         return new DataTable(action.partCatalog.groups);
     },
 
     signoutSuccess() {
         return new DataTable();
-    }
+    },
 };
 export default handlers;

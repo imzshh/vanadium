@@ -1,21 +1,20 @@
 /**
  * Created by benyue.liu on 2017/5/17.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 
 class DefaultContentPromptControl extends Component {
-
-    render(){
-        const {isShow,title,subTitle,isOpacity,style} = this.props;
-        if(!isShow){
+    render() {
+        const { isShow, title, subTitle, isOpacity, style } = this.props;
+        if (!isShow) {
             return null;
         }
         let subContent = '';
-        if(subTitle){
+        if (subTitle) {
             subContent = `( ${subTitle} )`;
         }
         let promptClassName = 'v-prompt';
-        if(isOpacity){
+        if (isOpacity) {
             promptClassName = 'v-prompt v-transparent';
         }
         return (
@@ -23,13 +22,14 @@ class DefaultContentPromptControl extends Component {
                 <div className={promptClassName}>
                     <div className="v-prompt-content">
                         <div className="v-overflow-hidden v-display-inline-block">
-                            <span>{title}</span><br/>
+                            <span>{title}</span>
+                            <br />
                             <span>{subContent}</span>
                         </div>
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 }
 

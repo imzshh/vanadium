@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listUploadRepositories() {
     var requestOptions = {
-        endPoint: `/repositories`
+        endPoint: `/repositories`,
     };
     return apiUtility.get(requestOptions);
 }

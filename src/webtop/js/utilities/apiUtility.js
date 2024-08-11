@@ -5,12 +5,12 @@ import * as webtopUtility from './webtopUtility';
 export function getParams() {
     const url = location.href;
     const theRequest = {};
-    if (url.indexOf("?") != -1) {
+    if (url.indexOf('?') != -1) {
         const str = url.split('?');
-        const nameValuePairs = str[1].split("&");
-        for(let i = 0; i < nameValuePairs.length; i ++) {
-            let nameValueParts = nameValuePairs[i].split("=");
-            if(nameValueParts[0] != '_k'){
+        const nameValuePairs = str[1].split('&');
+        for (let i = 0; i < nameValuePairs.length; i++) {
+            let nameValueParts = nameValuePairs[i].split('=');
+            if (nameValueParts[0] != '_k') {
                 theRequest[decodeURIComponent(nameValueParts[0])] = decodeURIComponent(nameValueParts[1]);
             }
         }
@@ -18,13 +18,13 @@ export function getParams() {
     return theRequest;
 }
 
-export function getSearch(changeParams={}){
-    const params = Object.assign({},getParams(),changeParams);
-    let search = "";
-    Object.keys(params).forEach((key,index) => {
-        if(index == 0){
+export function getSearch(changeParams = {}) {
+    const params = Object.assign({}, getParams(), changeParams);
+    let search = '';
+    Object.keys(params).forEach((key, index) => {
+        if (index == 0) {
             search = `?${key}=${params[key]}`;
-        }else{
+        } else {
             search = `${search}&${key}=${params[key]}`;
         }
     });
@@ -38,10 +38,10 @@ function doApiRequest(options) {
     var requestOptions = {
         url: options.url,
         params: options.params,
-        data: options.data || {}
+        data: options.data || {},
     };
     const params = getParams();
-    if(params['v_access_token']){
+    if (params['v_access_token']) {
         tokenValue = params['v_access_token'];
     }
 
@@ -50,7 +50,7 @@ function doApiRequest(options) {
             requestOptions.headers = {};
         }
 
-        if(tokenValue){
+        if (tokenValue) {
             requestOptions.headers['x-access-token'] = tokenValue;
         }
 
@@ -65,15 +65,14 @@ function doApiRequest(options) {
                     error.statusCode = response.statusCode;
                     error.serverStackTrace = response.stackTrace;
                 } else if (response.statusCode < 200 || response.statusCode >= 400) {
-                    error = new Error("Api error.");
+                    error = new Error('Api error.');
                     error.statusCode = response.statusCode;
                     error.responseBody = responseBody;
                 }
 
                 if (error) {
                     reject(error);
-                }
-                else {
+                } else {
                     resolve(response);
                 }
             })
@@ -89,7 +88,7 @@ function apiOptionToRequestOption(method, options) {
         method: method,
         url: webtopUtility.apiPath + options.endPoint,
         params: options.params,
-        data: options.body
+        data: options.body,
     };
 }
 
@@ -117,7 +116,7 @@ export function upload(options) {
     var requestOptions = {
         method: 'upload',
         url: options.endPoint,
-        data: options.body
+        data: options.body,
     };
     return doApiRequest(requestOptions);
 }

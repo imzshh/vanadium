@@ -1,23 +1,16 @@
 import './utilities/console.js';
-import {getAccessToken} from './utilities/webtopUtility';
-import React, {Component} from 'react';
+import { getAccessToken } from './utilities/webtopUtility';
+import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
-import {Provider} from 'react-redux';
+import { Provider } from 'react-redux';
 
-import {
-    hashHistory,
-    IndexRoute,
-    Redirect,
-    Router,
-    Route
-} from 'react-router';
-
+import { hashHistory, IndexRoute, Redirect, Router, Route } from 'react-router';
 
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
-import AccountActivationPage from './pages/AccountActivationPage'; 
+import AccountActivationPage from './pages/AccountActivationPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
@@ -132,18 +125,17 @@ import AdministrationContainer from './containers/AdministrationContainer';
 import ExportReportContainer from './containers/ExportReportContainer';
 import ViewReportContainer from './containers/ViewReportContainer';
 
-
 class Root extends Component {
     render() {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
-                        <Route path="liteInfo" component={LiteVersionInfoPage}/>
+                        <Route path="liteInfo" component={LiteVersionInfoPage} />
                         <Route path="notifications" component={NotificationPage}>
-                            <Route path="all" component={NotificationListPage}/>
-                            <Route path="unread" component={NotificationListPage}/>
-                            <Route path=":notificationId" component={NotificationDetailsPage}/>
+                            <Route path="all" component={NotificationListPage} />
+                            <Route path="unread" component={NotificationListPage} />
+                            <Route path=":notificationId" component={NotificationDetailsPage} />
                         </Route>
                         {/*<Route path="reports" component={ReportListPage}/>*/}
                         {/* <Route path="reports" component={ReportPage}>
@@ -151,164 +143,164 @@ class Root extends Component {
                             <Route path=":reportId/edit" component={MakeReportPage}/>
                         </Route> */}
                         {/*<Route path="summary" component={SummaryChartsPage}>*/}
-                            {/*<Route path="new" component={EditSummaryChartPage}/>*/}
-                            {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
-                            {/*<Route path=":reportId/edit" component={EditSummaryChartPage}/>*/}
+                        {/*<Route path="new" component={EditSummaryChartPage}/>*/}
+                        {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
+                        {/*<Route path=":reportId/edit" component={EditSummaryChartPage}/>*/}
                         {/*</Route>*/}
-                        <Route path='stations' component={StationsPage}>
-                            <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
+                        <Route path="stations" component={StationsPage}>
+                            <Route path="stationFixturesReport" component={StationFixturesReportPage} />
                             <Route path="(:stationId/)stationFixturesReport" component={StationFixturesReportPage}>
-                                <Route path="new" component={EditStationChartPage}/>
-                                <Route path=":stationReportId" component={ViewStationChartPage}/>
-                                <Route path=":stationReportId/edit" component={EditStationChartPage}/>
+                                <Route path="new" component={EditStationChartPage} />
+                                <Route path=":stationReportId" component={ViewStationChartPage} />
+                                <Route path=":stationReportId/edit" component={EditStationChartPage} />
                             </Route>
-                            <Route path="fixtures" component={FixturesPage}/>
-                            <Route path="(:stationId/)fixtures" component={FixturesPage}/>
+                            <Route path="fixtures" component={FixturesPage} />
+                            <Route path="(:stationId/)fixtures" component={FixturesPage} />
                             <Route path="(:stationId/)fixtures/:fixtureId" component={FixturesPage}>
-                                <Route path="calibrations" component={CalibrationPage}/>
-                                <Route path="adjustments" component={AdjustmentPage}/>
-                                <Route path="relatedDimensions" component={RelatedDimensionPage}/>
-                                <Route path="relatedParts" component={RelatedPartPage}/>
+                                <Route path="calibrations" component={CalibrationPage} />
+                                <Route path="adjustments" component={AdjustmentPage} />
+                                <Route path="relatedDimensions" component={RelatedDimensionPage} />
+                                <Route path="relatedParts" component={RelatedPartPage} />
                             </Route>
                         </Route>
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
-                            <Route path="caseLibrary" component={CaseLibraryPage}/>
-                            <Route path="caseLibrary/:issueId" component={ViewIssueDetailPage}/>
+                            <Route path="caseLibrary" component={CaseLibraryPage} />
+                            <Route path="caseLibrary/:issueId" component={ViewIssueDetailPage} />
                             <Route path="issues" component={IssueListContainer}>
-                                <Route path="my-participated" component={IssueListSection}/>
-                                <Route path="my-pending" component={IssueListSection}/>
-                                <Route path="open" component={IssueListSection}/>
-                                <Route path="canceled" component={IssueListSection}/>
-                                <Route path="draft" component={IssueListSection}/>
+                                <Route path="my-participated" component={IssueListSection} />
+                                <Route path="my-pending" component={IssueListSection} />
+                                <Route path="open" component={IssueListSection} />
+                                <Route path="canceled" component={IssueListSection} />
+                                <Route path="draft" component={IssueListSection} />
                             </Route>
-                            <Route path="issues/:issueId" component={ViewIssueDetailPage}/>
-                            <Route path="initiatingProcess" component={InitiatingProcessPage}/>
+                            <Route path="issues/:issueId" component={ViewIssueDetailPage} />
+                            <Route path="initiatingProcess" component={InitiatingProcessPage} />
                         </Route>
-                        <Route path="parts" component={PartHomePage}/>
+                        <Route path="parts" component={PartHomePage} />
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="correlation" component={CorrelationPage}>
-                                <Route path="correlationMatrix" component={CorrelationMatrixPage}/>
-                                <Route path="correlationOrder" component={CorrelationOrderPage}/>
-                                <Route path="correlationScatter" component={CorrelationScatterPage}/>
-                                <Route path="correlationTrendChart" component={CorrelationTrendChartPage}/>
-                                <Route path="crossCorrelationParts" component={CrossCorrelationPartsPage}/>
+                                <Route path="correlationMatrix" component={CorrelationMatrixPage} />
+                                <Route path="correlationOrder" component={CorrelationOrderPage} />
+                                <Route path="correlationScatter" component={CorrelationScatterPage} />
+                                <Route path="correlationTrendChart" component={CorrelationTrendChartPage} />
+                                <Route path="crossCorrelationParts" component={CrossCorrelationPartsPage} />
                             </Route>
                             <Route path="details" component={DataDetailsPage}>
-                                <Route path="activityManagement" component={ActivityManagementPage}/>
-                                <Route path="alarmEvents" component={AlarmEventsPage}/>
-                                <Route path="cii" component={CiiPage}/>
-                                <Route path="cpPp" component={CpPpPage}/>
-                                <Route path="dataGrid" component={DataGridPage}/>
-                                <Route path="pareto" component={ParetoPage}/>
-                                <Route path="productQuality" component={ProductQualityPage}/>
-                                <Route path="qualificationRate" component={QualificationRatePage}/>
-                                <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
+                                <Route path="activityManagement" component={ActivityManagementPage} />
+                                <Route path="alarmEvents" component={AlarmEventsPage} />
+                                <Route path="cii" component={CiiPage} />
+                                <Route path="cpPp" component={CpPpPage} />
+                                <Route path="dataGrid" component={DataGridPage} />
+                                <Route path="pareto" component={ParetoPage} />
+                                <Route path="productQuality" component={ProductQualityPage} />
+                                <Route path="qualificationRate" component={QualificationRatePage} />
+                                <Route path="sixSigmaChart" component={SixSigmaChartPage} />
                             </Route>
                             <Route path="partSetting" component={PartSettingPage}>
-                                <Route path="alarmSetting" component={AlarmSettingPage}/>
-                                <Route path="alarmSetting/new" component={AlarmSettingPage}/>
-                                <Route path="alarmSetting/:alarmId" component={AlarmSettingPage}/>
-                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
-                                <Route path="partPermissions" component={PartPermissionsPage}/>
-                                <Route path="partGroupInfo" component={PartGroupInformationPage}/>
+                                <Route path="alarmSetting" component={AlarmSettingPage} />
+                                <Route path="alarmSetting/new" component={AlarmSettingPage} />
+                                <Route path="alarmSetting/:alarmId" component={AlarmSettingPage} />
+                                <Route path="monitoringManagement" component={MonitoringManagementPage} />
+                                <Route path="partPermissions" component={PartPermissionsPage} />
+                                <Route path="partGroupInfo" component={PartGroupInformationPage} />
                             </Route>
                             {/*<Route path="pointChart" component={PointChartPage}>*/}
-                                {/*<Route path="new" component={EditPointChartPage}/>*/}
-                                {/*<Route path=":reportId" component={ViewPointChartPage}/>*/}
-                                {/*<Route path=":reportId/edit" component={EditPointChartPage}/>*/}
+                            {/*<Route path="new" component={EditPointChartPage}/>*/}
+                            {/*<Route path=":reportId" component={ViewPointChartPage}/>*/}
+                            {/*<Route path=":reportId/edit" component={EditPointChartPage}/>*/}
                             {/*</Route>*/}
-                            <Route path="points" component={PointsIndexPage}/>
+                            <Route path="points" component={PointsIndexPage} />
                             <Route path="points/:pointId" component={PointsDetailsPage}>
-                                <Route path="controlChart" component={ControlChartPage}/>
-                                <Route path="histogram" component={HistogramPage}/>
-                                <Route path="tendency" component={TendencyPage}/>
+                                <Route path="controlChart" component={ControlChartPage} />
+                                <Route path="histogram" component={HistogramPage} />
+                                <Route path="tendency" component={TendencyPage} />
                             </Route>
-                            <Route path="reports" component={ReportListPage}/>
+                            <Route path="reports" component={ReportListPage} />
                             <Route path="reports" component={ReportPage}>
-                                <Route path="new" component={MakeReportPage}/>
-                                <Route path=":reportId" component={ViewReportPage}/>
-                                <Route path=":reportId/edit" component={EditReportPage}/>
+                                <Route path="new" component={MakeReportPage} />
+                                <Route path=":reportId" component={ViewReportPage} />
+                                <Route path=":reportId/edit" component={EditReportPage} />
                             </Route>
                             <Route path="samples" component={SamplesPage}>
-                                <Route path=":sampleId/edit" component={EditSamplePage}/>
-                                <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
-                                <Route path="sampleManagement" component={SampleManagementPage}/>
-                                <Route path="recordSamples" component={SampleRecordingPage}/>
-                                <Route path="import" component={ImportSamplesPage}/>
+                                <Route path=":sampleId/edit" component={EditSamplePage} />
+                                <Route path="sampleDetail/:sampleId" component={SampleDetailPage} />
+                                <Route path="sampleManagement" component={SampleManagementPage} />
+                                <Route path="recordSamples" component={SampleRecordingPage} />
+                                <Route path="import" component={ImportSamplesPage} />
                             </Route>
                             {/*<Route path="skeleton" component={SkeletonChartPage}/>*/}
                             {/*<Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>*/}
                         </Route>
                         <Route path="projects(/:projectId)" component={ProjectsPage}>
-                            <Route path="reports" component={ProjectReportsPage}/>
+                            <Route path="reports" component={ProjectReportsPage} />
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
-                        <Route path="batchPartPermissions" component={BatchPartPermissionsPage}/>
+                        <Route path="batchPartPermissions" component={BatchPartPermissionsPage} />
                         <Route path="departments" component={DepartmentManagementPage}>
-                            <Route path=":departmentId" component={DepartmentManagementPage}/>
+                            <Route path=":departmentId" component={DepartmentManagementPage} />
                         </Route>
-                        <Route path="importingFeeds" component={ImportingFeedsPage}/>
-                        <Route path="monitoringLevels" component={MonitoringLevelManagementPage}/>
-                        <Route path="issueTypes" component={IssueTypeManagementPage}/>
-                        <Route path="issueReasons" component={IssueReasonManagementPage}/>
+                        <Route path="importingFeeds" component={ImportingFeedsPage} />
+                        <Route path="monitoringLevels" component={MonitoringLevelManagementPage} />
+                        <Route path="issueTypes" component={IssueTypeManagementPage} />
+                        <Route path="issueReasons" component={IssueReasonManagementPage} />
                         <Route path="plants" component={PlantManagementPage}>
-                            <Route path=":plantId" component={PlantManagementPage}/>
+                            <Route path=":plantId" component={PlantManagementPage} />
                         </Route>
-                        <Route path="ouputTargetManagment" component={OutputTargetManagementPage}/>
-                        <Route path="ouputTaskManagment" component={OutputTaskManagementPage}/>
+                        <Route path="ouputTargetManagment" component={OutputTargetManagementPage} />
+                        <Route path="ouputTaskManagment" component={OutputTaskManagementPage} />
                         <Route path="plantUsers" component={PlantUsersManagementPage}>
-                            <Route path=":plantId" component={PlantUsersManagementPage}/>
+                            <Route path=":plantId" component={PlantUsersManagementPage} />
                         </Route>
                         <Route path="projects" component={ProjectManagementPage}>
-                            <Route path=":projectId" component={ProjectManagementPage}/>
+                            <Route path=":projectId" component={ProjectManagementPage} />
                         </Route>
                         <Route path="roles" component={RolesManagementPgae}>
-                            <Route path=":roleId" component={RolesManagementPgae}/>
+                            <Route path=":roleId" component={RolesManagementPgae} />
                         </Route>
-                        <Route path="shiftSettings" component={ShiftManagementPage}/>
-                        <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
-                        <Route path="systemSettings" component={SystemSettingPage}/>
-                        <Route path="onlineUsers" component={OnlineUsersPage}/>
-                        <Route path="operationLogs" component={OperationLogPage}/>
+                        <Route path="shiftSettings" component={ShiftManagementPage} />
+                        <Route path="statisticalSettings" component={StatisticalSettingsPage} />
+                        <Route path="systemSettings" component={SystemSettingPage} />
+                        <Route path="onlineUsers" component={OnlineUsersPage} />
+                        <Route path="operationLogs" component={OperationLogPage} />
                         <Route path="users" component={UserManagementPage}>
-                            <Route path=":userId" component={UserManagementPage}/>
+                            <Route path=":userId" component={UserManagementPage} />
                         </Route>
                     </Route>
                     <Route path="widgets" component={ViewReportContainer}>
-                        <Route path="reports/:reportId" component={ViewReportPage}/>
-                        <Route path="reports/:reportId/view" component={PreviewReportTemplatePage}/>
-                        <Route path="reports/:reportId/edit" component={EditReportPage}/>
-                        <Route path="reports/:reportId/isArchive/:isArchive" component={ReportArchivePage}/>
-                        <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage}/>
-                        <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage}/>
-                        <Route path="latestArchivedReportScreenshots" component={LatestArchivedReportScreenshotsPage}/>
+                        <Route path="reports/:reportId" component={ViewReportPage} />
+                        <Route path="reports/:reportId/view" component={PreviewReportTemplatePage} />
+                        <Route path="reports/:reportId/edit" component={EditReportPage} />
+                        <Route path="reports/:reportId/isArchive/:isArchive" component={ReportArchivePage} />
+                        <Route path="reportArchives/:reportArchiveId" component={ArchivedReportDetailsPage} />
+                        <Route path="reportArchives/:reportArchiveId/single" component={SingleArchivedReportDetailsPage} />
+                        <Route path="latestArchivedReportScreenshots" component={LatestArchivedReportScreenshotsPage} />
                     </Route>
                     <Route path="/exportReports" component={ExportReportContainer}>
-                        <Route path="/ciiReport" component={CIIReportPage}/>
-                        <Route path="/correlationReport" component={CorrelationReportPage}/>
-                        <Route path="/histogramReport" component={HistogramReportPage}/>
-                        <Route path="/paretoReport" component={ParetoReportPage}/>
-                        <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>
-                        <Route path="reportArchive/:reportArchiveId" component={ExportReportArchivePage}/>
-                        <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage}/>
-                        <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
-                        <Route path="/tendencyReport" component={TendencyReportPage}/>
+                        <Route path="/ciiReport" component={CIIReportPage} />
+                        <Route path="/correlationReport" component={CorrelationReportPage} />
+                        <Route path="/histogramReport" component={HistogramReportPage} />
+                        <Route path="/paretoReport" component={ParetoReportPage} />
+                        <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage} />
+                        <Route path="reportArchive/:reportArchiveId" component={ExportReportArchivePage} />
+                        <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage} />
+                        <Route path="/qualificationRateReport" component={QualificationRateReportPage} />
+                        <Route path="/tendencyReport" component={TendencyReportPage} />
                     </Route>
-                    <Route path="/accountActivation" component={AccountActivationPage}/>
-                    <Route path="/retrievePassword" component={RetrievePasswordPage}/>
-                    <Route path="/resetPassword" component={ResetPasswordPage}/>
-                    <Route path="/signin" component={SigninPage}/>
-                    <Route path="/signout" component={SignoutPage}/>
-                    <Route path="/signup" component={SignupPage}/>
+                    <Route path="/accountActivation" component={AccountActivationPage} />
+                    <Route path="/retrievePassword" component={RetrievePasswordPage} />
+                    <Route path="/resetPassword" component={ResetPasswordPage} />
+                    <Route path="/signin" component={SigninPage} />
+                    <Route path="/signout" component={SignoutPage} />
+                    <Route path="/signup" component={SignupPage} />
                     <Route path="/personalSettings" component={PersonalSettingsPage}>
-                        <Route path="basicInfo" component={PersonalBasicInfoPage}/>
-                        <Route path="editPassword" component={EditPasswordPage}/>
+                        <Route path="basicInfo" component={PersonalBasicInfoPage} />
+                        <Route path="editPassword" component={EditPasswordPage} />
                     </Route>
-                    <Route path="system/initialize" component={SystemInitializePage}/>
+                    <Route path="system/initialize" component={SystemInitializePage} />
                 </Router>
             </Provider>
-        )
+        );
     }
 
     componentDidMount() {
@@ -318,11 +310,11 @@ class Root extends Component {
 
 function run() {
     if (__DEV__) {
-        console.log("starting vanadium app...");
+        console.log('starting vanadium app...');
     }
 
     const store = configureStore(initState || {});
-    let rootInstance = ReactDOM.render(<Root store={store}/>, document.getElementById('app_container'));
+    let rootInstance = ReactDOM.render(<Root store={store} />, document.getElementById('app_container'));
 
     if (__DEV__) {
         /*
@@ -336,7 +328,7 @@ function run() {
         }
         */
 
-        console.log("vanadium app started.")
+        console.log('vanadium app started.');
     }
 }
 

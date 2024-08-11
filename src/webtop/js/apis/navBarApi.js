@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function listNavBar() {
     var requestOptions = {
-        endPoint: `/nav_bars`
+        endPoint: `/nav_bars`,
     };
     return apiUtility.get(requestOptions);
 }

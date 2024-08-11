@@ -1,19 +1,18 @@
 /**
  * Created by benyue.liu on 2017/5/8.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Spin} from 'antd';
+import { Spin } from 'antd';
 
 class LoadingControl extends Component {
-
-    render(){
-        const {lang,isLoading,title,isOpacity,style} = this.props;
-        if(!isLoading){
+    render() {
+        const { lang, isLoading, title, isOpacity, style } = this.props;
+        if (!isLoading) {
             return null;
         }
         let loadingClassName = 'v-report-loading';
-        if(isOpacity){
+        if (isOpacity) {
             loadingClassName = 'v-report-loading v-transparent';
         }
         return (
@@ -22,16 +21,12 @@ class LoadingControl extends Component {
                     <Spin /> {title || lang.loading}
                 </div>
             </div>
-        )
+        );
     }
 }
 
 export default reduxUtility.connectComponent({
     component: LoadingControl,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        
-    ]
+    stateProps: ['lang'],
+    actionProps: [],
 });

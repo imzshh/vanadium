@@ -1,17 +1,16 @@
 /**
  * Created by benyue.liu on 2016/11/9.
  */
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message} from 'antd';
+import { Button, message } from 'antd';
 import SamplesSettingModal from './SamplesSettingModal';
 import SkeletonChartSetModal from './SkeletonChartSetModal';
 import * as metricSetApi from '../apis/metricSetApi';
 
 class SkeletonChartDataRequestSetBox extends Component {
-
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             sampleSetModalVisible: false,
@@ -20,54 +19,65 @@ class SkeletonChartDataRequestSetBox extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50
+                limit: 50,
             },
             metricSet: null,
-            skeletonChartSet: null
-        }
+            skeletonChartSet: null,
+        };
     }
 
-    render(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        const {sampleSetModalVisible,sampleForm,skeletonChartSetModalVisible,skeletonChartSet} = this.state;
+    render() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        const { sampleSetModalVisible, sampleForm, skeletonChartSetModalVisible, skeletonChartSet } = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetSkeletonChartModalClick.bind(this)}>{lang.skeletonChartEdit}</Button>
-                    <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
-                                         onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
-                    <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={{partId: modelId}} data={skeletonChartSet}
-                                           onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
+                    <SamplesSettingModal
+                        title={lang.changeSamplesSetting}
+                        data={sampleForm}
+                        visible={sampleSetModalVisible}
+                        showContent={false}
+                        onQuery={this.handleGetSampleFormData.bind(this)}
+                        onShowModal={this.handleHideSampleSetModal.bind(this)}
+                    />
+                    <SkeletonChartSetModal
+                        visible={skeletonChartSetModalVisible}
+                        params={{ partId: modelId }}
+                        data={skeletonChartSet}
+                        onSure={this.handleSureSkeletonChartSet.bind(this)}
+                        onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}
+                    />
                 </li>
             </ul>
-        )
+        );
     }
 
-    componentWillMount(){
-        const {chartSet} = this.props;
+    componentWillMount() {
+        const { chartSet } = this.props;
         this.initStateSet(chartSet);
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.isMountedFlag = true;
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {metricSet} = this.state;
-        if(metricSet != nextState.metricSet){
+    componentDidUpdate(nextProps, nextState) {
+        const { metricSet } = this.state;
+        if (metricSet != nextState.metricSet) {
             this.getSkeletonMetricSetDataRequest();
         }
     }
 
-    componentWillUnmount(){
+    componentWillUnmount() {
         this.isMountedFlag = false;
     }
 
-    initStateSet(chartSet){
-        if(chartSet){
-            const {skeletonChartSet,timeFrom,timeTo,codes,limit} = chartSet;
+    initStateSet(chartSet) {
+        if (chartSet) {
+            const { skeletonChartSet, timeFrom, timeTo, codes, limit } = chartSet;
             this.setState({
                 skeletonChartSet: skeletonChartSet,
                 sampleForm: {
@@ -75,113 +85,120 @@ class SkeletonChartDataRequestSetBox extends Component {
                     timeTo: timeTo || undefined,
                     codes: codes || '',
                     limit: limit || 50,
-                }
+                },
             });
         }
     }
 
-    handleSureSkeletonChartSet(data){
-        const {sampleForm,skeletonChartSet} = this.state;
-        this.setState({
-            skeletonChartSetModalVisible: false,
-            skeletonChartSet: data
-        },() => {
-            const dimensionIds = this.getDimensionIds(skeletonChartSet);
-            const nextDimensionIds = this.getDimensionIds(data);
-            const isEqual = this.isEqualDimensionIds(dimensionIds,nextDimensionIds);
-            if(!isEqual && nextDimensionIds.length){
-                const options = {
-                    timeFrom: sampleForm.timeFrom,
-                    timeTo: sampleForm.timeTo,
-                    codes: sampleForm.codes,
-                    limit: sampleForm.limit,
-                    dimensionIds: nextDimensionIds,
-                    includeDimensionStatistic: true
-                };
-                this.getMetricSetData(options);
-            }
-        });
+    handleSureSkeletonChartSet(data) {
+        const { sampleForm, skeletonChartSet } = this.state;
+        this.setState(
+            {
+                skeletonChartSetModalVisible: false,
+                skeletonChartSet: data,
+            },
+            () => {
+                const dimensionIds = this.getDimensionIds(skeletonChartSet);
+                const nextDimensionIds = this.getDimensionIds(data);
+                const isEqual = this.isEqualDimensionIds(dimensionIds, nextDimensionIds);
+                if (!isEqual && nextDimensionIds.length) {
+                    const options = {
+                        timeFrom: sampleForm.timeFrom,
+                        timeTo: sampleForm.timeTo,
+                        codes: sampleForm.codes,
+                        limit: sampleForm.limit,
+                        dimensionIds: nextDimensionIds,
+                        includeDimensionStatistic: true,
+                    };
+                    this.getMetricSetData(options);
+                }
+            },
+        );
     }
 
-    isEqualDimensionIds(dimensionIds,nextDimensionIds){
+    isEqualDimensionIds(dimensionIds, nextDimensionIds) {
         let isEqual = true;
-        if(dimensionIds.length != nextDimensionIds.length){
+        if (dimensionIds.length != nextDimensionIds.length) {
             return false;
         }
-        dimensionIds && dimensionIds.forEach(item => {
-            if(nextDimensionIds.indexOf(item) == -1){
-                isEqual = false;
-            }
-        });
+        dimensionIds &&
+            dimensionIds.forEach((item) => {
+                if (nextDimensionIds.indexOf(item) == -1) {
+                    isEqual = false;
+                }
+            });
         return isEqual;
     }
 
-    handleShowSetSkeletonChartModalClick(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        if(!modelId){
+    handleShowSetSkeletonChartModalClick() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        if (!modelId) {
             message.error(lang.noSelectedPart);
             return;
         }
         this.setState({
-            skeletonChartSetModalVisible: true
+            skeletonChartSetModalVisible: true,
         });
     }
 
-    handleShowOrHideSkeletonChartSetModal(){
+    handleShowOrHideSkeletonChartSetModal() {
         this.setState({
-            skeletonChartSetModalVisible: false
+            skeletonChartSetModalVisible: false,
         });
     }
 
-    handleShowSetSampleModalClick(){
-        const {lang} = this.props;
-        const {modelId} = this.props.params;
-        if(!modelId){
+    handleShowSetSampleModalClick() {
+        const { lang } = this.props;
+        const { modelId } = this.props.params;
+        if (!modelId) {
             message.error(lang.noSelectedPart);
             return;
         }
         this.setState({
-            sampleSetModalVisible: true
+            sampleSetModalVisible: true,
         });
     }
 
-    handleGetSampleFormData(data){
-        const {sampleForm,skeletonChartSet} = this.state;
-        this.setState({
-            sampleForm: data
-        },() => {
-            const dimensionIds = this.getDimensionIds(skeletonChartSet);
-            if(!objectUtility.isEqualObj(sampleForm,data) && dimensionIds.length){
-                const options = {
-                    timeFrom: sampleForm.timeFrom,
-                    timeTo: sampleForm.timeTo,
-                    codes: sampleForm.codes,
-                    limit: sampleForm.limit,
-                    dimensionIds: dimensionIds,
-                    includeDimensionStatistic: true
-                };
-                this.getMetricSetData(options);
-            }
-        });
+    handleGetSampleFormData(data) {
+        const { sampleForm, skeletonChartSet } = this.state;
+        this.setState(
+            {
+                sampleForm: data,
+            },
+            () => {
+                const dimensionIds = this.getDimensionIds(skeletonChartSet);
+                if (!objectUtility.isEqualObj(sampleForm, data) && dimensionIds.length) {
+                    const options = {
+                        timeFrom: sampleForm.timeFrom,
+                        timeTo: sampleForm.timeTo,
+                        codes: sampleForm.codes,
+                        limit: sampleForm.limit,
+                        dimensionIds: dimensionIds,
+                        includeDimensionStatistic: true,
+                    };
+                    this.getMetricSetData(options);
+                }
+            },
+        );
     }
 
-    getDimensionIds(skeletonChartSet){
+    getDimensionIds(skeletonChartSet) {
         const dimensionIds = [];
-        if(!skeletonChartSet){
+        if (!skeletonChartSet) {
             return dimensionIds;
         }
         const components = skeletonChartSet.detail.components;
         const config = components[0].componentConfig;
         const features = config ? config.features : [];
-        if(features && features.length){
-            features.forEach(feature => {
-                if(feature.pointXId != null){
-                    const pointXId = parseInt(feature.pointXId,10);
+        if (features && features.length) {
+            features.forEach((feature) => {
+                if (feature.pointXId != null) {
+                    const pointXId = parseInt(feature.pointXId, 10);
                     dimensionIds.indexOf(pointXId) == -1 && dimensionIds.push(pointXId);
                 }
-                if(feature.pointYId != null){
-                    const pointYId = parseInt(feature.pointYId,10);
+                if (feature.pointYId != null) {
+                    const pointYId = parseInt(feature.pointYId, 10);
                     dimensionIds.indexOf(pointYId) == -1 && dimensionIds.push(pointYId);
                 }
             });
@@ -189,31 +206,34 @@ class SkeletonChartDataRequestSetBox extends Component {
         return dimensionIds;
     }
 
-    handleHideSampleSetModal(visible){
+    handleHideSampleSetModal(visible) {
         this.setState({
-            sampleSetModalVisible: visible
+            sampleSetModalVisible: visible,
         });
     }
 
-    getMetricSetData(options){
-        if(!options){
+    getMetricSetData(options) {
+        if (!options) {
             return;
         }
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metricSet: body.metricSet
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
+        metricSetApi
+            .getMetricSet(options)
+            .then(({ request, body }) => {
+                if (this.isMountedFlag) {
+                    this.setState({
+                        metricSet: body.metricSet,
+                    });
+                }
+            })
+            .catch((err) => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
+                }
+            });
     }
 
-    getSkeletonMetricSetDataRequest(){
-        const {sampleForm,skeletonChartSet,metricSet} = this.state;
+    getSkeletonMetricSetDataRequest() {
+        const { sampleForm, skeletonChartSet, metricSet } = this.state;
         const components = skeletonChartSet.detail.components;
         const config = components[0].componentConfig;
         const features = config ? config.features : [];
@@ -228,16 +248,16 @@ class SkeletonChartDataRequestSetBox extends Component {
             features: features,
             deviationScaleTimes: deviationScaleTimes,
             title: skeletonChartSet.name,
-            skeletonChartSet: skeletonChartSet
+            skeletonChartSet: skeletonChartSet,
         };
-        const {onSubmit,chartSet} = this.props;
-        if(chartSet){
-            newChartSet = Object.assign({},chartSet,newChartSet);
+        const { onSubmit, chartSet } = this.props;
+        if (chartSet) {
+            newChartSet = Object.assign({}, chartSet, newChartSet);
         }
-        if(onSubmit){
+        if (onSubmit) {
             onSubmit({
                 chartSet: newChartSet,
-                metricSet: metricSet
+                metricSet: metricSet,
             });
         }
     }
@@ -245,10 +265,6 @@ class SkeletonChartDataRequestSetBox extends Component {
 
 export default reduxUtility.connectComponent({
     component: SkeletonChartDataRequestSetBox,
-    stateProps: [
-        'lang'
-    ],
-    actionProps: [
-        'setError'
-    ]
+    stateProps: ['lang'],
+    actionProps: ['setError'],
 });
