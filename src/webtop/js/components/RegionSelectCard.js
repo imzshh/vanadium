@@ -24,8 +24,8 @@ class RegionSelectCard extends Component {
             regions = regions.toJS();
         }
         return (
-            <Card title="选择区域">
-                <Select onChange={this.props.onChange} value={selectedRegionId || ""}>
+            <Card title="区域">
+                <Select style={{ width: '100%' }} onChange={this.props.onChange} value={selectedRegionId || ""}>
                     <Option key="" value="">不限</Option>
                     {
                         regions.map(region => {
