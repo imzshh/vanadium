@@ -61,16 +61,9 @@ class CIIPage extends Component {
         const { measuredAtFrom, measuredAtTo, targetLineValue, ciiStatistics, period, isLoading, paretoItems, paretoItemsIsLoading,selectedRegionId } = this.state;
         const model = parts && partId && parts.getById(partId);
 
-        console.log("model",this.props,model);
         let regions;
         if(model){
             regions = model.get('regions');
-            if(!regions){
-                getModelDetailRequest({modelId: partId});
-            }
-
-
-            console.log("regions",regions);
         }
 
         let paretoSetting = {
@@ -199,18 +192,35 @@ class CIIPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.handleQueryCii();
+        this.loadRegions();
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {partId} = this.props.params;
-        if(nextProps.params.partId != partId){
-            this.handleQueryCiiData();
+    componentDidUpdate(prevProps, prevState){
+        if(prevProps.params.partId != this.props.params.partId){
+            this.setState({
+                selectedRegionId: null,
+            });
+
+            this.loadRegions();
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    loadRegions() {
+        const { parts, params, getModelDetailRequest } = this.props;
+        const { partId } = params;
+        const model = parts && partId && parts.getById(partId);
+
+        let regions;
+        if(model){
+            regions = model.get('regions');
+            if(!regions){
+                getModelDetailRequest({modelId: partId});
+            }
+        }
     }
 
     getClickedStatisticBeginTime(data) {
@@ -355,6 +365,7 @@ export default reduxUtility.connectComponent({
         "parts"
     ],
     actionProps: [
+        'getModelDetailRequest',
         'setError'
     ]
 });
