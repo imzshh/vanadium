@@ -113,16 +113,47 @@ class RegionIdSelectFormControl extends Component {
         }
     }
 
+    componentDidUpdate(prevProps) {
+        if (this.__getPartId(prevProps) != this.__getPartId(this.props)) {
+            this.loadRegions();
+        }
+    }
+
     componentDidMount() {
         const { listPartsRequest, parts } = this.props;
         this.isMountedFlag = true;
         if (!parts || !parts.count()) {
             listPartsRequest && listPartsRequest();
         }
+
+        this.loadRegions();
     }
 
     componentWillUnmount() {
         this.isMountedFlag = false;
+    }
+
+    __getPartId(props) {
+        const { partId } = props.params || {};
+        return partId;
+    }
+
+    loadRegions() {
+        const partId = this.__getPartId(this.props);
+        if (!partId) {
+            return;
+        }
+
+        const { parts, getModelDetailRequest } = this.props;
+        let part = parts && parts.getById(partId);
+        if (!part) {
+            return;
+        }
+
+        let regions = part && part.get('regions');
+        if (!regions) {
+            getModelDetailRequest({ modelId: partId });
+        }
     }
 
     handleHideModal() {
@@ -172,5 +203,5 @@ class RegionIdSelectFormControl extends Component {
 export default reduxUtility.connectComponent({
     component: RegionIdSelectFormControl,
     stateProps: ['lang', 'parts', 'appState'],
-    actionProps: ['listPartsRequest'],
+    actionProps: ['listPartsRequest', 'getModelDetailRequest'],
 });
