@@ -351,6 +351,10 @@ class DimensionList extends Component {
         );
     }
 
+    componentDidMount() {
+        this.loadRegions();
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return (
             nextProps.partId != this.props.partId ||
@@ -360,6 +364,34 @@ class DimensionList extends Component {
             !objectUtility.isEqualObj(nextState.shrinkKeys, this.state.shrinkKeys) ||
             nextProps.parts != this.props.parts
         );
+    }
+
+    componentDidUpdate(prevProps) {
+        if (this.__getPartId(prevProps) != this.__getPartId(this.props)) {
+            this.loadRegions();
+        }
+    }
+
+    __getPartId(props) {
+        return props.partId;
+    }
+
+    loadRegions() {
+        const partId = this.__getPartId(this.props);
+        if (!partId) {
+            return;
+        }
+
+        const { parts, getModelDetailRequest } = this.props;
+        let part = parts && parts.getById(partId);
+        if (!part) {
+            return;
+        }
+
+        let regions = part && part.get('regions');
+        if (!regions) {
+            getModelDetailRequest({ modelId: partId });
+        }
     }
 
     handleSelectDimensionsInregion(e, dimensionIds = {}, selectedKeys, allDimension) {
@@ -460,5 +492,5 @@ class DimensionList extends Component {
 export default reduxUtility.connectComponent({
     component: DimensionList,
     stateProps: ['lang', 'parts'],
-    actionProps: [],
+    actionProps: ['getModelDetailRequest'],
 });
