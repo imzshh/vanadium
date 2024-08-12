@@ -66,8 +66,8 @@ class MonitoringManagementPage extends Component {
         let dimensions = [];
         let regions = [];
         if (part) {
-            dimensions = part.get('dimensions');
-            regions = part.get('regions');
+            dimensions = part.get('dimensions') || [];
+            regions = part.get('regions') || [];
         }
 
         var serializedDimensionIds = '';
