@@ -125,6 +125,8 @@ class FMOutOfToleranceDistributionChart extends Component {
                 onLoaded && onLoaded();
             }
         }
+
+        this.loadRegions();
     }
 
     shouldComponentUpdate(nextProps) {
@@ -143,19 +145,23 @@ class FMOutOfToleranceDistributionChart extends Component {
         }
     }
 
-    componentDidUpdate(nextProps, nextState) {
-        const { onLoaded, componentState, params, chartConfig, dataSource, dataStatus, isMoving } = this.props;
+    componentDidUpdate(prevProps, nextState) {
+        const { onLoaded, componentState, params, chartConfig, dataSource, dataStatus, isMoving, parts } = this.props;
+
+        if (this.__getPartId(prevProps) != this.__getPartId(this.props)) {
+            this.loadRegions();
+        }
 
         if (componentState != 'archived') {
             let isUpdateChart =
-                dataSource != nextProps.dataSource || isMoving != nextProps.isMoving || !objectUtility.isEqualObj(chartConfig, nextProps.chartConfig);
+                dataSource != prevProps.dataSource || isMoving != prevProps.isMoving || !objectUtility.isEqualObj(chartConfig, prevProps.chartConfig) || parts != prevProps.parts;
             if (isUpdateChart) {
                 this.setDistributionChart();
             }
         }
 
         if (componentState == 'export' || componentState == 'archived') {
-            if (dataStatus != nextProps.dataStatus && dataStatus != 100) {
+            if (dataStatus != prevProps.dataStatus && dataStatus != 100) {
                 if (this.isRenderedComponent) {
                     return;
                 }
@@ -167,6 +173,42 @@ class FMOutOfToleranceDistributionChart extends Component {
 
     componentWillUnmount() {
         this.isMountedFlag = false;
+    }
+
+    __getPartId(props) {
+        const { dataSource } = props;
+        if (!dataSource) {
+            return null;
+        }
+        const { dimensions } = dataSource;
+        if (dimensions && dimensions[0]) {
+            return dimensions[0].modelId;
+        }
+
+        return null;
+    }
+
+
+    loadRegions() {
+        const partId = this.__getPartId(this.props);
+        if (!partId) {
+            return;
+        }
+
+        const { parts, dataSource, getModelDetailRequest } = this.props;
+        if (!dataSource) {
+            return;
+        }
+
+        let part = parts && parts.getById(partId);
+        if (!part) {
+            return;
+        }
+
+        let regions = part && part.get('regions');
+        if (!regions) {
+            getModelDetailRequest({ modelId: partId });
+        }
     }
 
     setLoadDataTimeout() {
@@ -240,7 +282,7 @@ class FMOutOfToleranceDistributionChart extends Component {
                     });
             }
 
-            const partConvention = part.get('convention');
+            const partConvention = (part && part.get('convention')) || 'SMPV';
 
             var dimensionCount = 0;
             dimensions &&
@@ -438,5 +480,5 @@ class FMOutOfToleranceDistributionChart extends Component {
 export default reduxUtility.connectComponent({
     component: FMOutOfToleranceDistributionChart,
     stateProps: ['lang', 'parts'],
-    actionProps: ['setError'],
+    actionProps: ['setError', 'getModelDetailRequest'],
 });
