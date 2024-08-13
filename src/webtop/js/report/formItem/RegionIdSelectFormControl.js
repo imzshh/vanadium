@@ -46,7 +46,7 @@ class RegionIdSelectFormControl extends Component {
                         const regions = part.get('regions');
                         let partTree = <TreeNode key={partKey} title={part.get('name')} />;
                         const regionTrees = [];
-                        regions.forEach((region) => {
+                        regions && regions.forEach((region) => {
                             if (region.get('id') == regionId) {
                                 btnTitle = region.get('code') || region.get('name');
                             }
