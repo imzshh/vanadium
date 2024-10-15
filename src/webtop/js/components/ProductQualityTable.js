@@ -6,7 +6,6 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 import { Table, Button } from 'antd';
-import { onExportBasicExcel } from '../utilities/excelExport';
 class ProductQualityTable extends Component {
     render() {
         const { style, lang } = this.props;
@@ -36,10 +35,6 @@ class ProductQualityTable extends Component {
             <div>
                 {dataSource.length > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'right', padding: '10px' }}>
-                        <Button type="primary" onClick={() => onExportBasicExcel(tableParams.columns, dataSource)}>
-                            {/* <Button type="primary" loading={isLoading} disabled={isLoading} onClick={this.handleQueryCii.bind(this)}> */}
-                            {lang.export}
-                        </Button>
                     </div>
                 )}
                 <Table {...tableParams} size="middle" pagination={false} />
