@@ -10,7 +10,7 @@ export function onExportBasicExcel(columns, list) {
     worksheet.properties.defaultRowHeight = 20;
     worksheet.columns = generateHeaders(columns);
     worksheet.addRows(list);
-    saveWorkbook(workbook, 'simple-demo.xlsx');
+    saveWorkbook(workbook, 'product-quality-report.xlsx');
 }
 
 export function generateHeaders(columns) {
