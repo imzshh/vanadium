@@ -7,7 +7,7 @@ export function listPartsRequest(callback) {
     return (dispatch) => {
         partsApi
             .listParts({
-                excludePartRegions: false,
+                excludePartRegions: true,
             })
             .then(({ response, body }) => {
                 dispatch({
