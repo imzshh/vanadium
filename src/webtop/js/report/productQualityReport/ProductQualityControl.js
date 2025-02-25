@@ -96,14 +96,18 @@ class ProductQualityControl extends Component {
         if (DataSourceName) {
             if (dataStatus != 100) {
                 if (componentState == 'archived' || componentState == 'export') {
-                    this.removeLoadDataTimeout();
-                    onLoaded && onLoaded();
+                    if (this.isRegionDataLoaded(this.props)) {
+                        this.removeLoadDataTimeout();
+                        onLoaded && onLoaded();
+                    }
                 }
             }
         } else {
             if (componentState == 'archived' || componentState == 'export') {
-                this.removeLoadDataTimeout();
-                onLoaded && onLoaded();
+                if (this.isRegionDataLoaded(this.props)) {
+                    this.removeLoadDataTimeout();
+                    onLoaded && onLoaded();
+                }
             }
         }
     }
@@ -127,10 +131,15 @@ class ProductQualityControl extends Component {
     componentDidUpdate(nextProps, nextState) {
         const { onLoaded, componentState, dataStatus } = this.props;
         if (componentState == 'export' || componentState == 'archived') {
-            if (dataStatus != nextProps.dataStatus && dataStatus != 100) {
+            if (dataStatus != 100) {
                 if (this.isRenderedComponent) {
                     return;
                 }
+
+                if (!this.isRegionDataLoaded(nextProps)) {
+                    return;
+                }
+
                 this.removeLoadDataTimeout();
                 onLoaded && onLoaded();
             }
@@ -156,6 +165,27 @@ class ProductQualityControl extends Component {
 
     removeLoadDataTimeout() {
         this.loadDataTimeout && clearTimeout(this.loadDataTimeout);
+    }
+
+    isRegionDataLoaded(props) {
+        const { params, dataSource } = props;
+        const { regionId, regionName } = params || {};
+        const { dimensions } = dataSource || {};
+        if (dimensions && dimensions.length) {
+            if (regionId || regionName) {
+                const { parts } = props;
+                const partId = dimensions[0].modelId;
+                const part = parts && parts.getById(partId);
+                const regions = part && part.get('regions');
+                const region = regions && regions.find((item) => item.get('name') == regionName || item.get('id') == regionId);
+
+                if (region) {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        }
     }
 
     handleComponentFocus(e) {

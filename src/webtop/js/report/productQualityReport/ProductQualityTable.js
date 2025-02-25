@@ -1,4 +1,5 @@
 /**
+ * 地毯图组件
  * Created by benyue.liu on 2017/5/12.
  */
 import React, { Component } from 'react';
@@ -254,7 +255,12 @@ class ProductQualityTable extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.data != this.props.data || nextProps.title != this.props.title || nextProps.regionName != this.props.regionName;
+        return (
+            nextProps.data != this.props.data ||
+            nextProps.title != this.props.title ||
+            nextProps.regionName != this.props.regionName ||
+            nextProps.dimensionIdsInRegion != this.props.dimensionIdsInRegion
+        );
     }
 
     handleInputFocus(e) {
