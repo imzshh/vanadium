@@ -1,7 +1,7 @@
 var path = require('path');
 var gulp = require('gulp');
 var replace = require('gulp-replace');
-var sass = require('gulp-sass')(require('sass'));
+var sass = require('gulp-sass')(require('node-sass'));
 
 var vanadiumVersion = require('./package.json').version;
 // lib versions
