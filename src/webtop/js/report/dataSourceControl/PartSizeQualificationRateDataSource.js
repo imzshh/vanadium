@@ -53,7 +53,19 @@ class PartSizeQualificationRateDataSource extends Component {
     }
 
     setPassRateDataRequestParams(params) {
-        const { partId, regionId, isTrendSelected, isSpecSelected, isRejectSelected, isUndeterminedSelected, timeFrom, timeTo, codes, limit } = params || {};
+        const {
+            countBy = 'byChar',
+            partId,
+            regionId,
+            isTrendSelected,
+            isSpecSelected,
+            isRejectSelected,
+            isUndeterminedSelected,
+            timeFrom,
+            timeTo,
+            codes,
+            limit,
+        } = params || {};
         let options = null;
         if ((partId || regionId) && ((timeFrom && timeTo) || limit)) {
             let periodDate = new Date();
@@ -70,6 +82,7 @@ class PartSizeQualificationRateDataSource extends Component {
                 isSpecSelected: isSpecSelected,
                 isRejectSelected: isRejectSelected,
                 isUndeterminedSelected: isUndeterminedSelected,
+                countBy: countBy,
             };
         }
         return options;

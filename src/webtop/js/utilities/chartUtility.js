@@ -1411,6 +1411,7 @@ export function setQualificationRateChart(chartData, chartSet, callback) {
         isSpecSelected,
         isRejectSelected,
         isUndeterminedSelected,
+        countBy = 'byChar',
         lang,
         isShowLegend,
         isShow,
@@ -1452,6 +1453,14 @@ export function setQualificationRateChart(chartData, chartSet, callback) {
                 grayData = 0,
                 total = 0;
             let { measuredCount = 0, undeterminedCount = 0, inTrendCount = 0, inSpecCount = 0, inRejectCount = 0 } = rate;
+
+            if (countBy == 'byPoint') {
+                measuredCount = rate.measuredPointCount || 0;
+                undeterminedCount = rate.undeterminedPointCount || 0;
+                inTrendCount = rate.inTrendPointCount || 0;
+                inSpecCount = rate.inSpecPointCount || 0;
+                inRejectCount = rate.inRejectPointCount || 0;
+            }
 
             if (isUndeterminedSelected) {
                 grayData = undeterminedCount;

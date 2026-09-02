@@ -19,7 +19,7 @@ class PartSizeQualificationRateTable extends Component {
         const dataSource = [];
         let dataLength = (data && data.length) || 0;
         if (data && params) {
-            const { isUndeterminedSelected, isTrendSelected, isRejectSelected } = params;
+            const { countBy = 'byChar', isUndeterminedSelected, isTrendSelected, isRejectSelected } = params;
             let nameObj, remarkObj, weekObj, greenValue, yellowValue, redValue;
             data.forEach((item, index) => {
                 !nameObj && (nameObj = {});
@@ -33,10 +33,19 @@ class PartSizeQualificationRateTable extends Component {
                     redData = 0,
                     fuchsiaData = 0,
                     grayData = 0;
-                const { measuredCount, undeterminedCount, inTrendCount, inSpecCount, inRejectCount, name, beginTime, target } = item;
+                let { measuredCount, undeterminedCount, inTrendCount, inSpecCount, inRejectCount } = item;
+                const { name, beginTime, target } = item;
                 const { detail } = target || {};
                 const { qualityStatistic } = detail || {};
                 const extraAttributes = detail.extraAttributes || {};
+
+                if (countBy == 'byPoint') {
+                    measuredCount = item.measuredPointCount || 0;
+                    undeterminedCount = item.undeterminedPointCount || 0;
+                    inTrendCount = item.inTrendPointCount || 0;
+                    inSpecCount = item.inSpecPointCount || 0;
+                    inRejectCount = item.inRejectPointCount || 0;
+                }
 
                 if (isUndeterminedSelected) {
                     grayData = undeterminedCount;

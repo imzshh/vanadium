@@ -35,8 +35,9 @@ class PartSizeQualificationRateChart extends Component {
         }
 
         const { isLoading, barLabels } = this.state;
-        const { isTrendSelected, isSpecSelected, isRejectSelected, partId, regionId, isUndeterminedSelected, timeFrom, timeTo, limit, codes } = params || {};
-        const tableParams = { isTrendSelected, isSpecSelected, isRejectSelected, isUndeterminedSelected };
+        const { countBy, isTrendSelected, isSpecSelected, isRejectSelected, partId, regionId, isUndeterminedSelected, timeFrom, timeTo, limit, codes } =
+            params || {};
+        const tableParams = { countBy, isTrendSelected, isSpecSelected, isRejectSelected, isUndeterminedSelected };
         const contentClassName = isLoading || !dataSource ? 'v-hide-div' : 'v-relative-wrapper';
 
         let subTitle = '';
@@ -272,13 +273,14 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     getFirstSampleInfo() {
-        const { dataSource } = this.props;
+        const { dataSource, params } = this.props;
+        const { countBy = 'byChar' } = params || {};
         let len = (dataSource && dataSource.length) || 0;
         for (let i = 0; i < len; i++) {
-            const { beginTime, measuredCount, target } = dataSource[i];
+            const { beginTime, measuredCount, measuredPointCount, target } = dataSource[i];
             const { detail } = target || {};
             const { extraAttributes } = detail || {};
-            if (measuredCount) {
+            if (countBy == 'byPoint' ? measuredPointCount : measuredCount) {
                 return {
                     beginTime: beginTime ? DateTime.parse(beginTime).toString() : '',
                     firstWeek: (extraAttributes && extraAttributes.MeasurementSN) || '',
@@ -289,13 +291,14 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     getLastSampleInfo() {
-        const { dataSource } = this.props;
+        const { dataSource, params } = this.props;
+        const { countBy = 'byChar' } = params || {};
         let len = (dataSource && dataSource.length) || 0;
         for (let i = len - 1; 0 < i; i--) {
-            const { beginTime, measuredCount, target } = dataSource[i];
+            const { beginTime, measuredCount, measuredPointCount, target } = dataSource[i];
             const { detail } = target || {};
             const { extraAttributes } = detail || {};
-            if (measuredCount) {
+            if (countBy == 'byPoint' ? measuredPointCount : measuredCount) {
                 return {
                     endTime: beginTime ? DateTime.parse(beginTime).toString() : '',
                     lastWeek: (extraAttributes && extraAttributes.MeasurementSN) || '',
@@ -371,8 +374,19 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     setRequestArgs() {
-        const { partId, regionId, isTrendSelected, isSpecSelected, isRejectSelected, isUndeterminedSelected, timeFrom, timeTo, codes, limit } =
-            this.props.params || {};
+        const {
+            countBy = 'byChar',
+            partId,
+            regionId,
+            isTrendSelected,
+            isSpecSelected,
+            isRejectSelected,
+            isUndeterminedSelected,
+            timeFrom,
+            timeTo,
+            codes,
+            limit,
+        } = this.props.params || {};
         let options = null;
         if ((partId || regionId) && ((timeFrom && timeTo) || limit || codes)) {
             let periodDate = new Date();
@@ -389,6 +403,7 @@ class PartSizeQualificationRateChart extends Component {
                 isSpecSelected: isSpecSelected,
                 isRejectSelected: isRejectSelected,
                 isUndeterminedSelected: isUndeterminedSelected,
+                countBy: countBy,
             };
         }
         return options;

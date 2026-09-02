@@ -232,6 +232,27 @@ export function getPartSizeQualificationRateChartConfig(lang) {
             value: 'percentage',
         },
         {
+            groupName: lang.basic,
+            groupId: 5,
+            label: '计数方式',
+            name: 'countBy',
+            valueSource: 'specified',
+            controlType: 'radioGroup',
+            controlProps: {
+                children: [
+                    {
+                        value: 'byChar',
+                        name: '按特征方向',
+                    },
+                    {
+                        value: 'byPoint',
+                        name: '按测点',
+                    },
+                ],
+            },
+            value: 'byChar',
+        },
+        {
             name: 'chartTitle',
             value: '',
         },

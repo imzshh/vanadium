@@ -17,6 +17,7 @@ class PartSizeQualificationRateControl extends Component {
             width,
             height,
             showFormatter,
+            countBy,
             isTrendSelected,
             isSpecSelected,
             isRejectSelected,
@@ -33,7 +34,7 @@ class PartSizeQualificationRateControl extends Component {
             borderWidth,
             borderType,
         } = objectUtility.integratedReportComponentData(this.props, formConfig);
-        const params = { isTrendSelected, isSpecSelected, isRejectSelected, partId, regionId, isUndeterminedSelected, timeFrom, timeTo, codes, limit };
+        const params = { countBy, isTrendSelected, isSpecSelected, isRejectSelected, partId, regionId, isUndeterminedSelected, timeFrom, timeTo, codes, limit };
         const config = { width, height, showFormatter, borderColor, borderWidth, borderType, DataSourceName };
 
         let modelId = '';
