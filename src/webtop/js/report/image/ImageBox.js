@@ -41,6 +41,7 @@ class ImageBox extends Component {
                         ref="imageElement"
                         src={imageData}
                         alt="No image selected"
+                        draggable={!componentState || componentState === 'edit' ? false : undefined}
                         width={imageWidth}
                         height={imageHeight}
                         className={imgClassName}
